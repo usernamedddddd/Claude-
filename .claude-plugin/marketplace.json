@@ -1,6 +1,11 @@
 {
   "name": "claude-tools",
-  "owner": { "name": "usernamedddddd" },
+  "owner": {
+    "name": "usernamedddddd"
+  },
+  "metadata": {
+    "description": "Claude Code plugins from this repo, starting with reverse-engineer."
+  },
   "plugins": [
     {
       "name": "reverse-engineer",
