@@ -11,7 +11,7 @@
       "name": "reverse-engineer",
       "source": "./reverse-engineer",
       "description": "Reverse engineer anything you're allowed to: binaries, file formats, web APIs, mobile apps, protocols, firmware and obfuscated code.",
-      "version": "0.1.0"
+      "version": "0.2.0"
     }
   ]
 }

@@ -13,6 +13,7 @@ artifacts such as parsers, API clients and extracted files.
 | Skill | `skills/reverse-engineering/SKILL.md` | Loads automatically when you ask to reverse engineer, decompile or decode something. Covers scope checks, target routing, the hypothesize → test → record loop and the final write-up. |
 | Playbooks | `skills/reverse-engineering/references/*.md` | Binaries, bytecode/decompilation, file formats, web & API, protocols, firmware. |
 | Triage script | `skills/reverse-engineering/scripts/triage.py` | Python stdlib only, and it never runs the target. Reports hashes, magic-byte detection, entropy map, headers (ELF, PE incl. imports/.NET, Mach-O, Java, ZIP/APK/JAR/IPA/OOXML, gzip, PDF, PNG, SQLite, DEX, WASM, pyc), embedded-file signatures and interesting strings. Add `--json` for machine output. |
+| REA MCP server | `.mcp.json` | Starts [REA](https://rea.tools) (`npx -y rea-agents@6.10.1 mcp`, MIT), which gives Claude reverse-engineering tools for Electron/JS apps, websites and APIs, and native, Android and .NET targets through Ghidra, Hopper, IDA or JEB. The skill prefers it and falls back to `triage.py`. |
 | Command | `/reverse-engineer:analyze <target> [question]` | Starts an analysis. |
 | Agent | `re-analyst` | Runs bounded subtasks, such as each binary in a firmware image, in its own context. |
 
@@ -45,6 +46,19 @@ To run the triage script by itself:
 python3 reverse-engineer/skills/reverse-engineering/scripts/triage.py some.bin
 python3 reverse-engineer/skills/reverse-engineering/scripts/triage.py some.bin --json | jq .details
 ```
+
+### REA requirements
+
+- Node.js 22.23.4+, 24.22.1+ or 26.12.1+ on PATH. npm downloads `rea-agents` the
+  first time the server starts.
+- For native binaries, an analysis provider. With Ghidra, install Ghidra 12.2 and
+  JDK 25+, then set `GHIDRA_INSTALL_DIR` and `JAVA_HOME` before starting Claude Code.
+  Hopper and IDA are also supported; see [rea.tools/get-started](https://rea.tools/get-started/).
+  To check one: `npx -y rea-agents@6.10.1 doctor --provider ghidra --json`.
+- Don't also run `rea setup --client claude_code`, because that registers a second
+  REA server. To update REA, bump the version in `.mcp.json`.
+
+Ask Claude "check that REA is connected and list its tools" to confirm it's working.
 
 Optional tools the playbooks use when installed: binutils, radare2/rizin, Ghidra,
 binwalk, jadx, apktool, ilspycmd, pycdc, WABT, mitmproxy, Wireshark/tshark, sigrok.

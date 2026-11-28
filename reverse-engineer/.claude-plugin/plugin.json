@@ -1,7 +1,7 @@
 {
   "name": "reverse-engineer",
-  "version": "0.1.0",
-  "description": "Reverse engineer anything you're allowed to: binaries, file formats, web APIs, mobile apps, protocols, firmware and obfuscated code. Ships a triage script, per-target playbooks, a /reverse-engineer:analyze command and an analyst agent.",
+  "version": "0.2.0",
+  "description": "Reverse engineer anything you're allowed to: binaries, file formats, web APIs, mobile apps, protocols, firmware and obfuscated code. Bundles the REA MCP server (rea.tools) plus a triage script, per-target playbooks, a /reverse-engineer:analyze command and an analyst agent.",
   "author": { "name": "usernamedddddd" },
   "keywords": ["reverse-engineering", "binary-analysis", "file-formats", "api", "firmware", "malware-analysis", "ctf"]
 }

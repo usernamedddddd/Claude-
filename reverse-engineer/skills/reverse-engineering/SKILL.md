@@ -26,6 +26,28 @@ pirating, getting into other people's accounts or systems, bypassing anti-cheat 
 online play, or building malware from what you learn. If an analysis turns up
 credentials or personal data, report that they exist without spreading them further.
 
+## REA tools (preferred when connected)
+
+This plugin starts the **REA** ("Reverse Engineer Anything", rea.tools, MIT) MCP
+server as `rea`, pinned to `rea-agents@6.10.1`. When its tools show up in your tool
+list, use them as the main engine. They inspect Electron/JS apps statically, map
+websites and APIs, and drive Ghidra, Hopper, IDA or JEB for native, Android and .NET
+targets, returning structured results with file and line references. Follow the
+connected server's own tool descriptions, which are the source of truth. Keep
+`triage.py` and the playbooks below for first-pass identification, for anything REA
+doesn't cover, and as the fallback when REA isn't connected.
+
+If the REA tools are missing or say a provider needs attention, don't guess. Tell
+the user what's wrong:
+- REA needs Node.js 22.23.4+, 24.22.1+ or 26.12.1+ on PATH, and network access to npm
+  the first time it starts.
+- Native binaries need an analysis provider. For Ghidra, install Ghidra 12.2 and
+  JDK 25+, then export `GHIDRA_INSTALL_DIR` and `JAVA_HOME` before starting Claude.
+  Hopper and IDA are the other options. Check one with
+  `npx -y rea-agents@6.10.1 doctor --provider ghidra --json`.
+- Don't also run `rea setup --client claude_code`. That would register a second
+  REA server next to this plugin's.
+
 ## 1. Identify the target type
 
 | Target | Start with | Playbook |
