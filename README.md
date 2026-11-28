@@ -76,3 +76,10 @@ Live mode requires both the config setting and the flag, so it can't start by ac
   strategy deliberately waits ≥ 15 minutes after launch and trades momentum instead.
 - Safety checks catch common contract-level scams. They miss coordinated dev/insider
   dumps and bundled launches.
+
+## reverse-engineer plugin
+
+A Claude Code plugin for reverse engineering binaries, file formats, APIs, protocols
+and firmware lives in [`reverse-engineer/`](reverse-engineer/README.md). Install with
+`/plugin marketplace add usernamedddddd/Claude-` then
+`/plugin install reverse-engineer@claude-tools`.

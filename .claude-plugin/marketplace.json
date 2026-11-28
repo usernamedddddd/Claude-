@@ -1,0 +1,12 @@
+{
+  "name": "claude-tools",
+  "owner": { "name": "usernamedddddd" },
+  "plugins": [
+    {
+      "name": "reverse-engineer",
+      "source": "./reverse-engineer",
+      "description": "Reverse engineer anything you're allowed to: binaries, file formats, web APIs, mobile apps, protocols, firmware and obfuscated code.",
+      "version": "0.1.0"
+    }
+  ]
+}
