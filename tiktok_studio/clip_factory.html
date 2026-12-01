@@ -422,7 +422,7 @@ function renderDetail() {
     el("div", { className: "row", style: "margin-top:8px" }, el("button", { type: "button", textContent: "Copy caption", onclick: () => copyText(caption) }),
       v.video ? el("button", { type: "button", textContent: "Save video", onclick: () => saveFile(v.video, (v.title || "video").replace(/[^\w -]/g, "").slice(0, 60) + ".mp4") }) : null)));
   const acts = el("div", { className: "row" });
-  if (v.status === "ready") acts.append(el("button", { className: "ok grow", type: "button", textContent: "Approve", onclick: () => update(v.id, { status: "approved" }).then((ok) => ok && toast("Approved. It goes to Buffer at the next auto-post run (12:47 or 6:47 PM Central) and posts in your next Buffer slot.")) }),
+  if (v.status === "ready") acts.append(el("button", { className: "ok grow", type: "button", textContent: "Approve", onclick: () => update(v.id, { status: "approved" }).then((ok) => ok && toast("Approved. It takes the next free slot: 8:07 or 10:43 AM, 5:58 or 8:33 PM Central, on TikTok and YouTube.")) }),
     el("button", { type: "button", textContent: "Reject", onclick: () => askReasons(v, acts) }));
   if (v.status === "scheduled") box.append(el("p", { className: "muted", textContent: "Scheduled in Buffer for " + (v.buffer?.posts || []).map((x) => x.channel + (x.dueAt ? " · " + new Date(x.dueAt).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" }) : "")).join(", ") + ". It posts automatically." }));
   if (v.status === "posted") box.append(statsForm(v));
