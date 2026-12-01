@@ -27,7 +27,7 @@ Status of each module. Update this file when one changes; don't redo completed w
 - Video-generation APIs aren't used. The `video_gen` cost category is reserved if one is added.
 
 ## Benchmarks (this container)
-- Full 1080×1920, 25 s video: edit/render ≈125 s, voice ≈2 s, QA ≈6 s. Half scale: ≈55 s end to end.
+- Full 1080×1920, 25 s video: ≈3 min 53 s end to end (render ≈125 s, 6 Stories ≈100 s, QA ≈6 s, voice ≈2 s). Half scale: ≈55 s.
 
 ## Next
 1. First real run with TikTok sandbox credentials. Verify OAuth and Direct Post with SELF_ONLY.
