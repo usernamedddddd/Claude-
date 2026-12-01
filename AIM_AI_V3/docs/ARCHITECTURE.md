@@ -107,7 +107,7 @@ Key decisions:
 
 Verified in this environment (Linux container, Python 3.13, PySide6 6.12, offscreen Qt):
 
-* `pytest`: 59 passed (engine, DB, knowledge, repos, analytics, coach incl. unreachable
+* `pytest`: 58 passed (engine, DB, knowledge, repos, analytics, coach incl. unreachable
   model, missions, vision, safety scan, offscreen UI tests that drive every page).
 * PyInstaller one-folder build of `build/aim_ai.spec` succeeded on Linux and the frozen app
   started, created its database and ran until stopped.
