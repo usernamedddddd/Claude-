@@ -121,6 +121,8 @@ class CommandPage(Page):
         while self.goals_box.count() > 1:
             item = self.goals_box.takeAt(1)
             if item.widget():
+                item.widget().hide()
+                item.widget().hide()
                 item.widget().deleteLater()
         for m in self.ctx.progression.missions():
             self.goals_box.addWidget(label(("✔ " if m["completed_at"] else "") + m["title"], wrap=True))

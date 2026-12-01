@@ -175,10 +175,11 @@ class LineupsPage(Page):
     def _fill_abilities(self, agent: str):
         cb = self.e["ability"]
         cur = cb.currentText()
+        names = [ab["name"] for ab in self.ctx.knowledge.abilities(agent) if ab["slot"] != "passive"]
         cb.clear()
-        cb.addItems([ab["name"] for ab in self.ctx.knowledge.abilities(agent) if ab["slot"] != "passive"])
-        if cur:
-            cb.setCurrentText(cur)
+        cb.addItems(names)
+        # keep the text only if it belongs to the new agent; never carry another agent's ability over
+        cb.setCurrentText(cur) if cur in names else cb.setCurrentIndex(-1)
 
     def _load_selected(self):
         rows = {i.row() for i in self.table.selectedIndexes()}

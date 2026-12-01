@@ -46,8 +46,17 @@ class OllamaClient:
         try:
             with urllib.request.urlopen(req, timeout=timeout or self.timeout_s) as resp:
                 return json.loads(resp.read().decode("utf-8"))
-        except (urllib.error.URLError, OSError, ValueError) as exc:
-            raise LLMError(f"local model unavailable: {exc}") from exc
+        except urllib.error.HTTPError as exc:
+            hint = " (is the model name installed?)" if exc.code == 404 else ""
+            raise LLMError(f"model server at {self.endpoint} returned HTTP {exc.code}{hint}") from exc
+        except (urllib.error.URLError, OSError) as exc:
+            if isinstance(exc, TimeoutError) or isinstance(getattr(exc, "reason", None), TimeoutError):
+                raise LLMError(f"model server at {self.endpoint} did not answer in time; the model may "
+                               "still be loading, or raise the timeout") from exc
+            raise LLMError(f"no model server is answering at {self.endpoint}; start Ollama or check "
+                           "the endpoint in Settings") from exc
+        except ValueError as exc:
+            raise LLMError(f"model server at {self.endpoint} sent an unreadable reply") from exc
 
     def models(self) -> list[str]:
         data = self._request("/api/tags", timeout=3)

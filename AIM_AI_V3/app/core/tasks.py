@@ -10,6 +10,9 @@ from PySide6.QtCore import QObject, QRunnable, QThreadPool, Signal
 log = logging.getLogger(__name__)
 
 
+EXPECTED = (ValueError, OSError, RuntimeError)  # LLMError and VisionUnavailable are RuntimeErrors
+
+
 class _Signals(QObject):
     done = Signal(object)
     failed = Signal(str)
@@ -24,7 +27,10 @@ class _Job(QRunnable):
     def run(self) -> None:
         try:
             result = self.fn()
-        except Exception as exc:  # report every failure to the UI, never crash it
+        except EXPECTED as exc:  # user-facing problems (missing model, bad file): message only
+            log.warning("background task: %s", exc)
+            self.signals.failed.emit(str(exc))
+        except Exception as exc:  # report every other failure to the UI, never crash it
             log.error("background task failed: %s", traceback.format_exc())
             self.signals.failed.emit(f"{type(exc).__name__}: {exc}")
         else:

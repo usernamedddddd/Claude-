@@ -175,6 +175,22 @@ def now_iso() -> str:
 class Database:
     def __init__(self, path: Path | str):
         self.path = Path(path)
+        self.recovered_from: Path | None = None
+        try:
+            self._open()
+        except sqlite3.DatabaseError:
+            # Unreadable file: keep it for the user (never delete), start a fresh database.
+            self.conn.close()
+            stamp = time.strftime("%Y%m%d-%H%M%S")
+            self.recovered_from = self.path.with_name(f"{self.path.stem}.corrupt-{stamp}{self.path.suffix}")
+            self.path.rename(self.recovered_from)
+            for side in ("-wal", "-shm"):
+                extra = Path(str(self.path) + side)
+                if extra.exists():
+                    extra.rename(Path(str(self.recovered_from) + side))
+            self._open()
+
+    def _open(self) -> None:
         self.conn = sqlite3.connect(str(self.path), check_same_thread=False)
         self.conn.row_factory = sqlite3.Row
         self.conn.execute("PRAGMA foreign_keys = ON")
@@ -249,7 +265,10 @@ class Database:
 
     def import_json(self, src: Path, replace: bool = False) -> dict[str, int]:
         """Import an export file. Validates structure; backs up first."""
-        payload = json.loads(Path(src).read_text(encoding="utf-8"))
+        try:
+            payload = json.loads(Path(src).read_text(encoding="utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+            raise ValueError(f"{Path(src).name} is not a valid AIM.AI JSON file") from exc
         if not isinstance(payload, dict) or payload.get("app") != "AIM.AI":
             raise ValueError("not an AIM.AI export file")
         if int(payload.get("schema_version", 0)) > self.version:

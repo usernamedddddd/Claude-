@@ -114,7 +114,10 @@ class StrategyRepo:
         return dest
 
     def import_file(self, src: Path) -> int:
-        payload = json.loads(Path(src).read_text(encoding="utf-8"))
+        try:
+            payload = json.loads(Path(src).read_text(encoding="utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+            raise ValueError(f"{Path(src).name} is not a valid AIM.AI JSON file") from exc
         s = payload.get("strategy") if isinstance(payload, dict) else None
         if not isinstance(s, dict):
             raise ValueError("not an AIM.AI strategy file")

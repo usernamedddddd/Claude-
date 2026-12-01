@@ -54,10 +54,12 @@ class MissionsPage(Page):
         self.ach = Card("Achievements")
         self.ach_lbl = label("", wrap=True)
         self.ach.add(self.ach_lbl)
+        self.ach.lay.addStretch(1)
         g.addWidget(self.ach, 1, 0)
         rec = Card("Personal records")
         self.rec_lbl = label("", wrap=True)
         rec.add(self.rec_lbl)
+        rec.lay.addStretch(1)
         g.addWidget(rec, 1, 1)
         lay.addStretch(1)
         self.rng = random.Random()
@@ -80,6 +82,7 @@ class MissionsPage(Page):
         while lay.count() > 1:
             it = lay.takeAt(1)
             if it.widget():
+                it.widget().hide()
                 it.widget().deleteLater()
         for m in pr.missions():
             done = bool(m["completed_at"])
@@ -107,6 +110,7 @@ class MissionsPage(Page):
         while self.q_box.count():
             w = self.q_box.takeAt(0).widget()
             if w:
+                w.hide()
                 w.deleteLater()
         for c in self.question["choices"]:
             b = QPushButton(c)

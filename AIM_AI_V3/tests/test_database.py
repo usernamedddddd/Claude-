@@ -77,3 +77,14 @@ def test_import_rejects_garbage(ctx, tmp_path):
 def test_generic_helpers_reject_unknown_table(ctx):
     with pytest.raises(ValueError):
         ctx.db.insert("sqlite_master; DROP", {"a": 1})
+
+
+def test_corrupt_database_is_moved_aside_not_deleted(tmp_path):
+    p = tmp_path / "aimai.sqlite3"
+    p.write_bytes(b"this is not sqlite" * 50)
+    db = Database(p)
+    assert db.version == len(MIGRATIONS)
+    assert db.recovered_from and db.recovered_from.exists()
+    assert db.recovered_from.read_bytes().startswith(b"this is not sqlite")
+    db.insert("xp_events", {"at": "now", "source": "t", "amount": 1})
+    db.close()

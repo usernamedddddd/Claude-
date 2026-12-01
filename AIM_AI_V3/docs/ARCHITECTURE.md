@@ -119,7 +119,19 @@ Key decisions:
 
 Verified in this environment (Linux container, Python 3.13, PySide6 6.12, offscreen Qt):
 
-* `pytest`: 64 passed (engine, DB, knowledge, repos, analytics, coach incl. unreachable
+* `pytest`: 68 passed
+* End-to-end QA (`tools/qa_xvfb.py`) on a real X display (Xvfb, 1920×1080) with real
+  mouse and keyboard events: 27 scenario groups covering every page, all 7 exercises,
+  full screen, the Sens Finder with real cursor warping, imports/exports, dialogs, bad
+  files, a dead model server and closing mid-session. Result: no exceptions, no Qt
+  warnings, no failed checks. Startup with corrupt settings, a corrupt database and a
+  newer-version database was also checked.
+* Bugs found and fixed by that pass: lineup ability carried over from the previous agent
+  (wrong ability saved); duplicated, raw model-server errors in the coach and Settings;
+  expected background failures logged as error tracebacks; raw JSON parser errors on
+  import; corrupt database blocked startup (now moved aside and a fresh one created);
+  frozen live counter in Aim Lab; content floating mid-card in Settings and Missions;
+  removed widgets visible for one frame before deletion. (engine, DB, knowledge, repos, analytics, coach incl. unreachable
   model, missions, vision, safety scan, offscreen UI tests that drive every page).
 * PyInstaller one-folder build of `build/aim_ai.spec` succeeded on Linux and the frozen app
   started, created its database and ran until stopped.

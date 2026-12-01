@@ -67,9 +67,10 @@ coach.
 
 ```bat
 python -m pytest -q tests
+python tools\qa_xvfb.py qa_out      # end-to-end QA with real input events (Linux: prefix xvfb-run -a)
 ```
 
-64 tests: aim engine maths and sessions, database migrations/backup/import, knowledge
+68 tests: aim engine maths and sessions, database migrations/backup/import, knowledge
 validation and search, lineup/strategy/playbook CRUD, analytics, coach (including model
 failure), missions/quizzes, sens finder convergence and camera maths, full-screen round trips, offline recording analysis, a source scan for forbidden
 game-access code, and offscreen UI tests that drive every page.

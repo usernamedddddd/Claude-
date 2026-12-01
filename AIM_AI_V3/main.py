@@ -43,6 +43,12 @@ def main() -> int:
         return 1
     win = MainWindow(ctx)
     win.show()
+    if ctx.db.recovered_from:
+        QMessageBox.warning(win, "AIM.AI", "Your database could not be read, so AIM.AI started with a "
+                            f"fresh one.\n\nThe damaged file was kept here:\n{ctx.db.recovered_from}\n\n"
+                            f"Backups (if any) are in:\n{ctx.db.path.parent / 'backups'}\n"
+                            "To restore a backup, close AIM.AI and copy it over aimai.sqlite3. A JSON "
+                            "export can be loaded with Settings → Import.")
     return app.exec()
 
 

@@ -73,6 +73,7 @@ class SettingsPage(Page):
             w.valueChanged.connect(self._calc)
         for w in (self.game, self.to_game):
             w.currentTextChanged.connect(self._calc)
+        sc.lay.addStretch(1)  # keep content top-aligned when the row is taller
         g.addWidget(sc, 0, 0)
 
         # crosshair
@@ -98,6 +99,7 @@ class SettingsPage(Page):
         for w in (self.ch_dot, self.ch_out):
             w.toggled.connect(self._crosshair_changed)
         cc.add(hbox(f2, self.preview))
+        cc.lay.addStretch(1)  # keep content top-aligned when the row is taller
         g.addWidget(cc, 0, 1)
 
         # AI
@@ -134,6 +136,7 @@ class SettingsPage(Page):
         self.ai_status = label("", "muted", wrap=True)
         ac.add(hbox(test, save_ai, None))
         ac.add(self.ai_status)
+        ac.lay.addStretch(1)  # keep content top-aligned when the row is taller
         g.addWidget(ac, 1, 0)
 
         # data
@@ -156,6 +159,7 @@ class SettingsPage(Page):
         dc.add(label(f"Bundled knowledge: maps v{k.maps_data['knowledge_version']}, agents "
                      f"v{k.agents_data['knowledge_version']}, patch {k.patch}, snapshot "
                      f"{k.agents_data['snapshot_date']}. Schema version {ctx.db.version}.", "muted", wrap=True))
+        dc.lay.addStretch(1)  # keep content top-aligned when the row is taller
         g.addWidget(dc, 1, 1)
 
         pc = Card("Game independence")

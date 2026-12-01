@@ -53,7 +53,7 @@ def test_coach_survives_missing_llm(ctx):
     ctx.coach.ai_config = {"llm_enabled": True, "endpoint": "http://127.0.0.1:9", "model": "x",
                            "timeout_s": 1}
     ans, src = ctx.coach.ask("my weaknesses?")
-    assert src == "offline" and "unavailable" in ans
+    assert src == "offline" and "not used" in ans
 
 
 def test_llm_local_only():
@@ -96,3 +96,23 @@ def test_quizzes_are_answerable(ctx):
         pr.on_quiz("agent", True)
     m = [x for x in pr.missions() if x["kind"] == "quiz_agent"][0]
     assert m["completed_at"]
+
+
+def test_model_errors_are_readable(ctx):
+    ctx.coach.ai_config = {"llm_enabled": True, "endpoint": "http://127.0.0.1:9", "model": "x",
+                           "timeout_s": 1}
+    ans, _ = ctx.coach.ask("hi")
+    first = ans.splitlines()[0]
+    assert first.lower().count("unavailable") <= 1 and "urlopen" not in first and "Errno" not in first
+    assert "127.0.0.1:9" in first
+
+
+def test_import_non_json_is_readable(ctx, tmp_path):
+    bad = tmp_path / "x.json"
+    bad.write_bytes(b"\xff\xfe not json")
+    with pytest.raises(ValueError) as e:
+        ctx.db.import_json(bad)
+    assert "not a valid" in str(e.value)
+    with pytest.raises(ValueError) as e:
+        ctx.strategies.import_file(bad)
+    assert "not a valid" in str(e.value)

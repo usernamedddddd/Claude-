@@ -223,3 +223,22 @@ def test_team_adapter_in_playbook(win, ctx):
     mp._open_team()
     sp = win.pages["strategy"]
     assert [a.currentText() for a, _p, _r in sp.slots][:2] == ["Jett", "Omen"]
+
+
+def test_lineup_ability_does_not_go_stale_on_agent_change(win, ctx):
+    win.navigate("lineups")
+    lp = win.pages["lineups"]
+    lp.new()
+    lp.e["agent"].setCurrentText("Astra")
+    lp.e["ability"].setCurrentText("Gravity Well")
+    lp.e["agent"].setCurrentText("Sova")
+    assert lp.e["ability"].currentText() != "Gravity Well"
+    lp.e["title"].setText("t")
+    lp.e["map"].setCurrentText("Bind")
+    lp.save()
+    assert ctx.lineups.search()[0]["ability"] in ("", *[a["name"] for a in ctx.knowledge.abilities("Sova")])
+    # an ability that belongs to the new agent is kept
+    lp.e["agent"].setCurrentText("Omen")
+    lp.e["ability"].setCurrentText("Dark Cover")
+    lp.e["agent"].setCurrentText("Omen")
+    assert lp.e["ability"].currentText() == "Dark Cover"

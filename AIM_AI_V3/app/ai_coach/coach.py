@@ -191,7 +191,7 @@ class Coach:
                 messages.append({"role": "user", "content": question})
                 answer, source = client.chat(messages), "llm"
             except LLMError as exc:
-                answer = f"(Local model unavailable: {exc}. Using offline coach.)\n\n" + \
+                answer = f"(Local model not used: {exc}. Answering with the offline coach.)\n\n" + \
                          self.offline_answer(question)
         if answer is None:
             answer = self.offline_answer(question)

@@ -76,11 +76,13 @@ class CoachPage(Page):
         while self.plan_box.count() > 1:
             it = self.plan_box.takeAt(1)
             if it.widget():
+                it.widget().hide()
                 it.widget().deleteLater()
             elif it.layout():
                 while it.layout().count():
                     w = it.layout().takeAt(0).widget()
                     if w:
+                        w.hide()
                         w.deleteLater()
         for i, p in enumerate(c.daily_plan(), 1):
             b = QPushButton("Train")

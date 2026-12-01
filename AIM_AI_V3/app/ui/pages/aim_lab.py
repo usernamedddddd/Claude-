@@ -191,6 +191,7 @@ class AimLabPage(Page):
         self.arena.start(spec, self.duration.value(), self.ctx.config.get("crosshair"))
 
     def on_finished(self, session):
+        self.live.setText("")  # the arena shows the result; drop the frozen live counter
         if not session.events:
             return
         res = session.result()  # exercise = built-in key or "custom:<name>"
