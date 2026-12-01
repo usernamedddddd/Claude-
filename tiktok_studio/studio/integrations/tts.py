@@ -10,6 +10,8 @@ it, use only voices you own or have written consent for.
 from __future__ import annotations
 
 import base64
+import hashlib
+import json
 import re
 import shutil
 import subprocess
@@ -83,8 +85,9 @@ def estimate_word_times(text: str, audio: np.ndarray) -> list[dict]:
 
 
 class TTS:
-    def __init__(self, settings, db, transport=None):
-        self.s, self.db, self.transport = settings, db, transport
+    def __init__(self, settings, db, transport=None, project_id=None):
+        self.s, self.db, self.transport, self.project_id = settings, db, transport, project_id
+        self.cache_dir = settings.media_dir / "tts_cache"
 
     def provider(self, preferred: str = "auto") -> str:
         if preferred in ("elevenlabs", "auto") and self.s.elevenlabs_api_key:
@@ -98,7 +101,20 @@ class TTS:
     def synth(self, text: str, out: Path, style: str = "energetic", voice_index: int = 0,
               preferred: str = "auto", language: str = "en") -> TTSResult:
         prov = self.provider(preferred)
-        return getattr(self, f"_{prov}")(text, Path(out), style, voice_index, language)
+        out = Path(out)
+        voice = self.s.elevenlabs_voice_id if prov == "elevenlabs" else ""
+        key = hashlib.sha1(json.dumps([prov, voice, text, style, voice_index, language]).encode()).hexdigest()
+        wav, meta = self.cache_dir / f"{key}.wav", self.cache_dir / f"{key}.json"
+        if wav.exists() and meta.exists():  # identical line already voiced: reuse, no API cost
+            shutil.copyfile(wav, out)
+            m = json.loads(meta.read_text())
+            self.db.record_usage(prov, "tts_cache_hit", units=len(text), cost_usd=0, project_id=self.project_id)
+            return TTSResult(out, m["duration"], m["words"], m["provider"], m["license"])
+        res = getattr(self, f"_{prov}")(text, out, style, voice_index, language)
+        self.cache_dir.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(out, wav)
+        meta.write_text(json.dumps({"duration": res.duration, "words": res.words, "provider": res.provider, "license": res.license}))
+        return res
 
     def _espeak(self, text, out, style, vi, language):
         exe = shutil.which("espeak-ng") or shutil.which("espeak")
@@ -113,7 +129,7 @@ class TTS:
                         "-ar", str(SR), "-ac", "1", str(out)], check=True)
         raw.unlink(missing_ok=True)
         audio = read_wav(out)
-        self.db.record_usage("espeak", "tts", units=len(text), cost_usd=0, detail="local")
+        self.db.record_usage("espeak", "tts", units=len(text), cost_usd=0, detail="local", project_id=self.project_id)
         return TTSResult(out, len(audio) / SR, estimate_word_times(text, audio), "espeak-ng",
                          "Generated locally with espeak-ng; output owned by you.")
 
@@ -133,7 +149,7 @@ class TTS:
         mp3.unlink(missing_ok=True)
         audio = read_wav(out)
         words = _words_from_chars(data.get("alignment") or {})
-        self.db.record_usage("elevenlabs", "tts", units=len(text), cost_usd=len(text) * 0.00018, detail=voice)
+        self.db.record_usage("elevenlabs", "tts", units=len(text), cost_usd=len(text) * 0.00018, detail=voice, project_id=self.project_id)
         return TTSResult(out, len(audio) / SR, words or estimate_word_times(text, audio), "elevenlabs",
                          "ElevenLabs stock voice; commercial use per your ElevenLabs plan.")
 
@@ -149,7 +165,7 @@ class TTS:
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(tmp), "-ar", str(SR), "-ac", "1", str(out)], check=True)
         tmp.unlink(missing_ok=True)
         audio = read_wav(out)
-        self.db.record_usage("openai", "tts", units=len(text), cost_usd=len(text) * 0.000015, detail="gpt-4o-mini-tts")
+        self.db.record_usage("openai", "tts", units=len(text), cost_usd=len(text) * 0.000015, detail="gpt-4o-mini-tts", project_id=self.project_id)
         return TTSResult(out, len(audio) / SR, estimate_word_times(text, audio), "openai",
                          "OpenAI TTS preset voice; disclose AI voice per OpenAI usage policies.")
 

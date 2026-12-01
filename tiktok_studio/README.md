@@ -85,6 +85,14 @@ Tests: `pytest` (25 tests; these render real videos at reduced resolution and us
   studio owns all of them. Every asset carries a licence record and QA fails any video with an
   unlicensed asset. Voice cloning is deliberately not included.
 
+## Cost control
+
+The overview page and `GET /api/costs` show spend by category (LLM, TTS, images, video
+generation, compute), tokens in and out per model, overhead not tied to a video, the average
+cost per produced video, and **all-in cost per published video**. Each video's review screen
+shows its own cost. Simple LLM tasks use `STUDIO_LLM_MODEL_FAST`. Set
+`STUDIO_COMPUTE_USD_PER_HOUR` to include server time. Module status lives in `PROGRESS.md`.
+
 ## Architecture
 
 ```

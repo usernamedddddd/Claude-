@@ -22,6 +22,7 @@ STORY_KINDS = ["teaser", "countdown", "poll", "behind_the_scenes", "announcement
 
 
 class StoryDesigner(Agent):
+    compute_bound = True
     name = "story_designer"
     title = "Story Designer"
     description = "Creates teaser, countdown, poll, behind-the-scenes, announcement and follow-reminder Stories."

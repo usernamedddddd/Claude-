@@ -45,6 +45,7 @@ class Context:
 class Agent:
     name = "agent"
     title = "Agent"
+    compute_bound = False  # True for local rendering stages → tracked as compute cost
     description = ""
 
     def __init__(self, ctx: Context):
@@ -58,7 +59,13 @@ class Agent:
         run_id = self.db.insert("agent_runs", agent=self.name, project_id=project_id, status="running",
                                 input=json.dumps(kwargs, default=str)[:4000], started_at=time.time())
         try:
+            t0 = time.time()
             result = self.execute(project_id=project_id, **kwargs)
+            secs = time.time() - t0
+            if project_id and self.compute_bound:
+                rate = self.ctx.settings.compute_usd_per_hour
+                self.db.record_usage("compute", self.name, units=round(secs, 2), cost_usd=secs / 3600 * rate,
+                                     detail="seconds", project_id=project_id)
             summary = self.summarize(result)
             self.db.update("agent_runs", run_id, status="ok", summary=summary, finished_at=time.time(),
                            output=json.dumps(result, default=str)[:8000] if result is not None else "{}")

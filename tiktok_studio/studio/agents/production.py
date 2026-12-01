@@ -18,6 +18,7 @@ OUTRO_TAIL = 0.8
 
 
 class VoiceActor(Agent):
+    compute_bound = True
     name = "voice"
     title = "Voice Actor"
     description = "Narrates every scene (one voice per character), measures word timings for captions and lip sync."
@@ -28,7 +29,7 @@ class VoiceActor(Agent):
         board = p["storyboard"]
         names = [c["name"] for c in board["characters"]]
         vcfg = self.ctx.ops("voice", {}) or {}
-        tts = TTS(self.ctx.settings, self.db, self.ctx.transport)
+        tts = TTS(self.ctx.settings, self.db, self.ctx.transport, project_id=project_id)
         d = project_dir(self.ctx, project_id) / "voice"
         d.mkdir(exist_ok=True)
         t = 0.0
@@ -73,6 +74,7 @@ def build_plan(ctx, project: dict, fps: int) -> tuple[RenderPlan, np.ndarray]:
 
 
 class Animator(Agent):
+    compute_bound = True
     name = "animator"
     title = "Animator"
     description = "Generates backgrounds (AI or procedural), stages characters and renders storyboard frames."
@@ -82,7 +84,7 @@ class Animator(Agent):
         board = p["storyboard"]
         script = Script(**p["script"])
         d = project_dir(self.ctx, project_id)
-        img = ImageGen(self.ctx.settings, self.db, self.ctx.transport)
+        img = ImageGen(self.ctx.settings, self.db, self.ctx.transport, project_id=project_id)
         assets = [a for a in (p.get("assets") or []) if a.get("kind") not in ("background", "character", "art")]
         ai = 0
         for b, s in zip(board["scenes"], script.scenes):
@@ -111,6 +113,7 @@ class Animator(Agent):
 
 
 class VideoEditor(Agent):
+    compute_bound = True
     name = "editor"
     title = "Video Editor"
     description = "Composes music, SFX and narration, renders the final 1080x1920 H.264 video, thumbnail and subtitles."

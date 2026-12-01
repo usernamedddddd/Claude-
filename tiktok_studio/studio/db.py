@@ -89,7 +89,8 @@ CREATE TABLE IF NOT EXISTS events (
 );
 CREATE TABLE IF NOT EXISTS usage (
   id INTEGER PRIMARY KEY, ts REAL NOT NULL, provider TEXT NOT NULL, kind TEXT NOT NULL,
-  units REAL DEFAULT 0, cost_usd REAL DEFAULT 0, detail TEXT DEFAULT ''
+  units REAL DEFAULT 0, cost_usd REAL DEFAULT 0, detail TEXT DEFAULT '',
+  project_id INTEGER, tokens_in INTEGER DEFAULT 0, tokens_out INTEGER DEFAULT 0
 );
 CREATE TABLE IF NOT EXISTS oauth_states (state TEXT PRIMARY KEY, account_id INTEGER, created_at REAL NOT NULL);
 CREATE INDEX IF NOT EXISTS idx_jobs_due ON jobs(status, run_after);
@@ -133,6 +134,10 @@ class DB:
         self._write_lock = threading.RLock()
         with self.tx() as c:
             c.executescript(SCHEMA)
+            cols = {r[1] for r in c.execute("PRAGMA table_info(usage)")}
+            for col, typ in (("project_id", "INTEGER"), ("tokens_in", "INTEGER DEFAULT 0"), ("tokens_out", "INTEGER DEFAULT 0")):
+                if col not in cols:  # migrate databases created before cost tracking
+                    c.execute(f"ALTER TABLE usage ADD COLUMN {col} {typ}")
         for k, v in DEFAULT_OPS.items():
             if self.get_setting(k, None) is None:
                 self.set_setting(k, v)
@@ -208,5 +213,7 @@ class DB:
     def log(self, source: str, message: str, level: str = "info", project_id: int | None = None) -> None:
         self.insert("events", ts=time.time(), level=level, source=source, message=message[:2000], project_id=project_id)
 
-    def record_usage(self, provider: str, kind: str, units: float = 0, cost_usd: float = 0, detail: str = "") -> None:
-        self.insert("usage", ts=time.time(), provider=provider, kind=kind, units=units, cost_usd=cost_usd, detail=detail)
+    def record_usage(self, provider: str, kind: str, units: float = 0, cost_usd: float = 0, detail: str = "",
+                     project_id: int | None = None, tokens_in: int = 0, tokens_out: int = 0) -> None:
+        self.insert("usage", ts=time.time(), provider=provider, kind=kind, units=units, cost_usd=round(cost_usd, 6),
+                    detail=detail, project_id=project_id, tokens_in=tokens_in, tokens_out=tokens_out)

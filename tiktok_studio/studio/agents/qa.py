@@ -45,6 +45,7 @@ def detect(path: str, filt: str, key: str) -> list[float]:
 
 
 class QualityAssurance(Agent):
+    compute_bound = True
     name = "qa"
     title = "Quality Assurance"
     description = "Checks format, audio loudness, black frames, silence, captions, moderation, licences and duplicates."
@@ -107,7 +108,7 @@ class QualityAssurance(Agent):
                         "You are a strict trust & safety and fact-check reviewer for short-form video. Flag anything that breaks "
                         "TikTok Community Guidelines, infringes copyright/trademarks, imitates real creators, or states facts that "
                         "are false or misleading.", f"Review this script:\n{script.model_dump_json(indent=1)}", ModerationVerdict,
-                        effort="low")
+                        effort="low", fast=True, project_id=project_id)
                     check("Content moderation (Claude review)", verdict.safe, "; ".join(verdict.issues) or "safe")
                     warnings += [f"Fact check: {c}" for c in verdict.factual_concerns]
                 except Exception as e:

@@ -46,7 +46,7 @@ class Scriptwriter(Agent):
                 f"Recurring characters (use these exact names; the first is the host): {', '.join(chars) or 'Host'}\n"
                 f"Channel handle for the CTA: {handle}\nWrite the full script."
             )
-            script = self.ctx.llm.structured(SCRIPT_SYSTEM, prompt, Script, effort="high")
+            script = self.ctx.llm.structured(SCRIPT_SYSTEM, prompt, Script, effort="medium", project_id=project_id)
             source = "claude"
         else:
             script = offline_script(concept, chars, handle)

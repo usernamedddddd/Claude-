@@ -224,7 +224,7 @@ class ContentStrategist(Agent):
             f"Write {count} concepts. Each needs a hook (first spoken line, <= 14 words, creates curiosity in under 2 seconds), "
             f"an angle (the core payoff / fact / story beat), and trend_title set to the exact trending topic title used, or ''."
         )
-        batch = self.ctx.llm.structured(system, prompt, ConceptBatch, effort="medium")
+        batch = self.ctx.llm.structured(system, prompt, ConceptBatch, effort="low", fast=True)
         return [c.model_dump() for c in batch.concepts[:count]]
 
 

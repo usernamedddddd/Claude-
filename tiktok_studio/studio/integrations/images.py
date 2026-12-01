@@ -12,8 +12,8 @@ STYLE_SUFFIX = (" — vertical 9:16 background illustration, flat vector cartoon
 
 
 class ImageGen:
-    def __init__(self, settings, db, transport=None):
-        self.s, self.db, self.transport = settings, db, transport
+    def __init__(self, settings, db, transport=None, project_id=None):
+        self.s, self.db, self.transport, self.project_id = settings, db, transport, project_id
 
     @property
     def enabled(self) -> bool:
@@ -34,5 +34,5 @@ class ImageGen:
                        json={"model": "gpt-image-1", "prompt": prompt + STYLE_SUFFIX, "size": "1024x1536", "n": 1})
             r.raise_for_status()
         out.write_bytes(base64.b64decode(r.json()["data"][0]["b64_json"]))
-        self.db.record_usage("openai", "image", units=1, cost_usd=0.06, detail="gpt-image-1 1024x1536")
+        self.db.record_usage("openai", "image", units=1, cost_usd=0.06, detail="gpt-image-1 1024x1536", project_id=self.project_id)
         return out, lic

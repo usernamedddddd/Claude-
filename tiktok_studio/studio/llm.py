@@ -28,19 +28,22 @@ class LLMError(RuntimeError):
 
 
 class LLM:
-    def __init__(self, api_key: str, model: str, db: DB):
+    def __init__(self, api_key: str, model: str, db: DB, fast_model: str = "claude-haiku-5-5"):
         import anthropic  # optional dependency: pip install 'tiktok-studio[llm]'
 
         self._anthropic = anthropic
         self.client = anthropic.Anthropic(api_key=api_key, max_retries=3)
-        self.model = model
+        self.model, self.fast_model = model, fast_model
         self.db = db
 
-    def structured(self, system: str, prompt: str, schema: type[T], effort: str = "medium", max_tokens: int = 16000) -> T:
+    def structured(self, system: str, prompt: str, schema: type[T], effort: str = "medium", max_tokens: int = 16000,
+                   fast: bool = False, project_id: int | None = None) -> T:
+        """``fast=True`` routes simple tasks (ideation, moderation) to the cheaper model."""
         a = self._anthropic
+        model = self.fast_model if fast else self.model
         try:
             resp = self.client.messages.parse(
-                model=self.model,
+                model=model,
                 max_tokens=max_tokens,
                 system=system,
                 output_config={"effort": effort},
@@ -55,10 +58,12 @@ class LLM:
             raise LLMError(f"Claude connection error: {e}") from e
 
         u = resp.usage
-        pin, pout = PRICES.get(self.model, (4.0, 20.0))
-        cost = (u.input_tokens * pin + u.output_tokens * pout) / 1_000_000
+        pin, pout = PRICES.get(model, (4.0, 20.0))
+        cache_read = getattr(u, "cache_read_input_tokens", 0) or 0
+        cost = (u.input_tokens * pin + cache_read * pin * 0.1 + u.output_tokens * pout) / 1_000_000
         self.db.record_usage("anthropic", "llm", units=u.input_tokens + u.output_tokens, cost_usd=cost,
-                             detail=f"{self.model} {schema.__name__}")
+                             detail=f"{model} {schema.__name__}", project_id=project_id,
+                             tokens_in=u.input_tokens + cache_read, tokens_out=u.output_tokens)
         if resp.stop_reason == "refusal":
             cat = getattr(resp.stop_details, "category", None) if resp.stop_details else None
             raise LLMError(f"Claude declined this request (category: {cat}). Concept skipped.")
@@ -73,7 +78,7 @@ def make_llm(settings, db: DB) -> LLM | None:
     if not settings.anthropic_api_key:
         return None
     try:
-        return LLM(settings.anthropic_api_key, settings.llm_model, db)
+        return LLM(settings.anthropic_api_key, settings.llm_model, db, settings.llm_model_fast)
     except ImportError:
         db.log("llm", "anthropic package not installed; pip install 'tiktok-studio[llm]'", "warning")
         return None

@@ -104,7 +104,7 @@ VIEWS.overview = async () => {
     ${kpi("Videos in pipeline", total, `${p.producing || 0} producing · ${p.queued || 0} queued`, "rgba(124,92,255,.22)")}
     ${kpi("Awaiting approval", o.awaiting_approval, "Review in Video Generator", "rgba(255,93,143,.22)")}
     ${kpi("Published", (pubs.published || 0), `${pubs.scheduled || 0} scheduled · ${pubs.failed || 0} failed`, "rgba(43,212,125,.2)")}
-    ${kpi("API spend (30d)", money(o.cost_30d), o.account_stats ? `${num(o.account_stats.followers)} followers` : "Local rendering is free", "rgba(255,209,102,.2)")}
+    ${kpi("Spend (30d)", money(o.cost_30d), o.costs.cost_per_published_video != null ? `${money(o.costs.cost_per_published_video)} per published video` : o.costs.avg_direct_cost_per_video != null ? `${money(o.costs.avg_direct_cost_per_video)} per produced video` : "No spend yet", "rgba(255,209,102,.2)")}
   </div>
   <div class="grid g-side" style="margin-top:16px">
     <div class="card"><div class="hd"><h2>Live production</h2><div class="r"><a class="btn sm" href="#videos">All videos</a></div></div>
@@ -127,12 +127,18 @@ VIEWS.overview = async () => {
   </div>
   <div class="grid g2" style="margin-top:16px">
     <div class="card"><div class="hd"><h2>Activity</h2></div>${eventLog(o.events)}</div>
-    <div class="card"><div class="hd"><h2>Usage & cost (30 days)</h2></div>
-      ${o.cost_breakdown.length ? `<table><tr><th>Provider</th><th>Kind</th><th>Calls</th><th>Cost</th></tr>${o.cost_breakdown.map((c) =>
-        `<tr><td>${esc(c.provider)}</td><td>${esc(c.kind)}</td><td>${c.calls}</td><td>${money(c.cost)}</td></tr>`).join("")}</table>` : '<div class="empty small">No usage recorded yet.</div>'}
-    </div>
+    <div class="card"><div class="hd"><h2>Cost control (30 days)</h2></div>${costCard(o.costs)}</div>
   </div>`;
 };
+function costCard(c) {
+  const cell = (k, v) => `<div><div class="small dim">${k}</div><div class="b">${v}</div></div>`;
+  return `<div class="grid g4" style="gap:10px;margin-bottom:14px">${cell("Total", money(c.total_usd))}${cell("Per published", c.cost_per_published_video != null ? money(c.cost_per_published_video) : "—")}
+    ${cell("Avg per video", c.avg_direct_cost_per_video != null ? money(c.avg_direct_cost_per_video) : "—")}${cell("Tokens in / out", num(c.tokens.in) + " / " + num(c.tokens.out))}</div>
+    ${c.by_category.length ? `<table><tr><th>Category</th><th>Calls</th><th>Units</th><th>Tokens</th><th>Cost</th></tr>${c.by_category.map((r) =>
+      `<tr><td>${esc(r.cat)}</td><td>${r.calls}</td><td>${num(r.units)}${r.cat === "compute" ? "s" : ""}</td><td>${r.tokens_in || r.tokens_out ? num(r.tokens_in) + " / " + num(r.tokens_out) : "—"}</td><td>${money(r.cost)}</td></tr>`).join("")}</table>` : '<div class="empty small">No usage recorded yet.</div>'}
+    ${c.by_model.length ? `<div class="small dim" style="margin-top:8px">${c.by_model.map((m) => `${esc(m.model)}: ${m.calls} calls, ${money(m.cost)}`).join(" · ")}</div>` : ""}
+    <div class="small dim" style="margin-top:6px">Overhead (research/ideation): ${money(c.overhead_usd)} · ${c.produced} produced · ${c.published} published</div>`;
+}
 const kpi = (l, v, t, glow) => `<div class="card kpi" style="--glow:${glow}"><div class="l">${l}</div><div class="v">${esc(v)}</div><div class="t">${esc(t)}</div></div>`;
 const eventLog = (evs) => evs.length ? `<div class="log">${evs.map((e) => `<div class="e ${e.level}"><span class="dim small">${ago(e.ts)}</span><span class="muted small">${esc(e.source)}</span><span class="m">${esc(e.message)}</span></div>`).join("")}</div>` : '<div class="empty small">No events yet.</div>';
 
@@ -436,6 +442,7 @@ const MTAB = {
     <div class="stack"><div class="card"><h3>Caption</h3><p>${esc(p.caption)}</p><p class="muted">${(p.hashtags || []).map((h) => "#" + esc(h)).join(" ")}</p></div>
       ${p.script ? `<div class="card"><h3>Hook</h3><p class="b" style="font-size:16px">“${esc(p.script.hook)}”</p><div class="small muted">${p.script.scenes.length} scenes · music: ${esc(p.script.music_mood)} · characters: ${esc((p.storyboard?.characters || []).map((c) => c.name).join(", "))}</div></div>` : ""}
       ${p.video_url ? `<div class="row wrap"><a class="btn" href="${media(p.video_url)}" download>⬇ Video</a><a class="btn" href="${media(p.srt_url)}" download>⬇ Subtitles (.srt)</a><a class="btn" href="${media(p.thumb_url)}" download>⬇ Thumbnail</a></div>` : ""}
+      ${p.cost ? `<div class="card"><h3>Cost</h3><p><b>${money(p.cost.total)}</b> <span class="small muted">${Object.entries(p.cost.by_category).map(([k, v]) => `${esc(k)} ${money(v.cost)}`).join(" · ")} · ${num(p.cost.tokens)} tokens · ${Math.round(p.cost.compute_seconds)}s compute</span></p></div>` : ""}
       ${p.qa && p.qa.checks ? `<div class="card"><h3>QA</h3><p>${p.qa.passed ? pill("ok") : pill("qa_failed")} ${p.qa.checks.filter((c) => c.ok).length}/${p.qa.checks.length} checks passed${p.qa.warnings.length ? ` · ${p.qa.warnings.length} warnings` : ""}</p></div>` : ""}</div></div>`,
   script: (p) => !p.script ? '<div class="empty">Script not written yet.</div>' : `<p class="small muted">Edit narration, on-screen text or direction. Saving re-runs voice, animation, edit, QA and Stories.</p>
     <div class="grid g2"><div class="field"><label>Title</label><input id="sTitle" value="${esc(p.script.title)}"></div><div class="field"><label>Caption</label><input id="sCap" value="${esc(p.script.caption)}" maxlength="150"></div></div>

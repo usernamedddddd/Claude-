@@ -74,3 +74,22 @@ def test_api_settings_auth_and_flow(tmp_path):
     assert c.get("/media/../studio.db?token=sekret").status_code == 404
     assert len(c.get("/api/agents", headers=h).json()) == 11
     assert c.get("/").status_code == 200
+
+
+def test_cost_tracking_and_tts_cache(produced):
+    from studio.costs import project_cost, report
+    from studio.integrations.tts import TTS
+    ctx, orch, pid, _, _ = produced
+    c = project_cost(ctx.db, pid)
+    assert c["compute_seconds"] > 0 and "tts" in c["by_category"]
+    ctx.db.record_usage("anthropic", "llm", cost_usd=0.02, detail="claude-haiku-5-5 Script", project_id=pid, tokens_in=900, tokens_out=400)
+    r = report(ctx.db)
+    assert r["tokens"] == {"in": 900, "out": 400} and r["by_model"][0]["model"] == "claude-haiku-5-5"
+    assert r["avg_direct_cost_per_video"] >= 0.02
+    # identical narration is served from cache with no new synthesis cost
+    tts = TTS(ctx.settings, ctx.db, project_id=pid)
+    d = ctx.settings.media_dir
+    tts.synth("Cache me if you can.", d / "a.wav")
+    res = tts.synth("Cache me if you can.", d / "b.wav")
+    assert res.path.exists() and res.words
+    assert ctx.db.one("SELECT COUNT(*) n FROM usage WHERE kind='tts_cache_hit'")["n"] >= 1

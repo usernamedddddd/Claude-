@@ -15,6 +15,7 @@ from .agents.creative import ArtDirector
 from .agents.publishing import Accounts, AnalyticsManager, NotConnected
 from .agents.research import ContentStrategist, TrendResearcher
 from .config import Settings
+from .costs import project_cost, report
 from .integrations.tiktok import TikTokError
 from .models import FORMAT_LABELS, FORMATS, CharacterSpec
 from .pipeline import AGENTS, STAGE_NAMES, Orchestrator
@@ -101,9 +102,7 @@ def create_app(settings: Settings | None = None, start_worker: bool = True, tran
         counts = {r["status"]: r["n"] for r in db.query("SELECT status, COUNT(*) n FROM projects GROUP BY status")}
         pubs = {r["status"]: r["n"] for r in db.query("SELECT status, COUNT(*) n FROM publications GROUP BY status")}
         day = time.time() - 86400
-        cost = db.one("SELECT COALESCE(SUM(cost_usd),0) c FROM usage WHERE ts > ?", (time.time() - 30 * 86400,))["c"]
-        cost_by = db.query("SELECT provider, kind, ROUND(SUM(cost_usd),4) cost, SUM(units) units, COUNT(*) calls FROM usage "
-                           "WHERE ts > ? GROUP BY provider, kind ORDER BY cost DESC", (time.time() - 30 * 86400,))
+        costs = report(db, 30)
         active = db.query("SELECT id, title, stage, progress, status FROM projects WHERE status IN ('producing','queued') ORDER BY updated_at DESC LIMIT 6")
         upcoming = db.query("SELECT pu.id, pu.scheduled_for, pu.status, pr.title, pr.id project_id, pr.thumb_path FROM publications pu "
                             "JOIN projects pr ON pr.id=pu.project_id WHERE pu.status IN ('scheduled','uploading','processing') "
@@ -117,7 +116,7 @@ def create_app(settings: Settings | None = None, start_worker: bool = True, tran
             "projects": counts, "publications": pubs, "active": active, "upcoming": upcoming,
             "awaiting_approval": counts.get("awaiting_approval", 0),
             "produced_24h": db.one("SELECT COUNT(*) n FROM projects WHERE video_path IS NOT NULL AND updated_at > ?", (day,))["n"],
-            "cost_30d": round(cost, 4), "cost_breakdown": cost_by, "account_stats": stats,
+            "cost_30d": costs["total_usd"], "costs": costs, "account_stats": stats,
             "events": db.query("SELECT * FROM events ORDER BY id DESC LIMIT 25"),
             "integrations": integrations(),
         }
@@ -228,6 +227,7 @@ def create_app(settings: Settings | None = None, start_worker: bool = True, tran
     def project(pid: int):
         p = present(project_or_404(pid))
         p["stories"] = stories_for(pid)
+        p["cost"] = project_cost(db, pid)
         p["publications"] = db.query("SELECT * FROM publications WHERE project_id=? ORDER BY id DESC", (pid,))
         p["runs"] = db.query("SELECT id, agent, status, summary, error, started_at, finished_at FROM agent_runs "
                              "WHERE project_id=? ORDER BY id", (pid,))
@@ -395,6 +395,10 @@ def create_app(settings: Settings | None = None, start_worker: bool = True, tran
     def runs(limit: int = 80):
         return db.query("SELECT id, agent, project_id, status, summary, error, started_at, finished_at FROM agent_runs "
                         "ORDER BY id DESC LIMIT ?", (limit,))
+
+    @app.get("/api/costs")
+    def costs(days: int = 30):
+        return report(db, days)
 
     @app.get("/api/jobs")
     def jobs():

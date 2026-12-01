@@ -29,7 +29,9 @@ class Settings:
     secret_key: str = ""
     admin_token: str = ""
     anthropic_api_key: str = ""
-    llm_model: str = "claude-opus-5-5"
+    llm_model: str = "claude-opus-5-5"          # scripts (quality-critical)
+    llm_model_fast: str = "claude-haiku-5-5"    # ideation, moderation (simple, high volume)
+    compute_usd_per_hour: float = 0.0           # your server's cost, for rendering cost per video
     tiktok_client_key: str = ""
     tiktok_client_secret: str = ""
     tiktok_redirect_uri: str = "http://localhost:8000/api/tiktok/callback"
@@ -70,6 +72,8 @@ class Settings:
             admin_token=e("STUDIO_ADMIN_TOKEN", ""),
             anthropic_api_key=e("ANTHROPIC_API_KEY", ""),
             llm_model=e("STUDIO_LLM_MODEL", "claude-opus-5-5") or "claude-opus-5-5",
+            llm_model_fast=e("STUDIO_LLM_MODEL_FAST", "claude-haiku-5-5") or "claude-haiku-5-5",
+            compute_usd_per_hour=float(e("STUDIO_COMPUTE_USD_PER_HOUR", "0") or 0),
             tiktok_client_key=e("TIKTOK_CLIENT_KEY", ""),
             tiktok_client_secret=e("TIKTOK_CLIENT_SECRET", ""),
             tiktok_redirect_uri=e("TIKTOK_REDIRECT_URI", "http://localhost:8000/api/tiktok/callback"),
