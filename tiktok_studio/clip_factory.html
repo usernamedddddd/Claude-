@@ -125,7 +125,7 @@ a { color: var(--accent); }
       <input id="topic" placeholder="Why octopuses are basically aliens" maxlength="140" aria-label="Video idea">
       <div class="bar">
         <select id="format" aria-label="Format">
-          <option value="what_if">What if (you're in the story)</option><option value="facts">Facts &amp; discoveries</option><option value="top_list">Top 3 countdown</option>
+          <option value="what_if">What if (you're in the story)</option><option value="reddit_story">Reddit-style story (original)</option><option value="horror">Horror story (original)</option><option value="facts">Facts &amp; discoveries</option><option value="top_list">Top 3 countdown</option>
           <option value="educational">Explainer</option><option value="animated_story">Animated story</option>
           <option value="comedy">Comedy skit (two characters)</option><option value="motivational">Motivational</option>
           <option value="story_time">Story time (fictional)</option>
@@ -179,7 +179,7 @@ const FORMATS = { facts: "Facts", top_list: "Top 3", educational: "Explainer", a
 const STATUS = { queued: "Queued", rendering: "Rendering", ready: "Needs review", approved: "Approved", posted: "Posted", rejected: "Rejected", failed: "Failed" };
 const FILTERS = [["all", "All"], ["ready", "Needs review"], ["queued,rendering", "In progress"], ["approved,posted", "Approved"], ["failed,rejected", "Other"]];
 let db = null, sample = null, mcp = null, downloads = null;
-const GENRES = ["Any (best trend)", "History mysteries", "Science facts", "Space", "Animals & nature", "Weird facts", "Tech & AI", "Psychology", "Food", "Sports", "Productivity", "Motivation", "Comedy skits"];
+const GENRES = ["Any (best trend)", "Reddit stories", "Horror", "AITA drama", "Revenge stories", "Creepy encounters", "History mysteries", "Science facts", "Space", "Animals & nature", "Weird facts", "Tech & AI", "Psychology", "Food", "Sports", "Productivity", "Motivation", "Comedy skits"];
 let genre = GENRES[0];
 const STYLES = [["cinematic", "Cinematic", "Dark, minimal story style with clocks, phones and stat cards"], ["world3d", "Storybook 3D", "Cartoon soldiers in 3D streets, bridges and villages"], ["flat", "Flat cartoon", "Bright 2D characters on parallax backdrops"]];
 const VOICES = [["am_michael", "Michael", "warm"], ["af_heart", "Heart", "bright"], ["am_puck", "Puck", "playful"], ["bf_emma", "Emma", "British"],
@@ -209,13 +209,13 @@ const blob = (id) => (id ? "/_blob/" + encodeURIComponent(id) : "");
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
 // ---- script writing (Claude on the viewer's plan via `sample`) ----
-const SCHEMA = `Return ONLY JSON: {"title":str,"format":str,"hook":str,"scenes":[{"narration":str,"on_screen_text":str,"layout":"character|dialogue|title|stat|counter|clock|phone|closeup|fact_card|quote|list_item|outro","speaker":"Host|Sidekick|","expression":"neutral|happy|excited|surprised|thinking|sad|angry|smug","action":"idle|talk|wave|point|shrug|celebrate|facepalm","environment":"space|ocean|desert|forest|mountain|snow|castle|history|night|city|nature|lab|room|abstract","camera":"static|zoom_in|zoom_out|pan_left|pan_right|push_in|tilt_up|shake","effect":"none|sparkles|confetti|stars|dust|rain|bubbles|embers","transition":"cut|whip|zoom|slide_up|flash|fade","emphasis_words":[str],"list_number":int|null}],"cta":str,"caption":str,"hashtags":[str],"music_mood":"upbeat|chill|epic|mysterious|emotional|funny"}`;
-const RULES = `Write an original 30-50 second vertical animated video script (90-140 spoken words, 7-11 scenes; the what_if format is longer, see below) that tells one complete story.
+const SCHEMA = `Return ONLY JSON: {"title":str,"format":str,"hook":str,"scenes":[{"narration":str,"on_screen_text":str,"layout":"character|dialogue|title|stat|counter|clock|phone|closeup|fact_card|quote|list_item|outro","speaker":"Host|Sidekick|","expression":"neutral|happy|excited|surprised|thinking|sad|angry|smug","action":"idle|talk|wave|point|shrug|celebrate|facepalm","environment":"creepy|space|ocean|desert|forest|mountain|snow|castle|history|night|city|nature|lab|room|abstract","camera":"static|zoom_in|zoom_out|pan_left|pan_right|push_in|tilt_up|shake","effect":"none|sparkles|confetti|stars|dust|rain|bubbles|embers","transition":"cut|whip|zoom|slide_up|flash|fade","emphasis_words":[str],"list_number":int|null}],"cta":str,"caption":str,"hashtags":[str],"music_mood":"upbeat|chill|epic|mysterious|emotional|funny"}`;
+const RULES = `Write an original 30-50 second vertical animated video script (90-140 spoken words, 7-11 scenes; what_if, reddit_story and horror are longer, see below) that tells one complete story.
 Story arc (every format, facts and lists included): 1. Hook: a question, conflict or surprising claim within 2 seconds, no greeting. 2. Setup: who or what, where and when.
 3. Rising action: 2-4 beats that build on each other. 4. Turn: a reveal, twist or the key insight. 5. Payoff: answer the hook directly and show why it matters.
 6. Outro: a short callback to the hook, then the follow call to action. Scenes connect with cause and effect ("so", "but", "then"), never a loose list of facts.
 Keep the same characters and a consistent world from start to end; close every open loop. Short spoken sentences.
-environment = where this beat happens, matching the story: space (Moon/space), ocean (beach/sea), desert, forest, mountain, snow, castle (medieval), history (old town/bridge), night (city at night), city, nature (countryside), lab, room (indoors), abstract (plaza). Change it when the story moves.
+environment = where this beat happens, matching the story: creepy (dark hallway, for horror), space (Moon/space), ocean (beach/sea), desert, forest, mountain, snow, castle (medieval), history (old town/bridge), night (city at night), city, nature (countryside), lab, room (indoors), abstract (plaza). Change it when the story moves.
 on_screen_text <= 7 words. Last scene layout "outro" with a follow call to action. Vary camera and environment.
 Only state facts you are highly confident are true. No real private people, no copyrighted characters, no medical or financial advice.
 Cinematic shots (use one every 2-3 scenes to carry the story; on_screen_text parts are split by "|"):
@@ -226,6 +226,15 @@ what_if format: a second-person "what if" story ("You wake up in a room..."): 60
   One simple rule or offer, a running counter or clock that escalates, temptations and warnings, then a twist that reframes everything
   (a hidden cost, time passing differently, a catch in the rules). End on a question to the viewer ("Would you stay?") before the follow CTA.
   The narrator speaks; the protagonist is "You" (the host). Recurring props (the clock, the door, the screen) return at the end.
+reddit_story format: an ORIGINAL first-person story written by you in the style of a popular subreddit (AITA, TIFU, petty or pro revenge,
+  malicious compliance, entitled people, relationship or roommate drama, workplace stories, creepy encounters). Never copy, paraphrase or retell a
+  real post, and never use real usernames, real private people or identifiable places. 60-120 seconds, 170-300 spoken words, 14-26 scenes.
+  Open with the conflict in one line ("My sister banned me from her wedding over a cake."), escalate with specific, believable details,
+  land a satisfying turn, and end with a verdict question to the viewer ("So... am I the jerk?"). Use phone, closeup and dialogue shots.
+horror format: an ORIGINAL horror story (NoSleep style): ordinary setting, one rule or strange detail, slow escalation, a final line that
+  reframes everything. Dread over gore: no graphic violence, no self-harm, no real tragedies, places or people. 60-120 seconds,
+  170-300 spoken words, 14-26 scenes. Use environment "creepy" for the scariest beats, camera "shake" or "push_in", and closeup for reactions.
+Both are fiction: say so in the caption (e.g. "Fictional story.") and use the tags storytime and fiction.
 For comedy or story formats use layout "dialogue" with speaker "Host" or "Sidekick". caption <= 150 chars, no hashtags in it. 4-6 hashtags without '#'.`;
 
 async function writeScript() {

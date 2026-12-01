@@ -1,7 +1,7 @@
 # Graph Report - Claude-  (2026-12-01)
 
 ## Corpus Check
-- 95 files · ~73,072 words
+- 95 files · ~74,661 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 6 file(s) not represented in the graph (top: (none) 3, .toml 1, .webmanifest 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `4c85132c`
+- Built from commit: `6f91c7d6`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -82,14 +82,14 @@
 5. `CharacterSpec` - 27 edges
 6. `PairSnapshot` - 27 edges
 7. `hex_rgb()` - 26 edges
-8. `DB` - 25 edges
-9. `World` - 25 edges
+8. `World` - 25 edges
+9. `DB` - 25 edges
 10. `Script` - 24 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Layout` --references--> `JupiterExecutor`  [INFERRED]
-  README.md → memebot/executors.py
 - `Layout` --references--> `PaperExecutor`  [INFERRED]
+  README.md → memebot/executors.py
+- `Layout` --references--> `JupiterExecutor`  [INFERRED]
   README.md → memebot/executors.py
 - `Architecture` --references--> `RenderPlan`  [INFERRED]
   tiktok_studio/README.md → tiktok_studio/studio/render/compositor.py
@@ -288,15 +288,15 @@ Nodes (5): approve(), edit_script(), project_or_404(), reject(), rerun()
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `create_app()` connect `create_app` to `ctx`, `research.py`, `project_or_404`, `DB`, `pipeline.py`, `TrendResearcher`, `characters.py`, `Agent`, `media_url`, `studio/models.py`, `api.py`, `Orchestrator`, `AnalyticsManager`, `audio.py`, `time`, `main`, `integrations`?**
-  _High betweenness centrality (0.077) - this node is a cross-community bridge._
+  _High betweenness centrality (0.073) - this node is a cross-community bridge._
 - **Are the 7 inferred relationships involving `create_app()` (e.g. with `Context` and `NotConnected`) actually correct?**
   _`create_app()` has 7 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `dealbot`, `memebot`, `tiktok-studio` to the rest of the system?**
   _3 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `sources.py` be split into smaller, more focused modules?**
   _Cohesion score 0.1076923076923077 - nodes in this community are weakly interconnected._
-- **Why does `Orchestrator` connect `Orchestrator` to `research.py`, `pipeline.py`, `TrendResearcher`, `Agent`, `studio/models.py`, `api.py`, `AnalyticsManager`, `audio.py`, `create_app`, `time`, `main`?**
-  _High betweenness centrality (0.032) - this node is a cross-community bridge._
+- **Why does `Renderer` connect `Renderer` to `compositor.py`, `pipeline.py`, `characters.py`, `audio.py`?**
+  _High betweenness centrality (0.035) - this node is a cross-community bridge._
 - **Are the 8 inferred relationships involving `Orchestrator` (e.g. with `Context` and `AnalyticsManager`) actually correct?**
   _`Orchestrator` has 8 INFERRED edges - model-reasoned connections that need verification._
 - **Should `test_finder_cli.py` be split into smaller, more focused modules?**

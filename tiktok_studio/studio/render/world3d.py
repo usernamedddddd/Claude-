@@ -24,7 +24,7 @@ NEAR = 0.15
 SS = 2
 
 PRESETS = {  # environment name in scripts → world preset (each picked to match what the scene is about)
-    "city": "street", "night": "night", "history": "bridge", "castle": "castle", "ocean": "beach",
+    "city": "street", "night": "night", "creepy": "night", "history": "bridge", "castle": "castle", "ocean": "beach",
     "nature": "village", "forest": "forest", "mountain": "mountain", "snow": "snow", "desert": "desert",
     "lab": "lab", "room": "interior", "abstract": "plaza", "space": "moon",
 }

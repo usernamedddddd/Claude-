@@ -40,7 +40,7 @@ FLOOR_Y = 1250  # where feet stand in the room set; outdoor sets use GROUND_Y
 GROUND_Y = 1330
 FIG_H = 500     # figure height in design px
 SETS = {  # script environment → set
-    "room": "room", "lab": "room", "abstract": "void", "space": "void",
+    "room": "room", "lab": "room", "abstract": "void", "space": "void", "creepy": "creepy",
     "city": "skyline", "night": "skyline", "desert": "skyline", "mountain": "skyline",
     "history": "house", "castle": "house",
     "nature": "outdoor", "forest": "outdoor", "snow": "outdoor", "ocean": "outdoor",
@@ -120,6 +120,24 @@ def set_image(kind: str, seed: int, scale: float) -> Image.Image:
                 pts.append((xx, base - 90 * math.sin(xx / (180 + 70 * i) + seed % 7 + i) - 40 * rnd.random()))
             pts.append((W, GROUND_Y + 1))
             d.polygon([(x * k, y * k) for x, y in pts], fill=col)
+    elif kind == "creepy":  # long dark hallway, one bulb, doors receding, a red exit glow at the end
+        img = _grad(w, h, [(0, (8, 8, 12)), (FLOOR_Y / H, (20, 18, 24)), (FLOOR_Y / H + 0.001, (12, 11, 14)), (1, (4, 4, 6))])
+        d = ImageDraw.Draw(img)
+        vx, vy = 540, 820  # vanishing point
+        for xe in (0, W):
+            d.line(P(xe, 0, vx, vy), fill=(26, 24, 30), width=int(3 * k))
+            d.line(P(xe, H, vx, vy), fill=(26, 24, 30), width=int(3 * k))
+        for i in range(5):  # doors on both walls, shrinking toward the end
+            f = 0.82 ** i
+            for sgn in (-1, 1):
+                x0 = vx + sgn * 470 * f
+                x1 = vx + sgn * 330 * f
+                d.polygon(P(x0, vy - 200 * f - 140 * f, x1, vy - 200 * f - 98 * f, x1, vy + 430 * f * 0.69, x0, vy + 430 * f), fill=(16, 15, 20))
+        d.rectangle(P(vx - 40, vy - 60, vx + 40, vy + 70), fill=(60, 10, 14))
+        _glow(img, vx * k, vy * k, 120 * k, 140 * k, (180, 20, 30), 0.35)
+        _glow(img, 540 * k, 260 * k, 260 * k, 200 * k, (230, 220, 180), 0.25)
+        d.line(P(540, 0, 540, 220), fill=(30, 28, 32), width=int(3 * k))
+        d.ellipse(P(526, 214, 554, 246), fill=(255, 240, 200))
     else:  # void
         img = _grad(w, h, [(0, (12, 15, 26)), (1, (8, 10, 18))])
         _glow(img, 540 * k, 900 * k, 560 * k, 760 * k, (26, 32, 56), 0.7)
@@ -259,6 +277,9 @@ def frame(r, sc, t, lt, u) -> Image.Image:
     expr = sc.data.get("expression", "neutral")
     act = sc.data.get("action", "talk")
 
+    if kind == "creepy":  # the bulb flickers: short dark dips, deterministic per time
+        if (math.sin(t * 13.1) + math.sin(t * 7.3 + 1.7)) > 1.55:
+            base = Image.blend(base, Image.new("RGB", base.size, (0, 0, 0)), 0.55)
     if layout not in INSERTS:
         img = base.convert("RGBA")
         _room_props(img, sc, t, lt, s, kind)
@@ -304,7 +325,7 @@ def _room_props(img, sc, t, lt, s, kind):
 
 
 def _figures(img, r, sc, t, lt, s, kind, spk, expr, act, mouth, dialogue):
-    feet = FLOOR_Y if kind == "room" else GROUND_Y
+    feet = FLOOR_Y if kind in ("room", "creepy") else GROUND_Y
     names = list(r.plan.characters)
     cast = [spk]
     if dialogue:

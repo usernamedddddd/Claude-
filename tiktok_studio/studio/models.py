@@ -7,7 +7,7 @@ from pydantic import BaseModel, Field
 
 FORMATS = [
     "animated_story", "cartoon", "educational", "story_time", "top_list",
-    "facts", "motivational", "comedy", "character", "trending", "what_if",
+    "facts", "motivational", "comedy", "character", "trending", "what_if", "reddit_story", "horror",
 ]
 FORMAT_LABELS = {
     "animated_story": "Animated storytelling",
@@ -19,6 +19,8 @@ FORMAT_LABELS = {
     "motivational": "Motivational",
     "comedy": "Comedy skit",
     "what_if": "What if (you're in the story)",
+    "reddit_story": "Reddit-style story (original)",
+    "horror": "Horror story (original)",
     "character": "AI character",
     "trending": "Trending niche",
 }
@@ -27,7 +29,7 @@ Expression = Literal["neutral", "happy", "excited", "surprised", "thinking", "sa
 Action = Literal["idle", "talk", "wave", "point", "shrug", "celebrate", "facepalm"]
 Camera = Literal["static", "zoom_in", "zoom_out", "pan_left", "pan_right", "push_in", "tilt_up", "shake"]
 Environment = Literal["space", "city", "nature", "lab", "room", "ocean", "abstract", "desert", "history",
-                      "forest", "mountain", "snow", "night", "castle"]
+                      "forest", "mountain", "snow", "night", "castle", "creepy"]
 Effect = Literal["none", "sparkles", "confetti", "stars", "dust", "rain", "bubbles", "embers"]
 Layout = Literal["character", "title", "list_item", "fact_card", "quote", "dialogue", "outro",
                  "stat", "counter", "clock", "phone", "closeup"]  # the last five are cinematic inserts
