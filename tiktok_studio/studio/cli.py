@@ -17,6 +17,9 @@ def main(argv=None):
     p.add_argument("--format", default="facts")
     p.add_argument("--niche", default="science facts")
     p.add_argument("--script", help="Script JSON written by Claude (skips the scriptwriter; no API key needed)")
+    p.add_argument("--style", choices=["world3d", "flat"], help="Art style preset for this video")
+    p.add_argument("--tone", choices=["energetic", "calm", "dramatic", "funny"], help="Voice delivery preset")
+    p.add_argument("--voices", help="Comma-separated Kokoro voices: host[,sidekick], e.g. am_michael,af_heart")
     sub.add_parser("plan", help="Fill today's/tomorrow's slots with projects")
     sub.add_parser("research", help="Refresh trends and generate concepts")
     sub.add_parser("worker", help="Run only the background worker (no web UI)")
@@ -41,6 +44,13 @@ def main(argv=None):
     ctx = Context.create(Settings.from_env())
     orch = Orchestrator(ctx)
     acct = orch.default_account()
+    if a.cmd == "produce":  # presets are saved settings, so the dashboard shows what was used last
+        if a.style:
+            ctx.db.set_setting("art_style", a.style)
+        if a.tone or a.voices:
+            v = dict(ctx.ops("voice", {}) or {})
+            v.update({k: val for k, val in (("style", a.tone), ("voices", a.voices and a.voices.split(","))) if val})
+            ctx.db.set_setting("voice", v)
     if a.cmd == "produce" and a.script:
         print(json.dumps(produce_script(ctx, orch, acct, a.script)))
         return

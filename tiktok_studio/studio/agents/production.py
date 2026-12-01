@@ -38,8 +38,10 @@ class VoiceActor(Agent):
             speaker = s.speaker or board["host"]
             vi = names.index(speaker) if speaker in names else 0
             style = vcfg.get("style", "energetic")
+            names_cfg = vcfg.get("voices") or []  # optional [host voice, sidekick voice] preset
             res = tts.synth(s.narration, d / f"scene_{i:02d}.wav", style=style, voice_index=vi,
-                            preferred=vcfg.get("provider", "auto"), language=vcfg.get("language", "en"))
+                            preferred=vcfg.get("provider", "auto"), language=vcfg.get("language", "en"),
+                            voice_name=names_cfg[vi] if vi < len(names_cfg) else None)
             providers.add(res.provider)
             licenses.add(res.license)
             dur = res.duration + SCENE_GAP + (OUTRO_TAIL if i == len(script.scenes) - 1 else 0)

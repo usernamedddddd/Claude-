@@ -116,3 +116,32 @@ def test_produce_from_claude_written_script(tmp_path):
     assert out["video"].endswith(".mp4") and len(out["stories"]) == 6
     p = ctx.db.get("projects", out["project_id"])
     assert p["hashtags"] == ["science", "sky"] and p["script"]["scenes"][0]["speaker"] != "Ghost"  # normalised
+
+
+def test_produce_presets_and_named_voice(tmp_path, monkeypatch):
+    from studio.agents.base import Context
+    from studio.cli import main
+    from studio.integrations import tts as T
+    monkeypatch.setenv("STUDIO_DATA_DIR", str(tmp_path))
+    monkeypatch.chdir(tmp_path)
+    # presets are stored as settings; --title path would render, so stop right after the flags are applied
+    monkeypatch.setattr("studio.pipeline.Orchestrator.create_project", lambda *a, **k: (_ for _ in ()).throw(SystemExit))
+    try:
+        main(["produce", "--title", "x", "--style", "flat", "--tone", "calm", "--voices", "am_adam,af_bella"])
+    except SystemExit:
+        pass
+    ctx = Context.create(make_settings(tmp_path))
+    assert ctx.db.get_setting("art_style") == "flat"
+    v = ctx.db.get_setting("voice")
+    assert v["style"] == "calm" and v["voices"] == ["am_adam", "af_bella"] and v["provider"] == "auto"
+    # a named voice is only passed on to Kokoro, and only if it's a known stock voice
+    calls = []
+    tts = T.TTS(ctx.settings, ctx.db)
+    monkeypatch.setattr(tts, "provider", lambda preferred: "kokoro")
+    monkeypatch.setattr(tts, "_kokoro", lambda *a: calls.append(a) or (_ for _ in ()).throw(RuntimeError("stop")))
+    for name in ("af_bella", "not_a_voice"):
+        try:
+            tts.synth(f"hi {name}", tmp_path / "o.wav", voice_name=name)
+        except RuntimeError:
+            pass
+    assert calls[0][-1] == "af_bella" and len(calls[1]) == 5
