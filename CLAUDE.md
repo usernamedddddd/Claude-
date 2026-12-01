@@ -11,14 +11,14 @@ Rules:
 
 ## Claude Code add-ons
 
-Four add-ons are enabled in `.claude/settings.json`, and gstack is installed by the cloud environment. Use them whenever the task fits; do not wait to be asked.
+These add-ons are enabled in `.claude/settings.json` and installed by the "Claude- graphify" cloud environment (gstack is installed by the environment only). Use them whenever the task fits; do not wait to be asked.
 
 - **Superpowers** — the default workflow for any change:
   - New feature or behavior change: `brainstorming` → `writing-plans` → `test-driven-development` → `requesting-code-review` → `verification-before-completion` → `finishing-a-development-branch`.
   - Bug or failing test: `systematic-debugging` first, then a failing test before the fix.
   - Independent subtasks: `dispatching-parallel-agents` or `subagent-driven-development`.
   - Small, obvious edits (typos, one-line config) can skip brainstorming and planning, but still verify before calling them done.
-- **Ponytail** — always on. Write only what the task needs, prefer the standard library, and never cut validation, error handling or security. Use `/ponytail-review` on diffs and `/ponytail-audit` / `/ponytail-debt` when asked about code quality.
+- **Ponytail** — always on, at the `lite` level by default (set in `~/.config/ponytail/config.json` by the cloud environments). Write only what the task needs, prefer the standard library, and never cut validation, error handling or security. Use `/ponytail-review` on diffs and `/ponytail-audit` / `/ponytail-debt` when asked about code quality.
 - **Graphify** — first stop for finding code: run `graphify query` before grepping or reading files (rules above). After changing code, run `graphify update .` and commit the refreshed `graphify-out/graph.json` and `GRAPH_REPORT.md`.
 - **Understand Anything** — for explaining and reviewing, not quick lookups:
   - `/understand-explain` or `/understand-chat` for "how does X work" explanations, `/understand-onboard` for a project tour.
@@ -31,3 +31,7 @@ Four add-ons are enabled in `.claude/settings.json`, and gstack is installed by 
   - **Shipping:** `/gstack-ship` when the user asks to ship or release. It still follows this session's git rules: push only to the assigned branch, and open a pull request only when asked.
   - gstack's destructive-command guard is always on; if it blocks a command, stop and ask the user.
   - For web browsing, keep using the normal tools; gstack's browser is for `/gstack-qa` and design review.
+- **Caveman** — always on. Keep replies terse; code, commands, paths, numbers and exact errors stay verbatim. Switch to normal prose for anything the user must act on carefully (security warnings, irreversible steps, decisions) and when the user says "normal mode". Use `/caveman-commit` style only if it fits the repo's existing commit messages.
+- **claude-mem** — runs by itself, recording each session. At the start of a task, check its injected context and use its search (`smart_search`, `smart_outline`) for past decisions before re-deriving them; save a note with `save_memory` when the user states a lasting preference or a decision. In cloud sessions its memory resets with the machine, so anything that must last also goes in this file or the repo. Its analytics are off; do not turn them on or sign in to cmem.ai.
+- **Anthropic example skills** — use the matching skill when a task fits: `webapp-testing` for quick Playwright checks of `dealbot/web` (gstack's `/gstack-qa` for full QA passes), `frontend-design` for new UI work, `mcp-builder` for MCP servers, `skill-creator` for new skills, `doc-coauthoring` for long docs. Skip the art, GIF, brand and theme skills unless asked.
+- **OpenMontage** — video production lives in its own private repo (`usernamedddddd/openmontage`) and the "OpenMontage" cloud environment, not here. If the user asks for a video, tell them to start a session on that repo in that environment.
