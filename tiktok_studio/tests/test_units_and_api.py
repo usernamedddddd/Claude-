@@ -93,3 +93,26 @@ def test_cost_tracking_and_tts_cache(produced):
     res = tts.synth("Cache me if you can.", d / "b.wav")
     assert res.path.exists() and res.words
     assert ctx.db.one("SELECT COUNT(*) n FROM usage WHERE kind='tts_cache_hit'")["n"] >= 1
+
+
+def test_produce_from_claude_written_script(tmp_path):
+    import json as _json
+
+    from studio.agents.base import Context
+    from studio.cli import produce_script
+    from studio.pipeline import Orchestrator
+    ctx = Context.create(make_settings(tmp_path))
+    o = Orchestrator(ctx)
+    script = {"title": "Why the sky is blue", "format": "facts", "hook": "The sky isn't really blue.",
+              "scenes": [{"narration": "The sky isn't really blue.", "on_screen_text": "SKY ISN'T BLUE", "layout": "title", "speaker": "Ghost"},
+                         {"narration": "Sunlight hits the air, and tiny gas molecules scatter short blue waves far more than red ones.", "layout": "fact_card", "on_screen_text": "Blue scatters most"},
+                         {"narration": "That scattered blue light reaches your eyes from every direction, so the whole sky glows blue.", "layout": "character"},
+                         {"narration": "Follow for more.", "layout": "outro"}],
+              "cta": "Follow for more.", "caption": "Why the sky looks blue", "hashtags": ["#science", "sky"]}
+    f = tmp_path / "s.json"
+    f.write_text(_json.dumps(script))
+    out = produce_script(ctx, o, o.default_account(), str(f))
+    assert out["status"] == "awaiting_approval" and out["qa_passed"], out["failed_checks"]
+    assert out["video"].endswith(".mp4") and len(out["stories"]) == 6
+    p = ctx.db.get("projects", out["project_id"])
+    assert p["hashtags"] == ["science", "sky"] and p["script"]["scenes"][0]["speaker"] != "Ghost"  # normalised

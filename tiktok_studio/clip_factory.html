@@ -1,0 +1,284 @@
+<title>Clip Factory</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: one phone-width column — make, then review; everything thumb-reachable */
+:root {
+  --bg: #f5f4fb; --panel: #ffffff; --line: #e3e1ee; --fg: #17152b; --muted: #6b6886;
+  --accent: #6c4dff; --accent-fg: #ffffff; --hot: #ff3d7f;
+  --ok: #138a52; --warn: #b26a00; --bad: #c8283e; --info: #2563c9;
+  --display: "Space Grotesk", "Inter", system-ui, sans-serif; --body: "Inter", system-ui, -apple-system, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0c0b16; --panel: #16142a; --line: #2a2745; --fg: #efedfb; --muted: #9c98bd;
+  --accent: #8b73ff; --accent-fg: #0c0b16; --hot: #ff5c93; --ok: #3ad38a; --warn: #ffb547; --bad: #ff6b7e; --info: #6aa8ff; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0c0b16; --panel: #16142a; --line: #2a2745; --fg: #efedfb; --muted: #9c98bd;
+  --accent: #8b73ff; --accent-fg: #0c0b16; --hot: #ff5c93; --ok: #3ad38a; --warn: #ffb547; --bad: #ff6b7e; --info: #6aa8ff; color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 15px; line-height: 1.45;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 12px 48px; }
+.wrap { max-width: 680px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+h1, h2 { font-family: var(--display); margin: 0; text-wrap: balance; }
+h1 { font-size: 26px; letter-spacing: -.02em; }
+h2 { font-size: 17px; }
+.top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.top .sub { color: var(--muted); font-size: 13px; width: 100%; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.grow { flex: 1; min-width: 0; }
+.muted { color: var(--muted); font-size: 13px; }
+label { font-size: 12px; font-weight: 600; color: var(--muted); display: block; margin-bottom: 4px; letter-spacing: .02em; }
+input, select, textarea { width: 100%; box-sizing: border-box; font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 11px 12px; }
+textarea { min-height: 64px; resize: vertical; }
+input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button { font: inherit; font-weight: 600; border-radius: 12px; padding: 11px 16px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); cursor: pointer; min-height: 44px; }
+button.pri { background: var(--accent); color: var(--accent-fg); border-color: transparent; }
+button.ok { background: var(--ok); color: #fff; border-color: transparent; }
+button.ghost { background: transparent; }
+button:disabled { opacity: .5; cursor: default; }
+.pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap; }
+.pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.s-queued { color: var(--info); } .s-rendering { color: var(--accent); } .s-ready { color: var(--warn); }
+.s-approved, .s-posted { color: var(--ok); } .s-failed { color: var(--bad); } .s-rejected { color: var(--muted); }
+.s-rendering::before { animation: blink 1s infinite; }
+@keyframes blink { 50% { opacity: .2; } }
+@media (prefers-reduced-motion: reduce) { .s-rendering::before { animation: none; } }
+.tabs { display: flex; gap: 6px; overflow-x: auto; }
+.tabs button { min-height: 38px; padding: 7px 14px; border-radius: 999px; font-size: 13px; }
+.tabs button[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.list { display: flex; flex-direction: column; gap: 10px; }
+.item { display: grid; grid-template-columns: 64px 1fr; gap: 12px; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 10px; cursor: pointer; text-align: left; width: 100%; }
+.thumb { width: 64px; aspect-ratio: 9/16; border-radius: 10px; object-fit: cover; background: var(--line); display: block; }
+.item .t { font-weight: 700; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+video { width: 100%; max-width: 360px; aspect-ratio: 9/16; background: #000; border-radius: 16px; display: block; margin: 0 auto; }
+.scene { border-left: 3px solid var(--accent); padding-left: 10px; display: flex; flex-direction: column; gap: 6px; }
+.stories { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.story { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.story video, .story img { width: 100%; aspect-ratio: 9/16; object-fit: cover; border-radius: 12px; background: var(--line); }
+.story .k { font-weight: 700; font-size: 13px; text-transform: capitalize; }
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); background: var(--fg); color: var(--bg); padding: 10px 16px; border-radius: 12px; font-weight: 600; max-width: calc(100% - 32px); z-index: 20; }
+.empty { text-align: center; color: var(--muted); padding: 22px 8px; }
+.kv { font-variant-numeric: tabular-nums; }
+.copy { white-space: pre-wrap; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 10px; font-size: 14px; user-select: all; }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <h1 class="grow">Clip Factory</h1>
+    <button id="runBtn" class="pri" type="button">Render queue</button>
+    <div class="sub" id="sub">Connecting…</div>
+  </header>
+
+  <section class="card" aria-labelledby="mkTitle">
+    <h2 id="mkTitle">Make a video</h2>
+    <div><label for="topic">Topic</label><input id="topic" placeholder="Why octopuses are basically aliens" maxlength="140"></div>
+    <div><label for="format">Format</label>
+      <select id="format">
+        <option value="facts">Facts &amp; discoveries</option><option value="top_list">Top 3 countdown</option>
+        <option value="educational">Explainer</option><option value="animated_story">Animated story</option>
+        <option value="comedy">Comedy skit (two characters)</option><option value="motivational">Motivational</option>
+        <option value="story_time">Story time (fictional)</option>
+      </select></div>
+    <div class="row">
+      <button id="writeBtn" class="pri grow" type="button">Write script with Claude</button>
+      <button id="queueRaw" type="button">Queue topic only</button>
+    </div>
+    <div id="draft" hidden></div>
+  </section>
+
+  <section class="card" aria-labelledby="vTitle">
+    <div class="row"><h2 id="vTitle" class="grow">Videos</h2></div>
+    <div class="tabs" id="tabs" role="group" aria-label="Filter videos"></div>
+    <div class="list" id="list"><div class="empty">Your videos appear here. Write a script above, queue it, then tap <b>Render queue</b>.</div></div>
+  </section>
+
+  <section class="card" id="detail" hidden aria-live="polite"></section>
+
+  <p class="muted">Scripts are written by Claude on your plan; rendering runs in a Claude Code session on your plan. Nothing here uses a paid API. TikTok's API can't post Stories, so save each file and post it from the TikTok app.</p>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); kids.flat().forEach((k) => k != null && e.append(k)); return e; };
+const FORMATS = { facts: "Facts", top_list: "Top 3", educational: "Explainer", animated_story: "Story", comedy: "Comedy", motivational: "Motivation", story_time: "Story time" };
+const STATUS = { queued: "Queued", rendering: "Rendering", ready: "Needs review", approved: "Approved", posted: "Posted", rejected: "Rejected", failed: "Failed" };
+const FILTERS = [["all", "All"], ["ready", "Needs review"], ["queued,rendering", "In progress"], ["approved,posted", "Approved"], ["failed,rejected", "Other"]];
+let db = null, sample = null, mcp = null, downloads = null;
+let videos = [], filter = "all", openId = null, draft = null, triggerId = null;
+
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => (t.hidden = true), 3500); }
+const pill = (s) => el("span", { className: "pill s-" + s, textContent: STATUS[s] || s });
+const blob = (id) => (id ? "/_blob/" + encodeURIComponent(id) : "");
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+// ---- script writing (Claude on the viewer's plan via `sample`) ----
+const SCHEMA = `Return ONLY JSON: {"title":str,"format":str,"hook":str,"scenes":[{"narration":str,"on_screen_text":str,"layout":"title|list_item|fact_card|quote|dialogue|character|outro","speaker":"Host|Sidekick|","expression":"neutral|happy|excited|surprised|thinking|sad|angry|smug","action":"idle|talk|wave|point|shrug|celebrate|facepalm","environment":"space|city|nature|lab|room|ocean|abstract|desert|history","camera":"static|zoom_in|zoom_out|pan_left|pan_right|push_in|tilt_up|shake","effect":"none|sparkles|confetti|stars|dust|rain|bubbles|embers","transition":"cut|whip|zoom|slide_up|flash|fade","emphasis_words":[str],"list_number":int|null}],"cta":str,"caption":str,"hashtags":[str],"music_mood":"upbeat|chill|epic|mysterious|emotional|funny"}`;
+const RULES = `Write an original 25-45 second vertical animated video script (70-120 spoken words, 6-10 scenes).
+Scene 1 is the hook: curiosity within 2 seconds, no greeting. Short spoken sentences. Each scene adds something new.
+on_screen_text <= 7 words. Last scene layout "outro" with a follow call to action. Vary camera and environment.
+Only state facts you are highly confident are true. No real private people, no copyrighted characters, no medical or financial advice.
+For comedy or story formats use layout "dialogue" with speaker "Host" or "Sidekick". caption <= 150 chars, no hashtags in it. 4-6 hashtags without '#'.`;
+
+async function writeScript() {
+  const topic = $("#topic").value.trim(), format = $("#format").value;
+  if (!topic) return toast("Type a topic first");
+  if (!sample) return toast("Claude isn't available in this view — use “Queue topic only”");
+  const btn = $("#writeBtn"); btn.disabled = true; btn.textContent = "Claude is writing…";
+  try {
+    const s = await sample.json(`${RULES}\nFormat: ${format}\nTopic: ${topic}\n${SCHEMA}`, { modelTier: "default" });
+    if (!s || !Array.isArray(s.scenes) || !s.scenes.length) throw { message: "The script came back empty. Try again." };
+    s.format = format;
+    draft = s; renderDraft();
+  } catch (e) {
+    toast(e.code === "rate_limited" ? "You've hit your plan's limit for now. Try again later." : e.code === "not_granted" ? "Claude access was declined for this page" : (e.message || "Couldn't write the script"));
+  } finally { btn.disabled = false; btn.textContent = "Write script with Claude"; }
+}
+
+function renderDraft() {
+  const d = $("#draft"); d.replaceChildren(); d.hidden = !draft;
+  if (!draft) return;
+  const words = draft.scenes.reduce((n, s) => n + String(s.narration || "").split(/\s+/).filter(Boolean).length, 0);
+  d.append(
+    el("div", { className: "row" }, el("h2", { className: "grow", textContent: "Script draft" }), el("span", { className: "muted kv", textContent: `${draft.scenes.length} scenes · ${words} words · ~${Math.round(words / 2.6)}s` })),
+    field("Title", "d_title", draft.title), field("Caption", "d_caption", draft.caption),
+    field("Hashtags", "d_tags", (draft.hashtags || []).join(" ")),
+    ...draft.scenes.map((s, i) => el("div", { className: "scene" },
+      el("label", { htmlFor: "d_n" + i, textContent: `Scene ${i + 1} · ${s.layout}${s.speaker ? " · " + s.speaker : ""}` }),
+      el("textarea", { id: "d_n" + i, value: String(s.narration || "") }),
+      el("input", { id: "d_t" + i, value: String(s.on_screen_text || ""), placeholder: "On-screen text", ariaLabel: `Scene ${i + 1} on-screen text` }))),
+    el("div", { className: "row" },
+      el("button", { className: "pri grow", type: "button", textContent: "Queue for render", onclick: queueDraft }),
+      el("button", { className: "ghost", type: "button", textContent: "Discard", onclick: () => { draft = null; renderDraft(); } })));
+  d.style.display = "flex"; d.style.flexDirection = "column"; d.style.gap = "10px";
+}
+const field = (lbl, id, v) => el("div", {}, el("label", { htmlFor: id, textContent: lbl }), el("input", { id, value: String(v || "") }));
+
+async function save(id, data) {
+  if (!db) { toast("Storage isn't available — sign in to claude.ai"); return false; }
+  try { await db.doc("videos/" + id).set({ ...data, updatedAt: Date.now() }); return true; }
+  catch (e) { toast(e.code === "permission_denied" ? "You don't have edit access to this studio" : "Couldn't save: " + (e.message || e.code)); return false; }
+}
+async function update(id, data) {
+  try { await db.doc("videos/" + id).update({ ...data, updatedAt: Date.now() }); return true; }
+  catch (e) { toast("Couldn't update: " + (e.message || e.code)); return false; }
+}
+
+async function queueDraft() {
+  draft.title = $("#d_title").value.trim() || draft.title;
+  draft.caption = $("#d_caption").value.trim().slice(0, 150);
+  draft.hashtags = $("#d_tags").value.split(/\s+/).map((t) => t.replace(/^#/, "")).filter(Boolean).slice(0, 6);
+  draft.scenes.forEach((s, i) => { s.narration = $("#d_n" + i).value.trim(); s.on_screen_text = $("#d_t" + i).value.trim(); });
+  const id = newId();
+  if (await save(id, { title: draft.title, topic: $("#topic").value.trim(), format: draft.format, status: "queued", script: draft, createdAt: Date.now() })) {
+    draft = null; renderDraft(); $("#topic").value = ""; toast("Queued. Tap Render queue to make it now.");
+  }
+}
+async function queueRaw() {
+  const topic = $("#topic").value.trim();
+  if (!topic) return toast("Type a topic first");
+  if (await save(newId(), { title: topic, topic, format: $("#format").value, status: "queued", createdAt: Date.now() })) {
+    $("#topic").value = ""; toast("Queued — the render session writes the script");
+  }
+}
+
+// ---- render worker (Claude Code scheduled task, fired on demand) ----
+async function runWorker() {
+  if (!mcp || !triggerId) return toast("The render worker isn't connected yet");
+  const btn = $("#runBtn"); btn.disabled = true; btn.textContent = "Starting…";
+  try {
+    await mcp.callTool("Claude Code Remote", "fire_trigger", { trigger_id: triggerId });
+    toast("Render session started. Videos update here in a few minutes.");
+  } catch (e) {
+    toast(e.code === "server_not_connected" ? "Allow the Claude Code Remote connector for this page" : e.code === "blocked_by_policy" ? "Your organization blocks starting sessions from here" : "Couldn't start the worker: " + (e.message || e.code));
+  } finally { btn.disabled = false; btn.textContent = "Render queue"; }
+}
+
+// ---- list & detail ----
+function renderTabs() {
+  $("#tabs").replaceChildren(...FILTERS.map(([k, l]) => {
+    const n = k === "all" ? videos.length : videos.filter((v) => k.split(",").includes(v.status)).length;
+    return el("button", { type: "button", textContent: `${l} ${n}`, ariaPressed: String(filter === k), onclick: () => { filter = k; renderAll(); } });
+  }));
+}
+function renderList() {
+  const rows = videos.filter((v) => filter === "all" || filter.split(",").includes(v.status));
+  const list = $("#list");
+  if (!rows.length) { list.replaceChildren(el("div", { className: "empty", textContent: videos.length ? "Nothing in this filter." : "No videos yet. Write a script above, queue it, then tap Render queue." })); return; }
+  list.replaceChildren(...rows.map((v) => el("button", { className: "item", type: "button", onclick: () => { openId = v.id; renderDetail(); $("#detail").scrollIntoView({ behavior: "smooth" }); } },
+    v.thumb ? el("img", { className: "thumb", src: blob(v.thumb), alt: "" }) : el("div", { className: "thumb" }),
+    el("div", { style: "min-width:0;display:flex;flex-direction:column;gap:6px" },
+      el("div", { className: "t", textContent: v.title || v.topic || "Untitled" }),
+      el("div", { className: "row" }, pill(v.status), el("span", { className: "muted", textContent: (FORMATS[v.format] || v.format || "") + (v.duration ? ` · ${Math.round(v.duration)}s` : "") }))))));
+}
+
+async function saveFile(id, name) {
+  if (!downloads) return toast("Saving files isn't available in this view");
+  try {
+    const r = await fetch(blob(id)); if (!r.ok) throw new Error("file missing");
+    await downloads.save({ filename: name, data: await r.blob() });
+  } catch (e) { if (e.code !== "declined") toast("Couldn't save: " + (e.message || e.code)); }
+}
+function copyText(text) {
+  navigator.clipboard?.writeText(text).then(() => toast("Copied"), () => toast("Select the text and copy it"));
+}
+
+function renderDetail() {
+  const box = $("#detail"), v = videos.find((x) => x.id === openId);
+  box.hidden = !v; box.replaceChildren(); if (!v) return;
+  const caption = [v.caption || v.script?.caption || "", (v.hashtags || v.script?.hashtags || []).map((h) => "#" + h).join(" ")].filter(Boolean).join("\n\n");
+  box.append(el("div", { className: "row" }, el("h2", { className: "grow", textContent: v.title || v.topic }), pill(v.status),
+    el("button", { className: "ghost", type: "button", textContent: "Close", onclick: () => { openId = null; renderDetail(); } })));
+  if (v.video) box.append(el("video", { src: blob(v.video), controls: true, playsInline: true, preload: "metadata", poster: blob(v.thumb) }));
+  else if (v.status === "queued" || v.status === "rendering") box.append(el("p", { className: "muted", textContent: v.status === "queued" ? "Waiting for the render session. Tap Render queue to start one." : "Rendering now — animation, voice, music, captions, QA and 6 Stories." }));
+  if (v.error) box.append(el("p", { style: "color:var(--bad)", textContent: v.error }));
+  if (v.qa) box.append(el("p", { className: "muted", textContent: v.qa.passed ? "Quality checks passed" : "Quality checks failed: " + (v.qa.failed || []).join(", ") }));
+  if (caption) box.append(el("div", {}, el("label", { textContent: "Caption to paste in TikTok" }), el("div", { className: "copy", textContent: caption }),
+    el("div", { className: "row", style: "margin-top:8px" }, el("button", { type: "button", textContent: "Copy caption", onclick: () => copyText(caption) }),
+      v.video ? el("button", { type: "button", textContent: "Save video", onclick: () => saveFile(v.video, (v.title || "video").replace(/[^\w -]/g, "").slice(0, 60) + ".mp4") }) : null)));
+  const acts = el("div", { className: "row" });
+  if (v.status === "ready") acts.append(el("button", { className: "ok grow", type: "button", textContent: "Approve", onclick: () => update(v.id, { status: "approved" }).then((ok) => ok && toast("Approved — save it and post from the TikTok app")) }),
+    el("button", { type: "button", textContent: "Reject", onclick: () => update(v.id, { status: "rejected" }) }));
+  if (v.status === "approved") acts.append(el("button", { className: "ok grow", type: "button", textContent: "I posted it", onclick: () => update(v.id, { status: "posted", postedAt: Date.now() }) }));
+  if (["failed", "rejected"].includes(v.status)) acts.append(el("button", { type: "button", textContent: "Queue again", onclick: () => update(v.id, { status: "queued", error: null }) }));
+  if (v.status !== "rendering") acts.append(el("button", { className: "ghost", type: "button", textContent: "Delete", onclick: () => confirmDelete(v, acts) }));
+  box.append(acts);
+  if (v.stories?.length) box.append(el("h2", { textContent: "Matching Stories" }), el("div", { className: "stories" }, ...v.stories.map((s) => el("div", { className: "story" },
+    s.type === "video" ? el("video", { src: blob(s.asset), muted: true, loop: true, playsInline: true, controls: true, preload: "metadata" }) : el("img", { src: blob(s.asset), alt: s.kind }),
+    el("div", { className: "k", textContent: String(s.kind || "").replaceAll("_", " ") }),
+    el("div", { className: "muted", textContent: s.notes || "" }),
+    el("button", { type: "button", textContent: "Save", onclick: () => saveFile(s.asset, `${s.kind}.${s.type === "video" ? "mp4" : "jpg"}`) })))));
+  if (v.script?.scenes) box.append(el("details", {}, el("summary", { className: "muted", textContent: "Script" }),
+    ...v.script.scenes.map((s, i) => el("p", { textContent: `${i + 1}. ${s.narration}` }))));
+}
+function confirmDelete(v, acts) {
+  acts.replaceChildren(el("span", { className: "grow", textContent: "Delete this video from the list?" }),
+    el("button", { type: "button", style: "color:var(--bad)", textContent: "Delete", onclick: async () => { try { await db.doc("videos/" + v.id).delete(); openId = null; renderAll(); } catch (e) { toast("Couldn't delete"); } } }),
+    el("button", { type: "button", textContent: "Keep", onclick: renderDetail }));
+}
+
+function renderAll() {
+  renderTabs(); renderList(); renderDetail();
+  const c = (s) => videos.filter((v) => v.status === s).length;
+  $("#sub").textContent = `${c("ready")} to review · ${c("queued") + c("rendering")} in progress · ${c("posted")} posted · $0 extra cost`;
+}
+
+// ---- boot ----
+$("#writeBtn").onclick = writeScript;
+$("#queueRaw").onclick = queueRaw;
+$("#runBtn").onclick = runWorker;
+renderAll();
+$("#sub").textContent = "Connecting…";
+
+(async () => {
+  [db, sample, mcp, downloads] = await Promise.all(["db", "sample", "mcp", "downloads"].map((n) => claude.use(n)));
+  if (!db) { $("#sub").textContent = "Sign in to claude.ai to use the studio."; return; }
+  const slow = setTimeout(() => ($("#sub").textContent = "Can't reach your studio data yet — check your connection."), 10000);
+  db.collection("videos").orderBy("createdAt", "desc").onSnapshot((snap) => {
+    clearTimeout(slow);
+    videos = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    renderAll();
+  }, (e) => { clearTimeout(slow); $("#sub").textContent = "Couldn't load videos: " + (e.message || e.code); });
+  db.doc("config/worker").onSnapshot((d) => { triggerId = d.exists ? d.data().triggerId : null; $("#runBtn").disabled = !triggerId || !mcp; });
+})();
+</script>
