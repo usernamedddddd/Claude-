@@ -11,11 +11,18 @@
         "source": "github",
         "repo": "DietrichGebert/ponytail"
       }
+    },
+    "understand-anything": {
+      "source": {
+        "source": "github",
+        "repo": "Egonex-AI/Understand-Anything"
+      }
     }
   },
   "enabledPlugins": {
     "superpowers@superpowers-marketplace": true,
-    "ponytail@ponytail": true
+    "ponytail@ponytail": true,
+    "understand-anything@understand-anything": true
   },
   "hooks": {
     "PreToolUse": [
