@@ -1,6 +1,7 @@
 """Text-to-speech providers.
 
-- ``espeak``: local espeak-ng (GPL tool; generated audio is yours). Always available, robotic.
+- ``kokoro``: local Kokoro-82M neural voices (Apache-2.0): natural, free, no API key. Default.
+- ``espeak``: local espeak-ng (GPL tool; generated audio is yours). Robotic; last-resort fallback.
 - ``elevenlabs``: natural voices with real character-level timestamps (needs ELEVENLABS_API_KEY).
 - ``openai``: natural voices, timings estimated (needs OPENAI_API_KEY).
 
@@ -10,6 +11,8 @@ it, use only voices you own or have written consent for.
 from __future__ import annotations
 
 import base64
+import importlib.util
+import os
 import hashlib
 import json
 import re
@@ -40,6 +43,32 @@ STYLES = {  # espeak speed (wpm), openai instructions
     "funny": (178, "Playful, comedic, expressive."),
 }
 ESPEAK_VOICES = ["en-us+m3", "en-us+f3", "en-us+m7", "en-us+f4"]
+KOKORO_VOICES = ["am_michael", "af_heart", "am_puck", "bf_emma"]  # host, sidekick, … (most natural first)
+KOKORO_SPEED = {"energetic": 1.08, "calm": 0.95, "dramatic": 0.92, "funny": 1.1}
+KOKORO_DIR = Path(os.environ.get("STUDIO_KOKORO_DIR", Path.home() / ".cache" / "kokoro"))
+KOKORO_FILES = {"kokoro-v1.0.int8.onnx": "model", "voices-v1.0.bin": "voices"}
+KOKORO_URL = "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/"
+_kokoro = None
+
+
+def kokoro_engine(transport=None):
+    """Load Kokoro once, downloading the ~120 MB model files on first use."""
+    global _kokoro
+    if _kokoro is None:
+        from kokoro_onnx import Kokoro  # optional: pip install 'tiktok-studio[voice]'
+        KOKORO_DIR.mkdir(parents=True, exist_ok=True)
+        for name in KOKORO_FILES:
+            f = KOKORO_DIR / name
+            if not f.exists():
+                with httpx.Client(timeout=600, follow_redirects=True, transport=transport) as c, c.stream("GET", KOKORO_URL + name) as r:
+                    r.raise_for_status()
+                    tmp = f.with_suffix(".part")
+                    with tmp.open("wb") as out:
+                        for chunk in r.iter_bytes(1 << 20):
+                            out.write(chunk)
+                    tmp.rename(f)
+        _kokoro = Kokoro(str(KOKORO_DIR / "kokoro-v1.0.int8.onnx"), str(KOKORO_DIR / "voices-v1.0.bin"))
+    return _kokoro
 OPENAI_VOICES = ["alloy", "nova", "echo", "shimmer"]
 
 
@@ -94,6 +123,8 @@ class TTS:
             return "elevenlabs"
         if preferred in ("openai", "auto") and self.s.openai_api_key:
             return "openai"
+        if preferred in ("kokoro", "auto") and importlib.util.find_spec("kokoro_onnx"):
+            return "kokoro"
         if shutil.which("espeak-ng") or shutil.which("espeak"):
             return "espeak"
         raise RuntimeError("No TTS available: install espeak-ng or set ELEVENLABS_API_KEY / OPENAI_API_KEY.")
@@ -115,6 +146,20 @@ class TTS:
         shutil.copyfile(out, wav)
         meta.write_text(json.dumps({"duration": res.duration, "words": res.words, "provider": res.provider, "license": res.license}))
         return res
+
+    def _kokoro(self, text, out, style, vi, language):
+        import soundfile as sf
+        samples, sr = kokoro_engine().create(text, voice=KOKORO_VOICES[vi % len(KOKORO_VOICES)],
+                                             speed=KOKORO_SPEED.get(style, 1.0), lang="en-us" if language == "en" else language)
+        raw = out.with_suffix(".raw.wav")
+        sf.write(raw, samples, sr)
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(raw), "-af", "loudnorm=I=-16",
+                        "-ar", str(SR), "-ac", "1", str(out)], check=True)
+        raw.unlink(missing_ok=True)
+        audio = read_wav(out)
+        self.db.record_usage("kokoro", "tts", units=len(text), cost_usd=0, detail="local", project_id=self.project_id)
+        return TTSResult(out, len(audio) / SR, estimate_word_times(text, audio), "kokoro",
+                         "Kokoro-82M voice (Apache-2.0), generated locally; output owned by you.")
 
     def _espeak(self, text, out, style, vi, language):
         exe = shutil.which("espeak-ng") or shutil.which("espeak")

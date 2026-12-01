@@ -357,7 +357,7 @@ VIEWS.settings = async () => {
     <div id="slots">${(s.slots || []).map((sl, i) => slotRow(sl, i, fm)).join("")}</div>
     <p class="small dim">Example times only — the analytics page shows which hours actually perform for your audience.</p></div>
   <div class="card"><div class="hd"><h2>Voice</h2></div>
-    <div class="grid g3"><div class="field"><label>Provider</label><select id="vProv">${["auto", "elevenlabs", "openai", "espeak"].map((x) => `<option ${s.voice.provider === x ? "selected" : ""}>${x}</option>`).join("")}</select></div>
+    <div class="grid g3"><div class="field"><label>Provider</label><select id="vProv">${["auto", "kokoro", "elevenlabs", "openai", "espeak"].map((x) => `<option ${s.voice.provider === x ? "selected" : ""}>${x}</option>`).join("")}</select></div>
     <div class="field"><label>Style</label><select id="vStyle">${["energetic", "calm", "dramatic", "funny"].map((x) => `<option ${s.voice.style === x ? "selected" : ""}>${x}</option>`).join("")}</select></div>
     <div class="field"><label>Language</label><input id="vLang" value="${esc(s.voice.language)}"></div></div>
     <p class="small dim">Only licensed stock voices are used. Voice cloning is intentionally not built in — use voices you own or have consent for.</p></div>
