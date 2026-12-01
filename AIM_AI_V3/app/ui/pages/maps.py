@@ -10,10 +10,16 @@ import html
 from urllib.parse import urlparse
 
 from app.maps.knowledge import PLAYBOOK_SECTIONS
+from app.strategies.adapter import adapt, to_markdown
 
 from ..theme import ROLE_COLORS, T
 from ..widgets import KIND_COLORS, AnnotationCanvas, Card, hbox, label
 from .base import Page
+
+
+def _article(role: str | None) -> str:
+    role = role or "different role"
+    return ("an " if role[0].lower() in "aeiou" else "a ") + html.escape(role)
 
 
 class MapsPage(Page):
@@ -74,6 +80,34 @@ class MapsPage(Page):
         to_strat.setObjectName("primary")
         to_strat.clicked.connect(self._open_comp)
         pl.addLayout(hbox(label("Comp"), self.comp_pick, None, to_strat))
+
+        # my current team: adapts the playbook below to these agents
+        names = [""] + sorted(a["name"] for a in ctx.knowledge.agents.values())
+        saved = (ctx.config.get("ui", "my_team") or [])[:5]
+        self.team = []
+        team_row = hbox(label("My team"), spacing=6)
+        for i in range(5):
+            cb = QComboBox()
+            cb.addItems(names)
+            cb.setMinimumWidth(96)
+            if i < len(saved):
+                cb.setCurrentText(saved[i] or "")
+            cb.currentTextChanged.connect(self._team_changed)
+            self.team.append(cb)
+            team_row.addWidget(cb)
+        clear_team = QPushButton("Clear")
+        clear_team.clicked.connect(lambda: [cb.setCurrentIndex(0) for cb in self.team])
+        save_plan = QPushButton("Save plan")
+        save_plan.setToolTip("Save this adapted plan to your Personal Playbook (Agent setups)")
+        save_plan.clicked.connect(self._save_plan)
+        team_strat = QPushButton("→ Strategy")
+        team_strat.setToolTip("Open your team in the Strategy Builder")
+        team_strat.clicked.connect(self._open_team)
+        team_row.addWidget(clear_team)
+        team_row.addStretch(1)
+        team_row.addWidget(save_plan)
+        team_row.addWidget(team_strat)
+        pl.addLayout(team_row)
         self.playbook = QTextBrowser()
         self.playbook.setOpenExternalLinks(True)
         pl.addWidget(self.playbook, 1)
@@ -220,7 +254,78 @@ class MapsPage(Page):
                 parts.append("</ul>")
         parts.append(f"<p style='color:{T['muted']}'>{html.escape(k.maps_data.get('playbook_note', ''))} "
                      "Your own plans belong in Tactics &amp; notes or the Strategy Builder.</p>")
-        self.playbook.setHtml("".join(parts))
+        adapted = self._adapted_html(m, chip, src)
+        self.playbook.setHtml(adapted + "".join(parts))
+
+    def _team_agents(self) -> list[str]:
+        return [cb.currentText() for cb in self.team if cb.currentText()]
+
+    def _team_changed(self, *_):
+        self.ctx.config.set("ui", "my_team", [cb.currentText() for cb in self.team])
+        if self.current:
+            self._render_playbook(self.ctx.knowledge.maps[self.current])
+
+    def _adapted_html(self, m: dict, chip, src) -> str:
+        team = self._team_agents()
+        if not team:
+            return (f"<p style='color:{T['muted']}'>Pick your current team above and this playbook "
+                    "adapts to it: closest comp, swaps, and which tips your agents can run.</p>")
+        try:
+            r = adapt(team, m, self.ctx.knowledge.agents)
+        except ValueError as exc:
+            return f"<p style='color:{T['bad']}'>⚠ {html.escape(str(exc))}</p>"
+        out = [f"<h2 style='color:{T['accent_hi']}'>Your team on {html.escape(m['name'])}</h2>",
+               "<p>" + " · ".join(chip(a) for a in r["team"]) + "<br>"
+               + " · ".join(f"{k}s {v}" for k, v in r["roles"].items()) + "</p>"]
+        out += [f"<p style='color:{T['warn']}'>⚠ {html.escape(w)}</p>" for w in r["warnings"]]
+        fit = ", ".join(f"{html.escape(a)} ({n}/{len(r['matches'])})" for a, n in r["fit"].items())
+        out.append(f"<p><b>Map fit</b> — sourced comps that use each of your agents: {fit}</p>")
+        if r["popular_missing"]:
+            out.append("<p><b>Popular here, not on your team:</b> " + ", ".join(
+                f"{chip(a)} ({n})" for a, n in r["popular_missing"][:4]) + "</p>")
+        best = r["best"]
+        if best:
+            c = best["comp"]
+            out.append(f"<h3>Closest sourced comp — {len(best['overlap'])}/5 shared</h3><p>"
+                       + " · ".join(chip(a) for a in c["agents"])
+                       + f"<br><span style='color:{T['muted']}'>{html.escape(c['label'])}</span>{src(c['source'])}</p>")
+            if best["swaps"]:
+                out.append("<ul>" + "".join(
+                    f"<li>{'Swap <b>' + html.escape(s['replace']) + '</b> → ' if s['replace'] else 'Add '}"
+                    f"{chip(s['with'])}"
+                    f"{' (same role)' if s['same_role'] else ' (brings ' + _article(s['role']) + ')'}</li>"
+                    for s in best["swaps"]) + "</ul>")
+            else:
+                out.append(f"<p style='color:{T['good']}'>Your team matches this comp exactly.</p>")
+        for title, key, col in (("Tips your team can run", "tips_for_team", T["good"]),
+                                ("General tips", "tips_general", T["text"]),
+                                ("Needs agents you don't have", "tips_need_other_agents", T["muted"])):
+            items = r[key]
+            if items:
+                out.append(f"<h3 style='color:{col}'>{title}</h3><ul>")
+                out += [f"<li><span style='color:{T['muted']}'>[{i['section']}]</span> "
+                        f"{html.escape(i['text'])}{src(i['source'])}</li>" for i in items]
+                out.append("</ul>")
+        out.append("<hr><h2>Full community playbook</h2>")
+        return "".join(out)
+
+    def _save_plan(self):
+        if not self.current or not self._team_agents():
+            return self.error("Pick your team first.")
+        m = self.ctx.knowledge.maps[self.current]
+        try:
+            r = adapt(self._team_agents(), m, self.ctx.knowledge.agents)
+        except ValueError as exc:
+            return self.error(str(exc))
+        self.ctx.playbook.create("agent_setup", f"{m['name']} plan: {', '.join(r['team'])}",
+                                 to_markdown(r, m["name"]), map=m["name"], tags="team plan")
+        self.notify("Team plan saved to your Personal Playbook (Agent setups)")
+
+    def _open_team(self):
+        team = self._team_agents()
+        if self.current and team:
+            self.go("strategy", prefill={"map": self.ctx.knowledge.maps[self.current]["name"],
+                                         "agents": team, "label": "my current team"})
 
     def _open_comp(self):
         comp = self.comp_pick.currentData()

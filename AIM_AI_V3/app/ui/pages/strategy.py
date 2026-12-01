@@ -248,7 +248,7 @@ class StrategyPage(Page):
         self.map.setCurrentText(map_name)
         for (a, _p, _r), name in zip(self.slots, agents):
             a.setCurrentText(name)
-        self.name.setText(f"{map_name} – {agents[0]}/{agents[1]}/{agents[2]}/{agents[3]}/{agents[4]}")
+        self.name.setText(f"{map_name} – {'/'.join(agents)}")
         self.notes.setPlainText(f"Comp from the community playbook: {label}")
         self.status.setText("New strategy from playbook comp — not saved yet")
 

@@ -21,7 +21,7 @@ guarantee.
 | Sens Finder | Blind A/B/B/A sensitivity search in a first-person arena that turns by mouse counts × sensitivity × game yaw at the game's FOV. Geometric bisection over 4–14 rounds (default 10 → ±0.05 %), measured scores pick each round, L/H keys override by feel. Result shown as sensitivity, cm/360 and eDPI |
 | Analytics | History per metric/exercise, click heatmap, weekly/monthly reports with change vs previous period, personal records, session comparison, offline recording review |
 | AI Coach | Rule-based weakness analysis, daily plan, explanations, long-term trend, knowledge Q&A. Optional local Ollama-compatible model for free-form chat; falls back automatically |
-| Map Intelligence | Community playbook per map (sourced team comps with one-click "open in Strategy Builder", attack/defense/retake/post-plant tips, every item linked to its source), 13 maps, Competitive rotation tracked separately, sites, mechanics, common callouts, per-section tactical notes, interactive annotations on your own minimap image |
+| Map Intelligence | Community playbook per map with a **My team** adapter (pick your 5 agents: closest sourced comp, same-role swap suggestions, role gaps, map fit, tips sorted into "your team can run" / general / "needs other agents"; save the plan to your Playbook or open it in the Strategy Builder; team remembered), sourced team comps with one-click "open in Strategy Builder", attack/defense/retake/post-plant tips, every item linked to its source), 13 maps, Competitive rotation tracked separately, sites, mechanics, common callouts, per-section tactical notes, interactive annotations on your own minimap image |
 | Agents | 30 agents by role, abilities with keys, slot, summary and sourced costs/ult points (28 values, each linked to its source) plus recent patch changes; per-section tactical notes; linked lineups |
 | Lineup Lab | Create/edit/delete/favourite/practise lineups with all fields, images, video references and source; 10 filters + text search |
 | Strategy Builder | Map, side, type, 5-agent composition with role-balance warnings, player assignments, ordered utility sequence, annotations, notes; export Markdown/JSON, import JSON |
@@ -69,7 +69,7 @@ coach.
 python -m pytest -q tests
 ```
 
-60 tests: aim engine maths and sessions, database migrations/backup/import, knowledge
+64 tests: aim engine maths and sessions, database migrations/backup/import, knowledge
 validation and search, lineup/strategy/playbook CRUD, analytics, coach (including model
 failure), missions/quizzes, sens finder convergence and camera maths, full-screen round trips, offline recording analysis, a source scan for forbidden
 game-access code, and offscreen UI tests that drive every page.

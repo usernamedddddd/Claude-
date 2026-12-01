@@ -201,3 +201,25 @@ def test_playbook_tab_and_comp_to_strategy(win, ctx):
     assert [a.currentText() for a, _p, _r in sp.slots] == mp.comp_pick.itemData(0)
     sp.save()
     assert ctx.strategies.list()[0]["map"] == "Bind"
+
+
+def test_team_adapter_in_playbook(win, ctx):
+    win.navigate("maps", select="bind")
+    mp = win.pages["maps"]
+    for cb, name in zip(mp.team, ["Jett", "Brimstone", "Sova", "Cypher", "Raze"]):
+        cb.setCurrentText(name)
+    text = mp.playbook.toPlainText()
+    assert "Your team on Bind" in text and "Closest sourced comp" in text
+    assert "Tips your team can run" in text and "Full community playbook" in text
+    assert ctx.config.get("ui", "my_team")[:2] == ["Jett", "Brimstone"]  # remembered
+    mp.select("haven")
+    assert "Your team on Haven" in mp.playbook.toPlainText()  # follows map changes
+    mp._save_plan()
+    entry = ctx.playbook.list("agent_setup")[0]
+    assert entry["map"] == "Haven" and "Closest sourced comp" in entry["body"]
+    mp.team[1].setCurrentText("Jett")                        # duplicate is reported, not crashed
+    assert "only be picked once" in mp.playbook.toPlainText()
+    mp.team[1].setCurrentText("Omen")
+    mp._open_team()
+    sp = win.pages["strategy"]
+    assert [a.currentText() for a, _p, _r in sp.slots][:2] == ["Jett", "Omen"]
