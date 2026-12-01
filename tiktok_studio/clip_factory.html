@@ -1,116 +1,148 @@
 <title>Clip Factory</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@600;800&family=Inter:wght@400;500;600;700&display=swap">
 <style>
-/* Layout: one phone-width column — make, then review; everything thumb-reachable */
+/* Layout: dark studio — prompt bar on top, genre chips for auto mode, then a 9:16 gallery wall */
 :root {
-  --bg: #f5f4fb; --panel: #ffffff; --line: #e3e1ee; --fg: #17152b; --muted: #6b6886;
-  --accent: #6c4dff; --accent-fg: #ffffff; --hot: #ff3d7f;
-  --ok: #138a52; --warn: #b26a00; --bad: #c8283e; --info: #2563c9;
-  --display: "Space Grotesk", "Inter", system-ui, sans-serif; --body: "Inter", system-ui, -apple-system, sans-serif;
+  --bg: #09090b; --panel: #131316; --raise: #1b1b20; --line: #26262d; --fg: #f3f3f5; --muted: #8e8e99;
+  --accent: #ffb02e; --accent-fg: #160e00; --hot: #ff4f8b;
+  --ok: #3ddc84; --warn: #ffb02e; --bad: #ff5d6c; --info: #5aa9ff;
+  --display: "Syne", "Inter", system-ui, sans-serif; --body: "Inter", system-ui, -apple-system, sans-serif;
+  color-scheme: dark;
 }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --bg: #0c0b16; --panel: #16142a; --line: #2a2745; --fg: #efedfb; --muted: #9c98bd;
-  --accent: #8b73ff; --accent-fg: #0c0b16; --hot: #ff5c93; --ok: #3ad38a; --warn: #ffb547; --bad: #ff6b7e; --info: #6aa8ff; color-scheme: dark } }
-:root[data-theme="dark"] {
-  --bg: #0c0b16; --panel: #16142a; --line: #2a2745; --fg: #efedfb; --muted: #9c98bd;
-  --accent: #8b73ff; --accent-fg: #0c0b16; --hot: #ff5c93; --ok: #3ad38a; --warn: #ffb547; --bad: #ff6b7e; --info: #6aa8ff; color-scheme: dark }
 body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 15px; line-height: 1.45;
-  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 12px 48px; }
-.wrap { max-width: 680px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 14px 56px; }
+.wrap { max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
 h1, h2 { font-family: var(--display); margin: 0; text-wrap: balance; }
-h1 { font-size: 26px; letter-spacing: -.02em; }
-h2 { font-size: 17px; }
-.top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.top .sub { color: var(--muted); font-size: 13px; width: 100%; }
-.card { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+h1 { font-size: clamp(30px, 6vw, 52px); font-weight: 800; letter-spacing: -.03em; line-height: 1.02; }
+h2 { font-size: 18px; font-weight: 800; letter-spacing: -.01em; }
+.top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.brand { font-family: var(--display); font-weight: 800; font-size: 18px; letter-spacing: -.01em; display: flex; align-items: center; gap: 8px; }
+.brand i { width: 10px; height: 10px; border-radius: 3px; background: var(--accent); box-shadow: 0 0 18px var(--accent); }
+.sub { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
 .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .grow { flex: 1; min-width: 0; }
 .muted { color: var(--muted); font-size: 13px; }
-label { font-size: 12px; font-weight: 600; color: var(--muted); display: block; margin-bottom: 4px; letter-spacing: .02em; }
-input, select, textarea { width: 100%; box-sizing: border-box; font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 11px 12px; }
+label { font-size: 11px; font-weight: 700; color: var(--muted); display: block; margin-bottom: 6px; letter-spacing: .08em; text-transform: uppercase; }
+input, select, textarea { width: 100%; box-sizing: border-box; font: inherit; color: var(--fg); background: var(--raise); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
 textarea { min-height: 64px; resize: vertical; }
-input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-button { font: inherit; font-weight: 600; border-radius: 12px; padding: 11px 16px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); cursor: pointer; min-height: 44px; }
-button.pri { background: var(--accent); color: var(--accent-fg); border-color: transparent; }
-button.ok { background: var(--ok); color: #fff; border-color: transparent; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button { font: inherit; font-weight: 600; border-radius: 12px; padding: 11px 16px; border: 1px solid var(--line); background: var(--raise); color: var(--fg); cursor: pointer; min-height: 44px; }
+button:hover:not(:disabled) { border-color: var(--muted); }
+button.pri { background: var(--accent); color: var(--accent-fg); border-color: transparent; font-weight: 700; }
+button.pri:hover:not(:disabled) { filter: brightness(1.08); }
+button.ok { background: var(--ok); color: #04160c; border-color: transparent; }
 button.ghost { background: transparent; }
 button:disabled { opacity: .5; cursor: default; }
-.pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap; }
-.pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
-.s-queued { color: var(--info); } .s-rendering { color: var(--accent); } .s-ready { color: var(--warn); }
+
+/* hero: the prompt bar */
+.hero { display: flex; flex-direction: column; gap: 14px; padding-block: 18px 4px; }
+.hero h1 span { color: var(--accent); }
+.prompt { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 10px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 24px 80px -40px rgba(255, 176, 46, .35); }
+.prompt input#topic { background: transparent; border: 0; font-size: 18px; padding: 12px 10px; }
+.prompt input#topic:focus-visible { outline: none; }
+.prompt:focus-within { border-color: var(--accent); }
+.prompt .bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.prompt select { width: auto; flex: 1 1 180px; min-width: 0; padding: 10px 12px; }
+.prompt .bar button { flex: 0 0 auto; }
+
+/* auto mode */
+.auto { display: flex; flex-direction: column; gap: 10px; }
+.chips { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 4px; scrollbar-width: none; min-width: 0; }
+.chip { scroll-snap-align: start; white-space: nowrap; border-radius: 999px; padding: 9px 16px; min-height: 40px; font-size: 14px; background: var(--panel); }
+.chip[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.auto .bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.auto .bar select { width: auto; padding: 10px 12px; }
+.auto button.go { background: linear-gradient(90deg, var(--accent), var(--hot)); color: var(--accent-fg); border: 0; font-weight: 700; }
+
+/* gallery */
+.tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; min-width: 0; }
+.tabs button { min-height: 36px; padding: 6px 14px; border-radius: 999px; font-size: 13px; white-space: nowrap; background: transparent; }
+.tabs button[aria-pressed="true"] { background: var(--raise); border-color: var(--muted); }
+.list { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.tile { position: relative; padding: 0; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: var(--panel); aspect-ratio: 9/16; max-width: 100%; text-align: left; cursor: pointer; display: block; width: 100%; }
+.tile img, .tile video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.tile .ph { position: absolute; inset: 0; background: radial-gradient(120% 70% at 30% 20%, #2a2016, var(--panel)); }
+.tile.busy .ph { background: linear-gradient(110deg, var(--panel) 30%, #23232a 50%, var(--panel) 70%); background-size: 250% 100%; animation: shimmer 1.6s linear infinite; }
+@keyframes shimmer { to { background-position: -150% 0; } }
+.tile .meta { position: absolute; inset: auto 0 0 0; padding: 36px 10px 10px; background: linear-gradient(transparent, rgba(0, 0, 0, .85)); display: flex; flex-direction: column; gap: 6px; }
+.tile .t { font-weight: 700; font-size: 14px; line-height: 1.25; color: #fff; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+.tile .pill { position: absolute; top: 8px; left: 8px; background: rgba(0, 0, 0, .6); backdrop-filter: blur(6px); }
+.tile .k { font-size: 12px; color: #cfcfd6; }
+.tile:hover { border-color: var(--muted); }
+.pill { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap; letter-spacing: .02em; }
+.pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.s-queued { color: var(--info); } .s-rendering { color: var(--accent); } .s-ready { color: var(--hot); }
 .s-approved, .s-posted { color: var(--ok); } .s-failed { color: var(--bad); } .s-rejected { color: var(--muted); }
 .s-rendering::before { animation: blink 1s infinite; }
 @keyframes blink { 50% { opacity: .2; } }
-@media (prefers-reduced-motion: reduce) { .s-rendering::before { animation: none; } }
-.tabs { display: flex; gap: 6px; overflow-x: auto; }
-.tabs button { min-height: 38px; padding: 7px 14px; border-radius: 999px; font-size: 13px; }
-.tabs button[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
-.list { display: flex; flex-direction: column; gap: 10px; }
-.item { display: grid; grid-template-columns: 64px 1fr; gap: 12px; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 10px; cursor: pointer; text-align: left; width: 100%; }
-.thumb { width: 64px; aspect-ratio: 9/16; border-radius: 10px; object-fit: cover; background: var(--line); display: block; }
-.item .t { font-weight: 700; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-video { width: 100%; max-width: 360px; aspect-ratio: 9/16; background: #000; border-radius: 16px; display: block; margin: 0 auto; }
-.scene { border-left: 3px solid var(--accent); padding-left: 10px; display: flex; flex-direction: column; gap: 6px; }
-.stories { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+@media (prefers-reduced-motion: reduce) { .s-rendering::before, .tile.busy .ph { animation: none; } }
+.empty { grid-column: 1 / -1; text-align: center; color: var(--muted); padding: 40px 8px; border: 1px dashed var(--line); border-radius: 16px; }
+
+/* draft + detail panels */
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+#draft { display: flex; flex-direction: column; gap: 10px; }
+.scene { border-left: 2px solid var(--accent); padding-left: 10px; display: flex; flex-direction: column; gap: 6px; }
+.detail-grid { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: 18px; align-items: start; }
+@media (max-width: 720px) { .detail-grid { grid-template-columns: minmax(0, 1fr); } }
+.detail-grid > div { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.detail-grid video { width: 100%; aspect-ratio: 9/16; background: #000; border-radius: 16px; display: block; max-width: 100%; }
+.stories { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
 .story { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.story video, .story img { width: 100%; aspect-ratio: 9/16; object-fit: cover; border-radius: 12px; background: var(--line); }
+.story video, .story img { width: 100%; aspect-ratio: 9/16; object-fit: cover; border-radius: 12px; background: var(--raise); max-width: 100%; }
 .story .k { font-weight: 700; font-size: 13px; text-transform: capitalize; }
+.copy { white-space: pre-wrap; background: var(--raise); border: 1px solid var(--line); border-radius: 12px; padding: 10px; font-size: 14px; user-select: all; }
+a { color: var(--accent); }
 .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); background: var(--fg); color: var(--bg); padding: 10px 16px; border-radius: 12px; font-weight: 600; max-width: calc(100% - 32px); z-index: 20; }
-.empty { text-align: center; color: var(--muted); padding: 22px 8px; }
 .kv { font-variant-numeric: tabular-nums; }
-.copy { white-space: pre-wrap; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 10px; font-size: 14px; user-select: all; }
+[hidden] { display: none !important; }
 </style>
 
 <div class="wrap">
   <header class="top">
-    <h1 class="grow">Clip Factory</h1>
-    <button id="runBtn" class="pri" type="button">Render queue</button>
-    <div class="sub" id="sub">Connecting…</div>
+    <div class="brand grow"><i></i>Clip Factory</div>
+    <button id="runBtn" type="button">Render queue</button>
   </header>
 
-  <section class="card" aria-labelledby="autoTitle">
-    <h2 id="autoTitle">Auto from trends</h2>
-    <p class="muted" style="margin:0">Pick a genre. The render session searches what's trending right now, picks the strongest topics and format, and writes the best script it can.</p>
-    <div class="row">
-      <div class="grow"><label for="genre">Genre</label>
-        <select id="genre">
-          <option>History mysteries</option><option>Science facts</option><option>Space</option><option>Animals &amp; nature</option>
-          <option>Weird facts</option><option>Tech &amp; AI</option><option>Psychology</option><option>Food</option>
-          <option>Sports</option><option>Productivity</option><option>Motivation</option><option>Comedy skits</option>
-        </select></div>
-      <div style="width:96px"><label for="autoN">Videos</label>
-        <select id="autoN"><option>1</option><option selected>2</option><option>3</option></select></div>
+  <section class="hero" aria-labelledby="mkTitle">
+    <h1 id="mkTitle">Type an idea.<br><span>Get a TikTok.</span></h1>
+    <div class="sub" id="sub">Connecting…</div>
+    <div class="prompt">
+      <input id="topic" placeholder="Why octopuses are basically aliens" maxlength="140" aria-label="Video idea">
+      <div class="bar">
+        <select id="format" aria-label="Format">
+          <option value="facts">Facts &amp; discoveries</option><option value="top_list">Top 3 countdown</option>
+          <option value="educational">Explainer</option><option value="animated_story">Animated story</option>
+          <option value="comedy">Comedy skit (two characters)</option><option value="motivational">Motivational</option>
+          <option value="story_time">Story time (fictional)</option>
+        </select>
+        <button id="queueRaw" type="button">Queue idea</button>
+        <button id="writeBtn" class="pri" type="button">Write script</button>
+      </div>
     </div>
-    <button id="autoBtn" class="pri" type="button">Find trends &amp; make videos</button>
   </section>
 
-  <section class="card" aria-labelledby="mkTitle">
-    <h2 id="mkTitle">Make a video</h2>
-    <div><label for="topic">Topic</label><input id="topic" placeholder="Why octopuses are basically aliens" maxlength="140"></div>
-    <div><label for="format">Format</label>
-      <select id="format">
-        <option value="facts">Facts &amp; discoveries</option><option value="top_list">Top 3 countdown</option>
-        <option value="educational">Explainer</option><option value="animated_story">Animated story</option>
-        <option value="comedy">Comedy skit (two characters)</option><option value="motivational">Motivational</option>
-        <option value="story_time">Story time (fictional)</option>
-      </select></div>
-    <div class="row">
-      <button id="writeBtn" class="pri grow" type="button">Write script with Claude</button>
-      <button id="queueRaw" type="button">Queue topic only</button>
+  <section class="panel" id="draftBox" hidden><div id="draft"></div></section>
+
+  <section class="auto" aria-labelledby="autoTitle">
+    <div class="row"><h2 id="autoTitle" class="grow">Auto from trends</h2><span class="muted">Searches this week's trends, picks the best topic, writes the script</span></div>
+    <div class="chips" id="genres" role="group" aria-label="Genre"></div>
+    <div class="bar">
+      <label for="autoN" style="margin:0">Videos</label>
+      <select id="autoN"><option>1</option><option selected>2</option><option>3</option></select>
+      <button id="autoBtn" class="go grow" type="button">Find trends &amp; make videos</button>
     </div>
-    <div id="draft" hidden></div>
   </section>
 
-  <section class="card" aria-labelledby="vTitle">
-    <div class="row"><h2 id="vTitle" class="grow">Videos</h2></div>
+  <section class="panel" id="detail" hidden aria-live="polite"></section>
+
+  <section aria-labelledby="vTitle" style="display:flex;flex-direction:column;gap:12px">
+    <div class="row"><h2 id="vTitle" class="grow">Your videos</h2></div>
     <div class="tabs" id="tabs" role="group" aria-label="Filter videos"></div>
-    <div class="list" id="list"><div class="empty">Your videos appear here. Write a script above, queue it, then tap <b>Render queue</b>.</div></div>
+    <div class="list" id="list"><div class="empty">Your videos appear here.</div></div>
   </section>
 
-  <section class="card" id="detail" hidden aria-live="polite"></section>
-
-  <p class="muted">Scripts are written by Claude on your plan; rendering runs in a Claude Code session on your plan. Nothing here uses a paid API. TikTok's API can't post Stories, so save each file and post it from the TikTok app.</p>
+  <p class="muted">Scripts are written by Claude on your plan; rendering runs in a Claude Code session on your plan. Nothing here uses a paid API. An auto video takes about 10–20 minutes: trend search, script, voice, animation, QA and 6 Stories. TikTok's API can't post Stories, so save each file and post it from the TikTok app.</p>
 </div>
 <div class="toast" id="toast" hidden></div>
 
@@ -121,6 +153,8 @@ const FORMATS = { facts: "Facts", top_list: "Top 3", educational: "Explainer", a
 const STATUS = { queued: "Queued", rendering: "Rendering", ready: "Needs review", approved: "Approved", posted: "Posted", rejected: "Rejected", failed: "Failed" };
 const FILTERS = [["all", "All"], ["ready", "Needs review"], ["queued,rendering", "In progress"], ["approved,posted", "Approved"], ["failed,rejected", "Other"]];
 let db = null, sample = null, mcp = null, downloads = null;
+const GENRES = ["History mysteries", "Science facts", "Space", "Animals & nature", "Weird facts", "Tech & AI", "Psychology", "Food", "Sports", "Productivity", "Motivation", "Comedy skits"];
+let genre = GENRES[0];
 let videos = [], filter = "all", openId = null, draft = null, triggerId = null;
 
 function toast(msg) { const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => (t.hidden = true), 3500); }
@@ -152,7 +186,7 @@ async function writeScript() {
 }
 
 function renderDraft() {
-  const d = $("#draft"); d.replaceChildren(); d.hidden = !draft;
+  const d = $("#draft"); d.replaceChildren(); $("#draftBox").hidden = !draft;
   if (!draft) return;
   const words = draft.scenes.reduce((n, s) => n + String(s.narration || "").split(/\s+/).filter(Boolean).length, 0);
   d.append(
@@ -166,7 +200,7 @@ function renderDraft() {
     el("div", { className: "row" },
       el("button", { className: "pri grow", type: "button", textContent: "Queue for render", onclick: queueDraft }),
       el("button", { className: "ghost", type: "button", textContent: "Discard", onclick: () => { draft = null; renderDraft(); } })));
-  d.style.display = "flex"; d.style.flexDirection = "column"; d.style.gap = "10px";
+  $("#draftBox").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 const field = (lbl, id, v) => el("div", {}, el("label", { htmlFor: id, textContent: lbl }), el("input", { id, value: String(v || "") }));
 
@@ -200,7 +234,7 @@ async function queueRaw() {
 
 // Auto mode: the render session does the trend search (it has web search) and writes the script.
 async function queueAuto() {
-  const genre = $("#genre").value, n = +$("#autoN").value, btn = $("#autoBtn");
+  const n = +$("#autoN").value, btn = $("#autoBtn");
   btn.disabled = true;
   try {
     for (let i = 0; i < n; i++) {
@@ -229,15 +263,25 @@ function renderTabs() {
     return el("button", { type: "button", textContent: `${l} ${n}`, ariaPressed: String(filter === k), onclick: () => { filter = k; renderAll(); } });
   }));
 }
+function ago(ms) { const m = Math.max(0, Math.round((Date.now() - ms) / 60000)); return m < 1 ? "just now" : m < 60 ? m + " min" : Math.round(m / 60) + " h"; }
 function renderList() {
   const rows = videos.filter((v) => filter === "all" || filter.split(",").includes(v.status));
   const list = $("#list");
-  if (!rows.length) { list.replaceChildren(el("div", { className: "empty", textContent: videos.length ? "Nothing in this filter." : "No videos yet. Write a script above, queue it, then tap Render queue." })); return; }
-  list.replaceChildren(...rows.map((v) => el("button", { className: "item", type: "button", onclick: () => { openId = v.id; renderDetail(); $("#detail").scrollIntoView({ behavior: "smooth" }); } },
-    v.thumb ? el("img", { className: "thumb", src: blob(v.thumb), alt: "" }) : el("div", { className: "thumb" }),
-    el("div", { style: "min-width:0;display:flex;flex-direction:column;gap:6px" },
-      el("div", { className: "t", textContent: v.title || v.topic || "Untitled" }),
-      el("div", { className: "row" }, pill(v.status), el("span", { className: "muted", textContent: (FORMATS[v.format] || v.format || (v.auto ? "Auto · " + (v.genre || "") : "")) + (v.duration ? ` · ${Math.round(v.duration)}s` : "") }))))));
+  if (!rows.length) { list.replaceChildren(el("div", { className: "empty", textContent: videos.length ? "Nothing in this filter." : "No videos yet. Type an idea above or tap a genre and Find trends." })); return; }
+  list.replaceChildren(...rows.map((v) => {
+    const busy = v.status === "queued" || v.status === "rendering";
+    const kind = (FORMATS[v.format] || v.format || (v.auto ? "Auto · " + (v.genre || "") : "")) + (v.duration ? ` · ${Math.round(v.duration)}s` : "");
+    const extra = v.status === "rendering" ? (v.stage || "working") + " · " + ago(v.updatedAt || v.createdAt) : "";
+    return el("button", { className: "tile" + (busy ? " busy" : ""), type: "button", ariaLabel: v.title || v.topic || "Video",
+      onclick: () => { openId = v.id; renderDetail(); $("#detail").scrollIntoView({ behavior: "smooth", block: "start" }); } },
+      v.thumb ? el("img", { src: blob(v.thumb), alt: "", loading: "lazy" }) : el("div", { className: "ph" }),
+      pill(v.status),
+      el("div", { className: "meta" }, el("div", { className: "t", textContent: v.title || v.topic || "Untitled" }),
+        el("div", { className: "k", textContent: extra || kind })));
+  }));
+}
+function renderGenres() {
+  $("#genres").replaceChildren(...GENRES.map((g) => el("button", { className: "chip", type: "button", textContent: g, ariaPressed: String(g === genre), onclick: () => { genre = g; renderGenres(); } })));
 }
 
 async function saveFile(id, name) {
@@ -257,8 +301,14 @@ function renderDetail() {
   const caption = [v.caption || v.script?.caption || "", (v.hashtags || v.script?.hashtags || []).map((h) => "#" + h).join(" ")].filter(Boolean).join("\n\n");
   box.append(el("div", { className: "row" }, el("h2", { className: "grow", textContent: v.title || v.topic }), pill(v.status),
     el("button", { className: "ghost", type: "button", textContent: "Close", onclick: () => { openId = null; renderDetail(); } })));
+  const grid = el("div", { className: "detail-grid" }), left = el("div"), right = el("div");
+  grid.append(left, right); box.append(grid);
+  const box0 = box; { const box = left;
   if (v.video) box.append(el("video", { src: blob(v.video), controls: true, playsInline: true, preload: "metadata", poster: blob(v.thumb) }));
   else if (v.status === "queued" || v.status === "rendering") box.append(el("p", { className: "muted", textContent: v.status === "queued" ? "Waiting for the render session. Tap Render queue to start one." : "Rendering now — animation, voice, music, captions, QA and 6 Stories." }));
+  }
+  { const box = right;
+  if (v.status === "rendering") box.append(el("p", { className: "muted", textContent: `Started ${ago(v.updatedAt || v.createdAt)} ago${v.stage ? " · " + v.stage : ""}. Auto videos take about 10–20 minutes.` }));
   if (v.error) box.append(el("p", { style: "color:var(--bad)", textContent: v.error }));
   if (v.trend?.why) box.append(el("p", { className: "muted" }, "Why now: " + v.trend.why + " ",
     ...(v.trend.sources || []).filter((u) => /^https:\/\//.test(u)).slice(0, 3).map((u, i) => el("a", { href: u, target: "_blank", rel: "noopener", textContent: `[${i + 1}] ` }))));
@@ -273,6 +323,8 @@ function renderDetail() {
   if (["failed", "rejected"].includes(v.status)) acts.append(el("button", { type: "button", textContent: "Queue again", onclick: () => update(v.id, { status: "queued", error: null }) }));
   if (v.status !== "rendering") acts.append(el("button", { className: "ghost", type: "button", textContent: "Delete", onclick: () => confirmDelete(v, acts) }));
   box.append(acts);
+  }
+  { const box = box0;
   if (v.stories?.length) box.append(el("h2", { textContent: "Matching Stories" }), el("div", { className: "stories" }, ...v.stories.map((s) => el("div", { className: "story" },
     s.type === "video" ? el("video", { src: blob(s.asset), muted: true, loop: true, playsInline: true, controls: true, preload: "metadata" }) : el("img", { src: blob(s.asset), alt: s.kind }),
     el("div", { className: "k", textContent: String(s.kind || "").replaceAll("_", " ") }),
@@ -280,6 +332,7 @@ function renderDetail() {
     el("button", { type: "button", textContent: "Save", onclick: () => saveFile(s.asset, `${s.kind}.${s.type === "video" ? "mp4" : "jpg"}`) })))));
   if (v.script?.scenes) box.append(el("details", {}, el("summary", { className: "muted", textContent: "Script" }),
     ...v.script.scenes.map((s, i) => el("p", { textContent: `${i + 1}. ${s.narration}` }))));
+  }
 }
 function confirmDelete(v, acts) {
   acts.replaceChildren(el("span", { className: "grow", textContent: "Delete this video from the list?" }),
@@ -298,8 +351,10 @@ $("#writeBtn").onclick = writeScript;
 $("#queueRaw").onclick = queueRaw;
 $("#runBtn").onclick = runWorker;
 $("#autoBtn").onclick = queueAuto;
+renderGenres();
 renderAll();
 $("#sub").textContent = "Connecting…";
+setInterval(() => { if (videos.some((v) => v.status === "rendering")) renderList(); }, 60000);
 
 (async () => {
   [db, sample, mcp, downloads] = await Promise.all(["db", "sample", "mcp", "downloads"].map((n) => claude.use(n)));
