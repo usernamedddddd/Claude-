@@ -1,15 +1,14 @@
 {
- "knowledge_version": 1,
+ "knowledge_version": 3,
  "patch": "13.10",
  "snapshot_date": "2026-12-01",
- "attribution": "Agent and ability names are property of Riot Games. Summaries written for AIM.AI. AIM.AI is not affiliated with or endorsed by Riot Games.",
+ "unknown_value": "unknown",
+ "attribution": "Agent and ability names are property of Riot Games. AIM.AI is not affiliated with or endorsed by Riot Games.",
+ "flag_rule": "Ability flags are derived from explicit wording in the description; anything not stated is 'unknown'.",
  "sources": [
-  "https://liquipedia.net/valorant/Veto",
-  "https://liquipedia.net/valorant/Patch_11.10",
-  "https://www.dexerto.com/valorant/valorant-reveals-newest-agent-hush-a-telekinetic-duelist-from-china-3419784/",
-  "https://valorant.gs/agents/hush/",
-  "https://esports.gg/news/valorant/turn-up-the-music-with-miks-kit-valorants-newest-controller/",
-  "https://www.strafe.com/articles/read/every-valorant-agent-release-date/",
+  "https://playvalorant.com/en-us/agents/",
+  "https://playvalorant.com/en-us/news/game-updates/",
+  "https://wiki.valorant.com/en-us/Agents",
   "https://boostpirate.com/guides/valorant-ult-orbs-and-economy-guide",
   "https://liquipedia.net/valorant/Patch_11.10",
   "https://liquipedia.net/valorant/Veto",
@@ -31,1512 +30,3212 @@
  },
  "agents": [
   {
-   "id": "jett",
-   "name": "Jett",
+   "agent_id": "jett",
+   "display_name": "Jett",
    "role": "Duelist",
+   "tags": [
+    "mobility",
+    "smoke",
+    "entry",
+    "precision"
+   ],
    "released": null,
    "abilities": [
     {
+     "ability_id": "jett.drift",
+     "display_name": "Drift",
+     "key": "—",
+     "slot_type": "passive",
+     "description": "Hold jump while falling to glide.",
+     "tactical_tags": [
+      "mobility"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": "unknown",
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
+     "ult_points": null,
+     "cost_source": null,
+     "notes": ""
+    },
+    {
+     "ability_id": "jett.cloudburst",
+     "display_name": "Cloudburst",
      "key": "C",
-     "name": "Cloudburst",
-     "slot": "basic",
-     "description": "Throws a short-lived smoke cloud that blocks vision.",
-     "cost": null,
+     "slot_type": "basic",
+     "description": "Throw a short-duration smoke; steer it while traveling.",
+     "tactical_tags": [
+      "smoke"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": "unknown",
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
      "ult_points": null,
-     "cost_source": null
+     "cost_source": null,
+     "notes": ""
     },
     {
+     "ability_id": "jett.updraft",
+     "display_name": "Updraft",
      "key": "Q",
-     "name": "Updraft",
-     "slot": "basic",
-     "description": "Launches Jett upward.",
-     "cost": null,
+     "slot_type": "basic",
+     "description": "Propel Jett upward.",
+     "tactical_tags": [
+      "mobility"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": "unknown",
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
      "ult_points": null,
-     "cost_source": null
+     "cost_source": null,
+     "notes": ""
     },
     {
+     "ability_id": "jett.tailwind",
+     "display_name": "Tailwind",
      "key": "E",
-     "name": "Tailwind",
-     "slot": "signature",
-     "description": "Dash in the movement direction after a brief activation window.",
+     "slot_type": "signature",
+     "description": "Dash in the direction of movement after activation requirements.",
+     "tactical_tags": [
+      "mobility"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": "unknown",
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
      "cost": 0,
      "ult_points": null,
-     "cost_source": "https://neuralboost.gg/blog/every-valorant-duelist-ranked-by-what-they-actually-do"
+     "cost_source": "https://neuralboost.gg/blog/every-valorant-duelist-ranked-by-what-they-actually-do",
+     "notes": ""
     },
     {
+     "ability_id": "jett.blade-storm",
+     "display_name": "Blade Storm",
      "key": "X",
-     "name": "Blade Storm",
-     "slot": "ultimate",
-     "description": "Equips precise throwing knives that refresh on kills.",
-     "cost": null,
-     "ult_points": null,
-     "cost_source": null
+     "slot_type": "ultimate",
+     "description": "Equip accurate throwing knives. Alternate fire throws remaining knives in a burst. Kills restore knives.",
+     "tactical_tags": [],
+     "affects_allies": "unknown",
+     "affects_enemies": "unknown",
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
+     "ult_points": "unknown",
+     "cost_source": null,
+     "notes": ""
     }
    ],
    "patch_notes": null,
+   "patch_version_verified": "13.10",
+   "last_verified_date": "2026-12-01",
+   "source_url": "https://playvalorant.com/en-us/agents/jett/",
    "verification": {
     "status": "names_cross_checked",
-    "checked": "2026-12-01",
-    "note": "Ability names and keys cross-checked against community sources. Costs are shown only where a 2026 source reported them; everything else: verify in-game."
+    "note": "Descriptions from the user-supplied AIM.AI V3 agent database (2026-12-01). Costs only where a 2026 community source reported them; all other numbers UNKNOWN. Use Riot's patch notes as the authority."
    }
   },
   {
-   "id": "phoenix",
-   "name": "Phoenix",
+   "agent_id": "raze",
+   "display_name": "Raze",
    "role": "Duelist",
+   "tags": [
+    "explosive",
+    "displacement",
+    "damage",
+    "entry"
+   ],
    "released": null,
    "abilities": [
     {
+     "ability_id": "raze.boom-bot",
+     "display_name": "Boom Bot",
      "key": "C",
-     "name": "Blaze",
-     "slot": "basic",
-     "description": "Creates a wall of fire that blocks vision, damages enemies and heals Phoenix.",
-     "cost": null,
+     "slot_type": "basic",
+     "description": "Deploy a ground robot that follows paths, detects enemies, and explodes on contact.",
+     "tactical_tags": [
+      "damage"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": true,
+     "deployable": true,
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
      "ult_points": null,
-     "cost_source": null
+     "cost_source": null,
+     "notes": ""
     },
     {
+     "ability_id": "raze.blast-pack",
+     "display_name": "Blast Pack",
      "key": "Q",
-     "name": "Curveball",
-     "slot": "basic",
-     "description": "Curving flare that blinds players who look at it.",
-     "cost": null,
+     "slot_type": "basic",
+     "description": "Throw a sticky explosive satchel; detonate to damage and launch players or Raze.",
+     "tactical_tags": [
+      "displacement",
+      "damage"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": true,
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
      "ult_points": null,
-     "cost_source": null
+     "cost_source": null,
+     "notes": ""
     },
     {
+     "ability_id": "raze.paint-shells",
+     "display_name": "Paint Shells",
      "key": "E",
-     "name": "Hot Hands",
-     "slot": "signature",
-     "description": "Fireball that leaves a damaging zone that heals Phoenix.",
-     "cost": null,
+     "slot_type": "signature",
+     "description": "Throw a cluster grenade that releases damaging submunitions.",
+     "tactical_tags": [
+      "damage"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": "unknown",
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": 0,
      "ult_points": null,
-     "cost_source": null
+     "cost_source": "https://neuralboost.gg/blog/every-valorant-duelist-ranked-by-what-they-actually-do",
+     "notes": ""
     },
     {
+     "ability_id": "raze.showstopper",
+     "display_name": "Showstopper",
      "key": "X",
-     "name": "Run It Back",
-     "slot": "ultimate",
-     "description": "Marks a location; if Phoenix dies or the timer ends he returns there at full health.",
-     "cost": null,
+     "slot_type": "ultimate",
+     "description": "Equip and fire a rocket launcher with heavy area damage.",
+     "tactical_tags": [
+      "damage"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": "unknown",
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
+     "ult_points": "unknown",
+     "cost_source": null,
+     "notes": ""
+    }
+   ],
+   "patch_notes": null,
+   "patch_version_verified": "13.10",
+   "last_verified_date": "2026-12-01",
+   "source_url": "https://playvalorant.com/en-us/agents/raze/",
+   "verification": {
+    "status": "names_cross_checked",
+    "note": "Descriptions from the user-supplied AIM.AI V3 agent database (2026-12-01). Costs only where a 2026 community source reported them; all other numbers UNKNOWN. Use Riot's patch notes as the authority."
+   }
+  },
+  {
+   "agent_id": "phoenix",
+   "display_name": "Phoenix",
+   "role": "Duelist",
+   "tags": [
+    "flash",
+    "healing",
+    "wall",
+    "entry"
+   ],
+   "released": null,
+   "abilities": [
+    {
+     "ability_id": "phoenix.blaze",
+     "display_name": "Blaze",
+     "key": "C",
+     "slot_type": "basic",
+     "description": "Create a controllable fire wall that blocks vision and damages enemies; heals Phoenix.",
+     "tactical_tags": [
+      "wall",
+      "heal",
+      "damage"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": true,
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
+     "ult_points": null,
+     "cost_source": null,
+     "notes": ""
+    },
+    {
+     "ability_id": "phoenix.curveball",
+     "display_name": "Curveball",
+     "key": "Q",
+     "slot_type": "basic",
+     "description": "Throw a left- or right-curving flash around corners.",
+     "tactical_tags": [
+      "blind"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": "unknown",
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
+     "ult_points": null,
+     "cost_source": null,
+     "notes": "Supplied database lists Curveball as the signature; community sources list Hot Hands (E) as signature and Curveball as a 250-credit basic. Verify in-game."
+    },
+    {
+     "ability_id": "phoenix.hot-hands",
+     "display_name": "Hot Hands",
+     "key": "E",
+     "slot_type": "signature",
+     "description": "Throw a fireball that creates a damaging fire zone; heals Phoenix.",
+     "tactical_tags": [
+      "heal",
+      "damage"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": "unknown",
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
+     "ult_points": null,
+     "cost_source": null,
+     "notes": "Supplied database lists this as a basic ability; community sources list it as the signature (E). Verify in-game."
+    },
+    {
+     "ability_id": "phoenix.run-it-back",
+     "display_name": "Run It Back",
+     "key": "X",
+     "slot_type": "ultimate",
+     "description": "Mark a location and create a temporary second life; death or expiration returns Phoenix to the mark.",
+     "tactical_tags": [],
+     "affects_allies": "unknown",
+     "affects_enemies": "unknown",
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
      "ult_points": 7,
-     "cost_source": "https://boostpirate.com/guides/valorant-ult-orbs-and-economy-guide"
+     "cost_source": "https://boostpirate.com/guides/valorant-ult-orbs-and-economy-guide",
+     "notes": ""
     }
    ],
    "patch_notes": "Run It Back raised from 6 to 7 ult points in patch 13.02.",
+   "patch_version_verified": "13.10",
+   "last_verified_date": "2026-12-01",
+   "source_url": "https://playvalorant.com/en-us/agents/phoenix/",
    "verification": {
-    "status": "names_cross_checked",
-    "checked": "2026-12-01",
-    "note": "Ability names and keys cross-checked against community sources. Costs are shown only where a 2026 source reported them; everything else: verify in-game."
+    "status": "disputed",
+    "note": "Descriptions from the user-supplied AIM.AI V3 agent database (2026-12-01). Costs only where a 2026 community source reported them; all other numbers UNKNOWN. Use Riot's patch notes as the authority."
    }
   },
   {
-   "id": "raze",
-   "name": "Raze",
+   "agent_id": "reyna",
+   "display_name": "Reyna",
    "role": "Duelist",
-   "released": null,
-   "abilities": [
-    {
-     "key": "C",
-     "name": "Boom Bot",
-     "slot": "basic",
-     "description": "Bot that seeks enemies in front of it and explodes.",
-     "cost": null,
-     "ult_points": null,
-     "cost_source": null
-    },
-    {
-     "key": "Q",
-     "name": "Blast Pack",
-     "slot": "basic",
-     "description": "Sticky satchel that damages and can launch Raze.",
-     "cost": null,
-     "ult_points": null,
-     "cost_source": null
-    },
-    {
-     "key": "E",
-     "name": "Paint Shells",
-     "slot": "signature",
-     "description": "Cluster grenade that splits into sub-munitions.",
-     "cost": 0,
-     "ult_points": null,
-     "cost_source": "https://neuralboost.gg/blog/every-valorant-duelist-ranked-by-what-they-actually-do"
-    },
-    {
-     "key": "X",
-     "name": "Showstopper",
-     "slot": "ultimate",
-     "description": "Rocket launcher with a large explosion radius.",
-     "cost": null,
-     "ult_points": null,
-     "cost_source": null
-    }
+   "tags": [
+    "flash",
+    "healing",
+    "dismiss",
+    "dueling"
    ],
-   "patch_notes": null,
-   "verification": {
-    "status": "names_cross_checked",
-    "checked": "2026-12-01",
-    "note": "Ability names and keys cross-checked against community sources. Costs are shown only where a 2026 source reported them; everything else: verify in-game."
-   }
-  },
-  {
-   "id": "reyna",
-   "name": "Reyna",
-   "role": "Duelist",
    "released": null,
    "abilities": [
     {
+     "ability_id": "reyna.soul-harvest",
+     "display_name": "Soul Harvest",
+     "key": "—",
+     "slot_type": "passive",
+     "description": "Enemies damaged or killed by Reyna can leave Soul Orbs.",
+     "tactical_tags": [
+      "damage"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": true,
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
+     "ult_points": null,
+     "cost_source": null,
+     "notes": ""
+    },
+    {
+     "ability_id": "reyna.leer",
+     "display_name": "Leer",
      "key": "C",
-     "name": "Leer",
-     "slot": "basic",
-     "description": "Destructible eye that nearsights enemies who look at it.",
-     "cost": null,
+     "slot_type": "basic",
+     "description": "Send a destructible eye that nearsights enemies looking toward it.",
+     "tactical_tags": [
+      "nearsight"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": true,
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": true,
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
      "ult_points": null,
-     "cost_source": null
+     "cost_source": null,
+     "notes": ""
     },
     {
+     "ability_id": "reyna.devour",
+     "display_name": "Devour",
      "key": "Q",
-     "name": "Devour",
-     "slot": "basic",
-     "description": "Consumes a soul orb from a kill to heal over time.",
-     "cost": null,
+     "slot_type": "basic",
+     "description": "Consume a Soul Orb to rapidly heal; temporary overheal is possible.",
+     "tactical_tags": [
+      "heal"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": "unknown",
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
      "ult_points": null,
-     "cost_source": null
+     "cost_source": null,
+     "notes": ""
     },
     {
+     "ability_id": "reyna.dismiss",
+     "display_name": "Dismiss",
      "key": "E",
-     "name": "Dismiss",
-     "slot": "signature",
-     "description": "Consumes a soul orb to become briefly intangible.",
-     "cost": null,
+     "slot_type": "signature",
+     "description": "Consume a Soul Orb to become intangible briefly.",
+     "tactical_tags": [],
+     "affects_allies": "unknown",
+     "affects_enemies": "unknown",
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
      "ult_points": null,
-     "cost_source": null
+     "cost_source": null,
+     "notes": ""
     },
     {
+     "ability_id": "reyna.empress",
+     "display_name": "Empress",
      "key": "X",
-     "name": "Empress",
-     "slot": "ultimate",
-     "description": "Combat frenzy that boosts fire rate and empowers soul orb abilities.",
-     "cost": null,
+     "slot_type": "ultimate",
+     "description": "Enter an empowered state with enhanced combat and Soul Orb effects; kills extend duration.",
+     "tactical_tags": [],
+     "affects_allies": "unknown",
+     "affects_enemies": "unknown",
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
      "ult_points": 7,
-     "cost_source": "https://boostpirate.com/guides/valorant-ult-orbs-and-economy-guide"
+     "cost_source": "https://boostpirate.com/guides/valorant-ult-orbs-and-economy-guide",
+     "notes": ""
     }
    ],
    "patch_notes": "Empress raised from 6 to 7 ult points in patch 12.02.",
+   "patch_version_verified": "13.10",
+   "last_verified_date": "2026-12-01",
+   "source_url": "https://playvalorant.com/en-us/agents/reyna/",
    "verification": {
     "status": "names_cross_checked",
-    "checked": "2026-12-01",
-    "note": "Ability names and keys cross-checked against community sources. Costs are shown only where a 2026 source reported them; everything else: verify in-game."
+    "note": "Descriptions from the user-supplied AIM.AI V3 agent database (2026-12-01). Costs only where a 2026 community source reported them; all other numbers UNKNOWN. Use Riot's patch notes as the authority."
    }
   },
   {
-   "id": "yoru",
-   "name": "Yoru",
+   "agent_id": "yoru",
+   "display_name": "Yoru",
    "role": "Duelist",
+   "tags": [
+    "deception",
+    "teleport",
+    "flash",
+    "scouting"
+   ],
    "released": null,
    "abilities": [
     {
+     "ability_id": "yoru.fakeout",
+     "display_name": "Fakeout",
      "key": "C",
-     "name": "Fakeout",
-     "slot": "basic",
-     "description": "Sends out a decoy that imitates Yoru.",
-     "cost": null,
+     "slot_type": "basic",
+     "description": "Deploy a decoy; enemies who shoot it are flashed.",
+     "tactical_tags": [
+      "blind"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": true,
+     "deployable": true,
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
      "ult_points": null,
-     "cost_source": null
+     "cost_source": null,
+     "notes": ""
     },
     {
+     "ability_id": "yoru.blindside",
+     "display_name": "Blindside",
      "key": "Q",
-     "name": "Blindside",
-     "slot": "basic",
-     "description": "Flash fragment that bounces off a surface before detonating.",
-     "cost": null,
+     "slot_type": "basic",
+     "description": "Throw a dimensional fragment that bounces and detonates as a flash.",
+     "tactical_tags": [
+      "blind"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": "unknown",
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
      "ult_points": null,
-     "cost_source": null
+     "cost_source": null,
+     "notes": ""
     },
     {
+     "ability_id": "yoru.gatecrash",
+     "display_name": "Gatecrash",
      "key": "E",
-     "name": "Gatecrash",
-     "slot": "signature",
-     "description": "Places a tether Yoru can teleport to.",
-     "cost": null,
+     "slot_type": "signature",
+     "description": "Send or place a rift tether; activate to teleport.",
+     "tactical_tags": [
+      "teleport"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": "unknown",
+     "deployable": true,
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
      "ult_points": null,
-     "cost_source": null
+     "cost_source": null,
+     "notes": ""
     },
     {
+     "ability_id": "yoru.dimensional-drift",
+     "display_name": "Dimensional Drift",
      "key": "X",
-     "name": "Dimensional Drift",
-     "slot": "ultimate",
-     "description": "Enter another dimension, unseen by enemies, to scout and reposition.",
-     "cost": null,
-     "ult_points": null,
-     "cost_source": null
+     "slot_type": "ultimate",
+     "description": "Enter another dimension to scout and reposition while protected from normal enemy interaction.",
+     "tactical_tags": [],
+     "affects_allies": "unknown",
+     "affects_enemies": true,
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
+     "ult_points": "unknown",
+     "cost_source": null,
+     "notes": ""
     }
    ],
    "patch_notes": null,
+   "patch_version_verified": "13.10",
+   "last_verified_date": "2026-12-01",
+   "source_url": "https://playvalorant.com/en-us/agents/yoru/",
    "verification": {
     "status": "names_cross_checked",
-    "checked": "2026-12-01",
-    "note": "Ability names and keys cross-checked against community sources. Costs are shown only where a 2026 source reported them; everything else: verify in-game."
+    "note": "Descriptions from the user-supplied AIM.AI V3 agent database (2026-12-01). Costs only where a 2026 community source reported them; all other numbers UNKNOWN. Use Riot's patch notes as the authority."
    }
   },
   {
-   "id": "neon",
-   "name": "Neon",
+   "agent_id": "neon",
+   "display_name": "Neon",
    "role": "Duelist",
+   "tags": [
+    "sprint",
+    "movement",
+    "concuss",
+    "entry"
+   ],
    "released": null,
    "abilities": [
     {
+     "ability_id": "neon.fast-lane",
+     "display_name": "Fast Lane",
      "key": "C",
-     "name": "Fast Lane",
-     "slot": "basic",
-     "description": "Two parallel energy walls that block vision and damage players crossing them.",
-     "cost": null,
+     "slot_type": "basic",
+     "description": "Fire parallel energy lines that create vision-blocking walls and damage enemies passing through.",
+     "tactical_tags": [
+      "wall",
+      "damage"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": true,
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
      "ult_points": null,
-     "cost_source": null
+     "cost_source": null,
+     "notes": ""
     },
     {
+     "ability_id": "neon.relay-bolt",
+     "display_name": "Relay Bolt",
      "key": "Q",
-     "name": "Relay Bolt",
-     "slot": "basic",
-     "description": "Bouncing bolt that concusses an area where it lands.",
-     "cost": null,
+     "slot_type": "basic",
+     "description": "Throw an energy bolt that bounces once; impacts create concussive blasts.",
+     "tactical_tags": [
+      "concuss"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": "unknown",
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
      "ult_points": null,
-     "cost_source": null
+     "cost_source": null,
+     "notes": ""
     },
     {
+     "ability_id": "neon.high-gear",
+     "display_name": "High Gear",
      "key": "E",
-     "name": "High Gear",
-     "slot": "signature",
-     "description": "Sprint, with a slide available while sprinting.",
+     "slot_type": "signature",
+     "description": "Sprint at high speed and use a charged slide to reposition.",
+     "tactical_tags": [
+      "mobility"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": "unknown",
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
      "cost": 0,
      "ult_points": null,
-     "cost_source": "https://neuralboost.gg/blog/every-valorant-duelist-ranked-by-what-they-actually-do"
+     "cost_source": "https://neuralboost.gg/blog/every-valorant-duelist-ranked-by-what-they-actually-do",
+     "notes": ""
     },
     {
+     "ability_id": "neon.overdrive",
+     "display_name": "Overdrive",
      "key": "X",
-     "name": "Overdrive",
-     "slot": "ultimate",
-     "description": "Full speed plus a precise lightning beam weapon.",
-     "cost": null,
-     "ult_points": null,
-     "cost_source": null
+     "slot_type": "ultimate",
+     "description": "Channel an electrical beam while moving quickly; eliminations extend duration under current rules.",
+     "tactical_tags": [],
+     "affects_allies": "unknown",
+     "affects_enemies": "unknown",
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
+     "ult_points": "unknown",
+     "cost_source": null,
+     "notes": ""
     }
    ],
    "patch_notes": null,
+   "patch_version_verified": "13.10",
+   "last_verified_date": "2026-12-01",
+   "source_url": "https://playvalorant.com/en-us/agents/neon/",
    "verification": {
     "status": "names_cross_checked",
-    "checked": "2026-12-01",
-    "note": "Ability names and keys cross-checked against community sources. Costs are shown only where a 2026 source reported them; everything else: verify in-game."
+    "note": "Descriptions from the user-supplied AIM.AI V3 agent database (2026-12-01). Costs only where a 2026 community source reported them; all other numbers UNKNOWN. Use Riot's patch notes as the authority."
    }
   },
   {
-   "id": "iso",
-   "name": "Iso",
+   "agent_id": "iso",
+   "display_name": "Iso",
    "role": "Duelist",
+   "tags": [
+    "shield",
+    "wall",
+    "vulnerable",
+    "dueling"
+   ],
    "released": null,
    "abilities": [
     {
+     "ability_id": "iso.contingency",
+     "display_name": "Contingency",
      "key": "C",
-     "name": "Contingency",
-     "slot": "basic",
-     "description": "Pushes forward a wall that blocks bullets.",
-     "cost": null,
+     "slot_type": "basic",
+     "description": "Send a moving prismatic wall forward that blocks bullets.",
+     "tactical_tags": [
+      "wall"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": "unknown",
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
      "ult_points": null,
-     "cost_source": null
+     "cost_source": null,
+     "notes": ""
     },
     {
+     "ability_id": "iso.undercut",
+     "display_name": "Undercut",
      "key": "Q",
-     "name": "Undercut",
-     "slot": "basic",
-     "description": "Bolt that passes through walls and applies Fragile to enemies hit.",
-     "cost": null,
+     "slot_type": "basic",
+     "description": "Fire a molecular bolt through solid objects; applies Vulnerable.",
+     "tactical_tags": [
+      "vulnerable"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": "unknown",
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": true,
+     "cost": "unknown",
      "ult_points": null,
-     "cost_source": null
+     "cost_source": null,
+     "notes": "Some sources name this debuff Fragile rather than Vulnerable."
     },
     {
+     "ability_id": "iso.double-tap",
+     "display_name": "Double Tap",
      "key": "E",
-     "name": "Double Tap",
-     "slot": "signature",
-     "description": "Shield that absorbs one damage instance; refreshed by kill orbs.",
+     "slot_type": "signature",
+     "description": "Enter a focus state; eliminations create shootable energy orbs that grant a shield.",
+     "tactical_tags": [
+      "shield"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": "unknown",
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
      "cost": 0,
      "ult_points": null,
-     "cost_source": "https://neuralboost.gg/blog/every-valorant-duelist-ranked-by-what-they-actually-do"
+     "cost_source": "https://neuralboost.gg/blog/every-valorant-duelist-ranked-by-what-they-actually-do",
+     "notes": ""
     },
     {
+     "ability_id": "iso.kill-contract",
+     "display_name": "Kill Contract",
      "key": "X",
-     "name": "Kill Contract",
-     "slot": "ultimate",
-     "description": "Pulls Iso and the first enemy hit into an arena for a 1v1 duel.",
-     "cost": null,
+     "slot_type": "ultimate",
+     "description": "Pull Iso and the first enemy hit into a one-versus-one dimensional duel.",
+     "tactical_tags": [
+      "displacement"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": true,
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
      "ult_points": 7,
-     "cost_source": "https://www.dodge.gg/en-US/valorant/news/iso-guide-2026"
+     "cost_source": "https://www.dodge.gg/en-US/valorant/news/iso-guide-2026",
+     "notes": ""
     }
    ],
    "patch_notes": null,
+   "patch_version_verified": "13.10",
+   "last_verified_date": "2026-12-01",
+   "source_url": "https://playvalorant.com/en-us/agents/iso/",
    "verification": {
     "status": "names_cross_checked",
-    "checked": "2026-12-01",
-    "note": "Ability names and keys cross-checked against community sources. Costs are shown only where a 2026 source reported them; everything else: verify in-game."
+    "note": "Descriptions from the user-supplied AIM.AI V3 agent database (2026-12-01). Costs only where a 2026 community source reported them; all other numbers UNKNOWN. Use Riot's patch notes as the authority."
    }
   },
   {
-   "id": "waylay",
-   "name": "Waylay",
+   "agent_id": "waylay",
+   "display_name": "Waylay",
    "role": "Duelist",
+   "tags": [
+    "dash",
+    "movement",
+    "hinder",
+    "entry"
+   ],
    "released": null,
    "abilities": [
     {
+     "ability_id": "waylay.saturate",
+     "display_name": "Saturate",
      "key": "C",
-     "name": "Saturate",
-     "slot": "basic",
-     "description": "Throwable that hinders enemies in an area.",
-     "cost": null,
+     "slot_type": "basic",
+     "description": "Throw a cluster of light that Hinders enemies in its area.",
+     "tactical_tags": [
+      "hinder"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": true,
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
      "ult_points": null,
-     "cost_source": null
+     "cost_source": null,
+     "notes": ""
     },
     {
+     "ability_id": "waylay.lightspeed",
+     "display_name": "Lightspeed",
      "key": "Q",
-     "name": "Lightspeed",
-     "slot": "basic",
-     "description": "Dash in a straight line at high speed.",
-     "cost": null,
+     "slot_type": "basic",
+     "description": "Dash; can perform two dashes with directional restrictions or one alternate-fire dash.",
+     "tactical_tags": [
+      "mobility"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": "unknown",
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
      "ult_points": null,
-     "cost_source": null
+     "cost_source": null,
+     "notes": ""
     },
     {
+     "ability_id": "waylay.refract",
+     "display_name": "Refract",
      "key": "E",
-     "name": "Refract",
-     "slot": "signature",
-     "description": "Marks a spot Waylay can return to after a delay or on reactivation.",
+     "slot_type": "signature",
+     "description": "Place a beacon and reactivate to return to it with temporary invulnerability; recharges through kills.",
+     "tactical_tags": [],
+     "affects_allies": "unknown",
+     "affects_enemies": "unknown",
+     "deployable": true,
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
      "cost": 0,
      "ult_points": null,
-     "cost_source": "https://neuralboost.gg/blog/every-valorant-duelist-ranked-by-what-they-actually-do"
+     "cost_source": "https://neuralboost.gg/blog/every-valorant-duelist-ranked-by-what-they-actually-do",
+     "notes": ""
     },
     {
+     "ability_id": "waylay.convergent-paths",
+     "display_name": "Convergent Paths",
      "key": "X",
-     "name": "Convergent Paths",
-     "slot": "ultimate",
-     "description": "Sends a beam forward that hinders enemies in its path.",
-     "cost": null,
-     "ult_points": null,
-     "cost_source": null
+     "slot_type": "ultimate",
+     "description": "Project an expanding field that Hinders enemies while empowering Waylay's movement.",
+     "tactical_tags": [
+      "hinder"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": true,
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
+     "ult_points": "unknown",
+     "cost_source": null,
+     "notes": ""
     }
    ],
    "patch_notes": null,
+   "patch_version_verified": "13.10",
+   "last_verified_date": "2026-12-01",
+   "source_url": "https://playvalorant.com/en-us/agents/waylay/",
    "verification": {
     "status": "names_cross_checked",
-    "checked": "2026-12-01",
-    "note": "Ability names and keys cross-checked against community sources. Costs are shown only where a 2026 source reported them; everything else: verify in-game."
+    "note": "Descriptions from the user-supplied AIM.AI V3 agent database (2026-12-01). Costs only where a 2026 community source reported them; all other numbers UNKNOWN. Use Riot's patch notes as the authority."
    }
   },
   {
-   "id": "hush",
-   "name": "Hush",
+   "agent_id": "hush",
+   "display_name": "Hush",
    "role": "Duelist",
+   "tags": [
+    "displacement",
+    "flash",
+    "mobility",
+    "projectile control"
+   ],
    "released": "2026-10-27",
    "abilities": [
     {
+     "ability_id": "hush.telekinesis",
+     "display_name": "Telekinesis",
+     "key": "—",
+     "slot_type": "passive",
+     "description": "Interacts with weapons, the Spike, and certain objects from increased range.",
+     "tactical_tags": [],
+     "affects_allies": "unknown",
+     "affects_enemies": "unknown",
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
+     "ult_points": null,
+     "cost_source": null,
+     "notes": ""
+    },
+    {
+     "ability_id": "hush.flow",
+     "display_name": "Flow",
      "key": "C",
-     "name": "Flow",
-     "slot": "basic",
-     "description": "Places an anchor that pulls Hush toward it after a delay.",
+     "slot_type": "basic",
+     "description": "Place a telekinetic anchor and propel Hush toward it; can briefly levitate when activated in midair.",
+     "tactical_tags": [
+      "mobility"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": "unknown",
+     "deployable": true,
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
      "cost": 200,
      "ult_points": null,
-     "cost_source": "https://valorant.gs (values read from game files, build 13.10)"
+     "cost_source": "https://valorant.gs (values read from game files, build 13.10)",
+     "notes": ""
     },
     {
+     "ability_id": "hush.flashbulb",
+     "display_name": "Flashbulb",
      "key": "Q",
-     "name": "Flashbulb",
-     "slot": "basic",
-     "description": "Flash that can be redirected toward the crosshair on reactivation.",
+     "slot_type": "basic",
+     "description": "Launch and redirect a flash projectile.",
+     "tactical_tags": [
+      "blind"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": "unknown",
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
      "cost": 250,
      "ult_points": null,
-     "cost_source": "https://valorant.gs (values read from game files, build 13.10)"
+     "cost_source": "https://valorant.gs (values read from game files, build 13.10)",
+     "notes": ""
     },
     {
+     "ability_id": "hush.displacement",
+     "display_name": "Displacement",
      "key": "E",
-     "name": "Displacement",
-     "slot": "signature",
-     "description": "Pulls players to its centre; anyone pulled into a surface or another player is concussed. Refreshes every two kills.",
+     "slot_type": "signature",
+     "description": "Launch a steerable telekinetic projectile that pulls affected players and can concuss them.",
+     "tactical_tags": [
+      "concuss",
+      "displacement"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": true,
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
      "cost": 0,
      "ult_points": null,
-     "cost_source": "https://valorant.gs (values read from game files, build 13.10)"
+     "cost_source": "https://valorant.gs (values read from game files, build 13.10)",
+     "notes": ""
     },
     {
+     "ability_id": "hush.suspension",
+     "display_name": "Suspension",
      "key": "X",
-     "name": "Suspension",
-     "slot": "ultimate",
-     "description": "Steered with the crosshair; lifts every player it catches.",
-     "cost": null,
+     "slot_type": "ultimate",
+     "description": "Launch and steer a projectile, then detonate it to lift affected enemies.",
+     "tactical_tags": [
+      "displacement"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": true,
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
      "ult_points": 8,
-     "cost_source": "https://turbosmurfs.gg/article/valorant-hush-guide"
+     "cost_source": "https://turbosmurfs.gg/article/valorant-hush-guide",
+     "notes": ""
+    }
+   ],
+   "patch_notes": null,
+   "patch_version_verified": "13.10",
+   "last_verified_date": "2026-12-01",
+   "source_url": "https://playvalorant.com/en-us/agents/hush/",
+   "verification": {
+    "status": "names_cross_checked",
+    "note": "Descriptions from the user-supplied AIM.AI V3 agent database (2026-12-01). Costs only where a 2026 community source reported them; all other numbers UNKNOWN. Use Riot's patch notes as the authority."
+   }
+  },
+  {
+   "agent_id": "brimstone",
+   "display_name": "Brimstone",
+   "role": "Controller",
+   "tags": [
+    "smoke",
+    "molotov",
+    "stim",
+    "area denial"
+   ],
+   "released": null,
+   "abilities": [
+    {
+     "ability_id": "brimstone.stim-beacon",
+     "display_name": "Stim Beacon",
+     "key": "C",
+     "slot_type": "basic",
+     "description": "Deploy a beacon that grants nearby allies a combat stim.",
+     "tactical_tags": [
+      "stim"
+     ],
+     "affects_allies": true,
+     "affects_enemies": "unknown",
+     "deployable": true,
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
+     "ult_points": null,
+     "cost_source": null,
+     "notes": ""
     },
     {
+     "ability_id": "brimstone.incendiary",
+     "display_name": "Incendiary",
+     "key": "Q",
+     "slot_type": "basic",
+     "description": "Launch a molotov that creates a damaging fire zone.",
+     "tactical_tags": [
+      "damage"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": "unknown",
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
+     "ult_points": null,
+     "cost_source": null,
+     "notes": ""
+    },
+    {
+     "ability_id": "brimstone.sky-smoke",
+     "display_name": "Sky Smoke",
+     "key": "E",
+     "slot_type": "signature",
+     "description": "Use the tactical map to select orbital smoke locations.",
+     "tactical_tags": [
+      "smoke"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": "unknown",
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
+     "ult_points": null,
+     "cost_source": null,
+     "notes": ""
+    },
+    {
+     "ability_id": "brimstone.orbital-strike",
+     "display_name": "Orbital Strike",
+     "key": "X",
+     "slot_type": "ultimate",
+     "description": "Target an area for a sustained high-damage orbital beam.",
+     "tactical_tags": [
+      "damage"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": "unknown",
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
+     "ult_points": "unknown",
+     "cost_source": null,
+     "notes": ""
+    }
+   ],
+   "patch_notes": null,
+   "patch_version_verified": "13.10",
+   "last_verified_date": "2026-12-01",
+   "source_url": "https://playvalorant.com/en-us/agents/brimstone/",
+   "verification": {
+    "status": "names_cross_checked",
+    "note": "Descriptions from the user-supplied AIM.AI V3 agent database (2026-12-01). Costs only where a 2026 community source reported them; all other numbers UNKNOWN. Use Riot's patch notes as the authority."
+   }
+  },
+  {
+   "agent_id": "viper",
+   "display_name": "Viper",
+   "role": "Controller",
+   "tags": [
+    "smoke",
+    "wall",
+    "decay",
+    "post-plant"
+   ],
+   "released": null,
+   "abilities": [
+    {
+     "ability_id": "viper.toxin",
+     "display_name": "Toxin",
      "key": "—",
-     "name": "Telekinesis",
-     "slot": "passive",
-     "description": "Pick up weapons and the Spike and use switches from further away.",
-     "cost": null,
+     "slot_type": "passive",
+     "description": "Shared toxin resource powers Poison Cloud and Toxic Screen.",
+     "tactical_tags": [],
+     "affects_allies": "unknown",
+     "affects_enemies": "unknown",
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
      "ult_points": null,
-     "cost_source": null
-    }
-   ],
-   "patch_notes": null,
-   "verification": {
-    "status": "names_cross_checked",
-    "checked": "2026-12-01",
-    "note": "Ability names and keys cross-checked against community sources. Costs are shown only where a 2026 source reported them; everything else: verify in-game."
-   }
-  },
-  {
-   "id": "brimstone",
-   "name": "Brimstone",
-   "role": "Controller",
-   "released": null,
-   "abilities": [
-    {
-     "key": "C",
-     "name": "Stim Beacon",
-     "slot": "basic",
-     "description": "Beacon that gives nearby allies a combat stim.",
-     "cost": null,
-     "ult_points": null,
-     "cost_source": null
+     "cost_source": null,
+     "notes": ""
     },
     {
+     "ability_id": "viper.snake-bite",
+     "display_name": "Snake Bite",
+     "key": "C",
+     "slot_type": "basic",
+     "description": "Launch an acid canister that creates a damaging and Vulnerable-applying field.",
+     "tactical_tags": [
+      "vulnerable",
+      "damage"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": "unknown",
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
+     "ult_points": null,
+     "cost_source": null,
+     "notes": ""
+    },
+    {
+     "ability_id": "viper.poison-cloud",
+     "display_name": "Poison Cloud",
      "key": "Q",
-     "name": "Incendiary",
-     "slot": "basic",
-     "description": "Grenade-launched molotov that leaves a damaging fire zone.",
-     "cost": null,
+     "slot_type": "basic",
+     "description": "Deploy a gas emitter that activates as a smoke sphere.",
+     "tactical_tags": [
+      "smoke"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": "unknown",
+     "deployable": true,
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
      "ult_points": null,
-     "cost_source": null
+     "cost_source": null,
+     "notes": ""
     },
     {
+     "ability_id": "viper.toxic-screen",
+     "display_name": "Toxic Screen",
      "key": "E",
-     "name": "Sky Smoke",
-     "slot": "signature",
-     "description": "Calls smokes onto locations chosen on the tactical map.",
-     "cost": null,
+     "slot_type": "signature",
+     "description": "Deploy a long gas wall that blocks vision.",
+     "tactical_tags": [
+      "wall"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": "unknown",
+     "deployable": true,
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
      "ult_points": null,
-     "cost_source": null
+     "cost_source": null,
+     "notes": ""
     },
     {
+     "ability_id": "viper.viper-s-pit",
+     "display_name": "Viper's Pit",
      "key": "X",
-     "name": "Orbital Strike",
-     "slot": "ultimate",
-     "description": "Large orbital laser that deals heavy damage over time in a chosen area.",
-     "cost": null,
-     "ult_points": null,
-     "cost_source": null
+     "slot_type": "ultimate",
+     "description": "Emit a large toxic cloud that obscures and decays enemies.",
+     "tactical_tags": [
+      "decay"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": true,
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
+     "ult_points": "unknown",
+     "cost_source": null,
+     "notes": ""
     }
    ],
    "patch_notes": null,
+   "patch_version_verified": "13.10",
+   "last_verified_date": "2026-12-01",
+   "source_url": "https://playvalorant.com/en-us/agents/viper/",
    "verification": {
     "status": "names_cross_checked",
-    "checked": "2026-12-01",
-    "note": "Ability names and keys cross-checked against community sources. Costs are shown only where a 2026 source reported them; everything else: verify in-game."
+    "note": "Descriptions from the user-supplied AIM.AI V3 agent database (2026-12-01). Costs only where a 2026 community source reported them; all other numbers UNKNOWN. Use Riot's patch notes as the authority."
    }
   },
   {
-   "id": "viper",
-   "name": "Viper",
+   "agent_id": "omen",
+   "display_name": "Omen",
    "role": "Controller",
-   "released": null,
-   "abilities": [
-    {
-     "key": "C",
-     "name": "Snake Bite",
-     "slot": "basic",
-     "description": "Acid canister that damages and makes enemies Vulnerable.",
-     "cost": null,
-     "ult_points": null,
-     "cost_source": null
-    },
-    {
-     "key": "Q",
-     "name": "Poison Cloud",
-     "slot": "basic",
-     "description": "Gas emitter that can be toggled on and off using fuel.",
-     "cost": null,
-     "ult_points": null,
-     "cost_source": null
-    },
-    {
-     "key": "E",
-     "name": "Toxic Screen",
-     "slot": "signature",
-     "description": "Long wall of gas emitters, toggled using fuel.",
-     "cost": null,
-     "ult_points": null,
-     "cost_source": null
-    },
-    {
-     "key": "X",
-     "name": "Viper's Pit",
-     "slot": "ultimate",
-     "description": "Large toxic cloud that persists while Viper stays inside it.",
-     "cost": null,
-     "ult_points": null,
-     "cost_source": null
-    }
+   "tags": [
+    "smoke",
+    "teleport",
+    "nearsight",
+    "lurk"
    ],
-   "patch_notes": null,
-   "verification": {
-    "status": "names_cross_checked",
-    "checked": "2026-12-01",
-    "note": "Ability names and keys cross-checked against community sources. Costs are shown only where a 2026 source reported them; everything else: verify in-game."
-   }
-  },
-  {
-   "id": "omen",
-   "name": "Omen",
-   "role": "Controller",
    "released": null,
    "abilities": [
     {
+     "ability_id": "omen.shrouded-step",
+     "display_name": "Shrouded Step",
      "key": "C",
-     "name": "Shrouded Step",
-     "slot": "basic",
-     "description": "Short-range teleport.",
+     "slot_type": "basic",
+     "description": "Teleport a short distance after a brief channel.",
+     "tactical_tags": [
+      "teleport"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": "unknown",
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
      "cost": 100,
      "ult_points": null,
-     "cost_source": "https://neuralboost.gg/blog/valorant-omen-guide-abilities-smokes-and-why-he-is-bottom-tier"
+     "cost_source": "https://neuralboost.gg/blog/valorant-omen-guide-abilities-smokes-and-why-he-is-bottom-tier",
+     "notes": ""
     },
     {
+     "ability_id": "omen.paranoia",
+     "display_name": "Paranoia",
      "key": "Q",
-     "name": "Paranoia",
-     "slot": "basic",
-     "description": "Shadow projectile that passes through walls and nearsights enemies hit.",
+     "slot_type": "basic",
+     "description": "Send a shadow projectile forward that nearsights players.",
+     "tactical_tags": [
+      "nearsight"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": true,
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
      "cost": 250,
      "ult_points": null,
-     "cost_source": "https://neuralboost.gg/blog/valorant-omen-guide-abilities-smokes-and-why-he-is-bottom-tier"
+     "cost_source": "https://neuralboost.gg/blog/valorant-omen-guide-abilities-smokes-and-why-he-is-bottom-tier",
+     "notes": ""
     },
     {
+     "ability_id": "omen.dark-cover",
+     "display_name": "Dark Cover",
      "key": "E",
-     "name": "Dark Cover",
-     "slot": "signature",
-     "description": "Shadow orbs placed as smokes; can travel through walls.",
+     "slot_type": "signature",
+     "description": "Place a long-range smoke sphere using a targeting view.",
+     "tactical_tags": [
+      "smoke"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": "unknown",
+     "deployable": true,
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
      "cost": "first free, second 150",
      "ult_points": null,
-     "cost_source": "https://neuralboost.gg/blog/valorant-omen-guide-abilities-smokes-and-why-he-is-bottom-tier"
+     "cost_source": "https://neuralboost.gg/blog/valorant-omen-guide-abilities-smokes-and-why-he-is-bottom-tier",
+     "notes": ""
     },
     {
+     "ability_id": "omen.from-the-shadows",
+     "display_name": "From the Shadows",
      "key": "X",
-     "name": "From the Shadows",
-     "slot": "ultimate",
-     "description": "Teleport to any location on the map.",
-     "cost": null,
-     "ult_points": null,
-     "cost_source": null
+     "slot_type": "ultimate",
+     "description": "Select a location anywhere on the map and teleport there; arrival can be interrupted.",
+     "tactical_tags": [
+      "teleport"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": "unknown",
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
+     "ult_points": "unknown",
+     "cost_source": null,
+     "notes": ""
     }
    ],
    "patch_notes": null,
+   "patch_version_verified": "13.10",
+   "last_verified_date": "2026-12-01",
+   "source_url": "https://playvalorant.com/en-us/agents/omen/",
    "verification": {
     "status": "names_cross_checked",
-    "checked": "2026-12-01",
-    "note": "Ability names and keys cross-checked against community sources. Costs are shown only where a 2026 source reported them; everything else: verify in-game."
+    "note": "Descriptions from the user-supplied AIM.AI V3 agent database (2026-12-01). Costs only where a 2026 community source reported them; all other numbers UNKNOWN. Use Riot's patch notes as the authority."
    }
   },
   {
-   "id": "astra",
-   "name": "Astra",
+   "agent_id": "astra",
+   "display_name": "Astra",
    "role": "Controller",
+   "tags": [
+    "global utility",
+    "smoke",
+    "concuss",
+    "pull",
+    "wall"
+   ],
    "released": null,
    "abilities": [
     {
+     "ability_id": "astra.astral-form",
+     "display_name": "Astral Form",
+     "key": "—",
+     "slot_type": "passive",
+     "description": "Enter an overhead view to place Stars around the map.",
+     "tactical_tags": [],
+     "affects_allies": "unknown",
+     "affects_enemies": "unknown",
+     "deployable": true,
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
+     "ult_points": null,
+     "cost_source": null,
+     "notes": ""
+    },
+    {
+     "ability_id": "astra.gravity-well",
+     "display_name": "Gravity Well",
      "key": "C",
-     "name": "Gravity Well",
-     "slot": "basic",
-     "description": "Star that pulls players in and makes them Vulnerable.",
+     "slot_type": "basic",
+     "description": "Activate a Star to pull players toward its center and apply Vulnerable.",
+     "tactical_tags": [
+      "vulnerable",
+      "displacement"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": true,
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
      "cost": "stars: 150 each",
      "ult_points": null,
-     "cost_source": "https://pley.gg/valorant/astra/"
+     "cost_source": "https://pley.gg/valorant/astra/",
+     "notes": ""
     },
     {
+     "ability_id": "astra.nova-pulse",
+     "display_name": "Nova Pulse",
      "key": "Q",
-     "name": "Nova Pulse",
-     "slot": "basic",
-     "description": "Star that concusses players in its area.",
+     "slot_type": "basic",
+     "description": "Activate a Star to charge and concuss players.",
+     "tactical_tags": [
+      "concuss"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": true,
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
      "cost": "stars: 150 each",
      "ult_points": null,
-     "cost_source": "https://pley.gg/valorant/astra/"
+     "cost_source": "https://pley.gg/valorant/astra/",
+     "notes": ""
     },
     {
+     "ability_id": "astra.nebula",
+     "display_name": "Nebula",
      "key": "E",
-     "name": "Nebula / Dissipate",
-     "slot": "signature",
-     "description": "Turns a star into a smoke, or recalls it with a brief fake smoke.",
+     "slot_type": "signature",
+     "description": "Activate a Star to create a smoke sphere.",
+     "tactical_tags": [
+      "smoke"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": "unknown",
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
      "cost": "stars: 150 each",
      "ult_points": null,
-     "cost_source": "https://pley.gg/valorant/astra/"
+     "cost_source": "https://pley.gg/valorant/astra/",
+     "notes": ""
     },
     {
-     "key": "X",
-     "name": "Astral Form / Cosmic Divide",
-     "slot": "ultimate",
-     "description": "Astral Form places stars; Cosmic Divide creates a map-long wall that blocks bullets and dampens sound.",
-     "cost": null,
+     "ability_id": "astra.dissipate",
+     "display_name": "Dissipate",
+     "key": "E alt",
+     "slot_type": "signature",
+     "description": "Recall a Star; creates a brief fake smoke at its former location.",
+     "tactical_tags": [
+      "smoke"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": "unknown",
+     "deployable": "unknown",
+     "recoverable": true,
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
      "ult_points": null,
-     "cost_source": null
+     "cost_source": null,
+     "notes": ""
+    },
+    {
+     "ability_id": "astra.cosmic-divide",
+     "display_name": "Cosmic Divide",
+     "key": "X",
+     "slot_type": "ultimate",
+     "description": "Create a large wall that blocks bullets and dampens sound.",
+     "tactical_tags": [
+      "wall"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": "unknown",
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
+     "ult_points": "unknown",
+     "cost_source": null,
+     "notes": ""
     }
    ],
    "patch_notes": null,
+   "patch_version_verified": "13.10",
+   "last_verified_date": "2026-12-01",
+   "source_url": "https://playvalorant.com/en-us/agents/astra/",
    "verification": {
     "status": "names_cross_checked",
-    "checked": "2026-12-01",
-    "note": "Ability names and keys cross-checked against community sources. Costs are shown only where a 2026 source reported them; everything else: verify in-game."
+    "note": "Descriptions from the user-supplied AIM.AI V3 agent database (2026-12-01). Costs only where a 2026 community source reported them; all other numbers UNKNOWN. Use Riot's patch notes as the authority."
    }
   },
   {
-   "id": "harbor",
-   "name": "Harbor",
+   "agent_id": "harbor",
+   "display_name": "Harbor",
    "role": "Controller",
+   "tags": [
+    "water wall",
+    "shield",
+    "area disruption",
+    "smoke"
+   ],
    "released": null,
    "abilities": [
     {
+     "ability_id": "harbor.storm-surge",
+     "display_name": "Storm Surge",
      "key": "C",
-     "name": "Storm Surge",
-     "slot": "basic",
-     "description": "Throwable whirlpool that nearsights and slows enemies inside it (added in the patch 11.10 rework).",
-     "cost": null,
+     "slot_type": "basic",
+     "description": "Send a water-based surge that disrupts affected enemies.",
+     "tactical_tags": [],
+     "affects_allies": "unknown",
+     "affects_enemies": true,
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
      "ult_points": null,
-     "cost_source": null
+     "cost_source": null,
+     "notes": ""
     },
     {
+     "ability_id": "harbor.cove",
+     "display_name": "Cove",
      "key": "Q",
-     "name": "Cove",
-     "slot": "basic",
-     "description": "Water-shell smoke; per the 11.10 rework it can be reactivated to block bullets.",
-     "cost": null,
+     "slot_type": "basic",
+     "description": "Throw a sphere of water that creates a bullet-blocking water shield.",
+     "tactical_tags": [
+      "shield"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": "unknown",
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
      "ult_points": null,
-     "cost_source": null
+     "cost_source": null,
+     "notes": "Key binding after the patch 11.10 rework differs between sources."
     },
     {
+     "ability_id": "harbor.high-tide",
+     "display_name": "High Tide",
      "key": "E",
-     "name": "High Tide",
-     "slot": "basic",
-     "description": "Wall of water guided by the crosshair that blocks vision and slows players passing through.",
+     "slot_type": "basic",
+     "description": "Create a steerable water wall that blocks vision and slows players hit.",
+     "tactical_tags": [
+      "slow",
+      "wall"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": true,
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
      "cost": 300,
      "ult_points": null,
-     "cost_source": "https://liquipedia.net/valorant/Patch_11.10"
+     "cost_source": "https://liquipedia.net/valorant/Patch_11.10",
+     "notes": "Key binding after the patch 11.10 rework differs between sources."
     },
     {
+     "ability_id": "harbor.reckoning",
+     "display_name": "Reckoning",
      "key": "X",
-     "name": "Reckoning",
-     "slot": "ultimate",
-     "description": "Geyser pool that concusses enemies caught in successive strikes.",
-     "cost": null,
-     "ult_points": null,
-     "cost_source": null
+     "slot_type": "ultimate",
+     "description": "Create a large water field that targets enemies with successive geyser strikes and concusses them.",
+     "tactical_tags": [
+      "concuss"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": true,
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
+     "ult_points": "unknown",
+     "cost_source": null,
+     "notes": ""
     }
    ],
    "patch_notes": null,
+   "patch_version_verified": "13.10",
+   "last_verified_date": "2026-12-01",
+   "source_url": "https://playvalorant.com/en-us/agents/harbor/",
    "verification": {
     "status": "disputed",
-    "checked": "2026-12-01",
-    "note": "Key bindings after the 11.10 rework differ between sources (Cove/High Tide on Q/E)."
+    "note": "Descriptions from the user-supplied AIM.AI V3 agent database (2026-12-01). Costs only where a 2026 community source reported them; all other numbers UNKNOWN. Use Riot's patch notes as the authority."
    }
   },
   {
-   "id": "clove",
-   "name": "Clove",
+   "agent_id": "clove",
+   "display_name": "Clove",
    "role": "Controller",
+   "tags": [
+    "smoke",
+    "decay",
+    "healing",
+    "post-death utility"
+   ],
    "released": null,
    "abilities": [
     {
+     "ability_id": "clove.pick-me-up",
+     "display_name": "Pick-Me-Up",
      "key": "C",
-     "name": "Pick-Me-Up",
-     "slot": "basic",
-     "description": "Absorb life force from an enemy Clove recently damaged or killed for temporary speed and health.",
-     "cost": null,
+     "slot_type": "basic",
+     "description": "Absorb life force from an enemy Clove damaged or killed; grants temporary overheal and movement speed.",
+     "tactical_tags": [
+      "heal",
+      "damage"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": true,
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
      "ult_points": null,
-     "cost_source": null
+     "cost_source": null,
+     "notes": ""
     },
     {
+     "ability_id": "clove.meddle",
+     "display_name": "Meddle",
      "key": "Q",
-     "name": "Meddle",
-     "slot": "basic",
-     "description": "Fragment that decays the health of enemies in its area.",
-     "cost": null,
+     "slot_type": "basic",
+     "description": "Throw a fragment that detonates after a delay and applies Decay.",
+     "tactical_tags": [
+      "decay"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": "unknown",
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
      "ult_points": null,
-     "cost_source": null
+     "cost_source": null,
+     "notes": ""
     },
     {
+     "ability_id": "clove.ruse",
+     "display_name": "Ruse",
      "key": "E",
-     "name": "Ruse",
-     "slot": "signature",
-     "description": "Smokes placed from the tactical map; usable even after death.",
-     "cost": null,
+     "slot_type": "signature",
+     "description": "Place smoke markers and deploy smoke spheres; can be used for a limited time after death.",
+     "tactical_tags": [
+      "smoke"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": "unknown",
+     "deployable": true,
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
      "ult_points": null,
-     "cost_source": null
+     "cost_source": null,
+     "notes": ""
     },
     {
+     "ability_id": "clove.not-dead-yet",
+     "display_name": "Not Dead Yet",
      "key": "X",
-     "name": "Not Dead Yet",
-     "slot": "ultimate",
-     "description": "After dying, revive and must get a kill or assist quickly to stay alive.",
-     "cost": null,
-     "ult_points": null,
-     "cost_source": null
+     "slot_type": "ultimate",
+     "description": "Return temporarily from death; secure a kill or damaging assist within the allowed window to remain alive.",
+     "tactical_tags": [
+      "damage",
+      "revive"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": "unknown",
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
+     "ult_points": "unknown",
+     "cost_source": null,
+     "notes": ""
     }
    ],
    "patch_notes": null,
+   "patch_version_verified": "13.10",
+   "last_verified_date": "2026-12-01",
+   "source_url": "https://playvalorant.com/en-us/agents/clove/",
    "verification": {
     "status": "names_cross_checked",
-    "checked": "2026-12-01",
-    "note": "Ability names and keys cross-checked against community sources. Costs are shown only where a 2026 source reported them; everything else: verify in-game."
+    "note": "Descriptions from the user-supplied AIM.AI V3 agent database (2026-12-01). Costs only where a 2026 community source reported them; all other numbers UNKNOWN. Use Riot's patch notes as the authority."
    }
   },
   {
-   "id": "miks",
-   "name": "Miks",
+   "agent_id": "miks",
+   "display_name": "Miks",
    "role": "Controller",
+   "tags": [
+    "smoke",
+    "heal",
+    "stim",
+    "knockback",
+    "sound"
+   ],
    "released": "2026-03",
    "abilities": [
     {
+     "ability_id": "miks.m-pulse",
+     "display_name": "M-Pulse",
      "key": "C",
-     "name": "M-Pulse",
-     "slot": "basic",
-     "description": "Throwable device that toggles between concuss and healing output. Two charges.",
-     "cost": null,
+     "slot_type": "basic",
+     "description": "Throw a sound device; toggle between a concussive effect and healing before deployment.",
+     "tactical_tags": [
+      "concuss",
+      "heal"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": "unknown",
+     "deployable": true,
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
      "ult_points": null,
-     "cost_source": null
+     "cost_source": null,
+     "notes": ""
     },
     {
+     "ability_id": "miks.harmonize",
+     "display_name": "Harmonize",
      "key": "Q",
-     "name": "Harmonize",
-     "slot": "basic",
-     "description": "Ally-targeted combat stim for Miks and the ally that refreshes on kills.",
-     "cost": null,
+     "slot_type": "basic",
+     "description": "Target an ally to grant both that ally and Miks a Combat Stim. Alternate fire can apply it to Miks alone.",
+     "tactical_tags": [
+      "stim"
+     ],
+     "affects_allies": true,
+     "affects_enemies": "unknown",
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
      "ult_points": null,
-     "cost_source": null
+     "cost_source": null,
+     "notes": ""
     },
     {
+     "ability_id": "miks.waveform",
+     "display_name": "Waveform",
      "key": "E",
-     "name": "Waveform",
-     "slot": "signature",
-     "description": "Smokes placed with a map targeter.",
-     "cost": null,
+     "slot_type": "signature",
+     "description": "Use a map targeter to select locations and deploy smoke screens.",
+     "tactical_tags": [
+      "smoke"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": "unknown",
+     "deployable": true,
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
      "ult_points": null,
-     "cost_source": null
+     "cost_source": null,
+     "notes": ""
     },
     {
+     "ability_id": "miks.bassquake",
+     "display_name": "Bassquake",
      "key": "X",
-     "name": "Bassquake",
-     "slot": "ultimate",
-     "description": "Charged sonic blast forward that knocks back, deafens and slows players.",
-     "cost": null,
-     "ult_points": null,
-     "cost_source": null
+     "slot_type": "ultimate",
+     "description": "Release a forward sonic wave that knocks back, deafens, and slows affected players.",
+     "tactical_tags": [
+      "deafen",
+      "slow",
+      "displacement"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": true,
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
+     "ult_points": "unknown",
+     "cost_source": null,
+     "notes": ""
     }
    ],
    "patch_notes": null,
+   "patch_version_verified": "13.10",
+   "last_verified_date": "2026-12-01",
+   "source_url": "https://playvalorant.com/en-us/agents/miks/",
    "verification": {
     "status": "names_cross_checked",
-    "checked": "2026-12-01",
-    "note": "Ability names and keys cross-checked against community sources. Costs are shown only where a 2026 source reported them; everything else: verify in-game."
+    "note": "Descriptions from the user-supplied AIM.AI V3 agent database (2026-12-01). Costs only where a 2026 community source reported them; all other numbers UNKNOWN. Use Riot's patch notes as the authority."
    }
   },
   {
-   "id": "sova",
-   "name": "Sova",
+   "agent_id": "sova",
+   "display_name": "Sova",
    "role": "Initiator",
+   "tags": [
+    "recon",
+    "reveal",
+    "drone",
+    "damage",
+    "wall penetration"
+   ],
    "released": null,
    "abilities": [
     {
+     "ability_id": "sova.owl-drone",
+     "display_name": "Owl Drone",
      "key": "C",
-     "name": "Owl Drone",
-     "slot": "basic",
-     "description": "Pilotable drone that can fire a revealing dart.",
+     "slot_type": "basic",
+     "description": "Pilot a drone and fire a tracking dart to reveal an enemy.",
+     "tactical_tags": [
+      "reveal",
+      "recon"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": true,
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
      "cost": 400,
      "ult_points": null,
-     "cost_source": "https://turbosmurfs.gg/article/valorant-economy-guide"
+     "cost_source": "https://turbosmurfs.gg/article/valorant-economy-guide",
+     "notes": ""
     },
     {
+     "ability_id": "sova.shock-bolt",
+     "display_name": "Shock Bolt",
      "key": "Q",
-     "name": "Shock Bolt",
-     "slot": "basic",
-     "description": "Explosive bolt that damages on impact; can bounce.",
-     "cost": null,
+     "slot_type": "basic",
+     "description": "Fire a bolt that detonates in a damaging electrical pulse; can bounce.",
+     "tactical_tags": [
+      "damage"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": "unknown",
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
      "ult_points": null,
-     "cost_source": null
+     "cost_source": null,
+     "notes": ""
     },
     {
+     "ability_id": "sova.recon-bolt",
+     "display_name": "Recon Bolt",
      "key": "E",
-     "name": "Recon Bolt",
-     "slot": "signature",
-     "description": "Bolt that reveals enemies in its line of sight.",
-     "cost": null,
+     "slot_type": "signature",
+     "description": "Fire a recon arrow that reveals enemies in line of sight; can bounce and be destroyed.",
+     "tactical_tags": [
+      "reveal",
+      "recon"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": true,
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": true,
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
      "ult_points": null,
-     "cost_source": null
+     "cost_source": null,
+     "notes": ""
     },
     {
+     "ability_id": "sova.hunter-s-fury",
+     "display_name": "Hunter's Fury",
      "key": "X",
-     "name": "Hunter's Fury",
-     "slot": "ultimate",
-     "description": "Up to three wall-piercing energy blasts that damage and reveal.",
-     "cost": null,
-     "ult_points": null,
-     "cost_source": null
+     "slot_type": "ultimate",
+     "description": "Fire up to three penetrating energy blasts through the map; damages and reveals enemies hit.",
+     "tactical_tags": [
+      "reveal",
+      "damage"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": true,
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": true,
+     "cost": "unknown",
+     "ult_points": "unknown",
+     "cost_source": null,
+     "notes": ""
     }
    ],
    "patch_notes": "Patch 13.00 cut this agent's signature cooldown from 60 s to 50 s.",
+   "patch_version_verified": "13.10",
+   "last_verified_date": "2026-12-01",
+   "source_url": "https://playvalorant.com/en-us/agents/sova/",
    "verification": {
     "status": "names_cross_checked",
-    "checked": "2026-12-01",
-    "note": "Ability names and keys cross-checked against community sources. Costs are shown only where a 2026 source reported them; everything else: verify in-game."
+    "note": "Descriptions from the user-supplied AIM.AI V3 agent database (2026-12-01). Costs only where a 2026 community source reported them; all other numbers UNKNOWN. Use Riot's patch notes as the authority."
    }
   },
   {
-   "id": "breach",
-   "name": "Breach",
+   "agent_id": "breach",
+   "display_name": "Breach",
    "role": "Initiator",
+   "tags": [
+    "flash",
+    "concuss",
+    "wall penetration",
+    "entry"
+   ],
    "released": null,
    "abilities": [
     {
+     "ability_id": "breach.aftershock",
+     "display_name": "Aftershock",
      "key": "C",
-     "name": "Aftershock",
-     "slot": "basic",
-     "description": "Fusion charge that fires a damaging blast through a wall.",
-     "cost": null,
+     "slot_type": "basic",
+     "description": "Fire an explosive charge through terrain; damages players in its area.",
+     "tactical_tags": [
+      "damage"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": true,
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": true,
+     "cost": "unknown",
      "ult_points": null,
-     "cost_source": null
+     "cost_source": null,
+     "notes": ""
     },
     {
+     "ability_id": "breach.flashpoint",
+     "display_name": "Flashpoint",
      "key": "Q",
-     "name": "Flashpoint",
-     "slot": "basic",
-     "description": "Blinding charge sent through a wall.",
-     "cost": null,
+     "slot_type": "basic",
+     "description": "Fire a flash charge through a wall.",
+     "tactical_tags": [
+      "blind",
+      "wall"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": "unknown",
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": true,
+     "cost": "unknown",
      "ult_points": null,
-     "cost_source": null
+     "cost_source": null,
+     "notes": ""
     },
     {
+     "ability_id": "breach.fault-line",
+     "display_name": "Fault Line",
      "key": "E",
-     "name": "Fault Line",
-     "slot": "signature",
-     "description": "Charged seismic blast through walls that concusses in a line.",
-     "cost": null,
+     "slot_type": "signature",
+     "description": "Charge and release a seismic wave in a line; concusses players.",
+     "tactical_tags": [
+      "concuss"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": true,
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
      "ult_points": null,
-     "cost_source": null
+     "cost_source": null,
+     "notes": ""
     },
     {
+     "ability_id": "breach.rolling-thunder",
+     "display_name": "Rolling Thunder",
      "key": "X",
-     "name": "Rolling Thunder",
-     "slot": "ultimate",
-     "description": "Large cone quake that knocks up and concusses.",
-     "cost": null,
-     "ult_points": null,
-     "cost_source": null
+     "slot_type": "ultimate",
+     "description": "Send a large seismic wave through terrain that knocks up and concusses affected players.",
+     "tactical_tags": [
+      "concuss",
+      "displacement"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": true,
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": true,
+     "cost": "unknown",
+     "ult_points": "unknown",
+     "cost_source": null,
+     "notes": ""
     }
    ],
    "patch_notes": "Patch 13.00 cut this agent's signature cooldown from 60 s to 50 s.",
+   "patch_version_verified": "13.10",
+   "last_verified_date": "2026-12-01",
+   "source_url": "https://playvalorant.com/en-us/agents/breach/",
    "verification": {
     "status": "names_cross_checked",
-    "checked": "2026-12-01",
-    "note": "Ability names and keys cross-checked against community sources. Costs are shown only where a 2026 source reported them; everything else: verify in-game."
+    "note": "Descriptions from the user-supplied AIM.AI V3 agent database (2026-12-01). Costs only where a 2026 community source reported them; all other numbers UNKNOWN. Use Riot's patch notes as the authority."
    }
   },
   {
-   "id": "skye",
-   "name": "Skye",
+   "agent_id": "skye",
+   "display_name": "Skye",
    "role": "Initiator",
+   "tags": [
+    "flash",
+    "heal",
+    "recon",
+    "concuss"
+   ],
    "released": null,
    "abilities": [
     {
+     "ability_id": "skye.regrowth",
+     "display_name": "Regrowth",
      "key": "C",
-     "name": "Regrowth",
-     "slot": "basic",
-     "description": "Channelled heal for allies in range.",
-     "cost": null,
+     "slot_type": "basic",
+     "description": "Channel healing for nearby allies in line of sight; cannot heal Skye.",
+     "tactical_tags": [
+      "heal"
+     ],
+     "affects_allies": true,
+     "affects_enemies": "unknown",
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": true,
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
      "ult_points": null,
-     "cost_source": null
+     "cost_source": null,
+     "notes": ""
     },
     {
+     "ability_id": "skye.trailblazer",
+     "display_name": "Trailblazer",
      "key": "Q",
-     "name": "Trailblazer",
-     "slot": "basic",
-     "description": "Controllable tiger that leaps to concuss.",
-     "cost": null,
+     "slot_type": "basic",
+     "description": "Control a creature; leap to concuss and damage enemies it hits.",
+     "tactical_tags": [
+      "concuss",
+      "damage"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": true,
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
      "ult_points": null,
-     "cost_source": null
+     "cost_source": null,
+     "notes": ""
     },
     {
+     "ability_id": "skye.guiding-light",
+     "display_name": "Guiding Light",
      "key": "E",
-     "name": "Guiding Light",
-     "slot": "signature",
-     "description": "Controllable hawk that can be detonated to flash.",
-     "cost": null,
+     "slot_type": "signature",
+     "description": "Control a hawk flash; detonate it to blind enemies looking toward it.",
+     "tactical_tags": [
+      "blind"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": true,
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": true,
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
      "ult_points": null,
-     "cost_source": null
+     "cost_source": null,
+     "notes": ""
     },
     {
+     "ability_id": "skye.seekers",
+     "display_name": "Seekers",
      "key": "X",
-     "name": "Seekers",
-     "slot": "ultimate",
-     "description": "Three seekers that track the nearest enemies and nearsight them.",
-     "cost": null,
-     "ult_points": null,
-     "cost_source": null
+     "slot_type": "ultimate",
+     "description": "Release three seekers that track nearby enemies and nearsight targets reached.",
+     "tactical_tags": [
+      "nearsight"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": true,
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
+     "ult_points": "unknown",
+     "cost_source": null,
+     "notes": ""
     }
    ],
    "patch_notes": "Patch 13.00 cut this agent's signature cooldown from 60 s to 50 s.",
+   "patch_version_verified": "13.10",
+   "last_verified_date": "2026-12-01",
+   "source_url": "https://playvalorant.com/en-us/agents/skye/",
    "verification": {
     "status": "names_cross_checked",
-    "checked": "2026-12-01",
-    "note": "Ability names and keys cross-checked against community sources. Costs are shown only where a 2026 source reported them; everything else: verify in-game."
+    "note": "Descriptions from the user-supplied AIM.AI V3 agent database (2026-12-01). Costs only where a 2026 community source reported them; all other numbers UNKNOWN. Use Riot's patch notes as the authority."
    }
   },
   {
-   "id": "kayo",
-   "name": "KAY/O",
+   "agent_id": "kayo",
+   "display_name": "KAY/O",
    "role": "Initiator",
+   "tags": [
+    "suppression",
+    "flash",
+    "damage",
+    "anti-utility"
+   ],
    "released": null,
    "abilities": [
     {
+     "ability_id": "kay-o.frag-ment",
+     "display_name": "FRAG/ment",
      "key": "C",
-     "name": "FRAG/ment",
-     "slot": "basic",
-     "description": "Explosive fragment that pulses damage.",
-     "cost": null,
+     "slot_type": "basic",
+     "description": "Throw an explosive fragment that creates repeated damaging pulses.",
+     "tactical_tags": [
+      "damage"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": "unknown",
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
      "ult_points": null,
-     "cost_source": null
+     "cost_source": null,
+     "notes": ""
     },
     {
+     "ability_id": "kay-o.flash-drive",
+     "display_name": "FLASH/drive",
      "key": "Q",
-     "name": "FLASH/drive",
-     "slot": "basic",
-     "description": "Flash grenade with throw and underhand options.",
-     "cost": null,
+     "slot_type": "basic",
+     "description": "Throw a flash grenade with different primary and alternate fuse behavior.",
+     "tactical_tags": [
+      "blind"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": "unknown",
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
      "ult_points": null,
-     "cost_source": null
+     "cost_source": null,
+     "notes": ""
     },
     {
+     "ability_id": "kay-o.zero-point",
+     "display_name": "ZERO/point",
      "key": "E",
-     "name": "ZERO/point",
-     "slot": "signature",
-     "description": "Suppression blade that reveals and suppresses enemies in range.",
-     "cost": null,
+     "slot_type": "signature",
+     "description": "Throw a suppression blade that sticks to a surface and suppresses enemies in its radius.",
+     "tactical_tags": [
+      "suppress",
+      "anti-utility"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": true,
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
      "ult_points": null,
-     "cost_source": null
+     "cost_source": null,
+     "notes": ""
     },
     {
+     "ability_id": "kay-o.null-cmd",
+     "display_name": "NULL/cmd",
      "key": "X",
-     "name": "NULL/cmd",
-     "slot": "ultimate",
-     "description": "Pulses suppression; KAY/O can be stabilised by allies if downed.",
-     "cost": null,
-     "ult_points": null,
-     "cost_source": null
+     "slot_type": "ultimate",
+     "description": "Emit suppression pulses and gain combat stim; allies can revive KAY/O if downed during the ultimate.",
+     "tactical_tags": [
+      "suppress",
+      "stim",
+      "anti-utility",
+      "revive"
+     ],
+     "affects_allies": true,
+     "affects_enemies": "unknown",
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
+     "ult_points": "unknown",
+     "cost_source": null,
+     "notes": ""
     }
    ],
    "patch_notes": "Patch 13.00 cut this agent's signature cooldown from 60 s to 50 s.",
+   "patch_version_verified": "13.10",
+   "last_verified_date": "2026-12-01",
+   "source_url": "https://playvalorant.com/en-us/agents/kay-o/",
    "verification": {
     "status": "names_cross_checked",
-    "checked": "2026-12-01",
-    "note": "Ability names and keys cross-checked against community sources. Costs are shown only where a 2026 source reported them; everything else: verify in-game."
+    "note": "Descriptions from the user-supplied AIM.AI V3 agent database (2026-12-01). Costs only where a 2026 community source reported them; all other numbers UNKNOWN. Use Riot's patch notes as the authority."
    }
   },
   {
-   "id": "fade",
-   "name": "Fade",
+   "agent_id": "fade",
+   "display_name": "Fade",
    "role": "Initiator",
+   "tags": [
+    "recon",
+    "tracking",
+    "nearsight",
+    "decay",
+    "deafen"
+   ],
    "released": null,
    "abilities": [
     {
+     "ability_id": "fade.prowler",
+     "display_name": "Prowler",
      "key": "C",
-     "name": "Prowler",
-     "slot": "basic",
-     "description": "Steerable creature that nearsights the first enemy it reaches.",
-     "cost": null,
+     "slot_type": "basic",
+     "description": "Send a controllable creature forward that tracks enemies and nearsights targets.",
+     "tactical_tags": [
+      "nearsight"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": true,
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
      "ult_points": null,
-     "cost_source": null
+     "cost_source": null,
+     "notes": ""
     },
     {
+     "ability_id": "fade.seize",
+     "display_name": "Seize",
      "key": "Q",
-     "name": "Seize",
-     "slot": "basic",
-     "description": "Orb that tethers enemies in place and deafens and decays them.",
-     "cost": null,
+     "slot_type": "basic",
+     "description": "Throw a nightmare orb that tethers enemies and applies disruptive effects.",
+     "tactical_tags": [],
+     "affects_allies": "unknown",
+     "affects_enemies": true,
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
      "ult_points": null,
-     "cost_source": null
+     "cost_source": null,
+     "notes": ""
     },
     {
+     "ability_id": "fade.haunt",
+     "display_name": "Haunt",
      "key": "E",
-     "name": "Haunt",
-     "slot": "signature",
-     "description": "Watcher that reveals enemies in its line of sight.",
-     "cost": null,
+     "slot_type": "signature",
+     "description": "Throw an eye that reveals enemies and marks trails; can be destroyed.",
+     "tactical_tags": [
+      "reveal",
+      "recon"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": true,
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
      "ult_points": null,
-     "cost_source": null
+     "cost_source": null,
+     "notes": ""
     },
     {
+     "ability_id": "fade.nightfall",
+     "display_name": "Nightfall",
      "key": "X",
-     "name": "Nightfall",
-     "slot": "ultimate",
-     "description": "Wave of nightmare energy that marks, deafens and decays enemies.",
-     "cost": null,
-     "ult_points": null,
-     "cost_source": null
+     "slot_type": "ultimate",
+     "description": "Send a wave through terrain that marks trails, deafens, and applies Decay.",
+     "tactical_tags": [
+      "decay",
+      "deafen"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": "unknown",
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": true,
+     "cost": "unknown",
+     "ult_points": "unknown",
+     "cost_source": null,
+     "notes": ""
     }
    ],
    "patch_notes": "Patch 13.00 cut this agent's signature cooldown from 60 s to 50 s.",
+   "patch_version_verified": "13.10",
+   "last_verified_date": "2026-12-01",
+   "source_url": "https://playvalorant.com/en-us/agents/fade/",
    "verification": {
     "status": "names_cross_checked",
-    "checked": "2026-12-01",
-    "note": "Ability names and keys cross-checked against community sources. Costs are shown only where a 2026 source reported them; everything else: verify in-game."
+    "note": "Descriptions from the user-supplied AIM.AI V3 agent database (2026-12-01). Costs only where a 2026 community source reported them; all other numbers UNKNOWN. Use Riot's patch notes as the authority."
    }
   },
   {
-   "id": "gekko",
-   "name": "Gekko",
+   "agent_id": "gekko",
+   "display_name": "Gekko",
    "role": "Initiator",
+   "tags": [
+    "flash",
+    "concuss",
+    "plant",
+    "defuse",
+    "damage",
+    "repeatable utility"
+   ],
    "released": null,
    "abilities": [
     {
+     "ability_id": "gekko.globules",
+     "display_name": "Globules",
+     "key": "—",
+     "slot_type": "passive",
+     "description": "Used creatures can leave recoverable globules for reuse after cooldown.",
+     "tactical_tags": [],
+     "affects_allies": "unknown",
+     "affects_enemies": "unknown",
+     "deployable": "unknown",
+     "recoverable": true,
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
+     "ult_points": null,
+     "cost_source": null,
+     "notes": ""
+    },
+    {
+     "ability_id": "gekko.mosh-pit",
+     "display_name": "Mosh Pit",
      "key": "C",
-     "name": "Mosh Pit",
-     "slot": "basic",
-     "description": "Throwable that spreads and explodes after a delay.",
-     "cost": null,
+     "slot_type": "basic",
+     "description": "Throw a grenade that spreads across an area and detonates for damage.",
+     "tactical_tags": [
+      "damage"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": "unknown",
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
      "ult_points": null,
-     "cost_source": null
+     "cost_source": null,
+     "notes": ""
     },
     {
+     "ability_id": "gekko.wingman",
+     "display_name": "Wingman",
      "key": "Q",
-     "name": "Wingman",
-     "slot": "basic",
-     "description": "Creature that seeks enemies to concuss or plants/defuses the Spike.",
-     "cost": null,
+     "slot_type": "basic",
+     "description": "Send a creature forward to concuss an enemy; can plant or defuse the Spike when directed. Recoverable after cooldown.",
+     "tactical_tags": [
+      "concuss"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": true,
+     "deployable": "unknown",
+     "recoverable": true,
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
      "ult_points": null,
-     "cost_source": null
+     "cost_source": null,
+     "notes": ""
     },
     {
+     "ability_id": "gekko.dizzy",
+     "display_name": "Dizzy",
      "key": "E",
-     "name": "Dizzy",
-     "slot": "signature",
-     "description": "Creature that blinds enemies in its line of sight.",
-     "cost": null,
+     "slot_type": "signature",
+     "description": "Send a creature forward; it fires plasma at enemies in sight and blinds them.",
+     "tactical_tags": [
+      "blind"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": true,
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": true,
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
      "ult_points": null,
-     "cost_source": null
+     "cost_source": null,
+     "notes": ""
     },
     {
+     "ability_id": "gekko.thrash",
+     "display_name": "Thrash",
      "key": "X",
-     "name": "Thrash",
-     "slot": "ultimate",
-     "description": "Steerable creature that detains enemies; Gekko's creatures can be reclaimed as globules.",
-     "cost": null,
-     "ult_points": null,
-     "cost_source": null
+     "slot_type": "ultimate",
+     "description": "Control a creature, lunge at a target area, and detain enemies in its blast.",
+     "tactical_tags": [
+      "detain"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": true,
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
+     "ult_points": "unknown",
+     "cost_source": null,
+     "notes": ""
     }
    ],
    "patch_notes": null,
+   "patch_version_verified": "13.10",
+   "last_verified_date": "2026-12-01",
+   "source_url": "https://playvalorant.com/en-us/agents/gekko/",
    "verification": {
     "status": "names_cross_checked",
-    "checked": "2026-12-01",
-    "note": "Ability names and keys cross-checked against community sources. Costs are shown only where a 2026 source reported them; everything else: verify in-game."
+    "note": "Descriptions from the user-supplied AIM.AI V3 agent database (2026-12-01). Costs only where a 2026 community source reported them; all other numbers UNKNOWN. Use Riot's patch notes as the authority."
    }
   },
   {
-   "id": "tejo",
-   "name": "Tejo",
+   "agent_id": "tejo",
+   "display_name": "Tejo",
    "role": "Initiator",
+   "tags": [
+    "recon",
+    "suppression",
+    "concuss",
+    "missiles",
+    "area denial"
+   ],
    "released": null,
    "abilities": [
     {
+     "ability_id": "tejo.stealth-drone",
+     "display_name": "Stealth Drone",
      "key": "C",
-     "name": "Stealth Drone",
-     "slot": "basic",
-     "description": "Drone that can emit a pulse to reveal and suppress.",
-     "cost": null,
+     "slot_type": "basic",
+     "description": "Pilot a drone that tags/reveals enemies and suppresses their abilities.",
+     "tactical_tags": [
+      "reveal",
+      "suppress",
+      "recon",
+      "anti-utility"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": true,
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
      "ult_points": null,
-     "cost_source": null
+     "cost_source": null,
+     "notes": ""
     },
     {
+     "ability_id": "tejo.special-delivery",
+     "display_name": "Special Delivery",
      "key": "Q",
-     "name": "Special Delivery",
-     "slot": "basic",
-     "description": "Sticky grenade that concusses; can be bounced.",
-     "cost": null,
+     "slot_type": "basic",
+     "description": "Throw a sticky concussive grenade; alternate fire can make it bounce once.",
+     "tactical_tags": [
+      "concuss"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": "unknown",
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
      "ult_points": null,
-     "cost_source": null
+     "cost_source": null,
+     "notes": ""
     },
     {
+     "ability_id": "tejo.guided-salvo",
+     "display_name": "Guided Salvo",
      "key": "E",
-     "name": "Guided Salvo",
-     "slot": "signature",
-     "description": "Missiles targeted from the tactical map.",
-     "cost": null,
+     "slot_type": "signature",
+     "description": "Select target locations and launch missiles at them.",
+     "tactical_tags": [],
+     "affects_allies": "unknown",
+     "affects_enemies": "unknown",
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
      "ult_points": null,
-     "cost_source": null
+     "cost_source": null,
+     "notes": ""
     },
     {
+     "ability_id": "tejo.armageddon",
+     "display_name": "Armageddon",
      "key": "X",
-     "name": "Armageddon",
-     "slot": "ultimate",
-     "description": "Wave of strikes along a path chosen on the map.",
-     "cost": null,
-     "ult_points": null,
-     "cost_source": null
+     "slot_type": "ultimate",
+     "description": "Select a path on a tactical map and send a wave of explosives along it.",
+     "tactical_tags": [
+      "damage"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": "unknown",
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
+     "ult_points": "unknown",
+     "cost_source": null,
+     "notes": ""
     }
    ],
    "patch_notes": null,
+   "patch_version_verified": "13.10",
+   "last_verified_date": "2026-12-01",
+   "source_url": "https://playvalorant.com/en-us/agents/tejo/",
    "verification": {
     "status": "names_cross_checked",
-    "checked": "2026-12-01",
-    "note": "Ability names and keys cross-checked against community sources. Costs are shown only where a 2026 source reported them; everything else: verify in-game."
+    "note": "Descriptions from the user-supplied AIM.AI V3 agent database (2026-12-01). Costs only where a 2026 community source reported them; all other numbers UNKNOWN. Use Riot's patch notes as the authority."
    }
   },
   {
-   "id": "sage",
-   "name": "Sage",
+   "agent_id": "sage",
+   "display_name": "Sage",
    "role": "Sentinel",
+   "tags": [
+    "heal",
+    "revive",
+    "wall",
+    "slow"
+   ],
    "released": null,
    "abilities": [
     {
+     "ability_id": "sage.barrier-orb",
+     "display_name": "Barrier Orb",
      "key": "C",
-     "name": "Barrier Orb",
-     "slot": "basic",
-     "description": "Solid wall that can be rotated before placing.",
-     "cost": null,
+     "slot_type": "basic",
+     "description": "Create a solid wall; rotate before placement.",
+     "tactical_tags": [
+      "wall"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": "unknown",
+     "deployable": true,
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
      "ult_points": null,
-     "cost_source": null
+     "cost_source": null,
+     "notes": ""
     },
     {
+     "ability_id": "sage.slow-orb",
+     "display_name": "Slow Orb",
      "key": "Q",
-     "name": "Slow Orb",
-     "slot": "basic",
-     "description": "Orb that creates a slowing field.",
-     "cost": null,
+     "slot_type": "basic",
+     "description": "Throw an orb that creates a slowing field.",
+     "tactical_tags": [
+      "slow"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": "unknown",
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
      "ult_points": null,
-     "cost_source": null
+     "cost_source": null,
+     "notes": ""
     },
     {
+     "ability_id": "sage.healing-orb",
+     "display_name": "Healing Orb",
      "key": "E",
-     "name": "Healing Orb",
-     "slot": "signature",
-     "description": "Heals an ally, or Sage herself more slowly.",
-     "cost": null,
+     "slot_type": "signature",
+     "description": "Heal Sage or a teammate over time.",
+     "tactical_tags": [
+      "heal"
+     ],
+     "affects_allies": true,
+     "affects_enemies": "unknown",
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
      "ult_points": null,
-     "cost_source": null
+     "cost_source": null,
+     "notes": ""
     },
     {
+     "ability_id": "sage.resurrection",
+     "display_name": "Resurrection",
      "key": "X",
-     "name": "Resurrection",
-     "slot": "ultimate",
-     "description": "Revives a dead ally.",
-     "cost": null,
-     "ult_points": null,
-     "cost_source": null
+     "slot_type": "ultimate",
+     "description": "Revive a dead teammate after a channel.",
+     "tactical_tags": [
+      "revive"
+     ],
+     "affects_allies": true,
+     "affects_enemies": "unknown",
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
+     "ult_points": "unknown",
+     "cost_source": null,
+     "notes": ""
     }
    ],
    "patch_notes": null,
+   "patch_version_verified": "13.10",
+   "last_verified_date": "2026-12-01",
+   "source_url": "https://playvalorant.com/en-us/agents/sage/",
    "verification": {
     "status": "names_cross_checked",
-    "checked": "2026-12-01",
-    "note": "Ability names and keys cross-checked against community sources. Costs are shown only where a 2026 source reported them; everything else: verify in-game."
+    "note": "Descriptions from the user-supplied AIM.AI V3 agent database (2026-12-01). Costs only where a 2026 community source reported them; all other numbers UNKNOWN. Use Riot's patch notes as the authority."
    }
   },
   {
-   "id": "cypher",
-   "name": "Cypher",
+   "agent_id": "cypher",
+   "display_name": "Cypher",
    "role": "Sentinel",
+   "tags": [
+    "recon",
+    "trap",
+    "surveillance",
+    "smoke",
+    "flank watch"
+   ],
    "released": null,
    "abilities": [
     {
+     "ability_id": "cypher.trapwire",
+     "display_name": "Trapwire",
      "key": "C",
-     "name": "Trapwire",
-     "slot": "basic",
-     "description": "Hidden tripwire that reveals and restrains enemies who trip it.",
-     "cost": null,
+     "slot_type": "basic",
+     "description": "Place a hidden tripwire between surfaces; enemies crossing it are revealed and restrained/dazed if not destroyed.",
+     "tactical_tags": [
+      "reveal",
+      "trap"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": true,
+     "deployable": true,
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
      "ult_points": null,
-     "cost_source": null
+     "cost_source": null,
+     "notes": ""
     },
     {
+     "ability_id": "cypher.cyber-cage",
+     "display_name": "Cyber Cage",
      "key": "Q",
-     "name": "Cyber Cage",
-     "slot": "basic",
-     "description": "Remote cage that blocks vision and slows.",
-     "cost": null,
+     "slot_type": "basic",
+     "description": "Place a remote-activated cage that blocks vision and slows enemies passing through.",
+     "tactical_tags": [
+      "slow"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": true,
+     "deployable": true,
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
      "ult_points": null,
-     "cost_source": null
+     "cost_source": null,
+     "notes": ""
     },
     {
+     "ability_id": "cypher.spycam",
+     "display_name": "Spycam",
      "key": "E",
-     "name": "Spycam",
-     "slot": "signature",
-     "description": "Remote camera that can tag enemies with a revealing dart.",
-     "cost": null,
+     "slot_type": "signature",
+     "description": "Place and remotely control a camera; fire a tracking dart.",
+     "tactical_tags": [
+      "reveal",
+      "recon"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": "unknown",
+     "deployable": true,
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
      "ult_points": null,
-     "cost_source": null
+     "cost_source": null,
+     "notes": ""
     },
     {
+     "ability_id": "cypher.neural-theft",
+     "display_name": "Neural Theft",
      "key": "X",
-     "name": "Neural Theft",
-     "slot": "ultimate",
-     "description": "Uses a dead enemy to reveal the locations of living enemies.",
-     "cost": null,
-     "ult_points": null,
-     "cost_source": null
+     "slot_type": "ultimate",
+     "description": "Use an enemy corpse to reveal locations of remaining living enemies.",
+     "tactical_tags": [
+      "reveal"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": true,
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
+     "ult_points": "unknown",
+     "cost_source": null,
+     "notes": ""
     }
    ],
    "patch_notes": null,
+   "patch_version_verified": "13.10",
+   "last_verified_date": "2026-12-01",
+   "source_url": "https://playvalorant.com/en-us/agents/cypher/",
    "verification": {
     "status": "names_cross_checked",
-    "checked": "2026-12-01",
-    "note": "Ability names and keys cross-checked against community sources. Costs are shown only where a 2026 source reported them; everything else: verify in-game."
+    "note": "Descriptions from the user-supplied AIM.AI V3 agent database (2026-12-01). Costs only where a 2026 community source reported them; all other numbers UNKNOWN. Use Riot's patch notes as the authority."
    }
   },
   {
-   "id": "killjoy",
-   "name": "Killjoy",
+   "agent_id": "killjoy",
+   "display_name": "Killjoy",
    "role": "Sentinel",
+   "tags": [
+    "trap",
+    "damage",
+    "automated defense",
+    "vulnerable"
+   ],
    "released": null,
    "abilities": [
     {
+     "ability_id": "killjoy.nanoswarm",
+     "display_name": "Nanoswarm",
      "key": "C",
-     "name": "Nanoswarm",
-     "slot": "basic",
-     "description": "Covert grenade that releases a damaging swarm when activated.",
-     "cost": null,
+     "slot_type": "basic",
+     "description": "Place a hidden grenade and remotely activate a damaging swarm.",
+     "tactical_tags": [
+      "damage"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": "unknown",
+     "deployable": true,
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
      "ult_points": null,
-     "cost_source": null
+     "cost_source": null,
+     "notes": ""
     },
     {
+     "ability_id": "killjoy.alarmbot",
+     "display_name": "Alarmbot",
      "key": "Q",
-     "name": "Alarmbot",
-     "slot": "basic",
-     "description": "Bot that chases nearby enemies and makes them Vulnerable.",
-     "cost": null,
+     "slot_type": "basic",
+     "description": "Deploy a bot that hunts nearby enemies and applies Vulnerable.",
+     "tactical_tags": [
+      "vulnerable"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": true,
+     "deployable": true,
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
      "ult_points": null,
-     "cost_source": null
+     "cost_source": null,
+     "notes": ""
     },
     {
+     "ability_id": "killjoy.turret",
+     "display_name": "Turret",
      "key": "E",
-     "name": "Turret",
-     "slot": "signature",
-     "description": "Turret that fires at enemies in front of it.",
-     "cost": null,
+     "slot_type": "signature",
+     "description": "Deploy a turret that automatically fires at enemies in its detection arc.",
+     "tactical_tags": [],
+     "affects_allies": true,
+     "affects_enemies": true,
+     "deployable": true,
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
      "ult_points": null,
-     "cost_source": null
+     "cost_source": null,
+     "notes": ""
     },
     {
+     "ability_id": "killjoy.lockdown",
+     "display_name": "Lockdown",
      "key": "X",
-     "name": "Lockdown",
-     "slot": "ultimate",
-     "description": "Large device that detains enemies inside its radius after a wind-up.",
-     "cost": null,
+     "slot_type": "ultimate",
+     "description": "Deploy a device that detains enemies in a large radius after a windup; device can be destroyed.",
+     "tactical_tags": [
+      "detain"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": true,
+     "deployable": true,
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
      "ult_points": 9,
-     "cost_source": "https://zero1.gg/games/valorant"
+     "cost_source": "https://zero1.gg/games/valorant",
+     "notes": ""
     }
    ],
    "patch_notes": null,
+   "patch_version_verified": "13.10",
+   "last_verified_date": "2026-12-01",
+   "source_url": "https://playvalorant.com/en-us/agents/killjoy/",
    "verification": {
     "status": "names_cross_checked",
-    "checked": "2026-12-01",
-    "note": "Ability names and keys cross-checked against community sources. Costs are shown only where a 2026 source reported them; everything else: verify in-game."
+    "note": "Descriptions from the user-supplied AIM.AI V3 agent database (2026-12-01). Costs only where a 2026 community source reported them; all other numbers UNKNOWN. Use Riot's patch notes as the authority."
    }
   },
   {
-   "id": "chamber",
-   "name": "Chamber",
+   "agent_id": "chamber",
+   "display_name": "Chamber",
    "role": "Sentinel",
+   "tags": [
+    "teleport",
+    "sniper",
+    "trap",
+    "precision"
+   ],
    "released": null,
    "abilities": [
     {
+     "ability_id": "chamber.trademark",
+     "display_name": "Trademark",
      "key": "C",
-     "name": "Trademark",
-     "slot": "basic",
-     "description": "Trap that slows enemies who enter its range.",
+     "slot_type": "basic",
+     "description": "Place a trap that detects enemies and creates a slowing field.",
+     "tactical_tags": [
+      "slow",
+      "trap"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": true,
+     "deployable": true,
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
      "cost": 200,
      "ult_points": null,
-     "cost_source": "https://neuralboost.gg/blog/valorant-chamber-guide-abilities-role-and-where-he-sits-in-the-meta"
+     "cost_source": "https://neuralboost.gg/blog/valorant-chamber-guide-abilities-role-and-where-he-sits-in-the-meta",
+     "notes": ""
     },
     {
+     "ability_id": "chamber.headhunter",
+     "display_name": "Headhunter",
      "key": "Q",
-     "name": "Headhunter",
-     "slot": "basic",
-     "description": "Heavy pistol.",
+     "slot_type": "basic",
+     "description": "Equip a powerful custom pistol; alternate fire aims down sights.",
+     "tactical_tags": [],
+     "affects_allies": "unknown",
+     "affects_enemies": "unknown",
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
      "cost": "100 per bullet",
      "ult_points": null,
-     "cost_source": "https://neuralboost.gg/blog/valorant-chamber-guide-abilities-role-and-where-he-sits-in-the-meta"
+     "cost_source": "https://neuralboost.gg/blog/valorant-chamber-guide-abilities-role-and-where-he-sits-in-the-meta",
+     "notes": ""
     },
     {
+     "ability_id": "chamber.rendezvous",
+     "display_name": "Rendezvous",
      "key": "E",
-     "name": "Rendezvous",
-     "slot": "signature",
-     "description": "Teleport anchor Chamber can return to while in range.",
-     "cost": null,
+     "slot_type": "signature",
+     "description": "Place teleport anchors; teleport between them while in range and on the ground.",
+     "tactical_tags": [
+      "teleport"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": "unknown",
+     "deployable": true,
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
      "ult_points": null,
-     "cost_source": null
+     "cost_source": null,
+     "notes": ""
     },
     {
+     "ability_id": "chamber.tour-de-force",
+     "display_name": "Tour De Force",
      "key": "X",
-     "name": "Tour De Force",
-     "slot": "ultimate",
-     "description": "Custom sniper rifle; kills create a slowing field.",
-     "cost": null,
+     "slot_type": "ultimate",
+     "description": "Equip a powerful custom sniper rifle; kills create a slowing field.",
+     "tactical_tags": [
+      "slow"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": "unknown",
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
      "ult_points": 8,
-     "cost_source": "https://valorant.gs (values read from game files, build 13.10)"
+     "cost_source": "https://valorant.gs (values read from game files, build 13.10)",
+     "notes": ""
     }
    ],
    "patch_notes": null,
+   "patch_version_verified": "13.10",
+   "last_verified_date": "2026-12-01",
+   "source_url": "https://playvalorant.com/en-us/agents/chamber/",
    "verification": {
     "status": "names_cross_checked",
-    "checked": "2026-12-01",
-    "note": "Ability names and keys cross-checked against community sources. Costs are shown only where a 2026 source reported them; everything else: verify in-game."
+    "note": "Descriptions from the user-supplied AIM.AI V3 agent database (2026-12-01). Costs only where a 2026 community source reported them; all other numbers UNKNOWN. Use Riot's patch notes as the authority."
    }
   },
   {
-   "id": "deadlock",
-   "name": "Deadlock",
+   "agent_id": "deadlock",
+   "display_name": "Deadlock",
    "role": "Sentinel",
+   "tags": [
+    "sound detection",
+    "concuss",
+    "barrier",
+    "trap"
+   ],
    "released": null,
    "abilities": [
     {
+     "ability_id": "deadlock.gravnet",
+     "display_name": "GravNet",
      "key": "C",
-     "name": "GravNet",
-     "slot": "basic",
-     "description": "Grenade that forces enemies to crouch and move slowly.",
-     "cost": null,
+     "slot_type": "basic",
+     "description": "Throw a net grenade that forces affected enemies to crouch and move slowly until removed.",
+     "tactical_tags": [
+      "slow"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": true,
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
      "ult_points": null,
-     "cost_source": null
+     "cost_source": null,
+     "notes": "Supplied database lists GravNet as the signature; earlier cross-check has Barrier Mesh (E) as signature. Verify in-game."
     },
     {
+     "ability_id": "deadlock.sonic-sensor",
+     "display_name": "Sonic Sensor",
      "key": "Q",
-     "name": "Sonic Sensor",
-     "slot": "basic",
-     "description": "Sensor that concusses an area when it hears noise.",
-     "cost": null,
+     "slot_type": "basic",
+     "description": "Place a sensor that detects significant enemy sound and triggers a concussive effect.",
+     "tactical_tags": [
+      "concuss"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": true,
+     "deployable": true,
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
      "ult_points": null,
-     "cost_source": null
+     "cost_source": null,
+     "notes": ""
     },
     {
+     "ability_id": "deadlock.barrier-mesh",
+     "display_name": "Barrier Mesh",
      "key": "E",
-     "name": "Barrier Mesh",
-     "slot": "signature",
-     "description": "Disc that creates barriers blocking movement.",
-     "cost": null,
+     "slot_type": "signature",
+     "description": "Throw a disc that creates movement-blocking barrier segments.",
+     "tactical_tags": [
+      "wall"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": "unknown",
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
      "ult_points": null,
-     "cost_source": null
+     "cost_source": null,
+     "notes": "Supplied database lists this as a basic ability; earlier cross-check has it as the signature (E). Verify in-game."
     },
     {
+     "ability_id": "deadlock.annihilation",
+     "display_name": "Annihilation",
      "key": "X",
-     "name": "Annihilation",
-     "slot": "ultimate",
-     "description": "Nanowire pulse that captures and pulls the first enemy hit.",
-     "cost": null,
+     "slot_type": "ultimate",
+     "description": "Fire nanowires that capture the first enemy hit and pull them along a path; cocoon can be destroyed.",
+     "tactical_tags": [
+      "displacement"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": true,
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
      "ult_points": 7,
-     "cost_source": "https://zero1.gg/games/valorant"
+     "cost_source": "https://zero1.gg/games/valorant",
+     "notes": ""
     }
    ],
    "patch_notes": null,
+   "patch_version_verified": "13.10",
+   "last_verified_date": "2026-12-01",
+   "source_url": "https://playvalorant.com/en-us/agents/deadlock/",
    "verification": {
-    "status": "names_cross_checked",
-    "checked": "2026-12-01",
-    "note": "Ability names and keys cross-checked against community sources. Costs are shown only where a 2026 source reported them; everything else: verify in-game."
+    "status": "disputed",
+    "note": "Descriptions from the user-supplied AIM.AI V3 agent database (2026-12-01). Costs only where a 2026 community source reported them; all other numbers UNKNOWN. Use Riot's patch notes as the authority."
    }
   },
   {
-   "id": "vyse",
-   "name": "Vyse",
+   "agent_id": "vyse",
+   "display_name": "Vyse",
    "role": "Sentinel",
+   "tags": [
+    "flash",
+    "wall",
+    "trap",
+    "weapon disruption"
+   ],
    "released": null,
    "abilities": [
     {
+     "ability_id": "vyse.razorvine",
+     "display_name": "Razorvine",
      "key": "C",
-     "name": "Razorvine",
-     "slot": "basic",
-     "description": "Hidden metal vine that slows and damages enemies moving through it.",
-     "cost": null,
+     "slot_type": "basic",
+     "description": "Place a hidden liquid-metal nest; activate it to spread damaging, slowing razor wire.",
+     "tactical_tags": [
+      "slow",
+      "damage"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": "unknown",
+     "deployable": true,
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
      "ult_points": null,
-     "cost_source": null
+     "cost_source": null,
+     "notes": ""
     },
     {
+     "ability_id": "vyse.shear",
+     "display_name": "Shear",
      "key": "Q",
-     "name": "Shear",
-     "slot": "basic",
-     "description": "Hidden wall trap that rises behind an enemy.",
-     "cost": null,
+     "slot_type": "basic",
+     "description": "Place a hidden wall trap; triggering it creates a temporary wall that splits the push.",
+     "tactical_tags": [
+      "wall",
+      "trap"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": "unknown",
+     "deployable": true,
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
      "ult_points": null,
-     "cost_source": null
+     "cost_source": null,
+     "notes": ""
     },
     {
+     "ability_id": "vyse.arc-rose",
+     "display_name": "Arc Rose",
      "key": "E",
-     "name": "Arc Rose",
-     "slot": "signature",
-     "description": "Flash placed on surfaces, can be fired through walls.",
-     "cost": null,
+     "slot_type": "signature",
+     "description": "Place a hidden flash device on a surface; activate it to blind enemies looking toward it.",
+     "tactical_tags": [
+      "blind"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": true,
+     "deployable": true,
+     "recoverable": "unknown",
+     "requires_line_of_sight": true,
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
      "ult_points": null,
-     "cost_source": null
+     "cost_source": null,
+     "notes": ""
     },
     {
+     "ability_id": "vyse.steel-garden",
+     "display_name": "Steel Garden",
      "key": "X",
-     "name": "Steel Garden",
-     "slot": "ultimate",
-     "description": "Jams primary weapons of enemies in a large radius.",
-     "cost": null,
-     "ult_points": null,
-     "cost_source": null
+     "slot_type": "ultimate",
+     "description": "Release liquid-metal thorns that jam enemies' primary weapons in the affected area.",
+     "tactical_tags": [],
+     "affects_allies": "unknown",
+     "affects_enemies": true,
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
+     "ult_points": "unknown",
+     "cost_source": null,
+     "notes": ""
     }
    ],
    "patch_notes": null,
+   "patch_version_verified": "13.10",
+   "last_verified_date": "2026-12-01",
+   "source_url": "https://playvalorant.com/en-us/agents/vyse/",
    "verification": {
     "status": "names_cross_checked",
-    "checked": "2026-12-01",
-    "note": "Ability names and keys cross-checked against community sources. Costs are shown only where a 2026 source reported them; everything else: verify in-game."
+    "note": "Descriptions from the user-supplied AIM.AI V3 agent database (2026-12-01). Costs only where a 2026 community source reported them; all other numbers UNKNOWN. Use Riot's patch notes as the authority."
    }
   },
   {
-   "id": "veto",
-   "name": "Veto",
+   "agent_id": "veto",
+   "display_name": "Veto",
    "role": "Sentinel",
+   "tags": [
+    "anti-utility",
+    "teleport",
+    "trap",
+    "defensive empowerment"
+   ],
    "released": "2025-10-07",
    "abilities": [
     {
+     "ability_id": "veto.crosscut",
+     "display_name": "Crosscut",
      "key": "C",
-     "name": "Crosscut",
-     "slot": "basic",
-     "description": "Places a vortex Veto can teleport to while in range and looking at it.",
+     "slot_type": "basic",
+     "description": "Place a vortex anchor and teleport to it while in range; placement/replacement rules are phase-limited.",
+     "tactical_tags": [
+      "teleport"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": "unknown",
+     "deployable": true,
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
      "cost": 200,
      "ult_points": null,
-     "cost_source": "https://liquipedia.net/valorant/Veto"
+     "cost_source": "https://liquipedia.net/valorant/Veto",
+     "notes": ""
     },
     {
+     "ability_id": "veto.chokehold",
+     "display_name": "Chokehold",
      "key": "Q",
-     "name": "Chokehold",
-     "slot": "basic",
-     "description": "Trap that holds enemies in place and deafens and decays them.",
-     "cost": null,
+     "slot_type": "basic",
+     "description": "Place a hidden trap that seizes enemies and applies disruptive effects.",
+     "tactical_tags": [
+      "trap"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": true,
+     "deployable": true,
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
      "ult_points": null,
-     "cost_source": null
+     "cost_source": null,
+     "notes": ""
     },
     {
+     "ability_id": "veto.interceptor",
+     "display_name": "Interceptor",
      "key": "E",
-     "name": "Interceptor",
-     "slot": "signature",
-     "description": "Destroys enemy utility that enters its area; can be shot.",
+     "slot_type": "signature",
+     "description": "Place and activate a device that destroys qualifying enemy utility entering its radius for a limited duration.",
+     "tactical_tags": [
+      "anti-utility"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": true,
+     "deployable": true,
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
      "cost": 0,
      "ult_points": null,
-     "cost_source": "https://liquipedia.net/valorant/Veto"
+     "cost_source": "https://liquipedia.net/valorant/Veto",
+     "notes": ""
     },
     {
+     "ability_id": "veto.evolution",
+     "display_name": "Evolution",
      "key": "X",
-     "name": "Evolution",
-     "slot": "ultimate",
-     "description": "Becomes immune to debuffs and gains combat boosts and health regeneration.",
-     "cost": null,
+     "slot_type": "ultimate",
+     "description": "Mutate into an empowered form with strong resistance to many debuffs, combat stim, and health regeneration.",
+     "tactical_tags": [
+      "heal",
+      "stim"
+     ],
+     "affects_allies": "unknown",
+     "affects_enemies": "unknown",
+     "deployable": "unknown",
+     "recoverable": "unknown",
+     "requires_line_of_sight": "unknown",
+     "can_pass_through_walls": "unknown",
+     "cost": "unknown",
      "ult_points": 7,
-     "cost_source": "https://liquipedia.net/valorant/Veto"
+     "cost_source": "https://liquipedia.net/valorant/Veto",
+     "notes": ""
     }
    ],
    "patch_notes": null,
+   "patch_version_verified": "13.10",
+   "last_verified_date": "2026-12-01",
+   "source_url": "https://playvalorant.com/en-us/agents/veto/",
    "verification": {
     "status": "names_cross_checked",
-    "checked": "2026-12-01",
-    "note": "Ability names and keys cross-checked against community sources. Costs are shown only where a 2026 source reported them; everything else: verify in-game."
+    "note": "Descriptions from the user-supplied AIM.AI V3 agent database (2026-12-01). Costs only where a 2026 community source reported them; all other numbers UNKNOWN. Use Riot's patch notes as the authority."
    }
   }
  ]

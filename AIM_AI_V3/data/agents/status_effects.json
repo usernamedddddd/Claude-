@@ -1,0 +1,75 @@
+{
+ "snapshot_date": "2026-12-01",
+ "effects": [
+  {
+   "id": "blind",
+   "name": "BLIND / FLASH",
+   "description": "Disrupts or obscures vision."
+  },
+  {
+   "id": "concuss",
+   "name": "CONCUSS",
+   "description": "Impairs movement, aim, and combat control."
+  },
+  {
+   "id": "decay",
+   "name": "DECAY",
+   "description": "Temporarily reduces health; health returns after the effect ends subject to game rules."
+  },
+  {
+   "id": "deafen",
+   "name": "DEAFEN",
+   "description": "Greatly reduces or removes audible information."
+  },
+  {
+   "id": "detain",
+   "name": "DETAIN",
+   "description": "Restricts enemy actions and movement."
+  },
+  {
+   "id": "hinder",
+   "name": "HINDER",
+   "description": "Strongly reduces movement and weapon handling."
+  },
+  {
+   "id": "nearsight",
+   "name": "NEARSIGHT",
+   "description": "Restricts effective vision range."
+  },
+  {
+   "id": "reveal",
+   "name": "REVEAL",
+   "description": "Exposes enemy position through visual or tracking information."
+  },
+  {
+   "id": "slow",
+   "name": "SLOW",
+   "description": "Reduces movement speed."
+  },
+  {
+   "id": "suppress",
+   "name": "SUPPRESS",
+   "description": "Temporarily disables enemy agent abilities."
+  },
+  {
+   "id": "vulnerable",
+   "name": "VULNERABLE",
+   "description": "Causes an affected player to take increased damage."
+  },
+  {
+   "id": "displacement",
+   "name": "DISPLACEMENT",
+   "description": "Moves or pulls a player from their position."
+  },
+  {
+   "id": "smoke",
+   "name": "SMOKE",
+   "description": "Vision-blocking sphere or field."
+  },
+  {
+   "id": "wall",
+   "name": "WALL",
+   "description": "Vision-blocking or movement-blocking barrier."
+  }
+ ]
+}

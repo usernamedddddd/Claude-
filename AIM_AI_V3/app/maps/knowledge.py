@@ -33,6 +33,31 @@ def _load(path: Path, key: str) -> dict:
     return data
 
 
+AGENT_FIELDS = ("agent_id", "display_name", "role", "abilities", "patch_version_verified",
+                "last_verified_date", "source_url")
+ABILITY_FIELDS = ("ability_id", "display_name", "slot_type", "description", "tactical_tags",
+                  "affects_allies", "affects_enemies", "deployable", "recoverable",
+                  "requires_line_of_sight", "can_pass_through_walls", "notes")
+TRISTATE = (True, False, "unknown")
+
+
+def normalise_agents(data: dict) -> None:
+    """Check the stored schema, then add the short aliases the app uses in memory."""
+    for a in data["agents"]:
+        missing = [f for f in AGENT_FIELDS if f not in a]
+        if missing:
+            raise KnowledgeError(f"agent {a.get('display_name')} missing {missing}")
+        a["id"], a["name"] = a["agent_id"], a["display_name"]
+        for ab in a["abilities"]:
+            missing = [f for f in ABILITY_FIELDS if f not in ab]
+            if missing:
+                raise KnowledgeError(f"{a['name']}.{ab.get('display_name')} missing {missing}")
+            for f in ABILITY_FIELDS[5:11]:
+                if ab[f] not in TRISTATE:
+                    raise KnowledgeError(f"{a['name']}.{ab['display_name']}: {f} must be true/false/unknown")
+            ab["name"], ab["slot"] = ab["display_name"], ab["slot_type"]
+
+
 def validate_agents(data: dict) -> None:
     seen = set()
     for a in data["agents"]:
@@ -91,7 +116,11 @@ class Knowledge:
         self.maps_data = _load(root / "maps" / "maps.json", "maps")
         self.agents_data = _load(root / "agents" / "agents.json", "agents")
         validate_maps(self.maps_data)
+        normalise_agents(self.agents_data)
         validate_agents(self.agents_data)
+        glossary = root / "agents" / "status_effects.json"
+        self.status_effects = json.loads(glossary.read_text(encoding="utf-8"))["effects"] \
+            if glossary.exists() else []
         validate_playbooks(self.maps_data, self.agents_data)
         self.maps = {m["id"]: m for m in self.maps_data["maps"]}
         self.agents = {a["id"]: a for a in self.agents_data["agents"]}
@@ -129,8 +158,9 @@ class Knowledge:
         for a in self.agents.values():
             if role and a["role"] != role:
                 continue
-            hay = " ".join([a["name"], a["role"]] + [
-                f"{ab['name']} {ab['description']}" for ab in a["abilities"]]).lower()
+            hay = " ".join([a["name"], a["role"], " ".join(a.get("tags", []))] + [
+                f"{ab['name']} {ab['description']} {' '.join(ab['tactical_tags'])}"
+                for ab in a["abilities"]]).lower()
             if q and q not in hay:
                 continue
             out.append(a)

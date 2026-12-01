@@ -15,6 +15,16 @@ from ..widgets import Card, hbox, label
 from .base import Page
 
 
+FLAG_LABELS = {"affects_allies": "affects allies", "affects_enemies": "affects enemies",
+               "deployable": "deployable", "recoverable": "recoverable",
+               "requires_line_of_sight": "needs line of sight", "can_pass_through_walls": "passes through walls"}
+
+
+def _flags(ab: dict) -> str:
+    """Only flags the description states; 'unknown' ones are left out."""
+    return " · ".join(t for f, t in FLAG_LABELS.items() if ab.get(f) is True)
+
+
 class AgentsPage(Page):
     title = "Agents"
 
@@ -96,6 +106,16 @@ class AgentsPage(Page):
         ll.addLayout(hbox(None, open_btn))
         self.tabs.addTab(lu, "Lineups")
 
+        gl = QWidget()
+        gll = QVBoxLayout(gl)
+        glossary = label("<br>".join(
+            f"<b>{html.escape(e['name'])}</b> — {html.escape(e['description'])}"
+            for e in ctx.knowledge.status_effects), wrap=True)
+        glossary.setTextFormat(Qt.RichText)
+        gll.addWidget(glossary)
+        gll.addStretch(1)
+        self.tabs.addTab(gl, "Status effects")
+
         self.current: str | None = None
         self._section: str | None = None
         self._timer = QTimer(self, singleShot=True, interval=600)
@@ -137,12 +157,13 @@ class AgentsPage(Page):
         self.verif.setObjectName("badgeOk" if v["status"] == "names_cross_checked" else "badgeWarn")
         self.verif.style().unpolish(self.verif)
         self.verif.style().polish(self.verif)
-        rows = []
+        rows = [f"<p style='color:{T['muted']}'>{' · '.join(html.escape(t) for t in a.get('tags', []))}</p>"]
         for ab in a["abilities"]:
-            cost = ("free" if ab["cost"] == 0 else f"{ab['cost']} credits") if ab["cost"] is not None \
-                else "cost: verify in-game"
+            known = ab["cost"] not in (None, "unknown")
+            cost = ("free" if ab["cost"] == 0 else f"{ab['cost']} credits") if known else "cost UNKNOWN"
             if ab["slot"] == "ultimate":
-                cost = f"{ab['ult_points']} ult points" if ab.get("ult_points") else "ult points: verify in-game"
+                cost = f"{ab['ult_points']} ult points" if ab.get("ult_points") not in (None, "unknown") \
+                    else "ult points UNKNOWN"
             if ab["slot"] == "passive":
                 cost = "no cost"
             elif ab.get("cost_source"):
@@ -152,11 +173,19 @@ class AgentsPage(Page):
                 f"<p><span style='background:{T['accent_dim']};color:{T['accent_hi']};padding:2px 6px;'>"
                 f"&nbsp;{html.escape(ab['key'])}&nbsp;</span>&nbsp;&nbsp;<b style='font-size:15px'>"
                 f"{html.escape(ab['name'])}</b> <span style='color:{T['muted']}'>· {ab['slot']} · {cost}</span>"
-                f"<br>{html.escape(ab['description'])}</p>")
+                f"<br>{html.escape(ab['description'])}"
+                + (f"<br><span style='color:{T['info']}'>{' · '.join(html.escape(t) for t in ab['tactical_tags'])}</span>"
+                   if ab["tactical_tags"] else "")
+                + "".join(f"<br><span style='color:{T['muted']}'>{label_}</span>"
+                          for label_ in [_flags(ab)] if label_)
+                + (f"<br><span style='color:{T['warn']}'>⚠ {html.escape(ab['notes'])}</span>" if ab["notes"] else "")
+                + "</p>")
         if a.get("patch_notes"):
             rows.append(f"<p style='color:{T['warn']}'>{html.escape(a['patch_notes'])}</p>")
-        rows.append(f"<p style='color:{T['muted']}'>{html.escape(v['note'])}<br>Checked {v['checked']} · "
-                    f"patch {k.patch}. {html.escape(k.agents_data['attribution'])}</p>")
+        rows.append(f"<p style='color:{T['muted']}'>{html.escape(v['note'])}<br>Verified "
+                    f"{a['last_verified_date']} · patch {a['patch_version_verified']} · "
+                    f"<a style='color:{T['muted']}' href='{html.escape(a['source_url'])}'>official page</a>. "
+                    f"{html.escape(k.agents_data['flag_rule'])} {html.escape(k.agents_data['attribution'])}</p>")
         self.abilities.setText("".join(rows))
         self._section = None
         self._load_section(self.section.currentText())

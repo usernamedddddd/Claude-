@@ -166,7 +166,41 @@ def test_playbook_validation_rejects_bad_comp():
 def test_sourced_costs(ctx):
     for a in ctx.knowledge.agents.values():
         for ab in a["abilities"]:
-            if ab["cost"] is not None or ab["ult_points"]:
+            if ab["cost"] not in (None, "unknown") or ab["ult_points"] not in (None, "unknown"):
                 assert ab["cost_source"], (a["name"], ab["name"])
     jett = ctx.knowledge.agent_by_name("Jett")
     assert next(x for x in jett["abilities"] if x["name"] == "Tailwind")["cost"] == 0
+
+
+def test_agent_schema_matches_supplied_database(ctx):
+    k = ctx.knowledge
+    raw = k.agents_data["agents"]
+    assert len(raw) == 30
+    ids = set()
+    for a in raw:
+        assert a["patch_version_verified"] and a["last_verified_date"] and a["source_url"].startswith("https://")
+        for ab in a["abilities"]:
+            assert ab["ability_id"] not in ids
+            ids.add(ab["ability_id"])
+            assert ab["slot_type"] in ("basic", "signature", "ultimate", "passive")
+    passives = {a["name"]: [ab["name"] for ab in a["abilities"] if ab["slot"] == "passive"] for a in raw}
+    assert passives["Jett"] == ["Drift"] and passives["Viper"] == ["Toxin"] and passives["Gekko"] == ["Globules"]
+    astra = {ab["name"] for ab in k.agent_by_name("Astra")["abilities"]}
+    assert {"Nebula", "Dissipate", "Astral Form", "Cosmic Divide"} <= astra
+    breach = {ab["name"]: ab for ab in k.agent_by_name("Breach")["abilities"]}
+    assert breach["Flashpoint"]["can_pass_through_walls"] is True
+    assert breach["Fault Line"]["affects_allies"] == "unknown"
+    assert "blind" in breach["Flashpoint"]["tactical_tags"]
+    assert {e["id"] for e in k.status_effects} >= {"concuss", "suppress", "hinder", "vulnerable"}
+    assert [a["name"] for a in k.agent_list("suppress")]  # search covers tags
+
+
+def test_schema_rejects_bad_flag():
+    from app.maps.knowledge import KnowledgeError, normalise_agents
+    ab = {f: "x" for f in ("ability_id", "display_name", "slot_type", "description", "tactical_tags",
+                          "affects_allies", "affects_enemies", "deployable", "recoverable",
+                          "requires_line_of_sight", "can_pass_through_walls", "notes")}
+    agent = {"agent_id": "a", "display_name": "A", "role": "Duelist", "abilities": [ab],
+             "patch_version_verified": "1", "last_verified_date": "d", "source_url": "u"}
+    with pytest.raises(KnowledgeError):
+        normalise_agents({"agents": [agent]})
