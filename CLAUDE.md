@@ -11,7 +11,7 @@ Rules:
 
 ## Claude Code add-ons
 
-This repo enables four add-ons in `.claude/settings.json`. Use them whenever the task fits; do not wait to be asked.
+Four add-ons are enabled in `.claude/settings.json`, and gstack is installed by the cloud environment. Use them whenever the task fits; do not wait to be asked.
 
 - **Superpowers** — the default workflow for any change:
   - New feature or behavior change: `brainstorming` → `writing-plans` → `test-driven-development` → `requesting-code-review` → `verification-before-completion` → `finishing-a-development-branch`.
@@ -24,3 +24,10 @@ This repo enables four add-ons in `.claude/settings.json`. Use them whenever the
   - `/understand-explain` or `/understand-chat` for "how does X work" explanations, `/understand-onboard` for a project tour.
   - `/understand-diff` before opening a pull request, to report impact.
   - These need `.ua/knowledge-graph.json`. If it is missing, run `/understand` once (it uses model tokens). Leave auto-update off.
+- **gstack** — specialist jobs only. Superpowers stays the default process for planning, building, debugging and code review; do not use gstack's planning or review skills (`/gstack-office-hours`, `/gstack-plan-*`, `/gstack-autoplan`, `/gstack-review`) unless the user asks for them by name. Use gstack for:
+  - **QA:** `/gstack-qa` to test the dealbot web page, API or CLI and fix what it finds; `/gstack-qa-only` to report without fixing. The first browser run installs its Chromium.
+  - **Security audits:** gstack removed its `/cso` audit skill, so use Claude Code's built-in `/security-review` (or audit the code directly for security problems) when the user asks for a security check, and before shipping changes to secrets, auth, network calls or trading/wallet code.
+  - **Design review:** `/gstack-design-review` for visual and UX problems in `dealbot/web`.
+  - **Shipping:** `/gstack-ship` when the user asks to ship or release. It still follows this session's git rules: push only to the assigned branch, and open a pull request only when asked.
+  - gstack's destructive-command guard is always on; if it blocks a command, stop and ask the user.
+  - For web browsing, keep using the normal tools; gstack's browser is for `/gstack-qa` and design review.
