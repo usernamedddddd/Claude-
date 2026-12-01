@@ -136,6 +136,11 @@ a { color: var(--accent); }
     </div>
   </section>
 
+  <section class="panel" id="insights" aria-labelledby="inTitle">
+    <div class="row"><h2 id="inTitle" class="grow">What's working</h2><span class="muted" id="inSub"></span></div>
+    <div id="inBody" class="muted">Approve or reject videos, and add views and likes once a posted video has been up for a day. The studio learns from each one and uses it to pick topics and write the next scripts.</div>
+  </section>
+
   <section class="presets" aria-labelledby="psTitle">
     <div class="row"><h2 id="psTitle" class="grow">Presets</h2><span class="muted" id="psSum"></span></div>
     <div class="styles" id="styles" role="group" aria-label="Art style"></div>
@@ -409,7 +414,9 @@ function renderDetail() {
       v.video ? el("button", { type: "button", textContent: "Save video", onclick: () => saveFile(v.video, (v.title || "video").replace(/[^\w -]/g, "").slice(0, 60) + ".mp4") }) : null)));
   const acts = el("div", { className: "row" });
   if (v.status === "ready") acts.append(el("button", { className: "ok grow", type: "button", textContent: "Approve", onclick: () => update(v.id, { status: "approved" }).then((ok) => ok && toast("Approved — save it and post from the TikTok app")) }),
-    el("button", { type: "button", textContent: "Reject", onclick: () => update(v.id, { status: "rejected" }) }));
+    el("button", { type: "button", textContent: "Reject", onclick: () => askReasons(v, acts) }));
+  if (v.status === "posted") box.append(statsForm(v));
+  if (v.rejectReasons?.length) box.append(el("p", { className: "muted", textContent: "Rejected for: " + v.rejectReasons.join(", ") }));
   if (v.status === "approved") acts.append(el("button", { className: "ok grow", type: "button", textContent: "I posted it", onclick: () => update(v.id, { status: "posted", postedAt: Date.now() }) }));
   if (v.script) acts.append(el("button", { type: "button", textContent: "Remix with presets", title: "Make a new version with the presets selected above",
     onclick: () => save(newId(), { title: v.title, topic: v.topic || v.title, format: v.format, status: "queued", script: v.script, remixOf: v.id, createdAt: Date.now() })
@@ -428,6 +435,44 @@ function renderDetail() {
     ...v.script.scenes.map((s, i) => el("p", { textContent: `${i + 1}. ${s.narration}` }))));
   }
 }
+const REASONS = ["Boring topic", "Weak hook", "Wrong or shaky facts", "Story didn't land", "Too long", "Too short", "Visuals", "Voice", "Captions"];
+function askReasons(v, acts) {
+  const picked = new Set();
+  acts.replaceChildren(el("div", { style: "display:flex;flex-direction:column;gap:8px;width:100%" },
+    el("span", { textContent: "What was wrong? Pick any that apply, so the next videos avoid it." }),
+    el("div", { className: "row" }, ...REASONS.map((r) => { const b = el("button", { className: "chip", type: "button", textContent: r, ariaPressed: "false",
+      onclick: () => { picked.has(r) ? picked.delete(r) : picked.add(r); b.ariaPressed = String(picked.has(r)); } }); return b; })),
+    el("div", { className: "row" },
+      el("button", { type: "button", style: "color:var(--bad)", textContent: "Reject video", onclick: () => update(v.id, { status: "rejected", rejectReasons: [...picked] }) }),
+      el("button", { className: "ghost", type: "button", textContent: "Cancel", onclick: renderDetail }))));
+}
+function statsForm(v) {
+  const st = v.stats || {};
+  const f = (k, label) => el("div", { style: "flex:1;min-width:90px" }, el("label", { htmlFor: "st_" + k, textContent: label }),
+    el("input", { id: "st_" + k, type: "number", min: "0", inputMode: "numeric", value: st[k] ?? "" }));
+  return el("div", { style: "display:flex;flex-direction:column;gap:8px" },
+    el("label", { textContent: "TikTok results (after about 24 hours)" }),
+    el("div", { className: "row" }, f("views", "Views"), f("likes", "Likes"), f("comments", "Comments"), f("shares", "Shares")),
+    el("div", { className: "row" }, el("button", { type: "button", textContent: v.stats ? "Update results" : "Save results", onclick: () => {
+      const n = (k) => { const x = parseInt($("#st_" + k).value, 10); return Number.isFinite(x) && x >= 0 ? x : null; };
+      const stats = { views: n("views"), likes: n("likes"), comments: n("comments"), shares: n("shares"), at: Date.now() };
+      if (stats.views == null) return toast("Enter the view count first");
+      update(v.id, { stats }).then((ok) => ok && toast("Saved. The next videos learn from this."));
+    } }), v.stats ? el("span", { className: "muted", textContent: `Engagement ${engagement(v.stats)}%` }) : null));
+}
+const engagement = (st) => (st && st.views ? (((st.likes || 0) + 2 * (st.comments || 0) + 3 * (st.shares || 0)) / st.views * 100).toFixed(1) : "0");
+function renderInsights(d) {
+  const ins = d && d.exists ? d.data() : null;
+  const body = $("#inBody");
+  if (!ins || !(ins.doMore?.length || ins.avoid?.length || ins.summary)) return;
+  $("#inSub").textContent = ins.basedOn ? `from ${ins.basedOn} videos · ${ago(ins.updatedAt)} ago` : "";
+  const list = (title, items, color) => items?.length ? el("div", {}, el("label", { textContent: title }),
+    el("ul", { style: "margin:4px 0;padding-left:20px;display:flex;flex-direction:column;gap:4px;color:" + color }, ...items.slice(0, 6).map((x) => el("li", { textContent: String(x) })))) : null;
+  body.className = "";
+  body.replaceChildren(...[ins.summary ? el("p", { className: "muted", style: "margin:0", textContent: ins.summary }) : null,
+    list("Do more of", ins.doMore, "var(--ok)"), list("Avoid", ins.avoid, "var(--bad)")].filter(Boolean));
+}
+
 function confirmDelete(v, acts) {
   acts.replaceChildren(el("span", { className: "grow", textContent: "Delete this video from the list?" }),
     el("button", { type: "button", style: "color:var(--bad)", textContent: "Delete", onclick: async () => { try { await db.doc("videos/" + v.id).delete(); openId = null; renderAll(); } catch (e) { toast("Couldn't delete"); } } }),
@@ -460,6 +505,7 @@ setInterval(() => { if (videos.some((v) => v.status === "rendering")) { renderLi
     videos = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
     renderAll();
   }, (e) => { clearTimeout(slow); $("#sub").textContent = "Couldn't load videos: " + (e.message || e.code); });
+  db.doc("config/insights").onSnapshot(renderInsights, () => {});
   db.doc("config/worker").onSnapshot((d) => { triggerId = d.exists ? d.data().triggerId : null; $("#runBtn").disabled = !triggerId || !mcp; });
 })();
 </script>
