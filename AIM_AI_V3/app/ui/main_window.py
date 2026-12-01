@@ -109,6 +109,9 @@ class MainWindow(QMainWindow):
                 p.select(kw["select"])
             if key == "agents" and "role" in kw:
                 p.set_role(kw["role"])
+            if key == "strategy" and kw.get("prefill"):
+                pf = kw["prefill"]
+                p.prefill(pf["map"], pf["agents"], pf.get("label", ""))
             if key == "aim" and kw.get("select"):
                 p.select(kw["select"])
             if key == "lineups":

@@ -60,6 +60,30 @@ def validate_maps(data: dict) -> None:
             raise KnowledgeError(f"{m['id']}: no sites")
 
 
+PLAYBOOK_SECTIONS = [("attack", "Attack"), ("defense", "Defense"), ("retake", "Retake"),
+                     ("post_plant", "Post-plant"), ("general", "General")]
+
+
+def validate_playbooks(maps: dict, agents: dict) -> None:
+    names = {a["name"] for a in agents["agents"]}
+    for m in maps["maps"]:
+        pb = m.get("playbook")
+        if not pb:
+            continue
+        for comp in pb.get("comps", []):
+            if len(comp["agents"]) != 5 or len(set(comp["agents"])) != 5:
+                raise KnowledgeError(f"{m['id']}: comp must be 5 different agents: {comp['agents']}")
+            unknown = set(comp["agents"]) - names
+            if unknown:
+                raise KnowledgeError(f"{m['id']}: unknown agents in comp: {unknown}")
+            if not comp.get("source"):
+                raise KnowledgeError(f"{m['id']}: comp without source")
+        for key, _ in PLAYBOOK_SECTIONS:
+            for item in pb.get(key, []):
+                if not item.get("text") or not item.get("source"):
+                    raise KnowledgeError(f"{m['id']}: playbook item without text or source")
+
+
 class Knowledge:
     def __init__(self, db: Database | None = None, data_dir: Path | None = None):
         root = data_dir or paths.data_dir()
@@ -68,6 +92,7 @@ class Knowledge:
         self.agents_data = _load(root / "agents" / "agents.json", "agents")
         validate_maps(self.maps_data)
         validate_agents(self.agents_data)
+        validate_playbooks(self.maps_data, self.agents_data)
         self.maps = {m["id"]: m for m in self.maps_data["maps"]}
         self.agents = {a["id"]: a for a in self.agents_data["agents"]}
 
@@ -140,6 +165,14 @@ class Knowledge:
                 pool = "in" if m["competitive"] else "not in"
                 hits.append((3, f"{m['name']}: sites {'/'.join(m['sites'])}. {m['mechanics']} "
                                 f"Currently {pool} the Competitive pool. Callouts: {calls}."))
+                pb = m.get("playbook") or {}
+                if pb.get("comps"):
+                    comps = "; ".join(f"{', '.join(c['agents'])} ({c['label']})" for c in pb["comps"][:3])
+                    hits.append((3, f"{m['name']} community comps: {comps}."))
+                for key, title in PLAYBOOK_SECTIONS:
+                    if pb.get(key) and (key in words or title.lower() in words or key == "general"):
+                        tips = " ".join(i["text"] for i in pb[key][:3])
+                        hits.append((2, f"{m['name']} {title.lower()}: {tips}"))
         for role in ROLES:
             if role.lower() in words or role.lower() + "s" in words:
                 members = ", ".join(a["name"] for a in self.agent_list(role=role))

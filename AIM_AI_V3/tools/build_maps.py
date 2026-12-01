@@ -8,6 +8,8 @@ supplies. Tactical sections start empty and are filled with the user's notes.
 import json
 from pathlib import Path
 
+from map_playbooks import EXTRA_CALLOUTS, PLAYBOOKS
+
 COMPETITIVE_POOL = ["abyss", "bind", "corrode", "haven", "lotus", "summit", "sunset"]
 POOL_NOTE = "Competitive pool per community sources for Season 2026 Act 6 (patch 13.08, unchanged through 13.10 per sources). Verify against Riot's patch notes."
 
@@ -55,17 +57,22 @@ def main():
     maps = []
     for name, (sites, mech, setting, calls) in M.items():
         mid = name.lower()
+        status = "community_common" if calls else "not_bundled"
+        if not calls and mid in EXTRA_CALLOUTS:
+            calls, status = EXTRA_CALLOUTS[mid], "partial_from_guides"
         maps.append({
             "id": mid, "name": name, "sites": sites.split("/"),
             "mechanics": mech, "setting": setting or None,
             "released": RELEASES.get(name),
             "competitive": mid in COMPETITIVE_POOL,
             "callouts": [{"area": a, "name": n} for a, n in calls],
-            "callout_status": "community_common" if calls else "not_bundled",
+            "callout_status": status,
             "tactical": {},
+            "playbook": PLAYBOOKS.get(mid),
         })
     out = {
-        "knowledge_version": 1, "patch": "13.10", "snapshot_date": "2026-12-01",
+        "knowledge_version": 2, "patch": "13.10",
+        "playbook_note": "Community playbooks gathered from web guides and stats sites on 2026-12-01. Each item links its source; sources often disagree and pick/win rates were not independently verified.", "snapshot_date": "2026-12-01",
         "competitive_pool": COMPETITIVE_POOL, "pool_note": POOL_NOTE,
         "tactical_sections": TACTICAL_SECTIONS,
         "attribution": "Map names and callouts are used for reference; maps are property of Riot Games. AIM.AI is not affiliated with Riot Games. No map geometry or coordinates are bundled.",

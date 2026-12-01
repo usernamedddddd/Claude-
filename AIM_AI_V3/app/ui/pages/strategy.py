@@ -242,6 +242,16 @@ class StrategyPage(Page):
         self.status.setText("New strategy")
         self.list.clearSelection()
 
+    def prefill(self, map_name: str, agents: list[str], label: str = ""):
+        """Start a new strategy from a playbook comp (not saved until the user saves)."""
+        self.new()
+        self.map.setCurrentText(map_name)
+        for (a, _p, _r), name in zip(self.slots, agents):
+            a.setCurrentText(name)
+        self.name.setText(f"{map_name} – {agents[0]}/{agents[1]}/{agents[2]}/{agents[3]}/{agents[4]}")
+        self.notes.setPlainText(f"Comp from the community playbook: {label}")
+        self.status.setText("New strategy from playbook comp — not saved yet")
+
     def load(self, sid: int):
         s = self.ctx.strategies.get(sid)
         if not s:

@@ -187,3 +187,17 @@ def test_sens_finder_abort(win):
     page.arena.key_action.emit("exit_fullscreen")
     QTest.qWait(50)
     assert not page.arena.isWindow()
+
+
+def test_playbook_tab_and_comp_to_strategy(win, ctx):
+    win.navigate("maps", select="bind")
+    mp = win.pages["maps"]
+    assert mp.comp_pick.count() >= 3
+    assert "Viper" in mp.playbook.toPlainText() and "Attack" in mp.playbook.toPlainText()
+    mp._open_comp()
+    sp = win.pages["strategy"]
+    assert win.stack.currentWidget() is sp
+    assert sp.map.currentText() == "Bind"
+    assert [a.currentText() for a, _p, _r in sp.slots] == mp.comp_pick.itemData(0)
+    sp.save()
+    assert ctx.strategies.list()[0]["map"] == "Bind"

@@ -1,6 +1,7 @@
 {
- "knowledge_version": 1,
+ "knowledge_version": 2,
  "patch": "13.10",
+ "playbook_note": "Community playbooks gathered from web guides and stats sites on 2026-12-01. Each item links its source; sources often disagree and pick/win rates were not independently verified.",
  "snapshot_date": "2026-12-01",
  "competitive_pool": [
   "abyss",
@@ -43,9 +44,97 @@
    "setting": null,
    "released": null,
    "competitive": true,
-   "callouts": [],
-   "callout_status": "not_bundled",
-   "tactical": {}
+   "callouts": [
+    {
+     "area": "A",
+     "name": "A Secret"
+    },
+    {
+     "area": "A",
+     "name": "A Vent"
+    },
+    {
+     "area": "B",
+     "name": "B Danger"
+    },
+    {
+     "area": "Mid",
+     "name": "Link"
+    }
+   ],
+   "callout_status": "partial_from_guides",
+   "tactical": {},
+   "playbook": {
+    "comps": [
+     {
+      "agents": [
+       "Sova",
+       "Harbor",
+       "Astra",
+       "Yoru",
+       "Waylay"
+      ],
+      "label": "Pro-style (Omen can replace Astra)",
+      "source": "https://gametree.me/blog/best-agents-for-each-valorant-map/"
+     },
+     {
+      "agents": [
+       "Jett",
+       "Omen",
+       "Sova",
+       "Cypher",
+       "KAY/O"
+      ],
+      "label": "Pro standard",
+      "source": "https://valorantmaps.gg/abyss"
+     },
+     {
+      "agents": [
+       "Clove",
+       "Sova",
+       "Jett",
+       "Neon",
+       "Cypher"
+      ],
+      "label": "Ranked, above-50% win-rate picks",
+      "source": "https://turbosmurfs.gg/article/best-valorant-agents-on-abyss-map"
+     }
+    ],
+    "attack": [
+     {
+      "text": "Use the edges: the A Secret and B Danger angles are often overlooked. Send a player there with utility support, not alone.",
+      "source": "https://juked.gg/valorant/game-guide/valorant-abyss-map-guide-layout-callouts-tactics/"
+     },
+     {
+      "text": "Sova and KAY/O typically take Mid for information before the hit.",
+      "source": "https://valorantmaps.gg/abyss"
+     }
+    ],
+    "defense": [
+     {
+      "text": "Rotate through Link where possible.",
+      "source": "https://juked.gg/valorant/game-guide/valorant-abyss-map-guide-layout-callouts-tactics/"
+     },
+     {
+      "text": "A Cypher commonly watches A Vent and the ledges.",
+      "source": "https://valorantmaps.gg/abyss"
+     }
+    ],
+    "general": [
+     {
+      "text": "The central drop is instant death: avoid jiggle-peeking next to it and watch for knockback utility such as Raze's Blast Pack.",
+      "source": "https://juked.gg/valorant/game-guide/valorant-abyss-map-guide-layout-callouts-tactics/"
+     },
+     {
+      "text": "Mid control and post-plant utility matter most; the map rewards aggressive comps and makes retakes hard.",
+      "source": "https://esportnow.gg/valorant/news/ultimate-valorant-abyss-map-guide-best-agents-plant-spots-how-to-win-in-2026"
+     },
+     {
+      "text": "Sova is near-universal in pro play; pros mostly skipped Sentinels (sources disagree on exact pick rates).",
+      "source": "https://gametree.me/blog/best-agents-for-each-valorant-map/"
+     }
+    ]
+   }
   },
   {
    "id": "ascent",
@@ -129,7 +218,59 @@
     }
    ],
    "callout_status": "community_common",
-   "tactical": {}
+   "tactical": {},
+   "playbook": {
+    "comps": [
+     {
+      "agents": [
+       "Jett",
+       "Phoenix",
+       "Sova",
+       "Omen",
+       "Cypher"
+      ],
+      "label": "Most-played pro comp (12 of 39 recorded)",
+      "source": "https://www.valorant-spind.de/en/valorant-ascent.html"
+     },
+     {
+      "agents": [
+       "Jett",
+       "Sova",
+       "KAY/O",
+       "Omen",
+       "Killjoy"
+      ],
+      "label": "Pro standard: Sova + KAY/O take Mid, Killjoy anchors",
+      "source": "https://valorantmaps.gg/ascent"
+     }
+    ],
+    "attack": [
+     {
+      "text": "Take Mid first; fake one site with utility, then rotate through Mid to hit the other.",
+      "source": "https://valorantinfo.com/news/valorant-map-strategy-ascent-complete-2026-guide"
+     },
+     {
+      "text": "Avoid five-man rushes into A Main or B Main; send two players to Mid instead.",
+      "source": "https://valorantinfo.com/news/valorant-map-strategy-ascent-complete-2026-guide"
+     }
+    ],
+    "defense": [
+     {
+      "text": "Keep a player in Market or Catwalk: losing Mid lets attackers split both sites.",
+      "source": "https://valorantinfo.com/news/valorant-map-strategy-ascent-complete-2026-guide"
+     },
+     {
+      "text": "A Main is the most commonly attacked chokepoint.",
+      "source": "https://valorantinfo.com/news/valorant-map-strategy-ascent-complete-2026-guide"
+     }
+    ],
+    "general": [
+     {
+      "text": "Ascent left the Competitive pool in patch 13.08.",
+      "source": "https://gametree.me/blog/best-agents-for-each-valorant-map/"
+     }
+    ]
+   }
   },
   {
    "id": "bind",
@@ -193,7 +334,89 @@
     }
    ],
    "callout_status": "community_common",
-   "tactical": {}
+   "tactical": {},
+   "playbook": {
+    "comps": [
+     {
+      "agents": [
+       "Viper",
+       "Brimstone",
+       "Fade",
+       "Yoru",
+       "Raze"
+      ],
+      "label": "Pro double-controller core",
+      "source": "https://gametree.me/blog/best-agents-for-each-valorant-map/"
+     },
+     {
+      "agents": [
+       "Raze",
+       "Brimstone",
+       "Viper",
+       "Skye",
+       "Cypher"
+      ],
+      "label": "Pro standard",
+      "source": "https://valorantmaps.gg/bind"
+     },
+     {
+      "agents": [
+       "Raze",
+       "Brimstone",
+       "Fade",
+       "Viper",
+       "Cypher"
+      ],
+      "label": "Ranked (Fade preferred over Sova here)",
+      "source": "https://www.hotspawn.com/valorant/guide/valorant-best-team-comps"
+     },
+     {
+      "agents": [
+       "Chamber",
+       "Clove",
+       "Jett",
+       "Reyna",
+       "Skye"
+      ],
+      "label": "Most-played ranked comp (OP.GG, ~50% win rate)",
+      "source": "https://op.gg/valorant/statistics/composition"
+     }
+    ],
+    "attack": [
+     {
+      "text": "Brimstone smokes plus an Incendiary to delay pushes or deny the plant.",
+      "source": "https://valorantinfo.com/news/valorant-map-strategy-bind-complete-2026-guide"
+     },
+     {
+      "text": "Raze's Boom Bot clears tight corners; Skye or Fade supply flashes and info.",
+      "source": "https://valorantinfo.com/news/valorant-map-strategy-bind-complete-2026-guide"
+     },
+     {
+      "text": "There is no Mid: use the teleporters to skip exposed lanes and hit the other site fast.",
+      "source": "https://valorantinfo.com/news/valorant-map-strategy-bind-complete-2026-guide"
+     }
+    ],
+    "defense": [
+     {
+      "text": "Viper anchors: one good wall can block B Long and Hookah pressure at once.",
+      "source": "https://valorantinfo.com/news/valorant-map-strategy-bind-complete-2026-guide"
+     },
+     {
+      "text": "Walls or mollies on the narrow A Short and B Long chokes stall until rotations arrive.",
+      "source": "https://valorantinfo.com/news/valorant-map-strategy-bind-complete-2026-guide"
+     }
+    ],
+    "general": [
+     {
+      "text": "Lurking the Showers flank after a site is taken is a common follow-up.",
+      "source": "https://valorantinfo.com/news/valorant-map-strategy-bind-complete-2026-guide"
+     },
+     {
+      "text": "Step-by-step executes for each site are covered in Dignitas' Bind guide.",
+      "source": "https://dignitas.gg/articles/executing-on-bind-valorant-map-guide"
+     }
+    ]
+   }
   },
   {
    "id": "breeze",
@@ -261,7 +484,48 @@
     }
    ],
    "callout_status": "community_common",
-   "tactical": {}
+   "tactical": {},
+   "playbook": {
+    "comps": [
+     {
+      "agents": [
+       "Waylay",
+       "Neon",
+       "Viper",
+       "Astra",
+       "Sova"
+      ],
+      "label": "Current-meta comp (June 2026)",
+      "source": "https://www.sportskeeda.com/valorant/best-team-composition-breeze-valorant"
+     }
+    ],
+    "attack": [
+     {
+      "text": "Take Mid first: push Mid Pillar behind a smoke and flash to split the defense.",
+      "source": "https://rankedkings.com/blog/how-to-play-breeze-map-valorant"
+     },
+     {
+      "text": "Smoke the long angles and use both chokes (A Hall and B Main) together; recon (Sova/Fade) before crossing wide chokes.",
+      "source": "https://rankedkings.com/blog/how-to-play-breeze-map-valorant"
+     }
+    ],
+    "defense": [
+     {
+      "text": "Keep one player in Mid watching the doors; losing Mid lets attackers split you.",
+      "source": "https://rankedkings.com/blog/how-to-play-breeze-map-valorant"
+     },
+     {
+      "text": "Hold Viper's Toxic Screen or Harbor's water until the execute or retake; watch A Hall as a lurk path.",
+      "source": "https://rankedkings.com/blog/how-to-play-breeze-map-valorant"
+     }
+    ],
+    "general": [
+     {
+      "text": "Viper is close to a must-pick. Sources disagree on side balance (one tracker: ~50/51%).",
+      "source": "https://www.dodge.gg/en-US/valorant/news/breeze-map-guide-2026"
+     }
+    ]
+   }
   },
   {
    "id": "corrode",
@@ -274,9 +538,106 @@
    "setting": null,
    "released": null,
    "competitive": true,
-   "callouts": [],
-   "callout_status": "not_bundled",
-   "tactical": {}
+   "callouts": [
+    {
+     "area": "Mid",
+     "name": "Mid Stairs"
+    },
+    {
+     "area": "Mid",
+     "name": "Mid Top"
+    },
+    {
+     "area": "Mid",
+     "name": "Mid Bottom"
+    },
+    {
+     "area": "A",
+     "name": "A Yard"
+    },
+    {
+     "area": "A",
+     "name": "A Elbow"
+    },
+    {
+     "area": "B",
+     "name": "B Main"
+    },
+    {
+     "area": "B",
+     "name": "B Tower"
+    },
+    {
+     "area": "B",
+     "name": "B Arch"
+    }
+   ],
+   "callout_status": "partial_from_guides",
+   "tactical": {},
+   "playbook": {
+    "comps": [
+     {
+      "agents": [
+       "Omen",
+       "Viper",
+       "Fade",
+       "Waylay",
+       "Vyse"
+      ],
+      "label": "Pro-style",
+      "source": "https://unplayed.gg/blog/best-valorant-agents-each-map"
+     },
+     {
+      "agents": [
+       "Omen",
+       "Sova",
+       "Yoru",
+       "Viper",
+       "Cypher"
+      ],
+      "label": "Community pick (VLR thread; 'Viper is broken here')",
+      "source": "https://www.vlr.gg/510382/best-comp-on-corrode"
+     }
+    ],
+    "attack": [
+     {
+      "text": "Take Mid first, then split: hit A through Yard and Elbow at the same time instead of funnelling one entrance.",
+      "source": "https://valohub.co/maps/corrode"
+     },
+     {
+      "text": "Do not hard-rush B Main; enter B with utility because the frontal entry is costly.",
+      "source": "https://www.dodge.gg/en-US/valorant/news/corrode-map-guide-2026"
+     },
+     {
+      "text": "Recon, flashes or stuns before committing several players through Mid Bottom and Stairs.",
+      "source": "https://thunderpick.io/blog/how-to-play-corrode-valorant"
+     }
+    ],
+    "defense": [
+     {
+      "text": "Do not give Mid away: once attackers own it they can hit either site from several angles.",
+      "source": "https://valohub.co/maps/corrode"
+     },
+     {
+      "text": "2-1-2 with a dedicated Mid player who rotates fast; double-Sentinel comps also work.",
+      "source": "https://www.dodge.gg/en-US/valorant/news/corrode-map-guide-2026"
+     },
+     {
+      "text": "B Tower and Arch are strong anchor positions; put info utility (Trapwire, Spycam, Alarmbot) on every lane.",
+      "source": "https://www.dodge.gg/en-US/valorant/news/corrode-map-guide-2026"
+     }
+    ],
+    "general": [
+     {
+      "text": "Mid Stairs and Top let you pivot safely between both sites. Corrode is called one of the strongest Odin maps.",
+      "source": "https://www.dodge.gg/en-US/valorant/news/corrode-map-guide-2026"
+     },
+     {
+      "text": "Cypher, Vyse and Breach are named top picks in one guide. Setups from before the patch 13.08 map update may be outdated.",
+      "source": "https://www.dodge.gg/en-US/valorant/news/corrode-map-guide-2026"
+     }
+    ]
+   }
   },
   {
    "id": "fracture",
@@ -332,7 +693,52 @@
     }
    ],
    "callout_status": "community_common",
-   "tactical": {}
+   "tactical": {},
+   "playbook": {
+    "comps": [
+     {
+      "agents": [
+       "Brimstone",
+       "Neon",
+       "Cypher",
+       "Skye",
+       "Breach"
+      ],
+      "label": "Most common pro agents (Brimstone in 104 of 114 pro comps)",
+      "source": "https://turbosmurfs.gg/article/best-valorant-agents-on-fracture-map"
+     }
+    ],
+    "attack": [
+     {
+      "text": "Pressure two fronts: four players on one side, one flanking through the other to pincer the site.",
+      "source": "https://www.switchbladegaming.com/valorant/fracture-map-guide/"
+     },
+     {
+      "text": "A Hall and B Tower are the best lurk routes; the underground zipline allows late re-entry or a fake side swap.",
+      "source": "https://www.switchbladegaming.com/valorant/fracture-map-guide/"
+     },
+     {
+      "text": "Flash or molly before swinging B Tower; its walls are penetrable.",
+      "source": "https://www.strafe.com/news/read/valorant-fracture-breakdown-key-points-and-strategies/"
+     }
+    ],
+    "defense": [
+     {
+      "text": "Play close and trade rather than deep on site; fall back and retake with teammates if overwhelmed.",
+      "source": "https://www.strafe.com/news/read/valorant-fracture-breakdown-key-points-and-strategies/"
+     },
+     {
+      "text": "On B, lock utility toward B Main and have a teammate watch Arcade from Tower or Canteen.",
+      "source": "https://www.strafe.com/news/read/valorant-fracture-breakdown-key-points-and-strategies/"
+     }
+    ],
+    "general": [
+     {
+      "text": "Win-rate figures conflict between sources (roughly 48% attack / 52% defense in two of them).",
+      "source": "https://www.switchbladegaming.com/valorant/fracture-map-guide/"
+     }
+    ]
+   }
   },
   {
    "id": "haven",
@@ -401,7 +807,72 @@
     }
    ],
    "callout_status": "community_common",
-   "tactical": {}
+   "tactical": {},
+   "playbook": {
+    "comps": [
+     {
+      "agents": [
+       "Neon",
+       "Phoenix",
+       "Sova",
+       "Omen",
+       "Cypher"
+      ],
+      "label": "Most-played pro comp (10 of 31, VCT 2026 Stage 2 + Champions)",
+      "source": "https://www.valorant-spind.de/en/valorant-haven.html"
+     },
+     {
+      "agents": [
+       "Omen",
+       "Sova",
+       "Neon",
+       "Chamber",
+       "Yoru"
+      ],
+      "label": "Pro-style (Phoenix can replace Yoru)",
+      "source": "https://gametree.me/blog/best-agents-for-each-valorant-map/"
+     },
+     {
+      "agents": [
+       "Jett",
+       "Sova",
+       "Breach",
+       "Omen",
+       "Killjoy"
+      ],
+      "label": "Pro standard",
+      "source": "https://valorantmaps.gg/haven"
+     }
+    ],
+    "attack": [
+     {
+      "text": "Sova recon and drone to show defender positions; Mid Courtyard is a common first take, leading to B and through Mid Doors to C Garage.",
+      "source": "https://valorantmaps.gg/haven"
+     },
+     {
+      "text": "Fake two sites with utility and hit the third.",
+      "source": "https://valohub.co/maps/haven"
+     }
+    ],
+    "defense": [
+     {
+      "text": "1-2-2 or 1-1-2 setups with one rotator; Garage is the key rotation point.",
+      "source": "https://valohub.co/maps/haven"
+     }
+    ],
+    "retake": [
+     {
+      "text": "Retake with ultimates such as Killjoy's Lockdown or Sova's Hunter's Fury.",
+      "source": "https://www.knewspaper.in/post/best-agents-for-the-haven-map-in-valorant.html"
+     }
+    ],
+    "general": [
+     {
+      "text": "Omen and Sova were the most consistent Haven picks at 2026 VCT events, Neon the top Duelist at Champions.",
+      "source": "https://www.knewspaper.in/post/best-agents-for-the-haven-map-in-valorant.html"
+     }
+    ]
+   }
   },
   {
    "id": "icebox",
@@ -481,7 +952,52 @@
     }
    ],
    "callout_status": "community_common",
-   "tactical": {}
+   "tactical": {},
+   "playbook": {
+    "comps": [
+     {
+      "agents": [
+       "Viper",
+       "Sage",
+       "Killjoy",
+       "KAY/O",
+       "Sova"
+      ],
+      "label": "Defensive build (2025 guide)",
+      "source": "https://juked.gg/valorant/game-guide/valorant-icebox-map-tactics-callouts-agent-picks/"
+     }
+    ],
+    "attack": [
+     {
+      "text": "Scout first: Recon Bolt or Owl Drone for B Hall, B Fence and A Rafters.",
+      "source": "https://juked.gg/valorant/game-guide/valorant-icebox-map-tactics-callouts-agent-picks/"
+     },
+     {
+      "text": "On A, enter through Pipes and Belt at once with a Viper wall cutting Rafters and Screen; plant Nest if you have Viper or a lineup agent.",
+      "source": "https://upforge.gg/blog/icebox-map-guide-valorant"
+     },
+     {
+      "text": "On B, smoke or wall off Kitchen before anyone walks onto site.",
+      "source": "https://upforge.gg/blog/icebox-map-guide-valorant"
+     }
+    ],
+    "defense": [
+     {
+      "text": "Hold A from Rafters and Screen, not mid-site, so you can fall back for a retake.",
+      "source": "https://upforge.gg/blog/icebox-map-guide-valorant"
+     },
+     {
+      "text": "Use info tools (Alarmbot, Spycam) on Mid Blue/Boiler/Pallet to track rotations; play for trades.",
+      "source": "https://juked.gg/valorant/game-guide/valorant-icebox-map-tactics-callouts-agent-picks/"
+     }
+    ],
+    "general": [
+     {
+      "text": "Jett is a near-constant pick: Updraft plus the Operator exploit the vertical angles. Pros often add Omen as a second controller.",
+      "source": "https://juked.gg/valorant/game-guide/valorant-icebox-map-tactics-callouts-agent-picks/"
+     }
+    ]
+   }
   },
   {
    "id": "lotus",
@@ -546,7 +1062,70 @@
     }
    ],
    "callout_status": "community_common",
-   "tactical": {}
+   "tactical": {},
+   "playbook": {
+    "comps": [
+     {
+      "agents": [
+       "Omen",
+       "Viper",
+       "Fade",
+       "Raze",
+       "Chamber"
+      ],
+      "label": "Pro double-controller (Neon/Vyse as flex)",
+      "source": "https://gametree.me/blog/best-agents-for-each-valorant-map/"
+     },
+     {
+      "agents": [
+       "Raze",
+       "Viper",
+       "Fade",
+       "Omen",
+       "Vyse"
+      ],
+      "label": "Top comp, double controller",
+      "source": "https://www.valorant-spind.de/en/valorant-lotus.html"
+     },
+     {
+      "agents": [
+       "Omen",
+       "Raze",
+       "Fade",
+       "Killjoy",
+       "Gekko"
+      ],
+      "label": "Editor-rated comp (estimated, not measured)",
+      "source": "https://valohub.co/meta/lotus"
+     }
+    ],
+    "attack": [
+     {
+      "text": "Push A Main behind an Initiator (Sova or Fade) clearing angles, then the Duelist; smoke A Link and A Tree to isolate the site.",
+      "source": "https://upforge.gg/blog/lotus-map-guide-valorant"
+     },
+     {
+      "text": "On C, the long lane lets attackers stage utility and split with late door or Mound pressure.",
+      "source": "https://upforge.gg/blog/lotus-map-guide-valorant"
+     }
+    ],
+    "defense": [
+     {
+      "text": "One player can hold C Main from Waterfall or Bend while another holds C Site from Mound or Link.",
+      "source": "https://upforge.gg/blog/lotus-map-guide-valorant"
+     },
+     {
+      "text": "No classic Mid, but Top Mid and the space around B affect the whole map; read door timings to punish rotations.",
+      "source": "https://upforge.gg/blog/lotus-map-guide-valorant"
+     }
+    ],
+    "general": [
+     {
+      "text": "Pros run two Controllers here so they can smoke more than one site at once.",
+      "source": "https://gametree.me/blog/best-agents-for-each-valorant-map/"
+     }
+    ]
+   }
   },
   {
    "id": "pearl",
@@ -610,7 +1189,54 @@
     }
    ],
    "callout_status": "community_common",
-   "tactical": {}
+   "tactical": {},
+   "playbook": {
+    "comps": [
+     {
+      "agents": [
+       "Astra",
+       "Fade",
+       "Killjoy",
+       "Neon",
+       "Phoenix"
+      ],
+      "label": "Pro comp (2-0 at Masters London 2026)",
+      "source": "https://turbosmurfs.gg/article/best-valorant-agents-for-pearl-map"
+     }
+    ],
+    "attack": [
+     {
+      "text": "Mid split: one or two players take Mid Doors and push B Link while the rest hit B Main.",
+      "source": "https://www.redbull.com/us-en/valorant-pearl-map-guide"
+     },
+     {
+      "text": "Smoke and flash A Main / the A choke before stepping in.",
+      "source": "https://www.redbull.com/us-en/valorant-pearl-map-guide"
+     }
+    ],
+    "defense": [
+     {
+      "text": "Hold Mid with two players; rotations are long, so avoid rotating early on fakes.",
+      "source": "https://www.redbull.com/us-en/valorant-pearl-map-guide"
+     },
+     {
+      "text": "Short A Link and B Link connectors make give-and-retake strong.",
+      "source": "https://www.redbull.com/us-en/valorant-pearl-map-guide"
+     }
+    ],
+    "post_plant": [
+     {
+      "text": "Patch 11.08 removed the deepest B Main sightline: hold closer to site on post-plants from B Main.",
+      "source": "https://turbosmurfs.gg/article/best-valorant-agents-for-pearl-map"
+     }
+    ],
+    "general": [
+     {
+      "text": "Astra appeared in 97% of pro Pearl comps per one source; Neon is the most-picked Duelist. One tracker shows 48% attack / 52.8% defense.",
+      "source": "https://metabot.gg/en/valorant/map/Pearl/overview"
+     }
+    ]
+   }
   },
   {
    "id": "split",
@@ -686,7 +1312,59 @@
     }
    ],
    "callout_status": "community_common",
-   "tactical": {}
+   "tactical": {},
+   "playbook": {
+    "comps": [
+     {
+      "agents": [
+       "Neon",
+       "Phoenix",
+       "Fade",
+       "Omen",
+       "Viper"
+      ],
+      "label": "Most-played pro comp (7 of 29 recorded)",
+      "source": "https://www.valorant-spind.de/en/valorant-split.html"
+     },
+     {
+      "agents": [
+       "Omen",
+       "Raze",
+       "Breach",
+       "Cypher",
+       "Sage"
+      ],
+      "label": "Top comp per ValoHub (no sample size given)",
+      "source": "https://valohub.co/meta/comps"
+     }
+    ],
+    "attack": [
+     {
+      "text": "Mid is the single most important area: winning it gives access to both sites through Vents.",
+      "source": "https://critfeed.com/split-map-valorant/"
+     },
+     {
+      "text": "Double controller (Viper + Omen) is common; Viper's wall can cut a site in half.",
+      "source": "https://www.valorant-spind.de/en/valorant-split.html"
+     }
+    ],
+    "defense": [
+     {
+      "text": "Killjoy's Turret and Alarmbots cover B Main and Mid rotations.",
+      "source": "https://www.exitlag.com/blog/split-valorant/"
+     },
+     {
+      "text": "Set crossfires; rotate only when you hear utility being spent on the other site.",
+      "source": "https://valocheck.com/maps/split/"
+     }
+    ],
+    "general": [
+     {
+      "text": "Split left the Competitive pool in patch 13.08.",
+      "source": "https://gametree.me/blog/best-agents-for-each-valorant-map/"
+     }
+    ]
+   }
   },
   {
    "id": "summit",
@@ -699,9 +1377,74 @@
    "setting": "Zhangjiajie, China",
    "released": "2026-06 (patch 13.00)",
    "competitive": true,
-   "callouts": [],
-   "callout_status": "not_bundled",
-   "tactical": {}
+   "callouts": [
+    {
+     "area": "B",
+     "name": "B Main"
+    }
+   ],
+   "callout_status": "partial_from_guides",
+   "tactical": {},
+   "playbook": {
+    "comps": [
+     {
+      "agents": [
+       "Omen",
+       "Raze",
+       "Sova",
+       "Cypher",
+       "Sage"
+      ],
+      "label": "Balanced ranked comp",
+      "source": "https://www.keengamer.com/articles/guides/valorant-summit-map-guide-best-agents-callouts-and-strategies/"
+     },
+     {
+      "agents": [
+       "Astra",
+       "Jett",
+       "Sova",
+       "Cypher",
+       "Sage"
+      ],
+      "label": "Mid-control comp for slow defaults and splits",
+      "source": "https://rankforge.gg/blog/valorant-summit-map-guide"
+     }
+    ],
+    "attack": [
+     {
+      "text": "Take Mid first: with Mid control you threaten A and B through their links, late rotations and split executes.",
+      "source": "https://www.keengamer.com/articles/guides/valorant-summit-map-guide-best-agents-callouts-and-strategies/"
+     },
+     {
+      "text": "Drop walls before committing numbers, timed with the execute to isolate defenders and cut rotations.",
+      "source": "https://gamemarket.gg/news/valorant/summit-map-valorant-complete-strategy-wall-mechanics-guide"
+     },
+     {
+      "text": "Don't let isolated players disappear from the round; the map has enough space for that.",
+      "source": "https://rankforge.gg/blog/valorant-summit-map-guide"
+     }
+    ],
+    "defense": [
+     {
+      "text": "Delay wall activations until you know where the attack is coming from; don't over-rotate.",
+      "source": "https://gamemarket.gg/news/valorant/summit-map-valorant-complete-strategy-wall-mechanics-guide"
+     },
+     {
+      "text": "Track which walls are up each round: a dropped wall on B Main changes the whole hold.",
+      "source": "https://gamemarket.gg/news/valorant/summit-map-valorant-complete-strategy-wall-mechanics-guide"
+     }
+    ],
+    "general": [
+     {
+      "text": "Always bring a Sentinel; Summit's angles punish comps without one.",
+      "source": "https://www.keengamer.com/articles/guides/valorant-summit-map-guide-best-agents-callouts-and-strategies/"
+     },
+     {
+      "text": "One stats site reports defense winning 52.7% of rounds vs 47.8% attack (17,697 matches).",
+      "source": "https://metabot.gg/en/valorant/map/Summit/overview"
+     }
+    ]
+   }
   },
   {
    "id": "sunset",
@@ -753,7 +1496,70 @@
     }
    ],
    "callout_status": "community_common",
-   "tactical": {}
+   "tactical": {},
+   "playbook": {
+    "comps": [
+     {
+      "agents": [
+       "Neon",
+       "Breach",
+       "Sova",
+       "Omen",
+       "Cypher"
+      ],
+      "label": "Strong attack comp",
+      "source": "https://turbosmurfs.gg/article/best-valorant-agents-on-sunset-map"
+     },
+     {
+      "agents": [
+       "Omen",
+       "Neon",
+       "Fade",
+       "Chamber",
+       "Sage"
+      ],
+      "label": "Recommended lineup (Cypher can replace Sage)",
+      "source": "https://gametree.me/blog/best-agents-for-each-valorant-map/"
+     },
+     {
+      "agents": [
+       "Phoenix",
+       "Clove",
+       "Sova",
+       "Fade",
+       "Cypher"
+      ],
+      "label": "Balanced ranked option",
+      "source": "https://www.hotspawn.com/valorant/guide/valorant-best-team-comps"
+     }
+    ],
+    "attack": [
+     {
+      "text": "Mid is the key area: control it, then split between A and B.",
+      "source": "https://expcarry.com/valorant-sunset-map-guide"
+     },
+     {
+      "text": "B Market pushes work best combined with a Mid split through Courtyard; clear with Sova/Fade info first.",
+      "source": "https://expcarry.com/valorant-sunset-map-guide"
+     }
+    ],
+    "defense": [
+     {
+      "text": "Hold Mid with two players; losing it opens both sites.",
+      "source": "https://expcarry.com/valorant-sunset-map-guide"
+     },
+     {
+      "text": "Play retakes on the less-used site and save abilities for them.",
+      "source": "https://expcarry.com/valorant-sunset-map-guide"
+     }
+    ],
+    "general": [
+     {
+      "text": "Omen appeared in 99% of VCT 2026 Stage 2 comps on Sunset per one source.",
+      "source": "https://turbosmurfs.gg/article/best-valorant-agents-on-sunset-map"
+     }
+    ]
+   }
   }
  ]
 }

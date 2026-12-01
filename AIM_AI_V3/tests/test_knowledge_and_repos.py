@@ -138,3 +138,35 @@ def test_custom_scenario(ctx):
     ctx.playbook.save_scenario(replace(spec, radius=0.05))  # upsert by name
     got = ctx.playbook.scenarios()
     assert len(got) == 1 and got[0].radius == 0.05
+
+
+def test_playbooks_sourced_and_valid(ctx):
+    from app.maps.knowledge import PLAYBOOK_SECTIONS
+    k = ctx.knowledge
+    for m in k.maps.values():
+        pb = m["playbook"]
+        assert pb and pb["comps"], m["id"]
+        for comp in pb["comps"]:
+            assert comp["source"].startswith("https://")
+            assert all(k.agent_by_name(a) for a in comp["agents"])
+        for key, _t in PLAYBOOK_SECTIONS:
+            for item in pb.get(key, []):
+                assert item["source"].startswith("https://") and item["text"]
+    assert any("community comps" in s for s in k.search("best comp for Lotus"))
+
+
+def test_playbook_validation_rejects_bad_comp():
+    from app.maps.knowledge import KnowledgeError, validate_playbooks
+    agents = {"agents": [{"name": n} for n in ("A", "B", "C", "D", "E")]}
+    bad = {"maps": [{"id": "x", "playbook": {"comps": [{"agents": ["A", "B", "C", "D", "Zed"], "source": "s"}]}}]}
+    with pytest.raises(KnowledgeError):
+        validate_playbooks(bad, agents)
+
+
+def test_sourced_costs(ctx):
+    for a in ctx.knowledge.agents.values():
+        for ab in a["abilities"]:
+            if ab["cost"] is not None or ab["ult_points"]:
+                assert ab["cost_source"], (a["name"], ab["name"])
+    jett = ctx.knowledge.agent_by_name("Jett")
+    assert next(x for x in jett["abilities"] if x["name"] == "Tailwind")["cost"] == 0

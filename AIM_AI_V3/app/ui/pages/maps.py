@@ -4,8 +4,14 @@ from __future__ import annotations
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QFileDialog, QHBoxLayout, QLineEdit,
                                QListWidget, QListWidgetItem, QPlainTextEdit, QPushButton,
-                               QSplitter, QTabWidget, QVBoxLayout, QWidget)
+                               QSplitter, QTabWidget, QTextBrowser, QVBoxLayout, QWidget)
 
+import html
+from urllib.parse import urlparse
+
+from app.maps.knowledge import PLAYBOOK_SECTIONS
+
+from ..theme import ROLE_COLORS, T
 from ..widgets import KIND_COLORS, AnnotationCanvas, Card, hbox, label
 from .base import Page
 
@@ -59,6 +65,19 @@ class MapsPage(Page):
         self.ov_note = QPlainTextEdit()
         ol.addWidget(self.ov_note, 1)
         self.tabs.addTab(ov, "Overview")
+
+        # community playbook (web-researched, every item sourced)
+        pb = QWidget()
+        pl = QVBoxLayout(pb)
+        self.comp_pick = QComboBox()
+        to_strat = QPushButton("Open comp in Strategy Builder")
+        to_strat.setObjectName("primary")
+        to_strat.clicked.connect(self._open_comp)
+        pl.addLayout(hbox(label("Comp"), self.comp_pick, None, to_strat))
+        self.playbook = QTextBrowser()
+        self.playbook.setOpenExternalLinks(True)
+        pl.addWidget(self.playbook, 1)
+        self.tabs.addTab(pb, "Playbook")
 
         # callouts
         co = QWidget()
@@ -161,6 +180,7 @@ class MapsPage(Page):
         else:
             self.callouts.setText("<span style='color:#8b9099'>No verified callout list is bundled "
                                   "for this map yet. Add your own below.</span>")
+        self._render_playbook(m)
         for ed, sec in ((self.ov_note, "Overview"), (self.call_note, "Callouts")):
             ed.blockSignals(True)
             ed.setPlainText(k.note("map", map_id, sec))
@@ -170,6 +190,43 @@ class MapsPage(Page):
         self.canvas.title = m["name"]
         self._set_image(self.ctx.config.get("map_images", map_id), save=False)
         self._load_pins()
+
+    def _render_playbook(self, m: dict):
+        pb = m.get("playbook") or {}
+        k = self.ctx.knowledge
+        self.comp_pick.clear()
+
+        def src(url):
+            host = urlparse(url).netloc.replace("www.", "")
+            return f" <a style='color:{T['muted']}' href='{html.escape(url)}'>[{html.escape(host)}]</a>"
+
+        def chip(name):
+            a = k.agent_by_name(name)
+            col = ROLE_COLORS.get(a["role"], T["text"]) if a else T["text"]
+            return f"<span style='color:{col}'><b>{html.escape(name)}</b></span>"
+
+        parts = ["<h3>Team compositions</h3>"]
+        for comp in pb.get("comps", []):
+            self.comp_pick.addItem(f"{' · '.join(comp['agents'])}  ({comp['label']})", comp["agents"])
+            parts.append(f"<p>{' · '.join(chip(a) for a in comp['agents'])}<br>"
+                         f"<span style='color:{T['muted']}'>{html.escape(comp['label'])}</span>{src(comp['source'])}</p>")
+        if not pb.get("comps"):
+            parts.append(f"<p style='color:{T['muted']}'>No sourced comps for this map.</p>")
+        for key, title in PLAYBOOK_SECTIONS:
+            items = pb.get(key) or []
+            if items:
+                parts.append(f"<h3>{title}</h3><ul>")
+                parts += [f"<li>{html.escape(i['text'])}{src(i['source'])}</li>" for i in items]
+                parts.append("</ul>")
+        parts.append(f"<p style='color:{T['muted']}'>{html.escape(k.maps_data.get('playbook_note', ''))} "
+                     "Your own plans belong in Tactics &amp; notes or the Strategy Builder.</p>")
+        self.playbook.setHtml("".join(parts))
+
+    def _open_comp(self):
+        comp = self.comp_pick.currentData()
+        if comp and self.current:
+            self.go("strategy", prefill={"map": self.ctx.knowledge.maps[self.current]["name"],
+                                         "agents": comp, "label": self.comp_pick.currentText()})
 
     def _load_section(self, sec: str):
         if not self.current:

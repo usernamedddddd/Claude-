@@ -9,7 +9,19 @@
   "https://www.dexerto.com/valorant/valorant-reveals-newest-agent-hush-a-telekinetic-duelist-from-china-3419784/",
   "https://valorant.gs/agents/hush/",
   "https://esports.gg/news/valorant/turn-up-the-music-with-miks-kit-valorants-newest-controller/",
-  "https://www.strafe.com/articles/read/every-valorant-agent-release-date/"
+  "https://www.strafe.com/articles/read/every-valorant-agent-release-date/",
+  "https://boostpirate.com/guides/valorant-ult-orbs-and-economy-guide",
+  "https://liquipedia.net/valorant/Patch_11.10",
+  "https://liquipedia.net/valorant/Veto",
+  "https://neuralboost.gg/blog/every-valorant-duelist-ranked-by-what-they-actually-do",
+  "https://neuralboost.gg/blog/valorant-chamber-guide-abilities-role-and-where-he-sits-in-the-meta",
+  "https://neuralboost.gg/blog/valorant-omen-guide-abilities-smokes-and-why-he-is-bottom-tier",
+  "https://pley.gg/valorant/astra/",
+  "https://turbosmurfs.gg/article/valorant-economy-guide",
+  "https://turbosmurfs.gg/article/valorant-hush-guide",
+  "https://valorant.gs (values read from game files, build 13.10)",
+  "https://www.dodge.gg/en-US/valorant/news/iso-guide-2026",
+  "https://zero1.gg/games/valorant"
  ],
  "role_guides": {
   "Duelist": "Self-sufficient entry fragger. Takes first contact and creates space for the team.",
@@ -30,7 +42,8 @@
      "slot": "basic",
      "description": "Throws a short-lived smoke cloud that blocks vision.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     },
     {
      "key": "Q",
@@ -38,15 +51,17 @@
      "slot": "basic",
      "description": "Launches Jett upward.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     },
     {
      "key": "E",
      "name": "Tailwind",
      "slot": "signature",
      "description": "Dash in the movement direction after a brief activation window.",
-     "cost": null,
-     "ult_points": null
+     "cost": 0,
+     "ult_points": null,
+     "cost_source": "https://neuralboost.gg/blog/every-valorant-duelist-ranked-by-what-they-actually-do"
     },
     {
      "key": "X",
@@ -54,13 +69,15 @@
      "slot": "ultimate",
      "description": "Equips precise throwing knives that refresh on kills.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     }
    ],
+   "patch_notes": null,
    "verification": {
     "status": "names_cross_checked",
     "checked": "2026-12-01",
-    "note": "Ability names and keys cross-checked against community sources. Costs, charges and exact numbers: verify in-game."
+    "note": "Ability names and keys cross-checked against community sources. Costs are shown only where a 2026 source reported them; everything else: verify in-game."
    }
   },
   {
@@ -75,7 +92,8 @@
      "slot": "basic",
      "description": "Creates a wall of fire that blocks vision, damages enemies and heals Phoenix.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     },
     {
      "key": "Q",
@@ -83,7 +101,8 @@
      "slot": "basic",
      "description": "Curving flare that blinds players who look at it.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     },
     {
      "key": "E",
@@ -91,7 +110,8 @@
      "slot": "signature",
      "description": "Fireball that leaves a damaging zone that heals Phoenix.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     },
     {
      "key": "X",
@@ -99,13 +119,15 @@
      "slot": "ultimate",
      "description": "Marks a location; if Phoenix dies or the timer ends he returns there at full health.",
      "cost": null,
-     "ult_points": null
+     "ult_points": 7,
+     "cost_source": "https://boostpirate.com/guides/valorant-ult-orbs-and-economy-guide"
     }
    ],
+   "patch_notes": "Run It Back raised from 6 to 7 ult points in patch 13.02.",
    "verification": {
     "status": "names_cross_checked",
     "checked": "2026-12-01",
-    "note": "Ability names and keys cross-checked against community sources. Costs, charges and exact numbers: verify in-game."
+    "note": "Ability names and keys cross-checked against community sources. Costs are shown only where a 2026 source reported them; everything else: verify in-game."
    }
   },
   {
@@ -120,7 +142,8 @@
      "slot": "basic",
      "description": "Bot that seeks enemies in front of it and explodes.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     },
     {
      "key": "Q",
@@ -128,15 +151,17 @@
      "slot": "basic",
      "description": "Sticky satchel that damages and can launch Raze.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     },
     {
      "key": "E",
      "name": "Paint Shells",
      "slot": "signature",
      "description": "Cluster grenade that splits into sub-munitions.",
-     "cost": null,
-     "ult_points": null
+     "cost": 0,
+     "ult_points": null,
+     "cost_source": "https://neuralboost.gg/blog/every-valorant-duelist-ranked-by-what-they-actually-do"
     },
     {
      "key": "X",
@@ -144,13 +169,15 @@
      "slot": "ultimate",
      "description": "Rocket launcher with a large explosion radius.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     }
    ],
+   "patch_notes": null,
    "verification": {
     "status": "names_cross_checked",
     "checked": "2026-12-01",
-    "note": "Ability names and keys cross-checked against community sources. Costs, charges and exact numbers: verify in-game."
+    "note": "Ability names and keys cross-checked against community sources. Costs are shown only where a 2026 source reported them; everything else: verify in-game."
    }
   },
   {
@@ -165,7 +192,8 @@
      "slot": "basic",
      "description": "Destructible eye that nearsights enemies who look at it.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     },
     {
      "key": "Q",
@@ -173,7 +201,8 @@
      "slot": "basic",
      "description": "Consumes a soul orb from a kill to heal over time.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     },
     {
      "key": "E",
@@ -181,7 +210,8 @@
      "slot": "signature",
      "description": "Consumes a soul orb to become briefly intangible.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     },
     {
      "key": "X",
@@ -189,13 +219,15 @@
      "slot": "ultimate",
      "description": "Combat frenzy that boosts fire rate and empowers soul orb abilities.",
      "cost": null,
-     "ult_points": null
+     "ult_points": 7,
+     "cost_source": "https://boostpirate.com/guides/valorant-ult-orbs-and-economy-guide"
     }
    ],
+   "patch_notes": "Empress raised from 6 to 7 ult points in patch 12.02.",
    "verification": {
     "status": "names_cross_checked",
     "checked": "2026-12-01",
-    "note": "Ability names and keys cross-checked against community sources. Costs, charges and exact numbers: verify in-game."
+    "note": "Ability names and keys cross-checked against community sources. Costs are shown only where a 2026 source reported them; everything else: verify in-game."
    }
   },
   {
@@ -210,7 +242,8 @@
      "slot": "basic",
      "description": "Sends out a decoy that imitates Yoru.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     },
     {
      "key": "Q",
@@ -218,7 +251,8 @@
      "slot": "basic",
      "description": "Flash fragment that bounces off a surface before detonating.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     },
     {
      "key": "E",
@@ -226,7 +260,8 @@
      "slot": "signature",
      "description": "Places a tether Yoru can teleport to.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     },
     {
      "key": "X",
@@ -234,13 +269,15 @@
      "slot": "ultimate",
      "description": "Enter another dimension, unseen by enemies, to scout and reposition.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     }
    ],
+   "patch_notes": null,
    "verification": {
     "status": "names_cross_checked",
     "checked": "2026-12-01",
-    "note": "Ability names and keys cross-checked against community sources. Costs, charges and exact numbers: verify in-game."
+    "note": "Ability names and keys cross-checked against community sources. Costs are shown only where a 2026 source reported them; everything else: verify in-game."
    }
   },
   {
@@ -255,7 +292,8 @@
      "slot": "basic",
      "description": "Two parallel energy walls that block vision and damage players crossing them.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     },
     {
      "key": "Q",
@@ -263,15 +301,17 @@
      "slot": "basic",
      "description": "Bouncing bolt that concusses an area where it lands.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     },
     {
      "key": "E",
      "name": "High Gear",
      "slot": "signature",
      "description": "Sprint, with a slide available while sprinting.",
-     "cost": null,
-     "ult_points": null
+     "cost": 0,
+     "ult_points": null,
+     "cost_source": "https://neuralboost.gg/blog/every-valorant-duelist-ranked-by-what-they-actually-do"
     },
     {
      "key": "X",
@@ -279,13 +319,15 @@
      "slot": "ultimate",
      "description": "Full speed plus a precise lightning beam weapon.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     }
    ],
+   "patch_notes": null,
    "verification": {
     "status": "names_cross_checked",
     "checked": "2026-12-01",
-    "note": "Ability names and keys cross-checked against community sources. Costs, charges and exact numbers: verify in-game."
+    "note": "Ability names and keys cross-checked against community sources. Costs are shown only where a 2026 source reported them; everything else: verify in-game."
    }
   },
   {
@@ -300,7 +342,8 @@
      "slot": "basic",
      "description": "Pushes forward a wall that blocks bullets.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     },
     {
      "key": "Q",
@@ -308,15 +351,17 @@
      "slot": "basic",
      "description": "Bolt that passes through walls and applies Fragile to enemies hit.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     },
     {
      "key": "E",
      "name": "Double Tap",
      "slot": "signature",
      "description": "Shield that absorbs one damage instance; refreshed by kill orbs.",
-     "cost": null,
-     "ult_points": null
+     "cost": 0,
+     "ult_points": null,
+     "cost_source": "https://neuralboost.gg/blog/every-valorant-duelist-ranked-by-what-they-actually-do"
     },
     {
      "key": "X",
@@ -324,13 +369,15 @@
      "slot": "ultimate",
      "description": "Pulls Iso and the first enemy hit into an arena for a 1v1 duel.",
      "cost": null,
-     "ult_points": null
+     "ult_points": 7,
+     "cost_source": "https://www.dodge.gg/en-US/valorant/news/iso-guide-2026"
     }
    ],
+   "patch_notes": null,
    "verification": {
     "status": "names_cross_checked",
     "checked": "2026-12-01",
-    "note": "Ability names and keys cross-checked against community sources. Costs, charges and exact numbers: verify in-game."
+    "note": "Ability names and keys cross-checked against community sources. Costs are shown only where a 2026 source reported them; everything else: verify in-game."
    }
   },
   {
@@ -345,7 +392,8 @@
      "slot": "basic",
      "description": "Throwable that hinders enemies in an area.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     },
     {
      "key": "Q",
@@ -353,15 +401,17 @@
      "slot": "basic",
      "description": "Dash in a straight line at high speed.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     },
     {
      "key": "E",
      "name": "Refract",
      "slot": "signature",
      "description": "Marks a spot Waylay can return to after a delay or on reactivation.",
-     "cost": null,
-     "ult_points": null
+     "cost": 0,
+     "ult_points": null,
+     "cost_source": "https://neuralboost.gg/blog/every-valorant-duelist-ranked-by-what-they-actually-do"
     },
     {
      "key": "X",
@@ -369,13 +419,15 @@
      "slot": "ultimate",
      "description": "Sends a beam forward that hinders enemies in its path.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     }
    ],
+   "patch_notes": null,
    "verification": {
     "status": "names_cross_checked",
     "checked": "2026-12-01",
-    "note": "Ability names and keys cross-checked against community sources. Costs, charges and exact numbers: verify in-game."
+    "note": "Ability names and keys cross-checked against community sources. Costs are shown only where a 2026 source reported them; everything else: verify in-game."
    }
   },
   {
@@ -390,7 +442,8 @@
      "slot": "basic",
      "description": "Places an anchor that pulls Hush toward it after a delay.",
      "cost": 200,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": "https://valorant.gs (values read from game files, build 13.10)"
     },
     {
      "key": "Q",
@@ -398,7 +451,8 @@
      "slot": "basic",
      "description": "Flash that can be redirected toward the crosshair on reactivation.",
      "cost": 250,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": "https://valorant.gs (values read from game files, build 13.10)"
     },
     {
      "key": "E",
@@ -406,7 +460,8 @@
      "slot": "signature",
      "description": "Pulls players to its centre; anyone pulled into a surface or another player is concussed. Refreshes every two kills.",
      "cost": 0,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": "https://valorant.gs (values read from game files, build 13.10)"
     },
     {
      "key": "X",
@@ -414,7 +469,8 @@
      "slot": "ultimate",
      "description": "Steered with the crosshair; lifts every player it catches.",
      "cost": null,
-     "ult_points": 8
+     "ult_points": 8,
+     "cost_source": "https://turbosmurfs.gg/article/valorant-hush-guide"
     },
     {
      "key": "—",
@@ -422,13 +478,15 @@
      "slot": "passive",
      "description": "Pick up weapons and the Spike and use switches from further away.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     }
    ],
+   "patch_notes": null,
    "verification": {
     "status": "names_cross_checked",
     "checked": "2026-12-01",
-    "note": "Ability names and keys cross-checked against community sources. Costs, charges and exact numbers: verify in-game."
+    "note": "Ability names and keys cross-checked against community sources. Costs are shown only where a 2026 source reported them; everything else: verify in-game."
    }
   },
   {
@@ -443,7 +501,8 @@
      "slot": "basic",
      "description": "Beacon that gives nearby allies a combat stim.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     },
     {
      "key": "Q",
@@ -451,7 +510,8 @@
      "slot": "basic",
      "description": "Grenade-launched molotov that leaves a damaging fire zone.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     },
     {
      "key": "E",
@@ -459,7 +519,8 @@
      "slot": "signature",
      "description": "Calls smokes onto locations chosen on the tactical map.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     },
     {
      "key": "X",
@@ -467,13 +528,15 @@
      "slot": "ultimate",
      "description": "Large orbital laser that deals heavy damage over time in a chosen area.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     }
    ],
+   "patch_notes": null,
    "verification": {
     "status": "names_cross_checked",
     "checked": "2026-12-01",
-    "note": "Ability names and keys cross-checked against community sources. Costs, charges and exact numbers: verify in-game."
+    "note": "Ability names and keys cross-checked against community sources. Costs are shown only where a 2026 source reported them; everything else: verify in-game."
    }
   },
   {
@@ -488,7 +551,8 @@
      "slot": "basic",
      "description": "Acid canister that damages and makes enemies Vulnerable.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     },
     {
      "key": "Q",
@@ -496,7 +560,8 @@
      "slot": "basic",
      "description": "Gas emitter that can be toggled on and off using fuel.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     },
     {
      "key": "E",
@@ -504,7 +569,8 @@
      "slot": "signature",
      "description": "Long wall of gas emitters, toggled using fuel.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     },
     {
      "key": "X",
@@ -512,13 +578,15 @@
      "slot": "ultimate",
      "description": "Large toxic cloud that persists while Viper stays inside it.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     }
    ],
+   "patch_notes": null,
    "verification": {
     "status": "names_cross_checked",
     "checked": "2026-12-01",
-    "note": "Ability names and keys cross-checked against community sources. Costs, charges and exact numbers: verify in-game."
+    "note": "Ability names and keys cross-checked against community sources. Costs are shown only where a 2026 source reported them; everything else: verify in-game."
    }
   },
   {
@@ -532,24 +600,27 @@
      "name": "Shrouded Step",
      "slot": "basic",
      "description": "Short-range teleport.",
-     "cost": null,
-     "ult_points": null
+     "cost": 100,
+     "ult_points": null,
+     "cost_source": "https://neuralboost.gg/blog/valorant-omen-guide-abilities-smokes-and-why-he-is-bottom-tier"
     },
     {
      "key": "Q",
      "name": "Paranoia",
      "slot": "basic",
      "description": "Shadow projectile that passes through walls and nearsights enemies hit.",
-     "cost": null,
-     "ult_points": null
+     "cost": 250,
+     "ult_points": null,
+     "cost_source": "https://neuralboost.gg/blog/valorant-omen-guide-abilities-smokes-and-why-he-is-bottom-tier"
     },
     {
      "key": "E",
      "name": "Dark Cover",
      "slot": "signature",
      "description": "Shadow orbs placed as smokes; can travel through walls.",
-     "cost": null,
-     "ult_points": null
+     "cost": "first free, second 150",
+     "ult_points": null,
+     "cost_source": "https://neuralboost.gg/blog/valorant-omen-guide-abilities-smokes-and-why-he-is-bottom-tier"
     },
     {
      "key": "X",
@@ -557,13 +628,15 @@
      "slot": "ultimate",
      "description": "Teleport to any location on the map.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     }
    ],
+   "patch_notes": null,
    "verification": {
     "status": "names_cross_checked",
     "checked": "2026-12-01",
-    "note": "Ability names and keys cross-checked against community sources. Costs, charges and exact numbers: verify in-game."
+    "note": "Ability names and keys cross-checked against community sources. Costs are shown only where a 2026 source reported them; everything else: verify in-game."
    }
   },
   {
@@ -577,24 +650,27 @@
      "name": "Gravity Well",
      "slot": "basic",
      "description": "Star that pulls players in and makes them Vulnerable.",
-     "cost": null,
-     "ult_points": null
+     "cost": "stars: 150 each",
+     "ult_points": null,
+     "cost_source": "https://pley.gg/valorant/astra/"
     },
     {
      "key": "Q",
      "name": "Nova Pulse",
      "slot": "basic",
      "description": "Star that concusses players in its area.",
-     "cost": null,
-     "ult_points": null
+     "cost": "stars: 150 each",
+     "ult_points": null,
+     "cost_source": "https://pley.gg/valorant/astra/"
     },
     {
      "key": "E",
      "name": "Nebula / Dissipate",
      "slot": "signature",
      "description": "Turns a star into a smoke, or recalls it with a brief fake smoke.",
-     "cost": null,
-     "ult_points": null
+     "cost": "stars: 150 each",
+     "ult_points": null,
+     "cost_source": "https://pley.gg/valorant/astra/"
     },
     {
      "key": "X",
@@ -602,13 +678,15 @@
      "slot": "ultimate",
      "description": "Astral Form places stars; Cosmic Divide creates a map-long wall that blocks bullets and dampens sound.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     }
    ],
+   "patch_notes": null,
    "verification": {
     "status": "names_cross_checked",
     "checked": "2026-12-01",
-    "note": "Ability names and keys cross-checked against community sources. Costs, charges and exact numbers: verify in-game."
+    "note": "Ability names and keys cross-checked against community sources. Costs are shown only where a 2026 source reported them; everything else: verify in-game."
    }
   },
   {
@@ -623,7 +701,8 @@
      "slot": "basic",
      "description": "Throwable whirlpool that nearsights and slows enemies inside it (added in the patch 11.10 rework).",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     },
     {
      "key": "Q",
@@ -631,7 +710,8 @@
      "slot": "basic",
      "description": "Water-shell smoke; per the 11.10 rework it can be reactivated to block bullets.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     },
     {
      "key": "E",
@@ -639,7 +719,8 @@
      "slot": "basic",
      "description": "Wall of water guided by the crosshair that blocks vision and slows players passing through.",
      "cost": 300,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": "https://liquipedia.net/valorant/Patch_11.10"
     },
     {
      "key": "X",
@@ -647,9 +728,11 @@
      "slot": "ultimate",
      "description": "Geyser pool that concusses enemies caught in successive strikes.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     }
    ],
+   "patch_notes": null,
    "verification": {
     "status": "disputed",
     "checked": "2026-12-01",
@@ -668,7 +751,8 @@
      "slot": "basic",
      "description": "Absorb life force from an enemy Clove recently damaged or killed for temporary speed and health.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     },
     {
      "key": "Q",
@@ -676,7 +760,8 @@
      "slot": "basic",
      "description": "Fragment that decays the health of enemies in its area.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     },
     {
      "key": "E",
@@ -684,7 +769,8 @@
      "slot": "signature",
      "description": "Smokes placed from the tactical map; usable even after death.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     },
     {
      "key": "X",
@@ -692,13 +778,15 @@
      "slot": "ultimate",
      "description": "After dying, revive and must get a kill or assist quickly to stay alive.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     }
    ],
+   "patch_notes": null,
    "verification": {
     "status": "names_cross_checked",
     "checked": "2026-12-01",
-    "note": "Ability names and keys cross-checked against community sources. Costs, charges and exact numbers: verify in-game."
+    "note": "Ability names and keys cross-checked against community sources. Costs are shown only where a 2026 source reported them; everything else: verify in-game."
    }
   },
   {
@@ -713,7 +801,8 @@
      "slot": "basic",
      "description": "Throwable device that toggles between concuss and healing output. Two charges.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     },
     {
      "key": "Q",
@@ -721,7 +810,8 @@
      "slot": "basic",
      "description": "Ally-targeted combat stim for Miks and the ally that refreshes on kills.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     },
     {
      "key": "E",
@@ -729,7 +819,8 @@
      "slot": "signature",
      "description": "Smokes placed with a map targeter.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     },
     {
      "key": "X",
@@ -737,13 +828,15 @@
      "slot": "ultimate",
      "description": "Charged sonic blast forward that knocks back, deafens and slows players.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     }
    ],
+   "patch_notes": null,
    "verification": {
     "status": "names_cross_checked",
     "checked": "2026-12-01",
-    "note": "Ability names and keys cross-checked against community sources. Costs, charges and exact numbers: verify in-game."
+    "note": "Ability names and keys cross-checked against community sources. Costs are shown only where a 2026 source reported them; everything else: verify in-game."
    }
   },
   {
@@ -757,8 +850,9 @@
      "name": "Owl Drone",
      "slot": "basic",
      "description": "Pilotable drone that can fire a revealing dart.",
-     "cost": null,
-     "ult_points": null
+     "cost": 400,
+     "ult_points": null,
+     "cost_source": "https://turbosmurfs.gg/article/valorant-economy-guide"
     },
     {
      "key": "Q",
@@ -766,7 +860,8 @@
      "slot": "basic",
      "description": "Explosive bolt that damages on impact; can bounce.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     },
     {
      "key": "E",
@@ -774,7 +869,8 @@
      "slot": "signature",
      "description": "Bolt that reveals enemies in its line of sight.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     },
     {
      "key": "X",
@@ -782,13 +878,15 @@
      "slot": "ultimate",
      "description": "Up to three wall-piercing energy blasts that damage and reveal.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     }
    ],
+   "patch_notes": "Patch 13.00 cut this agent's signature cooldown from 60 s to 50 s.",
    "verification": {
     "status": "names_cross_checked",
     "checked": "2026-12-01",
-    "note": "Ability names and keys cross-checked against community sources. Costs, charges and exact numbers: verify in-game."
+    "note": "Ability names and keys cross-checked against community sources. Costs are shown only where a 2026 source reported them; everything else: verify in-game."
    }
   },
   {
@@ -803,7 +901,8 @@
      "slot": "basic",
      "description": "Fusion charge that fires a damaging blast through a wall.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     },
     {
      "key": "Q",
@@ -811,7 +910,8 @@
      "slot": "basic",
      "description": "Blinding charge sent through a wall.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     },
     {
      "key": "E",
@@ -819,7 +919,8 @@
      "slot": "signature",
      "description": "Charged seismic blast through walls that concusses in a line.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     },
     {
      "key": "X",
@@ -827,13 +928,15 @@
      "slot": "ultimate",
      "description": "Large cone quake that knocks up and concusses.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     }
    ],
+   "patch_notes": "Patch 13.00 cut this agent's signature cooldown from 60 s to 50 s.",
    "verification": {
     "status": "names_cross_checked",
     "checked": "2026-12-01",
-    "note": "Ability names and keys cross-checked against community sources. Costs, charges and exact numbers: verify in-game."
+    "note": "Ability names and keys cross-checked against community sources. Costs are shown only where a 2026 source reported them; everything else: verify in-game."
    }
   },
   {
@@ -848,7 +951,8 @@
      "slot": "basic",
      "description": "Channelled heal for allies in range.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     },
     {
      "key": "Q",
@@ -856,7 +960,8 @@
      "slot": "basic",
      "description": "Controllable tiger that leaps to concuss.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     },
     {
      "key": "E",
@@ -864,7 +969,8 @@
      "slot": "signature",
      "description": "Controllable hawk that can be detonated to flash.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     },
     {
      "key": "X",
@@ -872,13 +978,15 @@
      "slot": "ultimate",
      "description": "Three seekers that track the nearest enemies and nearsight them.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     }
    ],
+   "patch_notes": "Patch 13.00 cut this agent's signature cooldown from 60 s to 50 s.",
    "verification": {
     "status": "names_cross_checked",
     "checked": "2026-12-01",
-    "note": "Ability names and keys cross-checked against community sources. Costs, charges and exact numbers: verify in-game."
+    "note": "Ability names and keys cross-checked against community sources. Costs are shown only where a 2026 source reported them; everything else: verify in-game."
    }
   },
   {
@@ -893,7 +1001,8 @@
      "slot": "basic",
      "description": "Explosive fragment that pulses damage.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     },
     {
      "key": "Q",
@@ -901,7 +1010,8 @@
      "slot": "basic",
      "description": "Flash grenade with throw and underhand options.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     },
     {
      "key": "E",
@@ -909,7 +1019,8 @@
      "slot": "signature",
      "description": "Suppression blade that reveals and suppresses enemies in range.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     },
     {
      "key": "X",
@@ -917,13 +1028,15 @@
      "slot": "ultimate",
      "description": "Pulses suppression; KAY/O can be stabilised by allies if downed.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     }
    ],
+   "patch_notes": "Patch 13.00 cut this agent's signature cooldown from 60 s to 50 s.",
    "verification": {
     "status": "names_cross_checked",
     "checked": "2026-12-01",
-    "note": "Ability names and keys cross-checked against community sources. Costs, charges and exact numbers: verify in-game."
+    "note": "Ability names and keys cross-checked against community sources. Costs are shown only where a 2026 source reported them; everything else: verify in-game."
    }
   },
   {
@@ -938,7 +1051,8 @@
      "slot": "basic",
      "description": "Steerable creature that nearsights the first enemy it reaches.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     },
     {
      "key": "Q",
@@ -946,7 +1060,8 @@
      "slot": "basic",
      "description": "Orb that tethers enemies in place and deafens and decays them.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     },
     {
      "key": "E",
@@ -954,7 +1069,8 @@
      "slot": "signature",
      "description": "Watcher that reveals enemies in its line of sight.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     },
     {
      "key": "X",
@@ -962,13 +1078,15 @@
      "slot": "ultimate",
      "description": "Wave of nightmare energy that marks, deafens and decays enemies.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     }
    ],
+   "patch_notes": "Patch 13.00 cut this agent's signature cooldown from 60 s to 50 s.",
    "verification": {
     "status": "names_cross_checked",
     "checked": "2026-12-01",
-    "note": "Ability names and keys cross-checked against community sources. Costs, charges and exact numbers: verify in-game."
+    "note": "Ability names and keys cross-checked against community sources. Costs are shown only where a 2026 source reported them; everything else: verify in-game."
    }
   },
   {
@@ -983,7 +1101,8 @@
      "slot": "basic",
      "description": "Throwable that spreads and explodes after a delay.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     },
     {
      "key": "Q",
@@ -991,7 +1110,8 @@
      "slot": "basic",
      "description": "Creature that seeks enemies to concuss or plants/defuses the Spike.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     },
     {
      "key": "E",
@@ -999,7 +1119,8 @@
      "slot": "signature",
      "description": "Creature that blinds enemies in its line of sight.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     },
     {
      "key": "X",
@@ -1007,13 +1128,15 @@
      "slot": "ultimate",
      "description": "Steerable creature that detains enemies; Gekko's creatures can be reclaimed as globules.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     }
    ],
+   "patch_notes": null,
    "verification": {
     "status": "names_cross_checked",
     "checked": "2026-12-01",
-    "note": "Ability names and keys cross-checked against community sources. Costs, charges and exact numbers: verify in-game."
+    "note": "Ability names and keys cross-checked against community sources. Costs are shown only where a 2026 source reported them; everything else: verify in-game."
    }
   },
   {
@@ -1028,7 +1151,8 @@
      "slot": "basic",
      "description": "Drone that can emit a pulse to reveal and suppress.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     },
     {
      "key": "Q",
@@ -1036,7 +1160,8 @@
      "slot": "basic",
      "description": "Sticky grenade that concusses; can be bounced.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     },
     {
      "key": "E",
@@ -1044,7 +1169,8 @@
      "slot": "signature",
      "description": "Missiles targeted from the tactical map.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     },
     {
      "key": "X",
@@ -1052,13 +1178,15 @@
      "slot": "ultimate",
      "description": "Wave of strikes along a path chosen on the map.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     }
    ],
+   "patch_notes": null,
    "verification": {
     "status": "names_cross_checked",
     "checked": "2026-12-01",
-    "note": "Ability names and keys cross-checked against community sources. Costs, charges and exact numbers: verify in-game."
+    "note": "Ability names and keys cross-checked against community sources. Costs are shown only where a 2026 source reported them; everything else: verify in-game."
    }
   },
   {
@@ -1073,7 +1201,8 @@
      "slot": "basic",
      "description": "Solid wall that can be rotated before placing.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     },
     {
      "key": "Q",
@@ -1081,7 +1210,8 @@
      "slot": "basic",
      "description": "Orb that creates a slowing field.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     },
     {
      "key": "E",
@@ -1089,7 +1219,8 @@
      "slot": "signature",
      "description": "Heals an ally, or Sage herself more slowly.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     },
     {
      "key": "X",
@@ -1097,13 +1228,15 @@
      "slot": "ultimate",
      "description": "Revives a dead ally.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     }
    ],
+   "patch_notes": null,
    "verification": {
     "status": "names_cross_checked",
     "checked": "2026-12-01",
-    "note": "Ability names and keys cross-checked against community sources. Costs, charges and exact numbers: verify in-game."
+    "note": "Ability names and keys cross-checked against community sources. Costs are shown only where a 2026 source reported them; everything else: verify in-game."
    }
   },
   {
@@ -1118,7 +1251,8 @@
      "slot": "basic",
      "description": "Hidden tripwire that reveals and restrains enemies who trip it.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     },
     {
      "key": "Q",
@@ -1126,7 +1260,8 @@
      "slot": "basic",
      "description": "Remote cage that blocks vision and slows.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     },
     {
      "key": "E",
@@ -1134,7 +1269,8 @@
      "slot": "signature",
      "description": "Remote camera that can tag enemies with a revealing dart.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     },
     {
      "key": "X",
@@ -1142,13 +1278,15 @@
      "slot": "ultimate",
      "description": "Uses a dead enemy to reveal the locations of living enemies.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     }
    ],
+   "patch_notes": null,
    "verification": {
     "status": "names_cross_checked",
     "checked": "2026-12-01",
-    "note": "Ability names and keys cross-checked against community sources. Costs, charges and exact numbers: verify in-game."
+    "note": "Ability names and keys cross-checked against community sources. Costs are shown only where a 2026 source reported them; everything else: verify in-game."
    }
   },
   {
@@ -1163,7 +1301,8 @@
      "slot": "basic",
      "description": "Covert grenade that releases a damaging swarm when activated.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     },
     {
      "key": "Q",
@@ -1171,7 +1310,8 @@
      "slot": "basic",
      "description": "Bot that chases nearby enemies and makes them Vulnerable.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     },
     {
      "key": "E",
@@ -1179,7 +1319,8 @@
      "slot": "signature",
      "description": "Turret that fires at enemies in front of it.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     },
     {
      "key": "X",
@@ -1187,13 +1328,15 @@
      "slot": "ultimate",
      "description": "Large device that detains enemies inside its radius after a wind-up.",
      "cost": null,
-     "ult_points": null
+     "ult_points": 9,
+     "cost_source": "https://zero1.gg/games/valorant"
     }
    ],
+   "patch_notes": null,
    "verification": {
     "status": "names_cross_checked",
     "checked": "2026-12-01",
-    "note": "Ability names and keys cross-checked against community sources. Costs, charges and exact numbers: verify in-game."
+    "note": "Ability names and keys cross-checked against community sources. Costs are shown only where a 2026 source reported them; everything else: verify in-game."
    }
   },
   {
@@ -1207,16 +1350,18 @@
      "name": "Trademark",
      "slot": "basic",
      "description": "Trap that slows enemies who enter its range.",
-     "cost": null,
-     "ult_points": null
+     "cost": 200,
+     "ult_points": null,
+     "cost_source": "https://neuralboost.gg/blog/valorant-chamber-guide-abilities-role-and-where-he-sits-in-the-meta"
     },
     {
      "key": "Q",
      "name": "Headhunter",
      "slot": "basic",
      "description": "Heavy pistol.",
-     "cost": null,
-     "ult_points": null
+     "cost": "100 per bullet",
+     "ult_points": null,
+     "cost_source": "https://neuralboost.gg/blog/valorant-chamber-guide-abilities-role-and-where-he-sits-in-the-meta"
     },
     {
      "key": "E",
@@ -1224,7 +1369,8 @@
      "slot": "signature",
      "description": "Teleport anchor Chamber can return to while in range.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     },
     {
      "key": "X",
@@ -1232,13 +1378,15 @@
      "slot": "ultimate",
      "description": "Custom sniper rifle; kills create a slowing field.",
      "cost": null,
-     "ult_points": null
+     "ult_points": 8,
+     "cost_source": "https://valorant.gs (values read from game files, build 13.10)"
     }
    ],
+   "patch_notes": null,
    "verification": {
     "status": "names_cross_checked",
     "checked": "2026-12-01",
-    "note": "Ability names and keys cross-checked against community sources. Costs, charges and exact numbers: verify in-game."
+    "note": "Ability names and keys cross-checked against community sources. Costs are shown only where a 2026 source reported them; everything else: verify in-game."
    }
   },
   {
@@ -1253,7 +1401,8 @@
      "slot": "basic",
      "description": "Grenade that forces enemies to crouch and move slowly.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     },
     {
      "key": "Q",
@@ -1261,7 +1410,8 @@
      "slot": "basic",
      "description": "Sensor that concusses an area when it hears noise.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     },
     {
      "key": "E",
@@ -1269,7 +1419,8 @@
      "slot": "signature",
      "description": "Disc that creates barriers blocking movement.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     },
     {
      "key": "X",
@@ -1277,13 +1428,15 @@
      "slot": "ultimate",
      "description": "Nanowire pulse that captures and pulls the first enemy hit.",
      "cost": null,
-     "ult_points": null
+     "ult_points": 7,
+     "cost_source": "https://zero1.gg/games/valorant"
     }
    ],
+   "patch_notes": null,
    "verification": {
     "status": "names_cross_checked",
     "checked": "2026-12-01",
-    "note": "Ability names and keys cross-checked against community sources. Costs, charges and exact numbers: verify in-game."
+    "note": "Ability names and keys cross-checked against community sources. Costs are shown only where a 2026 source reported them; everything else: verify in-game."
    }
   },
   {
@@ -1298,7 +1451,8 @@
      "slot": "basic",
      "description": "Hidden metal vine that slows and damages enemies moving through it.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     },
     {
      "key": "Q",
@@ -1306,7 +1460,8 @@
      "slot": "basic",
      "description": "Hidden wall trap that rises behind an enemy.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     },
     {
      "key": "E",
@@ -1314,7 +1469,8 @@
      "slot": "signature",
      "description": "Flash placed on surfaces, can be fired through walls.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     },
     {
      "key": "X",
@@ -1322,13 +1478,15 @@
      "slot": "ultimate",
      "description": "Jams primary weapons of enemies in a large radius.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     }
    ],
+   "patch_notes": null,
    "verification": {
     "status": "names_cross_checked",
     "checked": "2026-12-01",
-    "note": "Ability names and keys cross-checked against community sources. Costs, charges and exact numbers: verify in-game."
+    "note": "Ability names and keys cross-checked against community sources. Costs are shown only where a 2026 source reported them; everything else: verify in-game."
    }
   },
   {
@@ -1343,7 +1501,8 @@
      "slot": "basic",
      "description": "Places a vortex Veto can teleport to while in range and looking at it.",
      "cost": 200,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": "https://liquipedia.net/valorant/Veto"
     },
     {
      "key": "Q",
@@ -1351,7 +1510,8 @@
      "slot": "basic",
      "description": "Trap that holds enemies in place and deafens and decays them.",
      "cost": null,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": null
     },
     {
      "key": "E",
@@ -1359,7 +1519,8 @@
      "slot": "signature",
      "description": "Destroys enemy utility that enters its area; can be shot.",
      "cost": 0,
-     "ult_points": null
+     "ult_points": null,
+     "cost_source": "https://liquipedia.net/valorant/Veto"
     },
     {
      "key": "X",
@@ -1367,13 +1528,15 @@
      "slot": "ultimate",
      "description": "Becomes immune to debuffs and gains combat boosts and health regeneration.",
      "cost": null,
-     "ult_points": 7
+     "ult_points": 7,
+     "cost_source": "https://liquipedia.net/valorant/Veto"
     }
    ],
+   "patch_notes": null,
    "verification": {
     "status": "names_cross_checked",
     "checked": "2026-12-01",
-    "note": "Ability names and keys cross-checked against community sources. Costs, charges and exact numbers: verify in-game."
+    "note": "Ability names and keys cross-checked against community sources. Costs are shown only where a 2026 source reported them; everything else: verify in-game."
    }
   }
  ]

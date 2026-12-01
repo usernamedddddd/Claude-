@@ -42,12 +42,50 @@ A = {
  "Veto": ("Sentinel", [("C","Crosscut","basic","Places a vortex Veto can teleport to while in range and looking at it."),("Q","Chokehold","basic","Trap that holds enemies in place and deafens and decays them."),("E","Interceptor","signature","Destroys enemy utility that enters its area; can be shot."),("X","Evolution","ultimate","Becomes immune to debuffs and gains combat boosts and health regeneration.")]),
 }
 
-COSTS = {  # agent -> {ability: (cost, source)} where a source reported it
- "Hush": {"Flashbulb": 250, "Flow": 200, "Displacement": 0},
- "Veto": {"Crosscut": 200, "Interceptor": 0},
- "Harbor": {"High Tide": 300},
+# Costs and ult points found in web research on 2026-12-01. Each value carries the
+# key of the source that reported it (see COST_SOURCES). Older or conflicting
+# figures were left out; the app shows "verify in-game" for anything missing.
+COST_SOURCES = {
+ "vgs": "https://valorant.gs (values read from game files, build 13.10)",
+ "turbo_hush": "https://turbosmurfs.gg/article/valorant-hush-guide",
+ "liq_veto": "https://liquipedia.net/valorant/Veto",
+ "liq_1110": "https://liquipedia.net/valorant/Patch_11.10",
+ "nb_chamber": "https://neuralboost.gg/blog/valorant-chamber-guide-abilities-role-and-where-he-sits-in-the-meta",
+ "nb_omen": "https://neuralboost.gg/blog/valorant-omen-guide-abilities-smokes-and-why-he-is-bottom-tier",
+ "nb_duelists": "https://neuralboost.gg/blog/every-valorant-duelist-ranked-by-what-they-actually-do",
+ "pley_astra": "https://pley.gg/valorant/astra/",
+ "turbo_econ": "https://turbosmurfs.gg/article/valorant-economy-guide",
+ "zero1": "https://zero1.gg/games/valorant",
+ "boostpirate": "https://boostpirate.com/guides/valorant-ult-orbs-and-economy-guide",
+ "dodge_iso": "https://www.dodge.gg/en-US/valorant/news/iso-guide-2026",
 }
-ULT_POINTS = {"Hush": 8, "Veto": 7}
+COSTS = {  # agent -> {ability: (credits, source key)}
+ "Hush": {"Flashbulb": (250, "vgs"), "Flow": (200, "vgs"), "Displacement": (0, "vgs")},
+ "Veto": {"Crosscut": (200, "liq_veto"), "Interceptor": (0, "liq_veto")},
+ "Harbor": {"High Tide": (300, "liq_1110")},
+ "Chamber": {"Trademark": (200, "nb_chamber"), "Headhunter": ("100 per bullet", "nb_chamber")},
+ "Omen": {"Shrouded Step": (100, "nb_omen"), "Paranoia": (250, "nb_omen"),
+          "Dark Cover": ("first free, second 150", "nb_omen")},
+ "Astra": {"Gravity Well": ("stars: 150 each", "pley_astra"), "Nova Pulse": ("stars: 150 each", "pley_astra"),
+           "Nebula / Dissipate": ("stars: 150 each", "pley_astra")},
+ "Sova": {"Owl Drone": (400, "turbo_econ")},
+ "Jett": {"Tailwind": (0, "nb_duelists")},
+ "Raze": {"Paint Shells": (0, "nb_duelists")},
+ "Neon": {"High Gear": (0, "nb_duelists")},
+ "Iso": {"Double Tap": (0, "nb_duelists")},
+ "Waylay": {"Refract": (0, "nb_duelists")},
+}
+ULT_POINTS = {  # agent -> (points, source key)
+ "Hush": (8, "turbo_hush"), "Veto": (7, "liq_veto"), "Chamber": (8, "vgs"),
+ "Reyna": (7, "boostpirate"), "Phoenix": (7, "boostpirate"), "Iso": (7, "dodge_iso"),
+ "Killjoy": (9, "zero1"), "Deadlock": (7, "zero1"),
+}
+NOTES = {
+ "Reyna": "Empress raised from 6 to 7 ult points in patch 12.02.",
+ "Phoenix": "Run It Back raised from 6 to 7 ult points in patch 13.02.",
+ **{a: "Patch 13.00 cut this agent's signature cooldown from 60 s to 50 s."
+    for a in ("Sova", "Fade", "Skye", "Breach", "KAY/O")},
+}
 RELEASED = {"Miks": "2026-03", "Hush": "2026-10-27", "Veto": "2025-10-07"}
 DISPUTED = {"Harbor": "Key bindings after the 11.10 rework differ between sources (Cove/High Tide on Q/E)."}
 
@@ -68,22 +106,29 @@ ROLE_GUIDES = {
 }
 
 
+def ability(agent, key, name, slot, desc):
+    cost = COSTS.get(agent, {}).get(name)
+    ult = ULT_POINTS.get(agent) if slot == "ultimate" else None
+    src = cost[1] if cost else (ult[1] if ult else None)
+    return {"key": key, "name": name, "slot": slot, "description": desc,
+            "cost": cost[0] if cost else None, "ult_points": ult[0] if ult else None,
+            "cost_source": COST_SOURCES[src] if src else None}
+
+
 def main():
     agents = []
     for name, (role, abilities) in A.items():
-        costs = COSTS.get(name, {})
         agents.append({
             "id": name.lower().replace("/", ""),
             "name": name,
             "role": role,
             "released": RELEASED.get(name),
-            "abilities": [{"key": k, "name": n, "slot": s, "description": d,
-                           "cost": costs.get(n), "ult_points": ULT_POINTS.get(name) if s == "ultimate" else None}
-                          for k, n, s, d in abilities],
+            "abilities": [ability(name, k, n, s, d) for k, n, s, d in abilities],
+            "patch_notes": NOTES.get(name),
             "verification": {
                 "status": "disputed" if name in DISPUTED else "names_cross_checked",
                 "checked": "2026-12-01",
-                "note": DISPUTED.get(name, "Ability names and keys cross-checked against community sources. Costs, charges and exact numbers: verify in-game."),
+                "note": DISPUTED.get(name, "Ability names and keys cross-checked against community sources. Costs are shown only where a 2026 source reported them; everything else: verify in-game."),
             },
         })
     out = {
@@ -91,7 +136,7 @@ def main():
         "patch": "13.10",
         "snapshot_date": "2026-12-01",
         "attribution": "Agent and ability names are property of Riot Games. Summaries written for AIM.AI. AIM.AI is not affiliated with or endorsed by Riot Games.",
-        "sources": SOURCES,
+        "sources": SOURCES + sorted(set(COST_SOURCES.values())),
         "role_guides": ROLE_GUIDES,
         "agents": agents,
     }

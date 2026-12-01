@@ -69,6 +69,8 @@ class AgentsPage(Page):
         al = QVBoxLayout(ab)
         self.abilities = label("", wrap=True)
         self.abilities.setTextFormat(Qt.RichText)
+        self.abilities.setOpenExternalLinks(True)
+        self.abilities.setTextInteractionFlags(Qt.TextBrowserInteraction)
         al.addWidget(self.abilities)
         al.addStretch(1)
         self.tabs.addTab(ab, "Abilities")
@@ -143,11 +145,16 @@ class AgentsPage(Page):
                 cost = f"{ab['ult_points']} ult points" if ab.get("ult_points") else "ult points: verify in-game"
             if ab["slot"] == "passive":
                 cost = "no cost"
+            elif ab.get("cost_source"):
+                url = ab["cost_source"].split(" ")[0]
+                cost += f" <a style='color:{T['muted']}' href='{html.escape(url)}'>[source]</a>"
             rows.append(
                 f"<p><span style='background:{T['accent_dim']};color:{T['accent_hi']};padding:2px 6px;'>"
                 f"&nbsp;{html.escape(ab['key'])}&nbsp;</span>&nbsp;&nbsp;<b style='font-size:15px'>"
                 f"{html.escape(ab['name'])}</b> <span style='color:{T['muted']}'>· {ab['slot']} · {cost}</span>"
                 f"<br>{html.escape(ab['description'])}</p>")
+        if a.get("patch_notes"):
+            rows.append(f"<p style='color:{T['warn']}'>{html.escape(a['patch_notes'])}</p>")
         rows.append(f"<p style='color:{T['muted']}'>{html.escape(v['note'])}<br>Checked {v['checked']} · "
                     f"patch {k.patch}. {html.escape(k.agents_data['attribution'])}</p>")
         self.abilities.setText("".join(rows))
