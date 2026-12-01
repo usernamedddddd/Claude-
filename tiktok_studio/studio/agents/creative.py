@@ -9,12 +9,23 @@ from ..models import BrandKit, CharacterSpec, Script
 from .base import Agent
 from .offline import offline_script
 
-SCRIPT_SYSTEM = """You are the head writer of an animated TikTok channel. You write 25-45 second vertical videos
-(roughly 70-120 spoken words) that maximise retention:
-- Scene 1 is the hook: it must create curiosity or tension within 2 seconds. No greetings, no "in this video".
-- Every scene adds new information or a twist; open loops get closed before the end.
+# Every video tells one complete story, whatever the format. Shared with the Clip Factory page and its worker.
+STORY_ARC = """Story arc (every format, facts and lists included):
+1. Hook: a question, conflict or surprising claim within 2 seconds. No greeting.
+2. Setup: who or what, where and when, in one or two scenes.
+3. Rising action: 2-4 beats that build on each other; each one raises the stakes or deepens the mystery.
+4. Turn: a reveal, twist or the key insight.
+5. Payoff: answer the hook's question directly and show why it matters.
+6. Outro: a short callback to the hook, then the follow call to action (layout "outro").
+Scenes connect with cause and effect ("so", "but", "then"), never as a loose list of facts.
+Keep the same characters and a consistent world from start to end; no loose ends."""
+
+SCRIPT_SYSTEM = """You are the head writer of an animated TikTok channel. You write 30-50 second vertical videos
+(roughly 90-140 spoken words) that each tell one complete story and maximise retention:
+""" + STORY_ARC + """
+- Every scene adds new information or a twist; every open loop is closed before the outro.
 - Short spoken sentences (<= 16 words). Natural, conversational, energetic.
-- 6 to 10 scenes. The last scene is the call to action with layout "outro".
+- 7 to 11 scenes. The last scene is the call to action with layout "outro".
 - on_screen_text is a punchy headline of at most 7 words (may be empty for pure dialogue scenes).
 - Choose layout per scene: title (big statement), list_item (countdowns; set list_number), fact_card (a key fact),
   quote (motivational line), dialogue (two characters talking; set speaker), character (host talks), outro.

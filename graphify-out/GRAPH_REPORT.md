@@ -1,17 +1,17 @@
 # Graph Report - Claude-  (2026-12-01)
 
 ## Corpus Check
-- 94 files · ~67,054 words
+- 94 files · ~67,280 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 6 file(s) not represented in the graph (top: (none) 3, .toml 1, .webmanifest 1)
 
 ## Summary
-- 1193 nodes · 2965 edges · 56 communities (34 shown, 22 thin omitted)
-- Extraction: 92% EXTRACTED · 8% INFERRED · 0% AMBIGUOUS · INFERRED: 234 edges (avg confidence: 0.9)
+- 1193 nodes · 2961 edges · 59 communities (39 shown, 20 thin omitted)
+- Extraction: 92% EXTRACTED · 8% INFERRED · 0% AMBIGUOUS · INFERRED: 230 edges (avg confidence: 0.9)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `1a18b092`
+- Built from commit: `5c31e717`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -43,20 +43,23 @@
 - Renderer
 - time
 - Deal
-- llm.py
+- Context
 - PairSnapshot
 - compositor.py
-- db.py
+- json
 - .handler
 - DB
 - world3d.py
 - Position
 - Http
 - test_sources_geo.py
+- TrendResearcher
 - test
 - DealFinder
+- ContentStrategist
 - characters.py
 - canvas.py
+- Settings
 - World
 - TikTok AI Studio
 - memebot — Solana memecoin scanner & trading bot
@@ -74,8 +77,8 @@
 6. `DB` - 25 edges
 7. `Portfolio` - 23 edges
 8. `Agent` - 23 edges
-9. `CharacterSpec` - 23 edges
-10. `Script` - 23 edges
+9. `Position` - 23 edges
+10. `CharacterSpec` - 22 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `Layout` --references--> `JupiterExecutor`  [INFERRED]
@@ -92,7 +95,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (56 total, 22 thin omitted)
+## Communities (59 total, 20 thin omitted)
 
 ### Community 0 - "test_strategy.py"
 Cohesion: 0.19
@@ -136,15 +139,15 @@ Nodes (9): Alerts on your phone, dealbot: find penny items and clearance deals n
 
 ### Community 20 - "test_units_and_api.py"
 Cohesion: 0.05
-Nodes (41): Agent, project_dir(), ArtDirector, Scriptwriter, match_topic(), niche_bank(), offline_concepts(), offline_script() (+33 more)
+Nodes (41): Agent, project_dir(), Scriptwriter, match_topic(), niche_bank(), offline_concepts(), offline_script(), _rnd() (+33 more)
 
 ### Community 21 - "audio.py"
-Cohesion: 0.08
-Nodes (26): hook_score(), hook_types(), estimate_word_times(), kokoro_engine(), syllables(), TTS, TTSResult, _words_from_chars() (+18 more)
+Cohesion: 0.09
+Nodes (23): estimate_word_times(), kokoro_engine(), syllables(), TTS, TTSResult, _words_from_chars(), _add(), _adsr() (+15 more)
 
 ### Community 22 - "Orchestrator"
-Cohesion: 0.05
-Nodes (30): Context, classify_niche(), ContentStrategist, TrendResearcher, analytics_manual(), creator_info(), gen_concepts(), refresh_trends() (+22 more)
+Cohesion: 0.13
+Nodes (9): main(), Orchestrator, produced(), test_job_retry_backoff_and_stale_recovery(), test_paused_worker_does_not_produce(), test_plan_fills_future_slots_once(), test_script_edit_revalidates_and_requeues(), test_produce_from_claude_written_script() (+1 more)
 
 ### Community 23 - "bot.py"
 Cohesion: 0.10
@@ -170,9 +173,9 @@ Nodes (26): Accounts, AnalyticsManager, NotConnected, PublishingManager, analyti
 Cohesion: 0.11
 Nodes (22): Chain, chain_for_osm(), detect_chains(), build(), is_store_deal(), categorize(), enrich(), find_prices() (+14 more)
 
-### Community 30 - "llm.py"
-Cohesion: 0.22
-Nodes (3): LLM, LLMError, make_llm()
+### Community 30 - "Context"
+Cohesion: 0.12
+Nodes (10): Context, analytics_manual(), creator_info(), gen_concepts(), refresh_trends(), tiktok_connect(), ctx(), fake_tiktok() (+2 more)
 
 ### Community 31 - "PairSnapshot"
 Cohesion: 0.11
@@ -181,6 +184,14 @@ Nodes (6): ExecutionConfig, JupiterExecutor, PaperExecutor, Fill, PairSnapshot, 
 ### Community 32 - "compositor.py"
 Cohesion: 0.16
 Nodes (8): arm_angles(), draw_particles(), _rect(), _star(), build_layers(), Camera, _gradient(), view()
+
+### Community 33 - "json"
+Cohesion: 0.24
+Nodes (4): ArtDirector, add_account(), identity(), produce_script()
+
+### Community 35 - "DB"
+Cohesion: 0.10
+Nodes (6): DB, _decode(), _encode(), LLM, LLMError, make_llm()
 
 ### Community 36 - "world3d.py"
 Cohesion: 0.16
@@ -198,6 +209,10 @@ Nodes (6): Http, feed_name(), Sources, run(), SourceStatus, test_fetch_all_repor
 Cohesion: 0.21
 Nodes (13): export(), find_stores(), geocode(), haversine_miles(), overpass_query(), parse_overpass(), Location, parse_reddit() (+5 more)
 
+### Community 40 - "TrendResearcher"
+Cohesion: 0.36
+Nodes (3): classify_niche(), TrendResearcher, TrendItem
+
 ### Community 41 - "test"
 Cohesion: 0.11
 Nodes (17): run, jobs, test, name, on, pull_request, push, paths (+9 more)
@@ -206,6 +221,10 @@ Nodes (17): run, jobs, test, name, on, pull_request, push, paths (+9 more)
 Cohesion: 0.23
 Nodes (4): DealFinder, Store, State, test_finder_end_to_end()
 
+### Community 43 - "ContentStrategist"
+Cohesion: 0.36
+Nodes (4): ContentStrategist, test_full_offline_production(), test_learned_weights_change_scores(), test_research_and_strategy_offline()
+
 ### Community 44 - "characters.py"
 Cohesion: 0.23
 Nodes (14): char_preview(), hex_rgb(), shade(), _accessory(), _blob(), _dot_face(), _face(), _hair() (+6 more)
@@ -213,6 +232,10 @@ Nodes (14): char_preview(), hex_rgb(), shade(), _accessory(), _blob(), _dot_face
 ### Community 45 - "canvas.py"
 Cohesion: 0.17
 Nodes (9): clamp(), _draw_lines(), draw_text_block(), ease_in_out(), ease_out_cubic(), fit_text(), font_path(), rounded() (+1 more)
+
+### Community 46 - "Settings"
+Cohesion: 0.33
+Nodes (3): _load_dotenv(), Settings, make_settings()
 
 ### Community 50 - "TikTok AI Studio"
 Cohesion: 0.20
@@ -233,22 +256,22 @@ Nodes (4): Benchmarks (this container), Cost levers in place, Next, Progress
 ## Knowledge Gaps
 - **3 isolated node(s):** `dealbot`, `memebot`, `tiktok-studio`
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 384 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **22 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **20 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `create_app()` connect `create_app` to `characters.py`, `test_units_and_api.py`, `api.py`, `Orchestrator`, `audio.py`, `time`?**
-  _High betweenness centrality (0.043) - this node is a cross-community bridge._
+- **Why does `create_app()` connect `create_app` to `json`, `TrendResearcher`, `ContentStrategist`, `characters.py`, `Settings`, `test_units_and_api.py`, `api.py`, `Orchestrator`, `audio.py`, `time`, `Context`?**
+  _High betweenness centrality (0.053) - this node is a cross-community bridge._
 - **Are the 7 inferred relationships involving `create_app()` (e.g. with `Context` and `NotConnected`) actually correct?**
   _`create_app()` has 7 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `dealbot`, `memebot`, `tiktok-studio` to the rest of the system?**
   _3 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `sources.py` be split into smaller, more focused modules?**
   _Cohesion score 0.12923076923076923 - nodes in this community are weakly interconnected._
+- **Why does `Renderer` connect `Renderer` to `compositor.py`, `.frame`, `test_units_and_api.py`, `characters.py`?**
+  _High betweenness centrality (0.026) - this node is a cross-community bridge._
 - **Are the 8 inferred relationships involving `Orchestrator` (e.g. with `Context` and `AnalyticsManager`) actually correct?**
   _`Orchestrator` has 8 INFERRED edges - model-reasoned connections that need verification._
 - **Should `test_finder_cli.py` be split into smaller, more focused modules?**
   _Cohesion score 0.12436974789915967 - nodes in this community are weakly interconnected._
-- **Are the 3 inferred relationships involving `Renderer` (e.g. with `StoryDesigner` and `CharacterSpec`) actually correct?**
-  _`Renderer` has 3 INFERRED edges - model-reasoned connections that need verification._
