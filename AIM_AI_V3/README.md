@@ -17,7 +17,8 @@ guarantee.
 | Module | What it does |
 |---|---|
 | Command Center | 7-day KPIs, 30-day accuracy trend, recent sessions, daily goals, coach recommendations, map/agent shortcuts, hardware status |
-| Aim Lab | Flick, Micro-Flick, Tracking, Reaction Test, Target Switching, Precision, Moving Targets; difficulty 1–10; custom scenarios; accuracy, reaction, overshoot/undershoot, consistency, heatmap |
+| Aim Lab | Flick, Micro-Flick, Tracking, Reaction Test, Target Switching, Precision, Moving Targets; difficulty 1–10; custom scenarios; full-screen mode (F11, Space to start, Esc to stop/leave); accuracy, reaction, overshoot/undershoot, consistency, heatmap |
+| Sens Finder | Blind A/B/B/A sensitivity search in a first-person arena that turns by mouse counts × sensitivity × game yaw at the game's FOV. Geometric bisection over 4–14 rounds (default 10 → ±0.05 %), measured scores pick each round, L/H keys override by feel. Result shown as sensitivity, cm/360 and eDPI |
 | Analytics | History per metric/exercise, click heatmap, weekly/monthly reports with change vs previous period, personal records, session comparison, offline recording review |
 | AI Coach | Rule-based weakness analysis, daily plan, explanations, long-term trend, knowledge Q&A. Optional local Ollama-compatible model for free-form chat; falls back automatically |
 | Map Intelligence | 13 maps, Competitive rotation tracked separately, sites, mechanics, common callouts, per-section tactical notes, interactive annotations on your own minimap image |
@@ -68,9 +69,9 @@ coach.
 python -m pytest -q tests
 ```
 
-44 tests: aim engine maths and sessions, database migrations/backup/import, knowledge
+54 tests: aim engine maths and sessions, database migrations/backup/import, knowledge
 validation and search, lineup/strategy/playbook CRUD, analytics, coach (including model
-failure), missions/quizzes, offline recording analysis, a source scan for forbidden
+failure), missions/quizzes, sens finder convergence and camera maths, full-screen round trips, offline recording analysis, a source scan for forbidden
 game-access code, and offscreen UI tests that drive every page.
 
 ## Project layout

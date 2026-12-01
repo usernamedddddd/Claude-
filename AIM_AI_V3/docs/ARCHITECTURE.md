@@ -89,13 +89,14 @@ Key decisions:
 | 5 | Analytics (history, heatmaps, reports, comparisons, records) | Done |
 | 6 | AI Coach (rules, plan, explanations, Q&A, optional local LLM) | Done |
 | 7 | Daily missions, quizzes, XP, levels, achievements, streaks | Done |
+| 5+ | Aim Lab full screen; Sens Finder (camera arena + bisection) | Done |
 | 8 | UI refinement, automated tests, PyInstaller spec, docs, ZIP | Done (Windows exe not built here, see §5) |
 
 ## 5. Test results and limitations
 
 Verified in this environment (Linux container, Python 3.13, PySide6 6.12, offscreen Qt):
 
-* `pytest`: 44 passed (engine, DB, knowledge, repos, analytics, coach incl. unreachable
+* `pytest`: 54 passed (engine, DB, knowledge, repos, analytics, coach incl. unreachable
   model, missions, vision, safety scan, offscreen UI tests that drive every page).
 * PyInstaller one-folder build of `build/aim_ai.spec` succeeded on Linux and the frozen app
   started, created its database and ran until stopped.
@@ -111,7 +112,12 @@ Not verified here — needs a Windows machine:
 
 Known limitations:
 
-* The arena uses the desktop cursor position, not raw input with pointer lock, so it is
+* The Sens Finder reads mouse motion by re-centring the cursor in its own window. One
+  pixel equals one mouse count only with Windows pointer speed 6/11 and "Enhance pointer
+  precision" off (the page says so). It does not use raw input, so very high polling rates
+  may lose sub-pixel motion. Not verified on real hardware here (offscreen Qt cannot move
+  or grab the cursor).
+* The Aim Lab arena uses the desktop cursor position, not raw input with pointer lock, so it is
   not a 1:1 match for in-game sensitivity. The cm/360 calculator is separate.
 * Coach thresholds are fixed heuristics, not a trained model.
 * Recording review is a motion-activity timeline, not round/kill detection.

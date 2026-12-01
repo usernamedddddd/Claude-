@@ -19,6 +19,7 @@ from .pages.command import CommandPage
 from .pages.lineups import LineupsPage
 from .pages.maps import MapsPage
 from .pages.missions import MissionsPage
+from .pages.sens_finder import SensFinderPage
 from .pages.playbook import PlaybookPage
 from .pages.settings import SettingsPage
 from .pages.strategy import StrategyPage
@@ -29,6 +30,7 @@ log = logging.getLogger(__name__)
 NAV = [
     ("command", "◈  Command Center", CommandPage),
     ("aim", "◎  Aim Lab", AimLabPage),
+    ("sens", "⌖  Sens Finder", SensFinderPage),
     ("analytics", "▤  Analytics", AnalyticsPage),
     ("coach", "✦  AI Coach", CoachPage),
     ("maps", "▦  Map Intelligence", MapsPage),

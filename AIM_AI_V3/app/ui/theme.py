@@ -47,6 +47,7 @@ QPushButton:pressed {{ background: {T['accent_dim']}; }}
 QPushButton:disabled {{ color: {T['muted']}; border-color: {T['border']}; }}
 QPushButton#primary {{ background: {T['accent']}; border: 1px solid {T['accent']}; font-weight: 600; color: white; }}
 QPushButton#primary:hover {{ background: {T['accent_hi']}; }}
+QPushButton#primary:disabled {{ background: {T['accent_dim']}; border-color: {T['accent_dim']}; color: {T['muted']}; }}
 QPushButton#danger {{ color: {T['bad']}; }}
 QLineEdit, QTextEdit, QPlainTextEdit, QSpinBox, QDoubleSpinBox, QComboBox {{
     background: {T['panel']}; border: 1px solid {T['border']}; border-radius: 6px; padding: 6px 8px;

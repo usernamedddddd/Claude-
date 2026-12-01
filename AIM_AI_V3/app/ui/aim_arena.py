@@ -32,6 +32,7 @@ def draw_crosshair(p: QPainter, c: QPointF, cfg: dict) -> None:
 class AimArena(QWidget):
     finished = Signal(object)  # AimSession
     stats = Signal(str)
+    key_action = Signal(str)   # start | toggle_fullscreen | exit_fullscreen
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -121,8 +122,17 @@ class AimArena(QWidget):
         self.update()
 
     def keyPressEvent(self, ev):
-        if ev.key() == Qt.Key_Escape and self.session:
-            self.stop(emit=True)
+        key = ev.key()
+        if key == Qt.Key_Escape:
+            if self.session:
+                self.stop(emit=True)
+            elif self.isWindow():
+                self.key_action.emit("exit_fullscreen")
+        elif key == Qt.Key_F11:
+            if not self.session:
+                self.key_action.emit("toggle_fullscreen")
+        elif key in (Qt.Key_Space, Qt.Key_Return, Qt.Key_Enter) and not self.session:
+            self.key_action.emit("start")
         else:
             super().keyPressEvent(ev)
 
@@ -152,11 +162,21 @@ class AimArena(QWidget):
         big = QFont(self.font())
         big.setPointSize(20)
         big.setBold(True)
+        small = QFont(self.font())
+        small.setPointSize(11)
         if not s:
             p.setPen(QColor(T["muted"]))
             p.setFont(big)
             p.drawText(self.rect().adjusted(20, 0, -20, 0), Qt.AlignCenter | Qt.TextWordWrap, self.message)
+            p.setFont(small)
+            hint = "Space: start   ·   Esc: leave full screen" if self.isWindow() else \
+                "Space: start   ·   F11: full screen"
+            p.drawText(self.rect().adjusted(0, 0, 0, -24), Qt.AlignHCenter | Qt.AlignBottom, hint)
             return
+        p.setFont(small)
+        p.setPen(QColor(T["text"]))
+        p.drawText(self.rect().adjusted(16, 12, -16, 0), Qt.AlignLeft | Qt.AlignTop,
+                   f"{s.spec.name}   ·   {self._status()}   ·   Esc: stop")
         el = self._elapsed()
         if el < 0:
             p.setPen(QColor(T["text"]))

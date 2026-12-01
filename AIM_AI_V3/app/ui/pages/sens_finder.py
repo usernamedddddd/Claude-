@@ -1,0 +1,274 @@
+"""Sens Finder: blind A/B sensitivity search in a first-person test arena."""
+from __future__ import annotations
+
+import random
+from datetime import datetime
+
+from PySide6.QtCore import Qt, QTimer
+from PySide6.QtWidgets import (QCheckBox, QComboBox, QDoubleSpinBox, QFormLayout, QHBoxLayout,
+                               QHeaderView, QPushButton, QSpinBox, QTableWidget, QTableWidgetItem,
+                               QVBoxLayout, QWidget)
+
+from app.aim_engine import sensitivity as sens
+from app.aim_engine.camera import CameraSession
+from app.aim_engine.sensfinder import SensFinder
+
+from ..camera_arena import CameraArena
+from ..theme import T
+from ..widgets import Card, Fullscreen, hbox, label
+from .base import Page
+
+# horizontal FOV each game renders at 16:9 with default settings
+DEFAULT_HFOV = {"valorant": 103.0, "cs2": 106.26, "overwatch2": 103.0, "apex": 106.26, "fortnite": 80.0}
+
+
+class SensFinderPage(Page):
+    title = "Sens Finder"
+
+    def __init__(self, ctx, window=None):
+        super().__init__(ctx, window)
+        body = QWidget()
+        body.setObjectName("root")
+        h = QHBoxLayout(body)
+        h.setContentsMargins(20, 20, 20, 20)
+        h.setSpacing(16)
+        self.root.addWidget(body)
+
+        # ---- setup ----
+        setup = Card("Sens Finder")
+        setup.setFixedWidth(300)
+        setup.add(label("Blind A/B test: each round you play the low and high end of a "
+                        "sensitivity range (A-B-B-A), the better-scoring half is kept, and the "
+                        "range halves again. You are never told which sensitivity you are using.",
+                        "muted", wrap=True))
+        f = QFormLayout()
+        mouse = ctx.config.get("mouse")
+        self.game = QComboBox()
+        self.game.addItems(list(sens.GAME_YAW))
+        self.game.setCurrentText(mouse.get("game_yaw", "valorant"))
+        self.dpi = QSpinBox(minimum=50, maximum=32000, singleStep=50, value=int(mouse.get("dpi", 800)))
+        self.base = QDoubleSpinBox(decimals=3, minimum=0.01, maximum=100, singleStep=0.01,
+                                   value=float(mouse.get("sensitivity", 0.35)))
+        self.fov = QDoubleSpinBox(decimals=2, minimum=50, maximum=130, value=DEFAULT_HFOV.get(self.game.currentText(), 103))
+        self.game.currentTextChanged.connect(lambda g: self.fov.setValue(DEFAULT_HFOV.get(g, 103)))
+        self.rounds = QSpinBox(minimum=4, maximum=14, value=10)
+        self.trials = QSpinBox(minimum=1, maximum=3, value=2)
+        self.seconds = QSpinBox(minimum=6, maximum=30, value=12, suffix=" s")
+        self.size = QDoubleSpinBox(decimals=2, minimum=0.3, maximum=4, singleStep=0.1, value=1.1, suffix="°")
+        self.fullscreen = QCheckBox("Run full screen")
+        self.fullscreen.setChecked(True)
+        for t, w in (("Game scale", self.game), ("Mouse DPI", self.dpi), ("Starting sensitivity", self.base),
+                     ("Horizontal FOV", self.fov), ("Rounds", self.rounds), ("Trials per side", self.trials),
+                     ("Trial length", self.seconds), ("Target size", self.size)):
+            f.addRow(t, w)
+        setup.add(f)
+        setup.add(self.fullscreen)
+        self.eta = label("", "muted", wrap=True)
+        setup.add(self.eta)
+        for w in (self.rounds, self.trials, self.seconds, self.base):
+            w.valueChanged.connect(self._update_eta)
+        self.start_btn = QPushButton("Start finder  ▶")
+        self.start_btn.setObjectName("primary")
+        self.start_btn.clicked.connect(self.start)
+        self.abort_btn = QPushButton("Abort")
+        self.abort_btn.clicked.connect(self.abort)
+        setup.add(hbox(self.start_btn, self.abort_btn))
+        setup.add(label("For exact results set Windows pointer speed to 6/11 and turn OFF "
+                        "\"Enhance pointer precision\" (1 pixel = 1 mouse count). Use the same "
+                        "DPI as in game.", "muted", wrap=True))
+        setup.lay.addStretch(1)
+        h.addWidget(setup, 0)
+
+        # ---- arena ----
+        mid = QVBoxLayout()
+        h.addLayout(mid, 1)
+        self.arena = CameraArena()
+        mid.addWidget(self.arena, 1)
+        self.fs = Fullscreen(self.arena)
+        self.arena.finished.connect(self._trial_done)
+        self.arena.key_action.connect(self._key)
+
+        # ---- progress ----
+        prog = Card("Progress")
+        prog.setFixedWidth(330)
+        self.status = label("Not started.", wrap=True)
+        self.status.setTextFormat(Qt.RichText)
+        prog.add(self.status)
+        self.table = QTableWidget(0, 4)
+        self.table.setHorizontalHeaderLabels(["Round", "Low · score", "High · score", "Kept"])
+        self.table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
+        self.table.verticalHeader().setVisible(False)
+        self.table.setEditTriggers(QTableWidget.NoEditTriggers)
+        prog.add(self.table)
+        self.result = label("", wrap=True)
+        self.result.setTextFormat(Qt.RichText)
+        prog.add(self.result)
+        self.apply_btn = QPushButton("Use this sensitivity")
+        self.apply_btn.setObjectName("primary")
+        self.apply_btn.clicked.connect(self.apply)
+        self.apply_btn.setEnabled(False)
+        prog.add(self.apply_btn)
+        self.last = label("", "muted", wrap=True)
+        prog.add(self.last)
+        h.addWidget(prog, 0)
+
+        self.finder: SensFinder | None = None
+        self.trial_no = 0
+        self.awaiting_decision = False
+        self._update_eta()
+        self._show_last()
+
+    # ---- helpers ----------------------------------------------------------
+    def _update_eta(self, *_):
+        n = self.rounds.value() * self.trials.value() * 2
+        secs = n * (self.seconds.value() + 1.5)
+        spread = 0.5
+        ratio = (1 + spread) / (1 - spread)
+        precision = (ratio ** (0.5 ** self.rounds.value()) - 1) / 2 * 100
+        self.eta.setText(f"{n} trials, about {secs / 60:.1f} min. Search range "
+                         f"{self.base.value() * (1 - spread):.3f}–{self.base.value() * (1 + spread):.3f}, "
+                         f"final precision ±{precision:.2f}%.")
+
+    def _show_last(self):
+        hist = self.ctx.config.get("sens_finder", "history", []) or []
+        if hist:
+            h = hist[-1]
+            self.last.setText(f"Last result ({h['at'][:10]}): {h['sensitivity']} on {h['game']} at "
+                              f"{h['dpi']} DPI = {h['cm360']:.2f} cm/360.")
+
+    def _set_running(self, running: bool):
+        for w in (self.start_btn, self.game, self.dpi, self.base, self.fov, self.rounds,
+                  self.trials, self.seconds, self.size, self.fullscreen):
+            w.setEnabled(not running)
+
+    def _status(self):
+        f = self.finder
+        if not f:
+            return
+        rnd = min(len(f.history) + 1, f.rounds)
+        self.status.setText(
+            f"Round <b>{rnd}/{f.rounds}</b> · trial {self.trial_no}/{f.total_trials}<br>"
+            f"Range {f.lo:.4f} – {f.hi:.4f} (±{f.precision / ((f.lo * f.hi) ** 0.5) * 100:.2f}%)")
+
+    # ---- flow -------------------------------------------------------------
+    def start(self):
+        try:
+            self.finder = SensFinder(self.base.value(), rounds=self.rounds.value(),
+                                     trials_per_side=self.trials.value())
+        except ValueError as exc:
+            return self.error(str(exc))
+        self.trial_no = 0
+        self.table.setRowCount(0)
+        self.result.setText("")
+        self.apply_btn.setEnabled(False)
+        self._set_running(True)
+        if self.fullscreen.isChecked():
+            self.fs.enter()
+        QTimer.singleShot(300, self._next_trial)  # let the full-screen geometry settle
+
+    def _next_trial(self):
+        f = self.finder
+        if not f:
+            return
+        if f.done:
+            return self._finish()
+        if f.round_ready:
+            return self._round_screen()
+        side, value = f.current()
+        self.trial_no += 1
+        self._status()
+        session = CameraSession(value, sens.GAME_YAW[self.game.currentText()], hfov=self.fov.value(),
+                                duration_ms=self.seconds.value() * 1000, target_radius=self.size.value(),
+                                seed=random.randrange(1 << 30))
+        self.arena.start(session, self.ctx.config.get("crosshair"),
+                         title=f"Trial {self.trial_no} of {f.total_trials}")
+
+    def _trial_done(self, session):
+        if not self.finder:
+            return
+        self.finder.record(session.result()["score"])
+        self._next_trial()
+
+    def _round_screen(self):
+        f = self.finder
+        sugg = f.suggested_winner()
+        lo, hi = f.means()
+        self.awaiting_decision = True
+        self.arena.message = (f"Round {len(f.history) + 1} complete\n\n"
+                              f"Lower sensitivity scored {lo:.1f}   ·   higher scored {hi:.1f}\n"
+                              f"Keeping the {'lower' if sugg == 'low' else 'higher'} half.\n\n"
+                              "Space: continue   ·   L: I preferred lower   ·   H: I preferred higher")
+        self.arena.update()
+        self._status()
+
+    def _key(self, action: str):
+        if action == "abort":
+            return self.abort()
+        if action == "exit_fullscreen":
+            if self.finder and not self.finder.done:
+                self.abort()
+            return self.fs.exit()
+        if self.awaiting_decision and action in ("continue", "low", "high"):
+            self.awaiting_decision = False
+            res = self.finder.decide(None if action == "continue" else action)
+            self._add_row(res)
+            self.arena.message = ""
+            self._next_trial()
+
+    def _add_row(self, res):
+        r = self.table.rowCount()
+        self.table.insertRow(r)
+        avg = lambda xs: sum(xs) / len(xs)
+        vals = [str(r + 1), f"{res.low:.3f} · {avg(res.low_scores):.1f}",
+                f"{res.high:.3f} · {avg(res.high_scores):.1f}",
+                ("lower" if res.winner == "low" else "higher") + (" (feel)" if res.overridden else "")]
+        for j, v in enumerate(vals):
+            self.table.setItem(r, j, QTableWidgetItem(v))
+
+    def _finish(self):
+        f = self.finder
+        game, dpi = self.game.currentText(), self.dpi.value()
+        cm = sens.cm_per_360(dpi, f.estimate, sens.GAME_YAW[game])
+        pct = f.precision / f.estimate * 100
+        self.result.setText(
+            f"<span style='font-size:22px;color:{T['accent_hi']}'><b>{f.estimate:.{f.decimals}f}</b></span>"
+            f" ±{pct:.2f}%<br>{cm:.2f} cm/360 · eDPI {sens.edpi(dpi, f.estimate):.0f} ({game}, {dpi} DPI)")
+        self.arena.message = (f"Your sensitivity: {f.estimate:.{f.decimals}f}  (±{pct:.2f}%)\n"
+                              f"{cm:.2f} cm/360\n\nEsc: leave full screen")
+        self.arena.update()
+        self.apply_btn.setEnabled(True)
+        self._set_running(False)
+        self.status.setText(f"Finished {f.rounds} rounds, {f.total_trials} trials.")
+        hist = list(self.ctx.config.get("sens_finder", "history", []) or [])
+        hist.append({"at": datetime.now().isoformat(timespec="seconds"), "game": game, "dpi": dpi,
+                     "sensitivity": f.estimate, "precision_pct": round(pct, 3), "cm360": round(cm, 3),
+                     "rounds": [{"low": r.low, "high": r.high, "winner": r.winner,
+                                 "overridden": r.overridden} for r in f.history]})
+        self.ctx.config.data.setdefault("sens_finder", {})["history"] = hist[-20:]
+        self.ctx.config.save()
+        self.notify(f"Sens Finder result: {f.estimate} ({cm:.1f} cm/360)")
+
+    def abort(self):
+        self.arena.stop(emit=False)
+        self.finder = None
+        self.awaiting_decision = False
+        self.arena.message = "Finder aborted. Esc: leave full screen" if self.fs.active else "Finder aborted."
+        self.arena.update()
+        self._set_running(False)
+        self.status.setText("Aborted.")
+
+    def apply(self):
+        f = self.finder
+        if not f or not f.done:
+            return
+        m = self.ctx.config.data["mouse"]
+        m.update(sensitivity=f.estimate, dpi=self.dpi.value(), game_yaw=self.game.currentText())
+        self.ctx.config.save()
+        self.base.setValue(f.estimate)
+        self._show_last()
+        self.notify(f"Saved {f.estimate} as your sensitivity. Set it in game yourself.")
+
+    def hideEvent(self, ev):
+        if self.arena.session:
+            self.abort()
+        super().hideEvent(ev)

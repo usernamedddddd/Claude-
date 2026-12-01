@@ -27,6 +27,7 @@ DEFAULTS: dict[str, Any] = {
     },
     "map_images": {},           # map id -> user-supplied minimap image path
     "ui": {"last_page": "command"},
+    "sens_finder": {"history": []},
 }
 
 

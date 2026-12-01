@@ -113,3 +113,77 @@ def test_coach_page_offline(win, ctx):
     ans, src = ctx.coach.ask("What should I train today?")
     assert src == "offline"
     cp._append("assistant", ans)
+
+
+def test_aim_lab_fullscreen_roundtrip(win):
+    from PySide6.QtTest import QTest
+    win.navigate("aim")
+    page = win.pages["aim"]
+    arena = page.arena
+    page.toggle_fullscreen()
+    QTest.qWait(50)
+    assert arena.isWindow() and page.fs.active
+    page._arena_key("start")                 # Space in full screen starts a run
+    assert arena.session is not None
+    page.toggle_fullscreen()                 # ignored while running
+    assert page.fs.active
+    arena.stop(emit=False)
+    page._arena_key("exit_fullscreen")
+    QTest.qWait(50)
+    assert not arena.isWindow() and arena.parentWidget() is not None
+    assert not page.fs.active
+
+
+def _play_finder(page, ctx, fullscreen):
+    from PySide6.QtTest import QTest
+
+    from app.aim_engine.session import ShotEvent
+    page.rounds.setValue(4)
+    page.trials.setValue(1)
+    page.fullscreen.setChecked(fullscreen)
+    page.start()
+    QTest.qWait(400)
+    assert page.arena.isWindow() == fullscreen
+    f = page.finder
+    while not f.done:
+        s = page.arena.session
+        assert s is not None
+        # pretend the player hits more at lower sensitivity
+        for _ in range(5 if s.sensitivity < 0.4 else 2):
+            s.events.append(ShotEvent(0, 0, 0, .5, .5, True, 300))
+        s.now_ms = 10000
+        s.finished = True
+        page.arena._frame()                  # emits finished -> next trial or round screen
+        if page.awaiting_decision:
+            page.arena.key_action.emit("continue")
+    assert f.estimate < 0.4 and page.apply_btn.isEnabled()
+    assert page.table.rowCount() == 4
+    page.apply()
+    assert ctx.config.get("mouse", "sensitivity") == f.estimate
+    assert ctx.config.get("sens_finder", "history")[-1]["sensitivity"] == f.estimate
+    page.arena.key_action.emit("exit_fullscreen")
+    QTest.qWait(50)
+    assert not page.arena.isWindow()
+
+
+def test_sens_finder_flow(win, ctx):
+    win.navigate("sens")
+    page = win.pages["sens"]
+    page.base.setValue(0.4)
+    _play_finder(page, ctx, fullscreen=False)
+    page.base.setValue(0.4)
+    _play_finder(page, ctx, fullscreen=True)
+
+
+def test_sens_finder_abort(win):
+    from PySide6.QtTest import QTest
+    win.navigate("sens")
+    page = win.pages["sens"]
+    page.fullscreen.setChecked(True)
+    page.start()
+    QTest.qWait(400)
+    page.arena.key_action.emit("abort")
+    assert page.finder is None and page.start_btn.isEnabled()
+    page.arena.key_action.emit("exit_fullscreen")
+    QTest.qWait(50)
+    assert not page.arena.isWindow()

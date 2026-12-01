@@ -249,3 +249,43 @@ class AnnotationCanvas(QWidget):
             x = (pos.x() - r.left()) / r.width()
             y = (pos.y() - r.top()) / r.height()
             self.added.emit(round(x, 4), round(y, 4), text.strip(), self.kind)
+
+
+class Fullscreen:
+    """Moves a widget out of its layout into its own full-screen window and back."""
+
+    def __init__(self, widget: QWidget, stretch: int = 1):
+        self.w = widget
+        self.stretch = stretch
+        self._slot = None
+
+    @property
+    def active(self) -> bool:
+        return self._slot is not None
+
+    def enter(self) -> None:
+        if self.active:
+            return
+        parent = self.w.parentWidget()
+        lay = parent.layout()
+        self._slot = (parent, lay, lay.indexOf(self.w))
+        lay.removeWidget(self.w)
+        self.w.setParent(None)
+        self.w.setWindowTitle("AIM.AI")
+        self.w.showFullScreen()
+        self.w.activateWindow()
+        self.w.setFocus()
+
+    def exit(self) -> None:
+        if not self.active:
+            return
+        parent, lay, idx = self._slot
+        self._slot = None
+        self.w.showNormal()
+        self.w.setParent(parent)
+        lay.insertWidget(idx, self.w, self.stretch)
+        self.w.show()
+        self.w.setFocus()
+
+    def toggle(self) -> None:
+        self.exit() if self.active else self.enter()

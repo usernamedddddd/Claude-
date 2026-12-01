@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from PySide6.QtCore import Qt
+from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import (QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QFormLayout,
                                QHBoxLayout, QLineEdit, QListWidget, QListWidgetItem, QPushButton,
                                QSlider, QSpinBox, QVBoxLayout, QWidget)
@@ -10,7 +11,7 @@ from app.aim_engine import metrics
 from app.aim_engine.exercises import EXERCISES, ExerciseSpec, scaled
 
 from ..aim_arena import AimArena
-from ..widgets import Card, Heatmap, hbox, label
+from ..widgets import Card, Fullscreen, Heatmap, hbox, label
 from .base import Page
 
 
@@ -94,6 +95,9 @@ class AimLabPage(Page):
         self.stop_btn = QPushButton("Stop (Esc)")
         self.stop_btn.clicked.connect(lambda: self.arena.stop(emit=True))
         pick.add(hbox(self.start_btn, self.stop_btn))
+        self.fs_btn = QPushButton("⛶  Full screen (F11)")
+        self.fs_btn.clicked.connect(self.toggle_fullscreen)
+        pick.add(self.fs_btn)
         new_btn = QPushButton("Custom…")
         new_btn.clicked.connect(self.new_scenario)
         self.del_btn = QPushButton("Delete")
@@ -111,6 +115,10 @@ class AimLabPage(Page):
         self.arena.finished.connect(self.on_finished)
         self.arena.stats.connect(self.live.setText)
         mid.addWidget(self.arena, 1)
+        self.fs = Fullscreen(self.arena)
+        self.arena.key_action.connect(self._arena_key)
+        QShortcut(QKeySequence(Qt.Key_F11), self, activated=self.toggle_fullscreen,
+                  context=Qt.WidgetWithChildrenShortcut)
         mid.addWidget(label("Training runs only inside this window. Your cursor is used as-is; "
                             "set your desktop pointer speed in Settings for a cm/360 reference.",
                             "muted", wrap=True))
@@ -162,6 +170,20 @@ class AimLabPage(Page):
             if self.list.item(i).data(Qt.UserRole) == key:
                 self.list.setCurrentRow(i)
 
+    def toggle_fullscreen(self):
+        if self.arena.session:  # resizing mid-run would end the session
+            return
+        self.fs.toggle()
+        self.fs_btn.setText("Exit full screen (Esc)" if self.fs.active else "⛶  Full screen (F11)")
+
+    def _arena_key(self, action: str):
+        if action == "start":
+            self.start()
+        elif action == "toggle_fullscreen":
+            self.toggle_fullscreen()
+        elif action == "exit_fullscreen" and self.fs.active:
+            self.toggle_fullscreen()
+
     def start(self):
         spec = scaled(self._spec(), self.diff.value())
         self.ctx.config.set("aim", "difficulty", self.diff.value())
@@ -196,6 +218,9 @@ class AimLabPage(Page):
         self.res_lbl.setText("<br>".join(lines))
         if session.spec.kind != "reaction":
             self.heat.set_data(metrics.heatmap([(e.dx, e.dy) for e in session.events]))
+        self.arena.message = (f"{session.spec.name}: score {res['score']:.0f} · "
+                              f"accuracy {res['accuracy']:.1f}%")
+        self.arena.update()
         self.notify(f"Session saved: {session.spec.name} – score {res['score']:.0f}")
 
     def new_scenario(self):
