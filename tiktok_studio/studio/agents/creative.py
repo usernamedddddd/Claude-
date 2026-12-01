@@ -1,0 +1,136 @@
+"""Agent 3 — Scriptwriter, Agent 4 — Art Director."""
+from __future__ import annotations
+
+import hashlib
+import random
+import time
+
+from ..models import BrandKit, CharacterSpec, Script
+from .base import Agent
+from .offline import offline_script
+
+SCRIPT_SYSTEM = """You are the head writer of an animated TikTok channel. You write 25-45 second vertical videos
+(roughly 70-120 spoken words) that maximise retention:
+- Scene 1 is the hook: it must create curiosity or tension within 2 seconds. No greetings, no "in this video".
+- Every scene adds new information or a twist; open loops get closed before the end.
+- Short spoken sentences (<= 16 words). Natural, conversational, energetic.
+- 6 to 10 scenes. The last scene is the call to action with layout "outro".
+- on_screen_text is a punchy headline of at most 7 words (may be empty for pure dialogue scenes).
+- Choose layout per scene: title (big statement), list_item (countdowns; set list_number), fact_card (a key fact),
+  quote (motivational line), dialogue (two characters talking; set speaker), character (host talks), outro.
+- Pick expression/action/camera/environment/effect/transition that match the emotion of each beat; vary the camera.
+- Only state facts you are highly confident are true; prefer well-established facts and soften uncertain ones.
+- Never imitate real creators, use copyrighted characters or lyrics, or depict real private people.
+- story_time scripts are clearly fictional first-person stories written by you (do not reuse real Reddit posts).
+- caption: <= 150 characters, no hashtags. hashtags: 4-6, lowercase, no '#'.
+- image_prompt: only for scenes that clearly benefit from a detailed background illustration; otherwise ''."""
+
+
+class Scriptwriter(Agent):
+    name = "scriptwriter"
+    title = "Scriptwriter"
+    description = "Writes the hook, scenes, dialogue and call to action as a structured script."
+
+    def execute(self, project_id=None, **_):
+        p = self.db.get("projects", project_id)
+        concept = self.db.get("concepts", p["concept_id"]) if p.get("concept_id") else {
+            "title": p["title"], "format": p["format"], "niche": p["niche"], "hook": "", "angle": ""}
+        ArtDirector(self.ctx).ensure_identity(p["account_id"])  # characters must exist before writing dialogue
+        chars = [c["name"] for c in self.db.query("SELECT name FROM characters WHERE account_id=? ORDER BY id", (p["account_id"],))]
+        acct = self.db.get("accounts", p["account_id"]) or {}
+        handle = (acct.get("brand") or {}).get("handle") or acct.get("handle") or "@yourhandle"
+        if self.ctx.llm:
+            prompt = (
+                f"Concept title: {concept['title']}\nFormat: {concept['format']}\nNiche: {concept.get('niche')}\n"
+                f"Hook idea: {concept.get('hook')}\nAngle / payoff: {concept.get('angle')}\n"
+                f"Recurring characters (use these exact names; the first is the host): {', '.join(chars) or 'Host'}\n"
+                f"Channel handle for the CTA: {handle}\nWrite the full script."
+            )
+            script = self.ctx.llm.structured(SCRIPT_SYSTEM, prompt, Script, effort="high")
+            source = "claude"
+        else:
+            script = offline_script(concept, chars, handle)
+            source = "offline"
+            from .offline import match_topic
+            if p.get("concept_id") and concept.get("score", 1) == 0 and not match_topic(concept["title"] + " " + (concept.get("hook") or "")):
+                self.log("Offline writer has no facts for this custom topic; set ANTHROPIC_API_KEY for original scripts.",
+                         "warning", project_id)
+        script = self._normalise(script, chars)
+        self.db.update("projects", project_id, script=script.model_dump(), title=script.title,
+                       caption=script.caption, hashtags=script.hashtags)
+        return {"scenes": len(script.scenes), "source": source, "words": sum(len(s.narration.split()) for s in script.scenes)}
+
+    @staticmethod
+    def _normalise(script: Script, chars: list[str]) -> Script:
+        known = set(chars)
+        for s in script.scenes:
+            if s.speaker and s.speaker not in known:
+                s.speaker = chars[0] if chars else ""
+        if script.scenes and script.scenes[-1].layout != "outro":
+            script.scenes[-1].layout = "outro"
+        script.hashtags = [h.lstrip("#").replace(" ", "").lower() for h in script.hashtags][:6]
+        script.caption = script.caption[:150]
+        return script
+
+
+PALETTES = [
+    ("#7C5CFF", "#00D1B2", "#FFD166"), ("#FF5D8F", "#3A86FF", "#FFBE0B"), ("#06D6A0", "#118AB2", "#FFD166"),
+    ("#F72585", "#4CC9F0", "#FEE440"), ("#FB5607", "#8338EC", "#FFBE0B"),
+]
+HOST_POOL = [
+    dict(name="Nova", hair_style="curly", hair="#3B1F5C", outfit="#FF5D8F", accessory="glasses"),
+    dict(name="Max", hair_style="spiky", hair="#1E1E1E", outfit="#3A86FF", accessory="headphones", skin="#C98E6B"),
+    dict(name="Luna", hair_style="long", hair="#6B3E26", outfit="#8338EC", accessory="bow", skin="#F5D0B0"),
+    dict(name="Kai", hair_style="short", hair="#2B1B17", outfit="#06D6A0", accessory="cap", skin="#8D5B3D"),
+]
+SIDEKICK_POOL = [
+    dict(name="Bolt", species="robot", skin="#B8C4D6", accent="#3AF2C4", outfit="#3A86FF"),
+    dict(name="Mochi", species="cat", hair="#F4A261", skin="#FFE8D6", outfit="#2A9D8F", hair_style="bald"),
+    dict(name="Gloop", species="blob", skin="#7BDFF2", accent="#F72585", outfit="#7BDFF2", hair_style="bald"),
+]
+
+
+class ArtDirector(Agent):
+    name = "art_director"
+    title = "Art Director"
+    description = "Owns the brand kit and recurring characters; turns the script into a storyboard."
+
+    def ensure_identity(self, account_id: int) -> tuple[BrandKit, list[CharacterSpec]]:
+        acct = self.db.get("accounts", account_id)
+        rnd = random.Random(int(hashlib.sha1(acct["name"].encode()).hexdigest()[:8], 16))
+        brand = acct.get("brand") or {}
+        if not brand.get("primary"):
+            p, s, a = rnd.choice(PALETTES)
+            brand = BrandKit(name=acct["name"], handle=acct.get("handle") or f"@{acct['name'].lower().replace(' ', '')}",
+                             primary=p, secondary=s, accent=a).model_dump()
+            self.db.update("accounts", account_id, brand=brand)
+        rows = self.db.query("SELECT * FROM characters WHERE account_id=? ORDER BY id", (account_id,))
+        if not rows:
+            for spec in (rnd.choice(HOST_POOL), rnd.choice(SIDEKICK_POOL)):
+                cs = CharacterSpec(**spec)
+                self.db.insert("characters", account_id=account_id, name=cs.name, spec=cs.model_dump(), created_at=time.time())
+            rows = self.db.query("SELECT * FROM characters WHERE account_id=? ORDER BY id", (account_id,))
+        return BrandKit(**brand), [CharacterSpec(**r["spec"]) for r in rows]
+
+    def execute(self, project_id=None, **_):
+        p = self.db.get("projects", project_id)
+        brand, chars = self.ensure_identity(p["account_id"])
+        script = Script(**p["script"])
+        boards = []
+        for i, s in enumerate(script.scenes):
+            # keep the opening scene visually loud and the camera varied
+            if i == 0 and s.camera == "static":
+                s.camera = "push_in"
+            if i > 0 and s.camera == script.scenes[i - 1].camera and s.camera != "shake":
+                s.camera = {"zoom_in": "pan_right", "pan_right": "zoom_out", "zoom_out": "pan_left"}.get(s.camera, "zoom_in")
+            boards.append({
+                "index": i, "layout": s.layout, "speaker": s.speaker or chars[0].name, "environment": s.environment,
+                "camera": s.camera, "effect": s.effect, "transition": s.transition if i else "cut",
+                "expression": s.expression, "action": s.action, "text": s.on_screen_text,
+                "use_ai_image": bool(s.image_prompt) and bool(self.ctx.settings.image_provider),
+            })
+            s.transition = boards[-1]["transition"]
+        self.db.update("projects", project_id, script=script.model_dump(),
+                       storyboard={"brand": brand.model_dump(), "characters": [c.model_dump() for c in chars],
+                                   "host": chars[0].name, "scenes": boards, "music_mood": script.music_mood})
+        return {"scenes": len(boards), "host": chars[0].name, "palette": brand.primary}
