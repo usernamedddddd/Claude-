@@ -17,12 +17,33 @@
         "source": "github",
         "repo": "Egonex-AI/Understand-Anything"
       }
+    },
+    "caveman": {
+      "source": {
+        "source": "github",
+        "repo": "JuliusBrussee/caveman"
+      }
+    },
+    "anthropic-agent-skills": {
+      "source": {
+        "source": "github",
+        "repo": "anthropics/skills"
+      }
+    },
+    "thedotmack": {
+      "source": {
+        "source": "github",
+        "repo": "thedotmack/claude-mem"
+      }
     }
   },
   "enabledPlugins": {
     "superpowers@superpowers-marketplace": true,
     "ponytail@ponytail": true,
-    "understand-anything@understand-anything": true
+    "understand-anything@understand-anything": true,
+    "caveman@caveman": true,
+    "example-skills@anthropic-agent-skills": true,
+    "claude-mem@thedotmack": true
   },
   "hooks": {
     "PreToolUse": [

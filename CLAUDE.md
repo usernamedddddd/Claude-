@@ -11,7 +11,7 @@ Rules:
 
 ## Claude Code add-ons
 
-Four add-ons are enabled in `.claude/settings.json`, and gstack is installed by the cloud environment. Use them whenever the task fits; do not wait to be asked.
+These add-ons are enabled in `.claude/settings.json` and installed by the "Claude- graphify" cloud environment (gstack is installed by the environment only). Use them whenever the task fits; do not wait to be asked.
 
 - **Superpowers** — the default workflow for any change:
   - New feature or behavior change: `brainstorming` → `writing-plans` → `test-driven-development` → `requesting-code-review` → `verification-before-completion` → `finishing-a-development-branch`.
@@ -31,3 +31,7 @@ Four add-ons are enabled in `.claude/settings.json`, and gstack is installed by 
   - **Shipping:** `/gstack-ship` when the user asks to ship or release. It still follows this session's git rules: push only to the assigned branch, and open a pull request only when asked.
   - gstack's destructive-command guard is always on; if it blocks a command, stop and ask the user.
   - For web browsing, keep using the normal tools; gstack's browser is for `/gstack-qa` and design review.
+- **Caveman** — always on. Keep replies terse; code, commands, paths, numbers and exact errors stay verbatim. Switch to normal prose for anything the user must act on carefully (security warnings, irreversible steps, decisions) and when the user says "normal mode". Use `/caveman-commit` style only if it fits the repo's existing commit messages.
+- **claude-mem** — runs by itself, recording each session. At the start of a task, check its injected context and use its search (`smart_search`, `smart_outline`) for past decisions before re-deriving them; save a note with `save_memory` when the user states a lasting preference or a decision. In cloud sessions its memory resets with the machine, so anything that must last also goes in this file or the repo. Its analytics are off; do not turn them on or sign in to cmem.ai.
+- **Anthropic example skills** — use the matching skill when a task fits: `webapp-testing` for quick Playwright checks of `dealbot/web` (gstack's `/gstack-qa` for full QA passes), `frontend-design` for new UI work, `mcp-builder` for MCP servers, `skill-creator` for new skills, `doc-coauthoring` for long docs. Skip the art, GIF, brand and theme skills unless asked.
+- **OpenMontage** — video production lives in its own repo and environment, not here. If the user asks for a video, tell them to open a session on that repo.
