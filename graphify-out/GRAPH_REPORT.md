@@ -1,17 +1,17 @@
 # Graph Report - Claude-  (2026-12-01)
 
 ## Corpus Check
-- 94 files · ~68,767 words
+- 95 files · ~73,072 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 6 file(s) not represented in the graph (top: (none) 3, .toml 1, .webmanifest 1)
 
 ## Summary
-- 1204 nodes · 3004 edges · 64 communities (41 shown, 23 thin omitted)
-- Extraction: 92% EXTRACTED · 8% INFERRED · 0% AMBIGUOUS · INFERRED: 234 edges (avg confidence: 0.9)
+- 1243 nodes · 3146 edges · 66 communities (44 shown, 22 thin omitted)
+- Extraction: 92% EXTRACTED · 8% INFERRED · 0% AMBIGUOUS · INFERRED: 239 edges (avg confidence: 0.9)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `c0ccb7c9`
+- Built from commit: `4c85132c`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -39,49 +39,52 @@
 - bot.py
 - studio/web/app.js
 - create_app
-- .frame
+- Renderer
 - canvas.py
 - time
 - Deal
 - main
 - PairSnapshot
 - compositor.py
-- qa.py
-- stories.py
+- research.py
+- pipeline.py
 - DB
 - world3d.py
-- .scan
+- cinematic.py
 - Http
 - Deal
 - TrendResearcher
 - test
-- DealFinder
-- test_units_and_api.py
+- geo.py
+- memebot/cli.py
 - characters.py
-- report
+- Agent
 - memebot/config.py
 - World
+- JupiterExecutor
 - TikTok AI Studio
 - media_url
 - memebot — Solana memecoin scanner & trading bot
 - api.py
-- .structured
+- AnalyticsManager
 - Progress
 - install.sh script
 - tiktok-studio
 - integrations
+- ctx
+- project_or_404
 
 ## God Nodes (most connected - your core abstractions)
 1. `create_app()` - 77 edges
 2. `Orchestrator` - 41 edges
-3. `Renderer` - 37 edges
+3. `Renderer` - 38 edges
 4. `Deal` - 34 edges
-5. `PairSnapshot` - 27 edges
-6. `World` - 25 edges
-7. `DB` - 25 edges
-8. `Script` - 23 edges
-9. `CharacterSpec` - 23 edges
-10. `Portfolio` - 23 edges
+5. `CharacterSpec` - 27 edges
+6. `PairSnapshot` - 27 edges
+7. `hex_rgb()` - 26 edges
+8. `DB` - 25 edges
+9. `World` - 25 edges
+10. `Script` - 24 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `Layout` --references--> `JupiterExecutor`  [INFERRED]
@@ -98,23 +101,23 @@
 ## Import Cycles
 - None detected.
 
-## Communities (64 total, 23 thin omitted)
+## Communities (66 total, 22 thin omitted)
 
 ### Community 0 - "test_strategy.py"
 Cohesion: 0.17
 Nodes (20): EntryConfig, ExitConfig, PairSnapshot, entry_rejection(), exit_signal(), ExitSignal, momentum_score(), make_snap() (+12 more)
 
 ### Community 1 - "sources.py"
-Cohesion: 0.13
-Nodes (18): clean_text(), feed_name(), _id(), _parse_date(), parse_feed(), parse_reddit(), _repair_xml(), _scan_feed() (+10 more)
+Cohesion: 0.11
+Nodes (20): clean_text(), Deal, feed_name(), _id(), _parse_date(), parse_feed(), parse_reddit(), _repair_xml() (+12 more)
 
 ### Community 2 - "Portfolio"
-Cohesion: 0.26
+Cohesion: 0.25
 Nodes (10): cmd_status(), RiskConfig, ClosedTrade, open_rejection(), Portfolio, _pos(), test_cooldown_blacklist_and_daily_loss(), test_exposure_limit() (+2 more)
 
 ### Community 3 - "test_finder_cli.py"
-Cohesion: 0.15
-Nodes (20): Config, load_config(), _load_file(), _matches_any(), rank_deals(), score_deal(), deal(), test_category_filter() (+12 more)
+Cohesion: 0.11
+Nodes (20): Config, load_config(), _load_file(), DealFinder, _matches_any(), rank_deals(), score_deal(), Store (+12 more)
 
 ### Community 4 - "dealbot/web/app.js"
 Cohesion: 0.06
@@ -125,8 +128,8 @@ Cohesion: 0.04
 Nodes (45): chain, entry, allowed_quote_symbols, max_age_minutes, max_liquidity_usd, max_market_cap_usd, max_price_change_m5_pct, min_age_minutes (+37 more)
 
 ### Community 6 - "dealbot/cli.py"
-Cohesion: 0.15
-Nodes (15): display(), cmd_deals(), cmd_decode(), cmd_export(), cmd_stores(), cmd_test_alert(), cmd_tips(), cmd_watch() (+7 more)
+Cohesion: 0.18
+Nodes (17): display(), cmd_deals(), cmd_decode(), cmd_stores(), cmd_test_alert(), cmd_tips(), cmd_watch(), _finder() (+9 more)
 
 ### Community 7 - "env"
 Cohesion: 0.05
@@ -142,19 +145,19 @@ Nodes (9): Alerts on your phone, dealbot: find penny items and clearance deals n
 
 ### Community 20 - "studio/models.py"
 Cohesion: 0.14
-Nodes (19): ArtDirector, Scriptwriter, match_topic(), niche_bank(), offline_concepts(), offline_script(), _rnd(), _short() (+11 more)
+Nodes (18): ArtDirector, Scriptwriter, match_topic(), niche_bank(), offline_concepts(), offline_script(), _rnd(), _short() (+10 more)
 
 ### Community 21 - "audio.py"
-Cohesion: 0.06
-Nodes (30): project_dir(), Animator, build_plan(), _srt(), VideoEditor, VoiceActor, ImageGen, estimate_word_times() (+22 more)
+Cohesion: 0.09
+Nodes (23): estimate_word_times(), kokoro_engine(), syllables(), TTS, TTSResult, _words_from_chars(), _add(), _adsr() (+15 more)
 
 ### Community 22 - "Orchestrator"
-Cohesion: 0.15
-Nodes (5): Orchestrator, test_job_retry_backoff_and_stale_recovery(), test_paused_worker_does_not_produce(), test_plan_fills_future_slots_once(), test_script_edit_revalidates_and_requeues()
+Cohesion: 0.14
+Nodes (8): main(), Orchestrator, test_job_retry_backoff_and_stale_recovery(), test_paused_worker_does_not_produce(), test_plan_fills_future_slots_once(), test_script_edit_revalidates_and_requeues(), test_produce_from_claude_written_script(), test_produce_presets_and_named_voice()
 
 ### Community 23 - "bot.py"
-Cohesion: 0.13
-Nodes (14): Bot, _build(), cmd_run(), cmd_scan(), main(), Config, load_config(), DexScreener (+6 more)
+Cohesion: 0.11
+Nodes (10): Bot, Candidate, Config, DexScreener, RugCheck, make_bot(), Market, raw_pair() (+2 more)
 
 ### Community 24 - "studio/web/app.js"
 Cohesion: 0.12
@@ -162,83 +165,87 @@ Nodes (34): act(), ago(), api(), askToken(), autoFoot(), board(), charCard(), cl
 
 ### Community 25 - "create_app"
 Cohesion: 0.07
-Nodes (8): create_app(), approve(), edit_script(), get_settings(), project_or_404(), put_settings(), reject(), rerun()
+Nodes (5): create_app(), edit_character(), get_settings(), put_settings(), test_api_settings_auth_and_flow()
 
-### Community 26 - ".frame"
-Cohesion: 0.27
-Nodes (3): encode_frames(), Renderer, TimedScene
+### Community 26 - "Renderer"
+Cohesion: 0.14
+Nodes (9): video(), ease_out_back(), font(), captions(), self_check(), encode_frames(), Renderer, TimedScene (+1 more)
 
 ### Community 27 - "canvas.py"
-Cohesion: 0.11
-Nodes (14): clamp(), _draw_lines(), draw_text_block(), ease_in_out(), ease_out_back(), ease_out_cubic(), fit_text(), font() (+6 more)
+Cohesion: 0.16
+Nodes (11): clamp(), _draw_lines(), draw_text_block(), ease_in_out(), ease_out_cubic(), fit_text(), font_path(), rounded() (+3 more)
 
 ### Community 28 - "time"
-Cohesion: 0.05
-Nodes (32): Accounts, AnalyticsManager, NotConnected, PublishingManager, analytics(), analytics_manual(), creator_info(), disconnect() (+24 more)
+Cohesion: 0.06
+Nodes (23): Accounts, PublishingManager, disconnect(), tiktok_callback(), chunk_plan(), expires_from(), TikTokClient, TikTokError (+15 more)
 
 ### Community 29 - "Deal"
-Cohesion: 0.12
-Nodes (18): Chain, detect_chains(), categorize(), enrich(), find_prices(), mentions_location(), Location, _cents() (+10 more)
+Cohesion: 0.16
+Nodes (17): detect_chains(), categorize(), enrich(), find_prices(), mentions_location(), Location, _cents(), decode_price() (+9 more)
 
 ### Community 30 - "main"
-Cohesion: 0.11
-Nodes (11): main(), produce_script(), _load_dotenv(), Settings, fake_tiktok(), FakeTikTok, make_settings(), orch() (+3 more)
+Cohesion: 0.13
+Nodes (7): _load_dotenv(), Settings, fake_tiktok(), FakeTikTok, make_settings(), orch(), produced()
 
 ### Community 31 - "PairSnapshot"
-Cohesion: 0.15
-Nodes (7): ExecutionConfig, Executor, JupiterExecutor, PaperExecutor, Fill, Position, test_buy_signs_and_sends()
+Cohesion: 0.20
+Nodes (5): ExecutionConfig, Executor, PaperExecutor, Fill, Position
 
 ### Community 32 - "compositor.py"
 Cohesion: 0.17
 Nodes (8): spring(), draw_particles(), _rect(), _star(), build_layers(), Camera, _gradient(), view()
 
-### Community 33 - "qa.py"
-Cohesion: 0.22
-Nodes (6): detect(), ffprobe(), loudness(), ModerationVerdict, QualityAssurance, test_full_offline_production()
+### Community 33 - "research.py"
+Cohesion: 0.13
+Nodes (14): detect(), ffprobe(), loudness(), ModerationVerdict, QualityAssurance, ContentStrategist, hook_score(), hook_types() (+6 more)
 
-### Community 34 - "stories.py"
-Cohesion: 0.19
-Nodes (11): _bts_collage(), _slot_label(), StoryDesigner, video(), char_preview(), edit_character(), CharacterSpec, sprite() (+3 more)
+### Community 34 - "pipeline.py"
+Cohesion: 0.12
+Nodes (12): project_dir(), Animator, build_plan(), _srt(), VideoEditor, VoiceActor, _bts_collage(), _slot_label() (+4 more)
+
+### Community 35 - "DB"
+Cohesion: 0.09
+Nodes (10): costs(), project_cost(), report(), DB, _decode(), _encode(), LLM, LLMError (+2 more)
 
 ### Community 36 - "world3d.py"
-Cohesion: 0.16
-Nodes (8): mix(), Cam, camera_path(), clip_near(), fog(), self_check(), world_for(), test_every_environment_has_a_world()
+Cohesion: 0.14
+Nodes (9): mix(), base_sprite(), Cam, camera_path(), clip_near(), fog(), self_check(), world_for() (+1 more)
+
+### Community 37 - "cinematic.py"
+Cohesion: 0.14
+Nodes (28): arm_angles(), is_blinking(), _camera(), clock(), _clock_face(), draw_face(), figure(), _figure() (+20 more)
 
 ### Community 38 - "Http"
-Cohesion: 0.14
-Nodes (11): chain_for_osm(), find_stores(), geocode(), haversine_miles(), overpass_query(), parse_overpass(), Http, test_chain_for_osm() (+3 more)
+Cohesion: 0.16
+Nodes (4): geocode(), Http, HttpError, test_geocode_zip()
 
 ### Community 39 - "Deal"
-Cohesion: 0.19
-Nodes (8): build(), export(), is_store_deal(), Deal, Sources, run(), SourceStatus, test_export_keeps_store_deals_only()
+Cohesion: 0.24
+Nodes (7): cmd_export(), build(), export(), is_store_deal(), run(), SourceStatus, test_export_keeps_store_deals_only()
 
 ### Community 40 - "TrendResearcher"
-Cohesion: 0.20
-Nodes (4): Agent, classify_niche(), TrendResearcher, TrendItem
+Cohesion: 0.36
+Nodes (3): classify_niche(), TrendResearcher, TrendItem
 
 ### Community 41 - "test"
 Cohesion: 0.11
 Nodes (17): run, jobs, test, name, on, pull_request, push, paths (+9 more)
 
-### Community 42 - "DealFinder"
-Cohesion: 0.26
-Nodes (4): DealFinder, Store, State, test_finder_end_to_end()
+### Community 42 - "geo.py"
+Cohesion: 0.21
+Nodes (9): Chain, chain_for_osm(), find_stores(), haversine_miles(), overpass_query(), parse_overpass(), test_chain_for_osm(), test_haversine() (+1 more)
 
-### Community 43 - "test_units_and_api.py"
+### Community 43 - "memebot/cli.py"
 Cohesion: 0.22
-Nodes (9): ContentStrategist, hook_score(), hook_types(), novelty(), _terms(), test_learned_weights_change_scores(), test_research_and_strategy_offline(), test_api_settings_auth_and_flow() (+1 more)
+Nodes (6): _build(), cmd_run(), cmd_scan(), main(), load_config(), _merge()
 
 ### Community 44 - "characters.py"
-Cohesion: 0.45
-Nodes (9): hex_rgb(), shade(), _accessory(), _blob(), _dot_face(), _face(), _hair(), _mouth() (+1 more)
-
-### Community 45 - "report"
-Cohesion: 0.21
-Nodes (5): costs(), project_cost(), report(), _decode(), test_cost_tracking_and_tts_cache()
+Cohesion: 0.23
+Nodes (13): char_preview(), hex_rgb(), shade(), _accessory(), _blob(), _dot_face(), _face(), _hair() (+5 more)
 
 ### Community 46 - "memebot/config.py"
-Cohesion: 0.20
-Nodes (5): _merge(), SafetyConfig, evaluate_report(), SafetyVerdict, test_safety_verdicts()
+Cohesion: 0.33
+Nodes (4): SafetyConfig, evaluate_report(), SafetyVerdict, test_safety_verdicts()
 
 ### Community 50 - "TikTok AI Studio"
 Cohesion: 0.20
@@ -252,9 +259,9 @@ Nodes (8): calendar(), media_url(), present(), project(), projects(), publicatio
 Cohesion: 0.29
 Nodes (6): Going live (only after paper results convince you), How it works, Layout, Limitations, memebot — Solana memecoin scanner & trading bot, Quick start
 
-### Community 53 - "api.py"
-Cohesion: 0.12
-Nodes (3): Context, LLM, make_llm()
+### Community 54 - "AnalyticsManager"
+Cohesion: 0.43
+Nodes (3): AnalyticsManager, analytics(), analytics_manual()
 
 ### Community 55 - "Progress"
 Cohesion: 0.40
@@ -264,25 +271,33 @@ Nodes (4): Benchmarks (this container), Cost levers in place, Next, Progress
 Cohesion: 0.67
 Nodes (4): integrations(), overview(), _has(), _has_espeak()
 
+### Community 64 - "ctx"
+Cohesion: 0.29
+Nodes (7): add_account(), creator_info(), gen_concepts(), identity(), refresh_trends(), tiktok_connect(), ctx()
+
+### Community 65 - "project_or_404"
+Cohesion: 0.40
+Nodes (5): approve(), edit_script(), project_or_404(), reject(), rerun()
+
 ## Knowledge Gaps
 - **3 isolated node(s):** `dealbot`, `memebot`, `tiktok-studio`
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 383 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **23 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 389 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **22 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `create_app()` connect `create_app` to `stories.py`, `TrendResearcher`, `test_units_and_api.py`, `report`, `media_url`, `studio/models.py`, `api.py`, `Orchestrator`, `time`, `main`, `integrations`?**
-  _High betweenness centrality (0.093) - this node is a cross-community bridge._
+- **Why does `create_app()` connect `create_app` to `ctx`, `research.py`, `project_or_404`, `DB`, `pipeline.py`, `TrendResearcher`, `characters.py`, `Agent`, `media_url`, `studio/models.py`, `api.py`, `Orchestrator`, `AnalyticsManager`, `audio.py`, `time`, `main`, `integrations`?**
+  _High betweenness centrality (0.077) - this node is a cross-community bridge._
 - **Are the 7 inferred relationships involving `create_app()` (e.g. with `Context` and `NotConnected`) actually correct?**
   _`create_app()` has 7 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `dealbot`, `memebot`, `tiktok-studio` to the rest of the system?**
   _3 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `sources.py` be split into smaller, more focused modules?**
-  _Cohesion score 0.13118279569892474 - nodes in this community are weakly interconnected._
-- **Why does `CharacterSpec` connect `stories.py` to `compositor.py`, `test_units_and_api.py`, `characters.py`, `studio/models.py`, `api.py`, `audio.py`, `create_app`, `.frame`, `canvas.py`?**
-  _High betweenness centrality (0.029) - this node is a cross-community bridge._
+  _Cohesion score 0.1076923076923077 - nodes in this community are weakly interconnected._
+- **Why does `Orchestrator` connect `Orchestrator` to `research.py`, `pipeline.py`, `TrendResearcher`, `Agent`, `studio/models.py`, `api.py`, `AnalyticsManager`, `audio.py`, `create_app`, `time`, `main`?**
+  _High betweenness centrality (0.032) - this node is a cross-community bridge._
 - **Are the 8 inferred relationships involving `Orchestrator` (e.g. with `Context` and `AnalyticsManager`) actually correct?**
   _`Orchestrator` has 8 INFERRED edges - model-reasoned connections that need verification._
 - **Should `test_finder_cli.py` be split into smaller, more focused modules?**
-  _Cohesion score 0.14838709677419354 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.10917874396135266 - nodes in this community are weakly interconnected._

@@ -17,7 +17,7 @@ def main(argv=None):
     p.add_argument("--format", default="facts")
     p.add_argument("--niche", default="science facts")
     p.add_argument("--script", help="Script JSON written by Claude (skips the scriptwriter; no API key needed)")
-    p.add_argument("--style", choices=["world3d", "flat"], help="Art style preset for this video")
+    p.add_argument("--style", choices=["cinematic", "world3d", "flat"], help="Art style preset for this video")
     p.add_argument("--tone", choices=["energetic", "calm", "dramatic", "funny"], help="Voice delivery preset")
     p.add_argument("--voices", help="Comma-separated Kokoro voices: host[,sidekick], e.g. am_michael,af_heart")
     sub.add_parser("plan", help="Fill today's/tomorrow's slots with projects")

@@ -158,3 +158,22 @@ def test_every_environment_has_a_world():
         assert w.preset == world3d.PRESETS[env] and w.quads, env
         img = w.render(world3d.camera_path("static", 0.5, 1.0, 6.0), 0.2, w.preset, [])
         assert img.getbbox()
+
+
+def test_cinematic_style_renders_every_shot():
+    import numpy as np
+
+    from studio.models import CharacterSpec
+    from studio.render import cinematic
+    from studio.render.compositor import RenderPlan, Renderer, TimedScene
+    assert cinematic.self_check()
+    chars = {"You": CharacterSpec(name="You"), "Mom": CharacterSpec(name="Mom", hair_style="bun")}
+    shots = [("character", "$1,000"), ("dialogue", ""), ("title", "A|B"), ("stat", "5 MIN|IN|5 YRS|OUT"), ("counter", "BALANCE|$3,000|03:00"),
+             ("clock", "06:00"), ("phone", "MOM|Hi"), ("closeup", ""), ("outro", ""), ("fact_card", "X")]
+    amp = np.zeros(400)
+    scenes = [TimedScene(i, i, i + 1, {"layout": l, "on_screen_text": txt, "environment": env, "speaker": "You"},
+                         [{"word": "you", "start": i + 0.1, "end": i + 0.4}], amp)
+              for i, ((l, txt), env) in enumerate(zip(shots, ["room", "history", "city", "nature", "space", "room", "lab", "room", "room", "desert"]))]
+    r = Renderer(RenderPlan(scenes, len(shots), {}, chars, "You", extra={"style": "cinematic"}), scale=0.2)
+    for i in range(len(shots)):
+        assert r.frame(i + 0.5).size == r.size

@@ -1,0 +1,521 @@
+"""Cinematic style: dark, minimal 2D storytelling ("what would you do?" shorts).
+
+The look: simple figures with round black heads and white eyes, moody navy sets
+(a room with a clock, a door and a wall screen; a sunset skyline; a lit house),
+and full-screen inserts that carry the story: a big clock, a phone message,
+a balance counter, a stat card ("5 MINUTES inside / 5 YEARS outside"), a face
+close-up. Captions are uppercase, a few words at a time, the spoken word in gold.
+
+Inserts take their text from ``on_screen_text`` split on "|":
+  title    "ONE MINUTE|ONE MILLION DOLLARS"        line, gold line
+  stat     "5 MINUTES|INSIDE|5 YEARS|OUTSIDE"      big, small[, big, small]
+  counter  "BALANCE|$3,000,000|03:00"              label, value[, sub]
+  clock    "06:00"                                 time under the clock
+  phone    "MOM|Where have you been?"              sender, message
+  closeup  (no text)                               the speaker's face, huge
+Static parts are drawn at 2x and cached; per-frame work is small.
+"""
+from __future__ import annotations
+
+import json
+import math
+import re
+import random
+from functools import lru_cache
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter
+
+from ..models import CharacterSpec
+from . import characters as ch
+from .canvas import H, W, clamp, ease_out_cubic, font, hex_rgb, mix, spring, wrap
+
+SS = 2
+INK = (12, 13, 18)
+WHITE = (244, 241, 234)
+GOLD = (242, 193, 78)
+RED = (255, 90, 95)
+LAVENDER = (201, 207, 248)
+FLOOR_Y = 1250  # where feet stand in the room set; outdoor sets use GROUND_Y
+GROUND_Y = 1330
+FIG_H = 500     # figure height in design px
+SETS = {  # script environment → set
+    "room": "room", "lab": "room", "abstract": "void", "space": "void",
+    "city": "skyline", "night": "skyline", "desert": "skyline", "mountain": "skyline",
+    "history": "house", "castle": "house",
+    "nature": "outdoor", "forest": "outdoor", "snow": "outdoor", "ocean": "outdoor",
+}
+INSERTS = {"title", "stat", "counter", "clock", "phone", "closeup", "fact_card", "quote", "list_item", "outro"}
+
+
+def _grad(w, h, stops):
+    """Vertical gradient through (position 0..1, rgb) stops."""
+    y = np.linspace(0, 1, h, dtype=np.float32)
+    ps = [p for p, _ in stops]
+    cols = np.stack([np.interp(y, ps, [c[i] for _, c in stops]) for i in range(3)], -1)
+    return Image.fromarray(np.repeat(cols[:, None, :].astype(np.uint8), w, axis=1), "RGB")
+
+
+def _glow(img, cx, cy, rx, ry, col, alpha):
+    """Soft radial light (blurred ellipse) composited onto an RGB image."""
+    w, h = img.size
+    m = Image.new("L", (w, h), 0)
+    ImageDraw.Draw(m).ellipse((cx - rx, cy - ry, cx + rx, cy + ry), fill=int(255 * alpha))
+    m = m.filter(ImageFilter.GaussianBlur(max(2, rx * 0.35)))
+    img.paste(Image.new("RGB", (w, h), col), (0, 0), m)
+
+
+# ---- sets -------------------------------------------------------------------
+@lru_cache(maxsize=12)
+def set_image(kind: str, seed: int, scale: float) -> Image.Image:
+    k = scale * SS
+    w, h = int(W * k), int(H * k)
+    P = lambda *v: [x * k for x in v]  # noqa: E731
+    rnd = random.Random(seed)
+    if kind == "room":
+        img = _grad(w, h, [(0, (20, 25, 42)), (FLOOR_Y / H, (31, 38, 64)), (FLOOR_Y / H + 0.001, (19, 24, 41)), (1, (11, 14, 24))])
+        _glow(img, 540 * k, 760 * k, 520 * k, 560 * k, (44, 54, 90), 0.55)
+        _glow(img, 540 * k, 1265 * k, 420 * k, 70 * k, (40, 49, 82), 0.6)
+        d = ImageDraw.Draw(img)
+        d.line(P(0, FLOOR_Y, W, FLOOR_Y), fill=(42, 51, 82), width=int(3 * k))
+        d.rounded_rectangle(P(96, 296, 474, 564), radius=14 * k, fill=(10, 13, 22), outline=(36, 43, 66), width=int(3 * k))
+        d.rectangle(P(690, 560, 880, FLOOR_Y), fill=(14, 18, 29), outline=(30, 36, 56), width=int(4 * k))
+        d.ellipse(P(842, 912, 858, 928), fill=(70, 80, 115))
+        d.line(P(872, 572, 872, FLOOR_Y - 8), fill=(120, 116, 104), width=int(3 * k))  # light under/around the door
+        for a, b in (((238, 1062), (346, 1062)), ((244, 880), (244, 1250)), ((340, 1062), (340, 1250)), ((244, 1062), (244, 1250))):
+            d.line(P(*a, *b), fill=(26, 30, 44), width=int(12 * k))
+    elif kind == "skyline":
+        img = _grad(w, h, [(0, (38, 26, 58)), (0.42, (120, 62, 78)), (GROUND_Y / H, (240, 160, 92)), (GROUND_Y / H + 0.001, (30, 22, 32)), (1, (14, 11, 18))])
+        _glow(img, 700 * k, 1060 * k, 230 * k, 230 * k, (255, 200, 130), 0.75)
+        d = ImageDraw.Draw(img)
+        d.ellipse(P(610, 970, 790, 1150), fill=(255, 214, 150))
+        x = -20
+        while x < W + 20:
+            bw, bh = rnd.uniform(60, 140), rnd.uniform(260, 760)
+            col = mix((26, 19, 32), (46, 32, 48), rnd.random())
+            d.rectangle(P(x, GROUND_Y - bh, x + bw, GROUND_Y), fill=col)
+            for wy in range(int(GROUND_Y - bh + 24), GROUND_Y - 30, 34):
+                for wx in range(int(x + 12), int(x + bw - 14), 26):
+                    if rnd.random() < 0.38:
+                        d.rectangle(P(wx, wy, wx + 10, wy + 14), fill=(255, 205, 120) if rnd.random() < 0.8 else (255, 236, 190))
+            x += bw + rnd.uniform(0, 18)
+        d.line(P(0, GROUND_Y + 140, W, GROUND_Y + 140), fill=(48, 36, 46), width=int(4 * k))
+    elif kind == "house":
+        img = _grad(w, h, [(0, (36, 26, 30)), (0.18, (96, 66, 52)), (GROUND_Y / H, (112, 78, 60)), (GROUND_Y / H + 0.001, (34, 24, 22)), (1, (18, 13, 12))])
+        d = ImageDraw.Draw(img)
+        d.rectangle(P(0, 280, W, 320), fill=(70, 48, 40))
+        for bx in (80, 760):
+            d.rectangle(P(bx, 470, bx + 240, 760), fill=(255, 226, 160))
+            d.line(P(bx + 120, 470, bx + 120, 760), fill=(110, 76, 58), width=int(8 * k))
+        d.rectangle(P(80, 900, 320, 1190), fill=(255, 226, 160))
+        d.rectangle(P(500, 860, 700, GROUND_Y), fill=(255, 232, 175))  # open, lit doorway
+        d.rectangle(P(488, 848, 712, 860), fill=(70, 48, 40))
+        _glow(img, 600 * k, GROUND_Y * k, 260 * k, 60 * k, (255, 220, 150), 0.35)
+    elif kind == "outdoor":
+        img = _grad(w, h, [(0, (30, 40, 74)), (0.5, (110, 98, 128)), (GROUND_Y / H, (232, 164, 106)), (GROUND_Y / H + 0.001, (24, 32, 36)), (1, (12, 16, 20))])
+        d = ImageDraw.Draw(img)
+        for i, (base, col) in enumerate(((1120, (44, 52, 74)), (1220, (30, 38, 52)), (GROUND_Y, (22, 28, 36)))):
+            pts = [(0, GROUND_Y + 1)]
+            for xx in range(0, W + 60, 60):
+                pts.append((xx, base - 90 * math.sin(xx / (180 + 70 * i) + seed % 7 + i) - 40 * rnd.random()))
+            pts.append((W, GROUND_Y + 1))
+            d.polygon([(x * k, y * k) for x, y in pts], fill=col)
+    else:  # void
+        img = _grad(w, h, [(0, (12, 15, 26)), (1, (8, 10, 18))])
+        _glow(img, 540 * k, 900 * k, 560 * k, 760 * k, (26, 32, 56), 0.7)
+    return img.resize((int(W * scale), int(H * scale)), Image.LANCZOS)
+
+
+# ---- figures ----------------------------------------------------------------
+def draw_face(d, cx, cy, r, expr, mouth, blink, look):
+    u = r / 62
+    lx = look * 4 * u
+    for sgn in (-1, 1):
+        ex, ey = cx + sgn * 24 * u + lx, cy - 8 * u
+        if blink:
+            d.line((ex - 11 * u, ey, ex + 11 * u, ey), fill=WHITE, width=max(1, int(4 * u)))
+        elif expr in ("happy", "excited") and mouth == 0:
+            d.arc((ex - 11 * u, ey - 9 * u, ex + 11 * u, ey + 11 * u), 200, 340, fill=WHITE, width=max(1, int(4 * u)))
+        else:
+            er = (17 if expr == "surprised" else 12) * u
+            d.ellipse((ex - er, ey - er, ex + er, ey + er), fill=WHITE)
+            pr = 5.5 * u
+            d.ellipse((ex - pr + lx * 0.5, ey - pr, ex + pr + lx * 0.5, ey + pr), fill=INK)
+            if expr == "smug":  # heavy lids
+                d.rectangle((ex - er - 1, ey - er - 1, ex + er + 1, ey - er * 0.15), fill=INK)
+        if expr in ("sad", "angry", "thinking", "surprised"):
+            inner, outer = {"sad": (-7, 4), "angry": (6, -6), "thinking": (-8, 2), "surprised": (-8, -8)}[expr]
+            if expr == "thinking" and sgn < 0:
+                inner, outer = 0, 0
+            by = ey - 22 * u
+            d.line((ex - sgn * 4 * u, by + inner * u, ex + sgn * 16 * u, by + outer * u), fill=WHITE, width=max(1, int(4 * u)))
+    my = cy + 26 * u
+    if mouth:
+        mh = (5 + mouth * 5) * u
+        d.ellipse((cx - 10 * u + lx, my - mh / 2, cx + 10 * u + lx, my + mh / 2), fill=WHITE)
+    elif expr == "surprised":
+        d.ellipse((cx - 7 * u, my - 8 * u, cx + 7 * u, my + 8 * u), outline=WHITE, width=max(1, int(4 * u)))
+    elif expr in ("happy", "excited", "smug"):
+        d.arc((cx - 14 * u + lx, my - 14 * u, cx + 14 * u + lx, my + 6 * u), 20, 160, fill=WHITE, width=max(1, int(4 * u)))
+    elif expr == "sad":
+        d.arc((cx - 12 * u, my - 2 * u, cx + 12 * u, my + 16 * u), 200, 340, fill=WHITE, width=max(1, int(4 * u)))
+    else:
+        d.line((cx - 9 * u + lx, my, cx + 9 * u + lx, my), fill=WHITE, width=max(1, int(4 * u)))
+
+
+def _is_femme(spec: CharacterSpec) -> bool:
+    return spec.hair_style in ("long", "bun", "curly") or spec.accessory == "bow"
+
+
+@lru_cache(maxsize=512)
+def _figure(spec_json: str, expr: str, mouth: int, blink: bool, arms: tuple, look: int, height: int) -> Image.Image:
+    spec = CharacterSpec.model_validate_json(spec_json)
+    k = height / 740 * SS
+    img = Image.new("RGBA", (int(300 * k), int(760 * k)), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    P = lambda *v: [x * k for x in v]  # noqa: E731
+    shirt = hex_rgb(spec.outfit)
+    legs = (29, 32, 48)
+    femme = _is_femme(spec)
+    hip = 470 if femme else 400
+    for x0, x1 in ((134, 128), (166, 172)):
+        d.line(P(x0, hip - 10, x1, 718), fill=legs, width=int(22 * k))
+        d.ellipse(P(x1 - 18, 706, x1 + 18, 732), fill=INK)
+    if femme:
+        d.polygon(P(114, 180, 186, 180, 214, 470, 86, 470), fill=shirt)
+    else:
+        d.rounded_rectangle(P(112, 180, 188, 410), radius=26 * k, fill=shirt)
+    for (sx, sy), ang in zip(((116, 202), (184, 202)), arms):
+        a = math.radians(ang)
+        ex, ey = sx + math.cos(a) * 185, sy + math.sin(a) * 185
+        d.line(P(sx, sy, ex, ey), fill=shirt, width=int(18 * k))
+        d.ellipse(P(ex - 13, ey - 13, ex + 13, ey + 13), fill=INK)
+    if femme:
+        d.ellipse(P(176, 28, 230, 82), fill=INK)  # hair bun
+    d.ellipse(P(88, 48, 212, 172), fill=INK)
+    draw_face(d, 150 * k, 110 * k, 62 * k, expr, mouth, blink, look)
+    return img.resize((int(300 * k / SS), int(760 * k / SS)), Image.LANCZOS)
+
+
+def figure(spec, expr, mouth, blink, arms, look, height_px):
+    return _figure(spec.model_dump_json(), expr, mouth, blink, tuple(arms), look, int(height_px))
+
+
+@lru_cache(maxsize=64)
+def _clock_face(size: int) -> Image.Image:
+    k = SS
+    s = size * k
+    img = Image.new("RGBA", (s, s), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.ellipse((0, 0, s - 1, s - 1), fill=(136, 144, 192))
+    d.ellipse((s * 0.04, s * 0.04, s * 0.96, s * 0.96), fill=LAVENDER)
+    for i in range(12):
+        a = math.radians(i * 30)
+        r0, r1 = s * (0.36 if i % 3 else 0.32), s * 0.43
+        d.line((s / 2 + math.cos(a) * r0, s / 2 + math.sin(a) * r0, s / 2 + math.cos(a) * r1, s / 2 + math.sin(a) * r1),
+               fill=INK, width=max(1, int(s * (0.018 if i % 3 else 0.028))))
+    return img
+
+
+def clock(size: int, minute_deg: float, hour_deg: float) -> Image.Image:
+    face = _clock_face(size).copy()
+    s = face.width
+    d = ImageDraw.Draw(face)
+    for deg, ln, wd, col in ((hour_deg, 0.25, 0.035, INK), (minute_deg, 0.38, 0.022, INK), (minute_deg * 12, 0.4, 0.01, (220, 60, 60))):
+        a = math.radians(deg - 90)
+        d.line((s / 2, s / 2, s / 2 + math.cos(a) * s * ln, s / 2 + math.sin(a) * s * ln), fill=col, width=max(1, int(s * wd)))
+    d.ellipse((s * 0.47, s * 0.47, s * 0.53, s * 0.53), fill=INK)
+    return face.resize((size, size), Image.LANCZOS)
+
+
+# ---- frame ------------------------------------------------------------------
+def _parts(sc):
+    return [p.strip() for p in str(sc.data.get("on_screen_text") or "").split("|")]
+
+
+def _text(d, xy, text, size, fill, anchor="mm", weight="Inter-Black", s=1.0):
+    d.text((xy[0] * s, xy[1] * s), text, font=font(weight, int(size * s)), fill=fill, anchor=anchor)
+
+
+def _fit(text, size, max_w, weight="Inter-Black", s=1.0):
+    f = font(weight, int(size * s))
+    while f.getlength(text) > max_w * s and size > 18:
+        size -= 4
+        f = font(weight, int(size * s))
+    return size
+
+
+def frame(r, sc, t, lt, u) -> Image.Image:
+    """One frame in the cinematic style. ``r`` is the compositor's Renderer."""
+    s = r.s
+    layout = sc.data.get("layout", "character")
+    env = sc.data.get("environment", "room")
+    kind = SETS.get(env, "room")
+    base = set_image(kind, r.plan.seed + (0 if kind == "room" else sc.index), s).copy()
+    spk = sc.data.get("speaker") or r.plan.host
+    fi = int(t * r.fps)
+    amp = float(sc.amp[fi]) if fi < len(sc.amp) else 0.0
+    mouth = ch.mouth_level(amp)
+    expr = sc.data.get("expression", "neutral")
+    act = sc.data.get("action", "talk")
+
+    if layout not in INSERTS:
+        img = base.convert("RGBA")
+        _room_props(img, sc, t, lt, s, kind)
+        _figures(img, r, sc, t, lt, s, kind, spk, expr, act, mouth, layout == "dialogue")
+    else:
+        dim = base.filter(ImageFilter.GaussianBlur(10 * s)) if layout not in ("stat",) else set_image("void", 0, s)
+        img = Image.blend(dim, Image.new("RGB", dim.size, (8, 10, 18)), 0.45 if layout != "stat" else 0).convert("RGBA")
+        globals().get(f"_insert_{layout}", _insert_title)(img, r, sc, t, lt, s, spk, expr, mouth)
+    return _camera(img, sc.data.get("camera", "static"), u, t)
+
+
+def _camera(img, cam, u, t):
+    e = ease_out_cubic(u)
+    z, dx = 1.02 + 0.02 * u, 0.0
+    if cam in ("zoom_in", "push_in"):
+        z = 1.0 + 0.07 * e
+    elif cam == "zoom_out":
+        z = 1.07 - 0.07 * e
+    elif cam in ("pan_left", "pan_right"):
+        z, dx = 1.06, (0.025 - 0.05 * e) * (1 if cam == "pan_right" else -1)
+    elif cam == "tilt_up":
+        z = 1.05
+    w, h = img.size
+    if cam == "shake":
+        z, dx = 1.04, 0.004 * math.sin(t * 41)
+    cw, chh = w / z, h / z
+    x0 = (w - cw) / 2 + dx * w
+    y0 = (h - chh) / 2 + ((1 - e) * 0.02 * h if cam == "tilt_up" else 0)
+    return img.resize((w, h), Image.BICUBIC, box=(x0, y0, x0 + cw, y0 + chh))
+
+
+def _room_props(img, sc, t, lt, s, kind):
+    if kind != "room":
+        return
+    d = ImageDraw.Draw(img)
+    c = clock(int(120 * s), (t * 6) % 360, (t * 0.5) % 360)  # the wall clock keeps ticking all video long
+    img.alpha_composite(c, (int(700 * s), int(270 * s)))
+    p = _parts(sc)
+    if p and p[0]:
+        txt = p[-1] if len(p) > 1 else p[0]
+        size = _fit(txt.upper(), 46, 330, s=s)
+        _text(d, (285, 430), txt.upper(), size, GOLD, s=s)
+
+
+def _figures(img, r, sc, t, lt, s, kind, spk, expr, act, mouth, dialogue):
+    feet = FLOOR_Y if kind == "room" else GROUND_Y
+    names = list(r.plan.characters)
+    cast = [spk]
+    if dialogue:
+        other = next((n for n in names if n != spk), None)
+        if other:
+            cast = [spk, other]
+    xs = {1: [440 if kind == "room" else 540], 2: [380, 720]}[len(cast)]
+    pop = spring(lt / 0.5) if lt < 1.0 else 1.0
+    for i, (name, x) in enumerate(zip(cast, xs)):
+        spec = r.char_spec(name)
+        speaking = name == spk
+        a = act if speaking else "idle"
+        if not speaking and a in ("talk", "wave", "point"):
+            a = "idle"
+        arms = ch.arm_angles(a, t)
+        look = (1 if x < 540 else -1) if dialogue else 0
+        blink = ch.is_blinking(t, hash(name) % 97)
+        e = expr if speaking else "neutral"
+        hpx = FIG_H * s * (0.94 + 0.06 * pop)
+        spr = figure(spec, e, mouth if speaking else 0, blink, arms, look, hpx)
+        bob = math.sin(t * 2 * math.pi * 0.6 + i) * 3 * s
+        if a == "celebrate":
+            bob -= abs(math.sin(t * 2 * math.pi * 2.2)) * 40 * s
+        d = ImageDraw.Draw(img)
+        d.ellipse((x * s - 70 * s, feet * s - 10 * s, x * s + 70 * s, feet * s + 12 * s), fill=(6, 8, 14, 150))
+        img.alpha_composite(spr, (int(x * s - spr.width / 2), int(feet * s - spr.height * 0.985 + bob)))
+
+
+def _panel(img, box, s, glow=True):
+    x0, y0, x1, y1 = (v * s for v in box)
+    if glow:
+        sh = Image.new("RGBA", img.size, (0, 0, 0, 0))
+        ImageDraw.Draw(sh).rounded_rectangle((x0, y0 + 18 * s, x1, y1 + 18 * s), radius=28 * s, fill=(0, 0, 0, 150))
+        img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(24 * s)))
+    ImageDraw.Draw(img).rounded_rectangle((x0, y0, x1, y1), radius=28 * s, fill=(11, 13, 21), outline=(34, 40, 62), width=max(1, int(3 * s)))
+
+
+def _pop_in(lt):
+    return clamp(lt / 0.35), (1 - spring(lt / 0.5)) * 40
+
+
+def _insert_title(img, r, sc, t, lt, s, *_):
+    p = [x for x in _parts(sc) if x] or [sc.data.get("narration", "")[:40]]
+    a, dy = _pop_in(lt)
+    layer = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    _panel(layer, (90, 560, 990, 1000), s)
+    d = ImageDraw.Draw(layer)
+    l1 = p[0].upper()
+    size = _fit(l1, 76, 800, s=s)
+    _text(d, (540, 720 if len(p) > 1 else 780), l1, size, WHITE, s=s)
+    if len(p) > 1:
+        l2 = p[1].upper()
+        _text(d, (540, 850), l2, _fit(l2, 48, 800, s=s), GOLD, s=s)
+    _place(img, layer, a, dy * s)
+
+
+def _insert_stat(img, r, sc, t, lt, s, *_):
+    p = _parts(sc) + ["", "", "", ""]
+    d0 = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(d0)
+    a1, dy1 = _pop_in(lt)
+    two = bool(p[2])
+    y = 720 if two else 860
+    _text(d, (540, y), p[0].upper(), _fit(p[0].upper(), 112, 900, s=s), GOLD, s=s)
+    if p[1]:
+        _text(d, (540, y + 92), p[1].upper(), 34, WHITE, weight="Inter-Bold", s=s)
+    _place(img, d0, a1, dy1 * s)
+    if two:
+        a2, dy2 = _pop_in(lt - 0.6)  # the comparison lands a beat later
+        d1 = Image.new("RGBA", img.size, (0, 0, 0, 0))
+        dd = ImageDraw.Draw(d1)
+        dd.line((300 * s, 900 * s, 780 * s, 900 * s), fill=(52, 60, 90), width=max(1, int(3 * s)))
+        _text(dd, (540, 1040), p[2].upper(), _fit(p[2].upper(), 112, 900, s=s), RED, s=s)
+        if p[3]:
+            _text(dd, (540, 1132), p[3].upper(), 34, WHITE, weight="Inter-Bold", s=s)
+        _place(img, d1, a2, dy2 * s)
+
+
+def _insert_counter(img, r, sc, t, lt, s, *_):
+    p = _parts(sc)
+    label, value, sub = (p + ["", "", ""])[:3] if len(p) > 1 else ("", p[0] if p else "", "")
+    a, dy = _pop_in(lt)
+    layer = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    _panel(layer, (130, 600, 950, 1040), s)
+    d = ImageDraw.Draw(layer)
+    if label:
+        _text(d, (540, 690), label.upper(), 30, (150, 156, 186), weight="Inter-Bold", s=s)
+    shown = _count_up(value, lt)
+    _text(d, (540, 810), shown, _fit(value, 116, 740, s=s), GOLD, s=s)
+    if sub:
+        _text(d, (540, 935), sub, 44, WHITE, weight="Inter-Bold", s=s)
+    _place(img, layer, a, dy * s)
+
+
+def _count_up(value: str, lt: float) -> str:
+    """Roll the number in ``value`` up to its final amount over ~0.9 s ("$3,000,000")."""
+    m = re.fullmatch(r"([+\-]?[$€£]?)([\d,]+)", value.strip())
+    if not m or len(m.group(2)) > 19:  # only plain amounts roll; "5 YEARS" stays as written
+        return value
+    n = int(m.group(2).replace(",", ""))
+    cur = int(n * ease_out_cubic(clamp(lt / 0.9)))
+    return m.group(1) + (f"{cur:,}" if "," in m.group(2) else str(cur))
+
+
+def _insert_clock(img, r, sc, t, lt, s, *_):
+    p = _parts(sc)
+    a, dy = _pop_in(lt)
+    layer = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    c = clock(int(520 * s), (lt * 120) % 360, (lt * 10) % 360)  # time visibly racing
+    layer.alpha_composite(c, (int(540 * s - c.width / 2), int(520 * s)))
+    if p and p[0]:
+        _text(ImageDraw.Draw(layer), (540, 1150), p[0], 104, GOLD, s=s)
+    _place(img, layer, a, dy * s)
+
+
+def _insert_phone(img, r, sc, t, lt, s, spk, *_):
+    p = _parts(sc)
+    sender, msg = (p + [""])[:2] if len(p) > 1 else ("MESSAGE", p[0] if p else "")
+    k = s * SS
+    ph = Image.new("RGBA", (int(420 * k), int(780 * k)), (0, 0, 0, 0))
+    d = ImageDraw.Draw(ph)
+    d.rounded_rectangle((0, 0, ph.width - 1, ph.height - 1), radius=60 * k, fill=(18, 21, 31), outline=(48, 56, 80), width=int(6 * k))
+    d.rounded_rectangle((22 * k, 22 * k, ph.width - 22 * k, ph.height - 22 * k), radius=44 * k, fill=(33, 40, 58))
+    d.text((ph.width / 2, 90 * k), sender.upper(), font=font("Inter-Bold", int(34 * k)), fill=WHITE, anchor="mm")
+    d.line((60 * k, 140 * k, ph.width - 60 * k, 140 * k), fill=(58, 66, 92), width=int(2 * k))
+    f = font("Inter-SemiBold", int(30 * k))
+    lines = wrap(msg, f, int(300 * k))[:5]
+    bh = (len(lines) * 40 + 40) * k
+    d.rounded_rectangle((50 * k, 180 * k, ph.width - 50 * k, 180 * k + bh), radius=24 * k, fill=(58, 68, 96))
+    for i, ln in enumerate(lines):
+        d.text((ph.width / 2, 220 * k + i * 40 * k), ln, font=f, fill=(214, 218, 236), anchor="mm")
+    ph = ph.resize((int(ph.width / SS), int(ph.height / SS)), Image.LANCZOS).rotate(8, expand=True, resample=Image.BICUBIC)
+    slide = (1 - ease_out_cubic(clamp(lt / 0.45))) * 700 * s
+    d2 = ImageDraw.Draw(img)
+    sleeve = hex_rgb(r.char_spec(spk).outfit)
+    d2.line((-40 * s, 1980 * s + slide, 330 * s, 1250 * s + slide), fill=sleeve, width=int(90 * s))
+    img.alpha_composite(ph, (int(540 * s - ph.width / 2), int(470 * s + slide)))
+
+
+def _insert_closeup(img, r, sc, t, lt, s, spk, expr, mouth):
+    spec = r.char_spec(spk)
+    k = s * SS
+    size = int(1080 * k)
+    lay = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    d = ImageDraw.Draw(lay)
+    d.ellipse((140 * k, 760 * k, 940 * k, 1500 * k), fill=hex_rgb(spec.outfit))
+    d.ellipse((240 * k, 150 * k, 840 * k, 750 * k), fill=INK, outline=(70, 80, 130), width=int(10 * k))
+    blink = ch.is_blinking(t, hash(spk) % 97)
+    draw_face(d, 540 * k, 450 * k, 300 * k, expr, mouth, blink, 0)
+    lay = lay.resize((int(1080 * s), int(1080 * s)), Image.LANCZOS)
+    zoom = 1 + 0.06 * spring(lt / 0.5)
+    lay = lay.resize((int(lay.width * zoom), int(lay.height * zoom)), Image.BICUBIC)
+    img.alpha_composite(lay, (int(540 * s - lay.width / 2), int(1500 * s - lay.height)))
+
+
+def _insert_fact_card(img, r, sc, t, lt, s, *a):
+    _insert_stat(img, r, sc, t, lt, s, *a)
+
+
+def _insert_outro(img, r, sc, t, lt, s, *a):
+    if not _parts(sc)[0]:
+        sc.data["on_screen_text"] = "WHAT WOULD YOU DO?|FOLLOW FOR MORE"
+    _insert_title(img, r, sc, t, lt, s, *a)
+
+
+_insert_quote = _insert_title
+_insert_list_item = _insert_title
+
+
+def _place(img, layer, alpha, dy):
+    if alpha <= 0:
+        return
+    if dy:
+        layer = layer.transform(layer.size, Image.AFFINE, (1, 0, 0, 0, 1, -dy))
+    if alpha < 1:
+        a = layer.getchannel("A").point(lambda v: int(v * alpha))
+        layer.putalpha(a)
+    img.alpha_composite(layer)
+
+
+# ---- captions -----------------------------------------------------------------
+def captions(r, img, sc, t):
+    words = sc.words
+    if not words:
+        return
+    chunks = [words[i:i + 4] for i in range(0, len(words), 4)]
+    active = next((c for c in chunks if c[0]["start"] - 0.05 <= t <= c[-1]["end"] + 0.15), None)
+    if not active:
+        return
+    s = r.s
+    emph = {e.lower().strip(".,!?\"'") for e in sc.data.get("emphasis_words", [])}
+    toks = [w["word"].upper() for w in active]
+    f = font("Inter-Black", int(56 * s))
+    sp = f.getlength(" ")
+    total = sum(f.getlength(w) for w in toks) + sp * (len(toks) - 1)
+    if total > 960 * s:
+        f = font("Inter-Black", int(56 * s * 960 * s / total))
+        sp = f.getlength(" ")
+        total = sum(f.getlength(w) for w in toks) + sp * (len(toks) - 1)
+    x, y = W * s / 2 - total / 2, 1560 * s
+    d = ImageDraw.Draw(img)
+    for w, tok in zip(active, toks):
+        on = w["start"] <= t <= w["end"] + 0.05
+        gold = on or tok.lower().strip(".,!?\"'") in emph
+        d.text((x + 3 * s, y + 4 * s), tok, font=f, fill=(0, 0, 0, 160))
+        d.text((x, y), tok, font=f, fill=GOLD if gold else WHITE)
+        x += f.getlength(tok) + sp
+
+
+def self_check():
+    assert _count_up("$3,000,000", 10) == "$3,000,000" and _count_up("$3,000,000", 0) == "$0"
+    assert _count_up("+$1,000,000", 10) == "+$1,000,000" and _count_up("5 YEARS", 0) == "5 YEARS"
+    json.dumps(SETS)
+    return True

@@ -20,7 +20,7 @@ from PIL import Image, ImageDraw, ImageFilter
 
 from ..models import CharacterSpec
 from . import characters as ch
-from . import world3d
+from . import cinematic, world3d
 from .canvas import H, W, clamp, draw_text_block, ease_out_back, ease_out_cubic, font, hex_rgb, shade, spring, wrap
 from .effects import draw_particles
 from .environments import Camera, build_layers, view
@@ -96,6 +96,14 @@ class Renderer:
         dur = max(0.01, sc.end - sc.start)
         u = clamp(lt / dur)
         far, near = self.layers(sc)
+        if self.plan.extra.get("style") == "cinematic":
+            img = cinematic.frame(self, sc, t, lt, u)
+            img.alpha_composite(self._vignette())
+            if self.plan.captions:
+                cinematic.captions(self, img, sc, t)
+            if self.plan.show_progress:
+                self._progress(img, t)
+            return self._transition(img.convert("RGB"), sc, lt)
         if self.plan.extra.get("style") == "world3d":
             return self._transition(self._world_frame(sc, t, lt, u).convert("RGB"), sc, lt)
         z, px, py = Camera(sc.data.get("camera", "static")).at(u, t)

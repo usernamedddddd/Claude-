@@ -104,7 +104,7 @@ DEFAULT_OPS = {
         {"time": "21:00", "label": "Evening", "format": "motivational"},
     ],
     "timezone": "UTC",
-    "art_style": "world3d",        # "world3d": 2D characters in a 3D world | "flat": parallax 2D
+    "art_style": "cinematic",      # "cinematic": dark minimal story style | "world3d": 3D storybook | "flat": parallax 2D
     "voice": {"provider": "auto", "style": "energetic", "language": "en"},
     "publish": {
         "method": "direct",         # "direct" (Direct Post) | "inbox" (upload to TikTok drafts)
