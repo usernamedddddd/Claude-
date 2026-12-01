@@ -170,7 +170,12 @@ class Renderer:
             spr = world3d.base_sprite(spec, expr, mouth, blink, arms, look)
             wx = (x - W / 2) / (W / 2) * 1.8
             wz = SUBJECT_Z + (0 if speaking else 0.5)
-            self._actors.append((wx, wz, spr, 1.75 * min(1.0, scale / 0.75)))
+            pop = spring(lt / 0.45) if lt < 0.9 else 1.0  # same entrance pop as the flat style
+            lift = 0.025 * (1 + math.sin(t * 2 * math.pi * 1.1))  # gentle idle bob
+            if act == "celebrate":
+                lift += 0.35 * abs(math.sin(t * 2 * math.pi * 2.5))
+            hm = 1.75 * min(1.0, scale / 0.75) * (1 + (0.02 * amp if speaking else 0)) * pop
+            self._actors.append((wx, wz, spr, hm, lift))
             return
         scale *= z
         spr = ch.sprite(spec, expr, mouth, blink, arms, look, self.s * scale)

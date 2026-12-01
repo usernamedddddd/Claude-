@@ -145,3 +145,16 @@ def test_produce_presets_and_named_voice(tmp_path, monkeypatch):
         except RuntimeError:
             pass
     assert calls[0][-1] == "af_bella" and len(calls[1]) == 5
+
+
+def test_every_environment_has_a_world():
+    from typing import get_args
+
+    from studio.models import Environment
+    from studio.render import world3d
+    assert world3d.self_check()
+    for env in get_args(Environment):
+        w = world3d.world_for(env, 3, ())
+        assert w.preset == world3d.PRESETS[env] and w.quads, env
+        img = w.render(world3d.camera_path("static", 0.5, 1.0, 6.0), 0.2, w.preset, [])
+        assert img.getbbox()

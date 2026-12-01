@@ -28,6 +28,9 @@ PALETTES = {
 }
 
 
+ALIAS = {"forest": "nature", "mountain": "nature", "snow": "nature", "night": "city", "castle": "history"}  # flat style
+
+
 def _gradient(w, h, top, bottom) -> Image.Image:
     t = np.linspace(0, 1, h, dtype=np.float32)[:, None]
     a, b = np.array(top, np.float32), np.array(bottom, np.float32)
@@ -38,6 +41,7 @@ def _gradient(w, h, top, bottom) -> Image.Image:
 def build_layers(env: str, brand: dict, scale: float, seed: int, bg_image: str | None = None) -> tuple[Image.Image, Image.Image]:
     w, h = int(W * OVERSCAN * scale), int(H * OVERSCAN * scale)
     rnd = random.Random(seed)
+    env = ALIAS.get(env, env)
     top, bottom, acc = PALETTES.get(env, PALETTES["abstract"])
     if top is None:
         top, bottom, acc = brand.get("primary", "#7C5CFF"), brand.get("dark", "#0E0E1A"), brand.get("secondary", "#00D1B2")
