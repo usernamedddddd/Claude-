@@ -10,6 +10,7 @@ STORIES → (approval) → SCHEDULING → PUBLISHING → ANALYTICS → OPTIMISAT
 from __future__ import annotations
 
 import datetime as dt
+import os
 import threading
 import time
 import traceback
@@ -51,7 +52,9 @@ class Orchestrator:
         row = self.db.one("SELECT id FROM accounts ORDER BY id LIMIT 1")
         if row:
             return row["id"]
-        return self.db.insert("accounts", name="My Channel", handle="@mychannel", niches=self.ctx.ops("niches", []),
+        name = os.environ.get("STUDIO_CHANNEL_NAME") or "After The Door"
+        handle = os.environ.get("STUDIO_CHANNEL_HANDLE") or "@afterthedoor"
+        return self.db.insert("accounts", name=name, handle=handle, niches=self.ctx.ops("niches", []),
                               created_at=time.time())
 
     def create_project(self, concept_id: int, slot_at: float | None = None, enqueue: bool = True) -> int:
