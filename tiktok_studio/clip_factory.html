@@ -96,6 +96,9 @@ a { color: var(--accent); }
 .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); background: var(--fg); color: var(--bg); padding: 10px 16px; border-radius: 12px; font-weight: 600; max-width: calc(100% - 32px); z-index: 20; }
 .kv { font-variant-numeric: tabular-nums; }
 [hidden] { display: none !important; }
+.prog { height: 6px; border-radius: 999px; background: rgba(255, 255, 255, .14); overflow: hidden; }
+.prog .fill { height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--accent), var(--hot)); transition: width .8s ease; }
+@media (prefers-reduced-motion: reduce) { .prog .fill { transition: none; } }
 .presets { display: flex; flex-direction: column; gap: 12px; }
 .styles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
 .style { position: relative; text-align: left; padding: 0; border-radius: 16px; overflow: hidden; min-height: 120px; display: flex; flex-direction: column; justify-content: flex-end; }
@@ -313,6 +316,32 @@ function renderTabs() {
     return el("button", { type: "button", textContent: `${l} ${n}`, ariaPressed: String(filter === k), onclick: () => { filter = k; renderAll(); } });
   }));
 }
+// Estimated progress from the worker's stage and when it started (shortcut: estimate, not measured frames).
+const STAGES = ["researching", "writing script", "rendering video", "uploading"];
+function stageSecs(v, st) {
+  if (st === "rendering video") return v.estSeconds ? 4.5 * v.estSeconds + 180 : 600;  // ~4.5 s of work per second of video + Stories
+  return { researching: 300, "writing script": 180, uploading: 90 }[st] || 120;
+}
+function progressOf(v) {
+  if (v.status !== "rendering") return null;
+  const i = Math.max(0, STAGES.indexOf(v.stage || "researching"));
+  const total = STAGES.reduce((n, st) => n + stageSecs(v, st), 0);
+  const done = STAGES.slice(0, i).reduce((n, st) => n + stageSecs(v, st), 0);
+  const cur = stageSecs(v, STAGES[i]), spent = (Date.now() - (v.stageAt || v.updatedAt || v.createdAt)) / 1000;
+  const pct = Math.min(0.97, (done + Math.min(spent, cur * 0.95)) / total);
+  const left = Math.max(1, Math.round((total - done - Math.min(spent, cur * 0.95)) / 60));
+  return { pct, left, late: spent > cur * 1.5 };
+}
+function bar(v) {
+  const p = progressOf(v);
+  if (!p) return null;
+  return el("div", { className: "prog", role: "progressbar", ariaValueNow: String(Math.round(p.pct * 100)), ariaValueMin: "0", ariaValueMax: "100", ariaLabel: "Render progress" },
+    el("div", { className: "fill", style: `width:${(p.pct * 100).toFixed(1)}%` }));
+}
+function etaText(v) {
+  const p = progressOf(v);
+  return p ? `${v.stage || "starting"} · ${p.late ? "taking longer than usual" : "about " + p.left + " min left"}` : "";
+}
 function ago(ms) { const m = Math.max(0, Math.round((Date.now() - ms) / 60000)); return m < 1 ? "just now" : m < 60 ? m + " min" : Math.round(m / 60) + " h"; }
 function renderList() {
   const rows = videos.filter((v) => filter === "all" || filter.split(",").includes(v.status));
@@ -321,13 +350,13 @@ function renderList() {
   list.replaceChildren(...rows.map((v) => {
     const busy = v.status === "queued" || v.status === "rendering";
     const kind = (FORMATS[v.format] || v.format || (v.auto ? "Auto · " + (v.genre || "") : "")) + (v.duration ? ` · ${Math.round(v.duration)}s` : "");
-    const extra = v.status === "rendering" ? (v.stage || "working") + " · " + ago(v.updatedAt || v.createdAt) : "";
+    const extra = v.status === "rendering" ? etaText(v) : v.status === "queued" ? "waiting to start" : "";
     return el("button", { className: "tile" + (busy ? " busy" : ""), type: "button", ariaLabel: v.title || v.topic || "Video",
       onclick: () => { openId = v.id; renderDetail(); $("#detail").scrollIntoView({ behavior: "smooth", block: "start" }); } },
       v.thumb ? el("img", { src: blob(v.thumb), alt: "", loading: "lazy" }) : el("div", { className: "ph" }),
       pill(v.status),
       el("div", { className: "meta" }, el("div", { className: "t", textContent: v.title || v.topic || "Untitled" }),
-        el("div", { className: "k", textContent: extra || kind })));
+        el("div", { className: "k", textContent: extra || kind }), bar(v)));
   }));
 }
 function renderGenres() {
@@ -358,7 +387,8 @@ function renderDetail() {
   else if (v.status === "queued" || v.status === "rendering") box.append(el("p", { className: "muted", textContent: v.status === "queued" ? "Waiting for the render session. Tap Render queue to start one." : "Rendering now — animation, voice, music, captions, QA and 6 Stories." }));
   }
   { const box = right;
-  if (v.status === "rendering") box.append(el("p", { className: "muted", textContent: `Started ${ago(v.updatedAt || v.createdAt)} ago${v.stage ? " · " + v.stage : ""}. Auto videos take about 10–20 minutes.` }));
+  if (v.status === "rendering") box.append(el("div", { style: "display:flex;flex-direction:column;gap:6px" }, bar(v),
+    el("p", { className: "muted", style: "margin:0", textContent: `${etaText(v)}. Steps: research, script, render, upload.` })));
   if (v.error) box.append(el("p", { style: "color:var(--bad)", textContent: v.error }));
   if (v.trend?.why) box.append(el("p", { className: "muted" }, "Why now: " + v.trend.why + " ",
     ...(v.trend.sources || []).filter((u) => /^https:\/\//.test(u)).slice(0, 3).map((u, i) => el("a", { href: u, target: "_blank", rel: "noopener", textContent: `[${i + 1}] ` }))));
@@ -419,7 +449,7 @@ renderGenres();
 renderPresets();
 renderAll();
 $("#sub").textContent = "Connecting…";
-setInterval(() => { if (videos.some((v) => v.status === "rendering")) renderList(); }, 60000);
+setInterval(() => { if (videos.some((v) => v.status === "rendering")) { renderList(); if (videos.find((x) => x.id === openId)?.status === "rendering") renderDetail(); } }, 15000);
 
 (async () => {
   [db, sample, mcp, downloads] = await Promise.all(["db", "sample", "mcp", "downloads"].map((n) => claude.use(n)));
