@@ -13,7 +13,19 @@ TREND RESEARCH → IDEATION → SCRIPT → STORYBOARD → VOICE → ANIMATION �
 Everything up to "approval" runs locally with **no API keys** (offline writer, espeak-ng voice,
 procedural art and music). Add keys to upgrade each stage.
 
-## Quick start
+## Run it on your PC
+
+From the `tiktok_studio` folder:
+
+- **Windows** (PowerShell): `powershell -ExecutionPolicy Bypass -File install.ps1`
+- **macOS / Linux**: `./install.sh`
+
+Each script installs ffmpeg if it is missing, makes a `.venv`, installs the studio with natural Kokoro
+voices, writes a `.env` with a new secret key, and starts the dashboard at http://127.0.0.1:8000.
+Run the same script again to start the studio later. The first video downloads the voice model
+(about 120 MB).
+
+## Quick start (manual)
 
 ```bash
 sudo apt install ffmpeg espeak-ng          # macOS: brew install ffmpeg espeak-ng
@@ -32,7 +44,7 @@ The worker starts **paused** and in **approval-required** mode. In the dashboard
    daily slots. You can later turn on autonomous mode in **Settings**.
 
 CLI: `studio produce --title "..." --format top_list`, `studio plan`, `studio research`, `studio worker`.
-Tests: `pytest` (25 tests; these render real videos at reduced resolution and use a fake TikTok API).
+Tests: `pytest` (27 tests; these render real videos at reduced resolution and use a fake TikTok API).
 
 ## Credentials
 

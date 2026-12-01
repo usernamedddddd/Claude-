@@ -126,7 +126,15 @@ def _sprite(spec_json: str, expression: str, mouth: int, blink: bool, arms: tupl
                 d.ellipse(P(hx + sgn * head_r - 26, hy - 10, hx + sgn * head_r + 26, hy + 50), fill=skin, outline=shade(spec.skin, -0.35), width=ow)
         _hair(d, P, k, spec, hx, hy, head_r, hair)
 
-    _face(d, P, k, spec, expression, mouth, blink, look, hx, hy)
+    if spec.accessory == "shako":  # cross-straps over the tunic
+        strap = (245, 240, 228)
+        for a, b in (((body[0] + 45, body[1] + 20), (body[2] - 55, body[3] - 120)),
+                     ((body[2] - 45, body[1] + 20), (body[0] + 55, body[3] - 120))):
+            d.line(P(*a, *b), fill=strap, width=int(22 * k))
+    if spec.face == "dots" and spec.species == "human":
+        _dot_face(d, P, k, spec, expression, mouth, blink, look, hx, hy)
+    else:
+        _face(d, P, k, spec, expression, mouth, blink, look, hx, hy)
     _accessory(d, P, k, spec, hx, hy, head_r, accent)
 
     return img.resize((int(SPRITE_W * scale), int(SPRITE_H * scale)), Image.LANCZOS)
@@ -196,6 +204,25 @@ def _face(d, P, k, spec, expr, mouth, blink, look, hx, hy):
     _mouth(d, P, k, expr, mouth, hx, hy + 92, robot, spec)
 
 
+def _dot_face(d, P, k, spec, expr, mouth, blink, look, hx, hy):
+    """Storybook face: small black dot eyes, rosy cheeks, simple mouth."""
+    eye = hex_rgb(spec.eye)
+    lx = look * 6
+    for sgn in (-1, 1):
+        ex, ey = hx + sgn * 52 + lx, hy + 2
+        if blink:
+            d.line(P(ex - 14, ey, ex + 14, ey), fill=eye, width=int(7 * k))
+        else:
+            r = 17 if expr == "surprised" else 13
+            d.ellipse(P(ex - r, ey - r, ex + r, ey + r), fill=eye)
+        if expr in ("angry", "sad", "thinking", "surprised"):
+            inner, outer = BROWS[expr]
+            d.line(P(ex - sgn * 12, ey - 40 + inner, ex + sgn * 22, ey - 40 + outer), fill=eye, width=int(6 * k))
+        cx = hx + sgn * 98
+        d.ellipse(P(cx - 24, hy + 36, cx + 24, hy + 60), fill=(240, 120, 120, 110))
+    _mouth(d, P, k, expr, mouth, hx, hy + 78, False, spec)
+
+
 def _mouth(d, P, k, expr, level, mx, my, robot, spec):
     dark = (70, 25, 35)
     if robot:
@@ -245,6 +272,14 @@ def _accessory(d, P, k, spec, hx, hy, r, accent):
     elif acc == "crown":
         y = hy - r - 10
         d.polygon(P(hx - 80, y + 30, hx - 80, y - 40, hx - 40, y, hx, y - 60, hx + 40, y, hx + 80, y - 40, hx + 80, y + 30), fill=(255, 200, 40))
+    elif acc == "shako":  # tall soldier hat: drum, peak, badge, plume
+        base = hy - r + 40
+        top = max(48, hy - r - 150)  # stay inside the sprite canvas so the plume isn't cropped
+        d.polygon(P(hx - 100, base, hx - 112, top, hx + 112, top, hx + 100, base), fill=(28, 30, 40))
+        d.rectangle(P(hx - 101, base - 30, hx + 101, base), fill=shade(accent, -0.15))
+        d.chord(P(hx - 140, base - 26, hx + 140, base + 40), 0, 180, fill=(18, 18, 24))
+        d.ellipse(P(hx - 24, top + 34, hx + 24, top + 82), fill=accent)
+        d.ellipse(P(hx - 26, top - 46, hx + 26, top + 14), fill=(232, 52, 52))
     elif acc == "bow":
         y = hy - r + 20
         d.polygon(P(hx + 40, y, hx + 120, y - 50, hx + 120, y + 50), fill=accent)

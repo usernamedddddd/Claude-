@@ -10,6 +10,9 @@ Status of each module. Update this file when one changes; don't redo completed w
 | Scriptwriter (Claude or offline) / Art Director | done; Claude path untested without key | test_pipeline |
 | Voice (espeak / ElevenLabs / OpenAI, TTS cache) | done; paid providers untested | test_units_and_api |
 | Renderer (characters, environments, camera, captions, transitions) | done | test_pipeline |
+| World3D art style (2D storybook soldiers in a software-3D world; default `art_style`) | done | test_pipeline, world3d.self_check |
+| Kokoro natural voice (default TTS, local, free) | done | test_units_and_api |
+| PC install scripts (install.ps1 / install.sh) | install.sh checked on Linux; install.ps1 not run on Windows yet | manual |
 | Editor (music, SFX, ducking, loudnorm, SRT, thumbnail) | done | test_pipeline |
 | QA (format, loudness, black/silence, moderation, licences, duplicates) | done | test_pipeline |
 | Stories (6 kinds, manual posting: no API) | done | test_pipeline |

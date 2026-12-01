@@ -77,16 +77,17 @@ PALETTES = [
     ("#7C5CFF", "#00D1B2", "#FFD166"), ("#FF5D8F", "#3A86FF", "#FFBE0B"), ("#06D6A0", "#118AB2", "#FFD166"),
     ("#F72585", "#4CC9F0", "#FEE440"), ("#FB5607", "#8338EC", "#FFBE0B"),
 ]
+# Storybook soldiers: round heads, dot eyes, tall shako hats (pairs with the "world3d" art style).
 HOST_POOL = [
-    dict(name="Nova", hair_style="curly", hair="#3B1F5C", outfit="#FF5D8F", accessory="glasses"),
-    dict(name="Max", hair_style="spiky", hair="#1E1E1E", outfit="#3A86FF", accessory="headphones", skin="#C98E6B"),
-    dict(name="Luna", hair_style="long", hair="#6B3E26", outfit="#8338EC", accessory="bow", skin="#F5D0B0"),
-    dict(name="Kai", hair_style="short", hair="#2B1B17", outfit="#06D6A0", accessory="cap", skin="#8D5B3D"),
+    dict(name="Captain Pip", face="dots", accessory="shako", outfit="#C8102E", accent="#F2C14E", hair="#3B2A20", body="small"),
+    dict(name="Sergeant Bram", face="dots", accessory="shako", outfit="#1F4E9C", accent="#F2C14E", hair="#2B1B17",
+         body="small", skin="#D9A07A"),
+    dict(name="Corporal Wren", face="dots", accessory="shako", outfit="#2E6B3A", accent="#E9E2C8", hair="#6B3E26", body="small"),
 ]
 SIDEKICK_POOL = [
-    dict(name="Bolt", species="robot", skin="#B8C4D6", accent="#3AF2C4", outfit="#3A86FF"),
-    dict(name="Mochi", species="cat", hair="#F4A261", skin="#FFE8D6", outfit="#2A9D8F", hair_style="bald"),
-    dict(name="Gloop", species="blob", skin="#7BDFF2", accent="#F72585", outfit="#7BDFF2", hair_style="bald"),
+    dict(name="Private Tuck", face="dots", accessory="shako", outfit="#1F4E9C", accent="#E9E2C8", hair="#1E1E1E", body="small",
+         skin="#C98E6B"),
+    dict(name="Drummer Moss", face="dots", accessory="shako", outfit="#C8102E", accent="#E9E2C8", hair="#8A5A2B", body="small"),
 ]
 
 

@@ -47,7 +47,7 @@ class StoryDesigner(Agent):
             amp = np.zeros(int(dur * 30) + 30)
             tscenes = [TimedScene(i, i * seg, (i + 1) * seg, sd, [], amp) for i, sd in enumerate(scenes_data)]
             plan = RenderPlan(tscenes, dur, brand, chars, board["host"], handle=brand.get("handle", ""), seed=project_id,
-                              show_progress=False, captions=False)
+                              show_progress=False, captions=False, extra={"style": self.ctx.ops("art_style", "world3d")})
             music = A.generate_music(mood, dur, seed=project_id)
             mix = A.mix_track(dur, [], [(0.0, "pop")] + [(s.start + 0.05, "whoosh") for s in tscenes[1:]], music, music_gain=0.6)
             wav = d / f"{kind}.wav"

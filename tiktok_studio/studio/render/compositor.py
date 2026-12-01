@@ -20,11 +20,13 @@ from PIL import Image, ImageDraw, ImageFilter
 
 from ..models import CharacterSpec
 from . import characters as ch
+from . import world3d
 from .canvas import H, W, clamp, draw_text_block, ease_out_back, ease_out_cubic, font, hex_rgb, shade, spring, wrap
 from .effects import draw_particles
 from .environments import Camera, build_layers, view
 
 TRANSITION_S = 0.28
+SUBJECT_Z = 6.0  # world3d: metres from the origin to where the speaker stands
 SAFE = (60, 150, 960, 1440)
 
 
@@ -94,6 +96,8 @@ class Renderer:
         dur = max(0.01, sc.end - sc.start)
         u = clamp(lt / dur)
         far, near = self.layers(sc)
+        if self.plan.extra.get("style") == "world3d":
+            return self._transition(self._world_frame(sc, t, lt, u).convert("RGB"), sc, lt)
         z, px, py = Camera(sc.data.get("camera", "static")).at(u, t)
         img = view(far, z, px, py, 0.0, self.size).convert("RGBA")
         nv = view(near, z, px, py, 1.0, self.size)
@@ -115,6 +119,28 @@ class Renderer:
         out = img.convert("RGB")
         out = self._transition(out, sc, lt)
         return out
+
+    def _world_frame(self, sc: TimedScene, t, lt, u) -> Image.Image:
+        """world3d style: layouts draw onto a transparent overlay; their characters become actors in the 3D world."""
+        self._actors = []
+        overlay = Image.new("RGBA", self.size, (0, 0, 0, 0))
+        draw_particles(overlay, sc.data.get("effect", "none"), t, self.plan.seed + sc.index, self.s)
+        layout = sc.data.get("layout", "character")
+        getattr(self, f"_layout_{layout}", self._layout_character)(overlay, sc, t, lt, 1.0)
+        world = world3d.world_for(sc.data.get("environment", "city"), self.plan.seed * 100 + sc.index,
+                                  tuple(sorted((k, str(v)) for k, v in self.brand.items())))
+        cam = world3d.camera_path(sc.data.get("camera", "static"), u, t, SUBJECT_Z)
+        img = world.render(cam, self.s * world3d.SS, world.preset, self._actors)
+        img = img.resize(self.size, Image.LANCZOS).convert("RGBA")
+        img.alpha_composite(self._vignette())
+        img.alpha_composite(overlay)
+        if self.plan.captions:
+            self._captions(img, sc, t)
+        if self.plan.show_progress:
+            self._progress(img, t)
+        self._hook_punch(img, sc, lt)
+        self._actors = None
+        return img
 
     def _vignette(self):
         if not hasattr(self, "_vig"):
@@ -140,6 +166,12 @@ class Renderer:
         if not speaking and act in ("talk", "wave", "point"):
             act = "idle"
         arms = ch.arm_angles(act, t)
+        if getattr(self, "_actors", None) is not None:  # world3d: stand in the world instead of on the overlay
+            spr = world3d.base_sprite(spec, expr, mouth, blink, arms, look)
+            wx = (x - W / 2) / (W / 2) * 1.8
+            wz = SUBJECT_Z + (0 if speaking else 0.5)
+            self._actors.append((wx, wz, spr, 1.75 * min(1.0, scale / 0.75)))
+            return
         scale *= z
         spr = ch.sprite(spec, expr, mouth, blink, arms, look, self.s * scale)
         # entrance pop + idle bob + talking squash

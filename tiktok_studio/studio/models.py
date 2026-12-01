@@ -89,8 +89,9 @@ class CharacterSpec(BaseModel):
     accent: str = "#FFD166"
     eye: str = "#1D1D2B"
     body: Literal["round", "tall", "small"] = "round"
-    accessory: Literal["none", "glasses", "cap", "headphones", "crown", "bow"] = "none"
+    accessory: Literal["none", "glasses", "cap", "headphones", "crown", "bow", "shako"] = "none"
     species: Literal["human", "robot", "blob", "cat"] = "human"
+    face: Literal["classic", "dots"] = "classic"  # "dots": storybook look, black dot eyes
 
 
 class BrandKit(BaseModel):
