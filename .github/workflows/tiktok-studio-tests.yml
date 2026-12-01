@@ -1,0 +1,22 @@
+name: tiktok-studio tests
+
+on:
+  push:
+    paths: ["tiktok_studio/**", ".github/workflows/tiktok-studio-tests.yml"]
+  pull_request:
+    paths: ["tiktok_studio/**"]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: tiktok_studio
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg espeak-ng fonts-dejavu-core
+      - run: pip install -e '.[dev]'
+      - run: pytest -q

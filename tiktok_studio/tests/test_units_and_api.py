@@ -1,0 +1,118 @@
+import numpy as np
+from fastapi.testclient import TestClient
+
+from studio.agents.research import hook_score, hook_types, novelty
+from studio.api import create_app
+from studio.integrations.tts import _words_from_chars, estimate_word_times, syllables
+from studio.models import CharacterSpec
+from studio.render import audio as A
+from studio.render import characters as ch
+from tests.conftest import make_settings
+
+
+def test_hook_heuristics():
+    assert "question" in hook_types("Did you know this?")
+    assert hook_score("Nobody told you this about octopuses?") > hook_score("Octopus")
+    assert novelty("The truth about honey", ["The truth about honey"]) == 0.0
+    assert novelty("Sharks are older than trees", ["The truth about honey"]) > 0.8
+
+
+def test_word_timing_estimation_is_monotonic():
+    sr = A.SR
+    audio = np.concatenate([np.zeros(sr // 5), np.sin(np.arange(sr * 2) * 0.05) * 0.5, np.zeros(sr // 5)]).astype(np.float32)
+    words = estimate_word_times("Hello there, this is wonderful.", audio)
+    assert [w["word"] for w in words] == ["Hello", "there", "this", "is", "wonderful."]
+    assert words[0]["start"] >= 0.15 and words[-1]["end"] <= 2.3
+    assert all(a["end"] <= b["start"] + 1e-6 for a, b in zip(words, words[1:]))
+    assert syllables("banana") == 3
+
+
+def test_elevenlabs_alignment_to_words():
+    al = {"characters": list("Hi you"), "character_start_times_seconds": [0, .1, .2, .3, .4, .5],
+          "character_end_times_seconds": [.1, .2, .3, .4, .5, .6]}
+    assert _words_from_chars(al) == [{"word": "Hi", "start": 0, "end": .2}, {"word": "you", "start": .3, "end": .6}]
+
+
+def test_character_sprites_render_and_cache():
+    spec = CharacterSpec(name="T", species="robot")
+    a = ch.sprite(spec, "happy", 2, False, (112, 68), 0, 0.3)
+    b = ch.sprite(spec, "happy", 2, False, (112, 68), 0, 0.3)
+    assert a is b and a.size == (180, 234)
+    for species in ("human", "blob", "cat"):
+        ch.sprite(CharacterSpec(name=species, species=species), "surprised", 3, True, (-125, -55), 1, 0.2)
+
+
+def test_music_and_mix_levels():
+    m = A.generate_music("chill", 3.0)
+    assert len(m) == 3 * A.SR and 0.3 < np.abs(m).max() <= 0.51
+    mix = A.mix_track(3.0, [(0.5, np.ones(A.SR, np.float32) * 0.5)], [(0.1, "pop")], m)
+    assert np.abs(mix).max() <= 0.91
+
+
+def test_api_settings_auth_and_flow(tmp_path):
+    s = make_settings(tmp_path, admin_token="sekret")
+    app = create_app(s, start_worker=False)
+    c = TestClient(app)
+    assert c.get("/api/overview").status_code == 401
+    h = {"Authorization": "Bearer sekret"}
+    o = c.get("/api/overview", headers=h).json()
+    assert o["automation"]["paused"] is True and o["automation"]["mode"] == "approval"
+    assert c.put("/api/settings", json={"mode": "yolo"}, headers=h).status_code == 400
+    assert c.put("/api/settings", json={"slots": [{"time": "09:00", "label": "x", "format": "nope"}]}, headers=h).status_code == 400
+    assert c.put("/api/settings", json={"daily_volume": 5, "trend_sources": ["evergreen"]}, headers=h).json()["daily_volume"] == 5
+    assert c.post("/api/automation/resume", headers=h).json() == {"paused": False}
+    assert c.post("/api/trends/refresh", headers=h).json()["stored"] > 0
+    assert c.post("/api/concepts/generate", json={"count": 3}, headers=h).json()["created"] == 3
+    cid = c.get("/api/concepts", headers=h).json()[0]["id"]
+    pid = c.post(f"/api/concepts/{cid}/produce", headers=h).json()["project_id"]
+    assert c.get(f"/api/projects/{pid}", headers=h).json()["status"] == "queued"
+    r = c.post(f"/api/projects/{pid}/approve", json={}, headers=h)
+    assert r.status_code == 400  # not produced yet
+    url = c.get("/api/tiktok/connect?account_id=1", headers=h).json()["url"]
+    assert "client_key=ck" in url
+    assert c.get("/api/tiktok/callback?code=x&state=forged").status_code == 400  # state is validated
+    assert c.get("/media/../studio.db?token=sekret").status_code == 404
+    assert len(c.get("/api/agents", headers=h).json()) == 11
+    assert c.get("/").status_code == 200
+
+
+def test_cost_tracking_and_tts_cache(produced):
+    from studio.costs import project_cost, report
+    from studio.integrations.tts import TTS
+    ctx, orch, pid, _, _ = produced
+    c = project_cost(ctx.db, pid)
+    assert c["compute_seconds"] > 0 and "tts" in c["by_category"]
+    ctx.db.record_usage("anthropic", "llm", cost_usd=0.02, detail="claude-haiku-5-5 Script", project_id=pid, tokens_in=900, tokens_out=400)
+    r = report(ctx.db)
+    assert r["tokens"] == {"in": 900, "out": 400} and r["by_model"][0]["model"] == "claude-haiku-5-5"
+    assert r["avg_direct_cost_per_video"] >= 0.02
+    # identical narration is served from cache with no new synthesis cost
+    tts = TTS(ctx.settings, ctx.db, project_id=pid)
+    d = ctx.settings.media_dir
+    tts.synth("Cache me if you can.", d / "a.wav")
+    res = tts.synth("Cache me if you can.", d / "b.wav")
+    assert res.path.exists() and res.words
+    assert ctx.db.one("SELECT COUNT(*) n FROM usage WHERE kind='tts_cache_hit'")["n"] >= 1
+
+
+def test_produce_from_claude_written_script(tmp_path):
+    import json as _json
+
+    from studio.agents.base import Context
+    from studio.cli import produce_script
+    from studio.pipeline import Orchestrator
+    ctx = Context.create(make_settings(tmp_path))
+    o = Orchestrator(ctx)
+    script = {"title": "Why the sky is blue", "format": "facts", "hook": "The sky isn't really blue.",
+              "scenes": [{"narration": "The sky isn't really blue.", "on_screen_text": "SKY ISN'T BLUE", "layout": "title", "speaker": "Ghost"},
+                         {"narration": "Sunlight hits the air, and tiny gas molecules scatter short blue waves far more than red ones.", "layout": "fact_card", "on_screen_text": "Blue scatters most"},
+                         {"narration": "That scattered blue light reaches your eyes from every direction, so the whole sky glows blue.", "layout": "character"},
+                         {"narration": "Follow for more.", "layout": "outro"}],
+              "cta": "Follow for more.", "caption": "Why the sky looks blue", "hashtags": ["#science", "sky"]}
+    f = tmp_path / "s.json"
+    f.write_text(_json.dumps(script))
+    out = produce_script(ctx, o, o.default_account(), str(f))
+    assert out["status"] == "awaiting_approval" and out["qa_passed"], out["failed_checks"]
+    assert out["video"].endswith(".mp4") and len(out["stories"]) == 6
+    p = ctx.db.get("projects", out["project_id"])
+    assert p["hashtags"] == ["science", "sky"] and p["script"]["scenes"][0]["speaker"] != "Ghost"  # normalised

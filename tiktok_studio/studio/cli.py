@@ -1,0 +1,97 @@
+"""Command line: ``studio serve | produce | plan | worker | research | keygen``."""
+from __future__ import annotations
+
+import argparse
+import json
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(prog="studio", description="Autonomous TikTok content studio")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    s = sub.add_parser("serve", help="Run the dashboard + background worker")
+    s.add_argument("--host", default="127.0.0.1")
+    s.add_argument("--port", type=int, default=8000)
+    s.add_argument("--no-worker", action="store_true")
+    p = sub.add_parser("produce", help="Produce one video now (no publishing)")
+    p.add_argument("--title")
+    p.add_argument("--format", default="facts")
+    p.add_argument("--niche", default="science facts")
+    p.add_argument("--script", help="Script JSON written by Claude (skips the scriptwriter; no API key needed)")
+    sub.add_parser("plan", help="Fill today's/tomorrow's slots with projects")
+    sub.add_parser("research", help="Refresh trends and generate concepts")
+    sub.add_parser("worker", help="Run only the background worker (no web UI)")
+    sub.add_parser("keygen", help="Print a new STUDIO_SECRET_KEY")
+    a = ap.parse_args(argv)
+
+    if a.cmd == "keygen":
+        from cryptography.fernet import Fernet
+        print(Fernet.generate_key().decode())
+        return
+    if a.cmd == "serve":
+        import uvicorn
+
+        from .api import create_app
+        uvicorn.run(create_app(start_worker=not a.no_worker), host=a.host, port=a.port)
+        return
+
+    from .agents.base import Context
+    from .agents.research import ContentStrategist, TrendResearcher
+    from .config import Settings
+    from .pipeline import Orchestrator
+    ctx = Context.create(Settings.from_env())
+    orch = Orchestrator(ctx)
+    acct = orch.default_account()
+    if a.cmd == "produce" and a.script:
+        print(json.dumps(produce_script(ctx, orch, acct, a.script)))
+        return
+    if a.cmd == "produce":
+        if a.title:
+            import time
+            cid = ctx.db.insert("concepts", account_id=acct, title=a.title, format=a.format, niche=a.niche, hook="", angle="",
+                                score=0, status="proposed", created_at=time.time())
+        else:
+            ContentStrategist(ctx).run(account_id=acct, count=1, formats=[a.format])
+            cid = ctx.db.one("SELECT id FROM concepts WHERE status='proposed' ORDER BY id DESC LIMIT 1")["id"]
+        pid = orch.create_project(cid, enqueue=False)
+        print(json.dumps(orch.produce(pid)))
+        print(ctx.db.get("projects", pid)["video_path"])
+    elif a.cmd == "plan":
+        print(orch.plan())
+    elif a.cmd == "research":
+        print(TrendResearcher(ctx).run(force=True))
+        print(ContentStrategist(ctx).run(account_id=acct, count=6))
+    elif a.cmd == "worker":
+        import time
+        orch.start()
+        try:
+            while True:
+                time.sleep(3600)
+        except KeyboardInterrupt:
+            orch.stop()
+
+
+def produce_script(ctx, orch, acct: int, path: str) -> dict:
+    """Render a ready-made script and report the files to upload (used by the claude.ai studio worker)."""
+    import time
+
+    from .agents.creative import ArtDirector, Scriptwriter
+    from .models import Script
+    script = Script.model_validate_json(open(path).read())  # trust boundary: validate before rendering
+    _, chars = ArtDirector(ctx).ensure_identity(acct)
+    script = Scriptwriter._normalise(script, [c.name for c in chars])
+    cid = ctx.db.insert("concepts", account_id=acct, title=script.title, format=script.format, niche="", hook=script.hook,
+                        angle="", score=0, status="selected", created_at=time.time())
+    pid = orch.create_project(cid, enqueue=False)
+    ctx.db.update("projects", pid, script=script.model_dump(), caption=script.caption, hashtags=script.hashtags,
+                  stage="storyboard")
+    status = orch.produce(pid)["status"]
+    p = ctx.db.get("projects", pid)
+    stories = ctx.db.query("SELECT kind, media_path, caption, notes FROM stories WHERE project_id=?", (pid,))
+    return {"project_id": pid, "status": status, "qa_passed": bool((p.get("qa") or {}).get("passed")),
+            "failed_checks": [c["name"] for c in (p.get("qa") or {}).get("checks", []) if not c["ok"]],
+            "video": p.get("video_path"), "thumb": p.get("thumb_path"), "duration": (p.get("timeline") or {}).get("duration"),
+            "stories": stories}
+
+
+if __name__ == "__main__":
+    main()
