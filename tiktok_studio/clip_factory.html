@@ -69,6 +69,22 @@ video { width: 100%; max-width: 360px; aspect-ratio: 9/16; background: #000; bor
     <div class="sub" id="sub">Connecting…</div>
   </header>
 
+  <section class="card" aria-labelledby="autoTitle">
+    <h2 id="autoTitle">Auto from trends</h2>
+    <p class="muted" style="margin:0">Pick a genre. The render session searches what's trending right now, picks the strongest topics and format, and writes the best script it can.</p>
+    <div class="row">
+      <div class="grow"><label for="genre">Genre</label>
+        <select id="genre">
+          <option>History mysteries</option><option>Science facts</option><option>Space</option><option>Animals &amp; nature</option>
+          <option>Weird facts</option><option>Tech &amp; AI</option><option>Psychology</option><option>Food</option>
+          <option>Sports</option><option>Productivity</option><option>Motivation</option><option>Comedy skits</option>
+        </select></div>
+      <div style="width:96px"><label for="autoN">Videos</label>
+        <select id="autoN"><option>1</option><option selected>2</option><option>3</option></select></div>
+    </div>
+    <button id="autoBtn" class="pri" type="button">Find trends &amp; make videos</button>
+  </section>
+
   <section class="card" aria-labelledby="mkTitle">
     <h2 id="mkTitle">Make a video</h2>
     <div><label for="topic">Topic</label><input id="topic" placeholder="Why octopuses are basically aliens" maxlength="140"></div>
@@ -182,6 +198,18 @@ async function queueRaw() {
   }
 }
 
+// Auto mode: the render session does the trend search (it has web search) and writes the script.
+async function queueAuto() {
+  const genre = $("#genre").value, n = +$("#autoN").value, btn = $("#autoBtn");
+  btn.disabled = true;
+  try {
+    for (let i = 0; i < n; i++) {
+      if (!(await save(newId(), { title: `Trending in ${genre}`, genre, auto: true, status: "queued", createdAt: Date.now() + i }))) return;
+    }
+    if (mcp && triggerId) await runWorker(); else toast(`Queued ${n}. Tap Render queue to start.`);
+  } finally { btn.disabled = false; }
+}
+
 // ---- render worker (Claude Code scheduled task, fired on demand) ----
 async function runWorker() {
   if (!mcp || !triggerId) return toast("The render worker isn't connected yet");
@@ -209,7 +237,7 @@ function renderList() {
     v.thumb ? el("img", { className: "thumb", src: blob(v.thumb), alt: "" }) : el("div", { className: "thumb" }),
     el("div", { style: "min-width:0;display:flex;flex-direction:column;gap:6px" },
       el("div", { className: "t", textContent: v.title || v.topic || "Untitled" }),
-      el("div", { className: "row" }, pill(v.status), el("span", { className: "muted", textContent: (FORMATS[v.format] || v.format || "") + (v.duration ? ` · ${Math.round(v.duration)}s` : "") }))))));
+      el("div", { className: "row" }, pill(v.status), el("span", { className: "muted", textContent: (FORMATS[v.format] || v.format || (v.auto ? "Auto · " + (v.genre || "") : "")) + (v.duration ? ` · ${Math.round(v.duration)}s` : "") }))))));
 }
 
 async function saveFile(id, name) {
@@ -232,6 +260,8 @@ function renderDetail() {
   if (v.video) box.append(el("video", { src: blob(v.video), controls: true, playsInline: true, preload: "metadata", poster: blob(v.thumb) }));
   else if (v.status === "queued" || v.status === "rendering") box.append(el("p", { className: "muted", textContent: v.status === "queued" ? "Waiting for the render session. Tap Render queue to start one." : "Rendering now — animation, voice, music, captions, QA and 6 Stories." }));
   if (v.error) box.append(el("p", { style: "color:var(--bad)", textContent: v.error }));
+  if (v.trend?.why) box.append(el("p", { className: "muted" }, "Why now: " + v.trend.why + " ",
+    ...(v.trend.sources || []).filter((u) => /^https:\/\//.test(u)).slice(0, 3).map((u, i) => el("a", { href: u, target: "_blank", rel: "noopener", textContent: `[${i + 1}] ` }))));
   if (v.qa) box.append(el("p", { className: "muted", textContent: v.qa.passed ? "Quality checks passed" : "Quality checks failed: " + (v.qa.failed || []).join(", ") }));
   if (caption) box.append(el("div", {}, el("label", { textContent: "Caption to paste in TikTok" }), el("div", { className: "copy", textContent: caption }),
     el("div", { className: "row", style: "margin-top:8px" }, el("button", { type: "button", textContent: "Copy caption", onclick: () => copyText(caption) }),
@@ -267,6 +297,7 @@ function renderAll() {
 $("#writeBtn").onclick = writeScript;
 $("#queueRaw").onclick = queueRaw;
 $("#runBtn").onclick = runWorker;
+$("#autoBtn").onclick = queueAuto;
 renderAll();
 $("#sub").textContent = "Connecting…";
 
