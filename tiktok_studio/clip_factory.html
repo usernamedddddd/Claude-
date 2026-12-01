@@ -73,7 +73,7 @@ button:disabled { opacity: .5; cursor: default; }
 .pill { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap; letter-spacing: .02em; }
 .pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 .s-queued { color: var(--info); } .s-rendering { color: var(--accent); } .s-ready { color: var(--hot); }
-.s-approved, .s-posted { color: var(--ok); } .s-failed { color: var(--bad); } .s-rejected { color: var(--muted); }
+.s-approved, .s-scheduled, .s-posted { color: var(--ok); } .s-failed { color: var(--bad); } .s-rejected { color: var(--muted); }
 .s-rendering::before { animation: blink 1s infinite; }
 @keyframes blink { 50% { opacity: .2; } }
 @media (prefers-reduced-motion: reduce) { .s-rendering::before, .tile.busy .ph { animation: none; } }
@@ -176,8 +176,8 @@ a { color: var(--accent); }
 const $ = (s) => document.querySelector(s);
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); kids.flat().forEach((k) => k != null && e.append(k)); return e; };
 const FORMATS = { facts: "Facts", top_list: "Top 3", educational: "Explainer", animated_story: "Story", comedy: "Comedy", motivational: "Motivation", story_time: "Story time" };
-const STATUS = { queued: "Queued", rendering: "Rendering", ready: "Needs review", approved: "Approved", posted: "Posted", rejected: "Rejected", failed: "Failed" };
-const FILTERS = [["all", "All"], ["ready", "Needs review"], ["queued,rendering", "In progress"], ["approved,posted", "Approved"], ["failed,rejected", "Other"]];
+const STATUS = { queued: "Queued", rendering: "Rendering", ready: "Needs review", approved: "Approved", scheduled: "Scheduled", posted: "Posted", rejected: "Rejected", failed: "Failed" };
+const FILTERS = [["all", "All"], ["ready", "Needs review"], ["queued,rendering", "In progress"], ["approved,scheduled,posted", "Approved"], ["failed,rejected", "Other"]];
 let db = null, sample = null, mcp = null, downloads = null;
 const GENRES = ["Any (best trend)", "Reddit stories", "Horror", "AITA drama", "Revenge stories", "Creepy encounters", "History mysteries", "Science facts", "Space", "Animals & nature", "Weird facts", "Tech & AI", "Psychology", "Food", "Sports", "Productivity", "Motivation", "Comedy skits"];
 let genre = GENRES[0];
@@ -422,11 +422,12 @@ function renderDetail() {
     el("div", { className: "row", style: "margin-top:8px" }, el("button", { type: "button", textContent: "Copy caption", onclick: () => copyText(caption) }),
       v.video ? el("button", { type: "button", textContent: "Save video", onclick: () => saveFile(v.video, (v.title || "video").replace(/[^\w -]/g, "").slice(0, 60) + ".mp4") }) : null)));
   const acts = el("div", { className: "row" });
-  if (v.status === "ready") acts.append(el("button", { className: "ok grow", type: "button", textContent: "Approve", onclick: () => update(v.id, { status: "approved" }).then((ok) => ok && toast("Approved — save it and post from the TikTok app")) }),
+  if (v.status === "ready") acts.append(el("button", { className: "ok grow", type: "button", textContent: "Approve", onclick: () => update(v.id, { status: "approved" }).then((ok) => ok && toast("Approved. It goes to Buffer at the next auto-post run (12:47 or 6:47 PM Central) and posts in your next Buffer slot.")) }),
     el("button", { type: "button", textContent: "Reject", onclick: () => askReasons(v, acts) }));
+  if (v.status === "scheduled") box.append(el("p", { className: "muted", textContent: "Scheduled in Buffer for " + (v.buffer?.posts || []).map((x) => x.channel + (x.dueAt ? " · " + new Date(x.dueAt).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" }) : "")).join(", ") + ". It posts automatically." }));
   if (v.status === "posted") box.append(statsForm(v));
   if (v.rejectReasons?.length) box.append(el("p", { className: "muted", textContent: "Rejected for: " + v.rejectReasons.join(", ") }));
-  if (v.status === "approved") acts.append(el("button", { className: "ok grow", type: "button", textContent: "I posted it", onclick: () => update(v.id, { status: "posted", postedAt: Date.now() }) }));
+  if (v.status === "approved") acts.append(el("button", { className: "ok grow", type: "button", textContent: "I posted it myself", onclick: () => update(v.id, { status: "posted", postedAt: Date.now() }) }));
   if (v.script) acts.append(el("button", { type: "button", textContent: "Remix with presets", title: "Make a new version with the presets selected above",
     onclick: () => save(newId(), { title: v.title, topic: v.topic || v.title, format: v.format, status: "queued", script: v.script, remixOf: v.id, createdAt: Date.now() })
       .then((ok) => ok && toast("Remix queued with your current presets")) }));
