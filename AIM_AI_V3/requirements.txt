@@ -1,0 +1,15 @@
+# Runtime
+PySide6>=6.6,<7
+numpy>=1.26
+pyqtgraph>=0.13.4
+
+# Optional: offline recording review (Analytics > Recording review)
+opencv-python>=4.9
+
+# Optional: GPU status via PyTorch/CUDA in the Command Center. Install the CUDA build
+# from https://pytorch.org if you want it; AIM.AI works without it.
+# torch>=2.3
+
+# Development / packaging
+pytest>=8
+pyinstaller>=6.6

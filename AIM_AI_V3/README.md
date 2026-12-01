@@ -1,0 +1,96 @@
+# AIM.AI V3
+
+A standalone Windows desktop app for aim training, local AI coaching, map and agent
+knowledge, lineup management and strategy planning. Python 3.12 + PySide6 + SQLite.
+
+**Game independence.** AIM.AI never searches for, reads or modifies game files, never
+touches any game process or its memory, never injects code or installs hooks, never
+interacts with anti-cheat software, and never automates aiming, recoil, firing or any
+input. All exercises run inside the AIM.AI window. All knowledge is stored in AIM.AI's own
+files. `tests/test_safety.py` fails the build if code referencing process memory, input
+automation, anti-cheat or game install paths is added. No third-party tool can
+guarantee immunity from account enforcement; this separation is a design rule, not a
+guarantee.
+
+## Modules
+
+| Module | What it does |
+|---|---|
+| Command Center | 7-day KPIs, 30-day accuracy trend, recent sessions, daily goals, coach recommendations, map/agent shortcuts, hardware status |
+| Aim Lab | Flick, Micro-Flick, Tracking, Reaction Test, Target Switching, Precision, Moving Targets; difficulty 1–10; custom scenarios; accuracy, reaction, overshoot/undershoot, consistency, heatmap |
+| Analytics | History per metric/exercise, click heatmap, weekly/monthly reports with change vs previous period, personal records, session comparison, offline recording review |
+| AI Coach | Rule-based weakness analysis, daily plan, explanations, long-term trend, knowledge Q&A. Optional local Ollama-compatible model for free-form chat; falls back automatically |
+| Map Intelligence | 13 maps, Competitive rotation tracked separately, sites, mechanics, common callouts, per-section tactical notes, interactive annotations on your own minimap image |
+| Agents | 30 agents by role, abilities with keys, slot, summary and (where sourced) costs; per-section tactical notes; linked lineups |
+| Lineup Lab | Create/edit/delete/favourite/practise lineups with all fields, images, video references and source; 10 filters + text search |
+| Strategy Builder | Map, side, type, 5-agent composition with role-balance warnings, player assignments, ordered utility sequence, annotations, notes; export Markdown/JSON, import JSON |
+| Playbook | Agent setups, map notes, round reviews, mistakes, successful strategies, lessons, routines; favourite lineups view |
+| Daily Missions | Daily aim/quiz/lineup missions, quizzes generated from the knowledge DB, XP, levels, 12 achievements, streaks, personal records |
+| Settings | cm/360 + eDPI calculator and cross-game conversion, crosshair editor, local AI config (GPU layers / CPU-only), backup, JSON export/import |
+
+## Install and run (Windows 10/11)
+
+See [docs/INSTALL_WINDOWS.md](docs/INSTALL_WINDOWS.md). Short version:
+
+```bat
+py -3.12 -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+python main.py
+```
+
+Or double-click `run_windows.bat`. To build `dist\AIM_AI_V3\AIM_AI_V3.exe`, run `build_windows.bat`.
+
+## Data
+
+* **Bundled knowledge** (read-only): `data/maps/maps.json`, `data/agents/agents.json`,
+  versioned with `knowledge_version`, `patch` and `snapshot_date`. Regenerate with
+  `tools/build_maps.py` and `tools/build_agents.py`.
+* **Your data**: `%APPDATA%\AIM_AI_V3\` (override with the `AIMAI_HOME` environment
+  variable) — `aimai.sqlite3`, `settings.json`, `backups\`, `exports\`,
+  `custom_lineups\` (copied lineup images), `logs\aimai.log`.
+* Knowledge updates replace only the bundled JSON. Notes, lineups and strategies live in
+  SQLite and are never touched. Schema migrations run on start and back up the database
+  first.
+
+## Local AI
+
+The coach works with no model installed. For free-form chat, install
+[Ollama](https://ollama.com), pull a model (for a 12 GB RTX 3080:
+`ollama pull llama3.1:8b-instruct-q4_K_M`), then enable it in **Settings → Local AI coach**.
+Set *GPU layers* to `0` for CPU-only. Only `localhost` endpoints are allowed unless you
+tick *Allow a model server on another computer*. Any model error falls back to the offline
+coach.
+
+## Tests
+
+```bat
+python -m pytest -q tests
+```
+
+44 tests: aim engine maths and sessions, database migrations/backup/import, knowledge
+validation and search, lineup/strategy/playbook CRUD, analytics, coach (including model
+failure), missions/quizzes, offline recording analysis, a source scan for forbidden
+game-access code, and offscreen UI tests that drive every page.
+
+## Project layout
+
+```
+main.py                 entry point
+app/core                paths, settings, context wiring, background tasks, hardware probe, safety policy
+app/database            SQLite schema, migrations, backup, export/import
+app/aim_engine          exercises, Qt-free session state machine, metrics, sensitivity maths
+app/analytics           history, reports, heatmaps, records, streaks
+app/ai_coach            rule-based coach + local LLM client
+app/maps                knowledge loader (maps + agents), notes, annotations
+app/lineups, strategies, playbook, missions   feature repositories
+app/vision              offline recording review (optional OpenCV)
+app/ui                  theme, widgets, arena, pages, main window
+data/                   bundled knowledge JSON
+build/aim_ai.spec       PyInstaller spec
+tools/                  knowledge generators, screenshots, ZIP packager
+docs/                   architecture report, install guide, status report
+```
+
+AIM.AI is not affiliated with or endorsed by Riot Games. Game, map, agent and ability
+names belong to Riot Games and are used for reference only.

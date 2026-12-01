@@ -1,0 +1,178 @@
+"""Agent encyclopedia: roster by role, abilities, user tactical notes, linked lineups."""
+from __future__ import annotations
+
+import html
+
+from PySide6.QtCore import Qt, QTimer
+from PySide6.QtWidgets import (QButtonGroup, QComboBox, QHBoxLayout, QLineEdit, QListWidget,
+                               QListWidgetItem, QPlainTextEdit, QPushButton, QSplitter,
+                               QTabWidget, QVBoxLayout, QWidget)
+
+from app.maps.knowledge import AGENT_SECTIONS, ROLES
+
+from ..theme import ROLE_COLORS, T
+from ..widgets import Card, hbox, label
+from .base import Page
+
+
+class AgentsPage(Page):
+    title = "Agents"
+
+    def __init__(self, ctx, window=None):
+        super().__init__(ctx, window)
+        k = ctx.knowledge
+        body = QWidget()
+        body.setObjectName("root")
+        h = QHBoxLayout(body)
+        h.setContentsMargins(20, 20, 20, 20)
+        self.root.addWidget(body)
+        split = QSplitter()
+        h.addWidget(split)
+
+        left = Card(f"Agents · roster snapshot {k.agents_data['snapshot_date']}")
+        self.search = QLineEdit(placeholderText="Search agents or abilities…")
+        self.search.textChanged.connect(self._fill)
+        left.add(self.search)
+        self.role_group = QButtonGroup(self)
+        self.role_group.setExclusive(True)
+        roles = hbox(spacing=4)
+        for r in ("All",) + ROLES:
+            b = QPushButton(r if r == "All" else r[:4] + ".")
+            b.setToolTip(r)
+            b.setCheckable(True)
+            b.setProperty("role", None if r == "All" else r)
+            self.role_group.addButton(b)
+            roles.addWidget(b)
+            if r == "All":
+                b.setChecked(True)
+        self.role_group.buttonClicked.connect(lambda _b: self._fill())
+        left.add(roles)
+        self.list = QListWidget()
+        self.list.currentItemChanged.connect(lambda c, _p: c and self.show_agent(c.data(Qt.UserRole)))
+        left.add(self.list)
+        left.setMinimumWidth(270)
+        split.addWidget(left)
+
+        right = QWidget()
+        rl = QVBoxLayout(right)
+        rl.setContentsMargins(8, 0, 0, 0)
+        self.name = label("", "h1")
+        self.role = label("", "badge")
+        self.verif = label("", "badgeOk")
+        rl.addLayout(hbox(self.name, self.role, self.verif, None))
+        self.tabs = QTabWidget()
+        rl.addWidget(self.tabs, 1)
+        split.addWidget(right)
+        split.setStretchFactor(1, 3)
+
+        ab = QWidget()
+        al = QVBoxLayout(ab)
+        self.abilities = label("", wrap=True)
+        self.abilities.setTextFormat(Qt.RichText)
+        al.addWidget(self.abilities)
+        al.addStretch(1)
+        self.tabs.addTab(ab, "Abilities")
+
+        tac = QWidget()
+        tl = QVBoxLayout(tac)
+        tl.addWidget(label("Tactical sections are yours to write — AIM.AI does not invent "
+                           "strategies. Notes survive knowledge updates.", "muted", wrap=True))
+        self.section = QComboBox()
+        self.section.addItems(AGENT_SECTIONS)
+        self.section.currentTextChanged.connect(self._load_section)
+        tl.addLayout(hbox(label("Section"), self.section, None))
+        self.note = QPlainTextEdit()
+        tl.addWidget(self.note, 1)
+        self.tabs.addTab(tac, "Tactics && notes")
+
+        lu = QWidget()
+        ll = QVBoxLayout(lu)
+        self.lineups = QListWidget()
+        ll.addWidget(self.lineups, 1)
+        open_btn = QPushButton("Open Lineup Laboratory for this agent")
+        open_btn.clicked.connect(lambda: self.go("lineups", agent=self.ctx.knowledge.agents[self.current]["name"]))
+        ll.addLayout(hbox(None, open_btn))
+        self.tabs.addTab(lu, "Lineups")
+
+        self.current: str | None = None
+        self._section: str | None = None
+        self._timer = QTimer(self, singleShot=True, interval=600)
+        self._timer.timeout.connect(self._save)
+        self.note.textChanged.connect(self._timer.start)
+        self._fill()
+
+    def set_role(self, role: str | None):
+        for b in self.role_group.buttons():
+            if b.property("role") == role:
+                b.setChecked(True)
+        self._fill()
+
+    def _fill(self):
+        role = self.role_group.checkedButton().property("role") if self.role_group.checkedButton() else None
+        self.list.blockSignals(True)
+        self.list.clear()
+        for a in self.ctx.knowledge.agent_list(self.search.text(), role):
+            it = QListWidgetItem(f"{a['name']}")
+            it.setData(Qt.UserRole, a["id"])
+            it.setForeground(Qt.white)
+            it.setToolTip(a["role"])
+            self.list.addItem(it)
+        self.list.blockSignals(False)
+        if self.list.count():
+            ids = [self.list.item(i).data(Qt.UserRole) for i in range(self.list.count())]
+            self.list.setCurrentRow(ids.index(self.current) if self.current in ids else 0)
+
+    def show_agent(self, agent_id: str):
+        self._save()
+        k = self.ctx.knowledge
+        a = k.agents[agent_id]
+        self.current = agent_id
+        self.name.setText(a["name"])
+        self.role.setText(a["role"].upper())
+        self.role.setStyleSheet(f"color: {ROLE_COLORS[a['role']]};")
+        v = a["verification"]
+        self.verif.setText("NAMES CROSS-CHECKED" if v["status"] == "names_cross_checked" else "DISPUTED – VERIFY")
+        self.verif.setObjectName("badgeOk" if v["status"] == "names_cross_checked" else "badgeWarn")
+        self.verif.style().unpolish(self.verif)
+        self.verif.style().polish(self.verif)
+        rows = []
+        for ab in a["abilities"]:
+            cost = ("free" if ab["cost"] == 0 else f"{ab['cost']} credits") if ab["cost"] is not None \
+                else "cost: verify in-game"
+            if ab["slot"] == "ultimate":
+                cost = f"{ab['ult_points']} ult points" if ab.get("ult_points") else "ult points: verify in-game"
+            if ab["slot"] == "passive":
+                cost = "no cost"
+            rows.append(
+                f"<p><span style='background:{T['accent_dim']};color:{T['accent_hi']};padding:2px 6px;'>"
+                f"&nbsp;{html.escape(ab['key'])}&nbsp;</span>&nbsp;&nbsp;<b style='font-size:15px'>"
+                f"{html.escape(ab['name'])}</b> <span style='color:{T['muted']}'>· {ab['slot']} · {cost}</span>"
+                f"<br>{html.escape(ab['description'])}</p>")
+        rows.append(f"<p style='color:{T['muted']}'>{html.escape(v['note'])}<br>Checked {v['checked']} · "
+                    f"patch {k.patch}. {html.escape(k.agents_data['attribution'])}</p>")
+        self.abilities.setText("".join(rows))
+        self._section = None
+        self._load_section(self.section.currentText())
+        self.lineups.clear()
+        for l in self.ctx.lineups.search(agent=a["name"]):
+            self.lineups.addItem(f"{'★ ' if l['favorite'] else ''}{l['title']} · {l['map']} · {l['side']}")
+        if not self.lineups.count():
+            self.lineups.addItem("No lineups saved for this agent yet.")
+
+    def _load_section(self, sec: str):
+        if not self.current:
+            return
+        if self._section:
+            self._save()
+        self.note.blockSignals(True)
+        self.note.setPlainText(self.ctx.knowledge.note("agent", self.current, sec))
+        self.note.blockSignals(False)
+        self._section = sec
+
+    def _save(self):
+        if self.current and self._section:
+            self.ctx.knowledge.set_note("agent", self.current, self._section, self.note.toPlainText())
+
+    def hideEvent(self, ev):
+        self._save()
+        super().hideEvent(ev)

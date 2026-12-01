@@ -1,0 +1,759 @@
+{
+ "knowledge_version": 1,
+ "patch": "13.10",
+ "snapshot_date": "2026-12-01",
+ "competitive_pool": [
+  "abyss",
+  "bind",
+  "corrode",
+  "haven",
+  "lotus",
+  "summit",
+  "sunset"
+ ],
+ "pool_note": "Competitive pool per community sources for Season 2026 Act 6 (patch 13.08, unchanged through 13.10 per sources). Verify against Riot's patch notes.",
+ "tactical_sections": [
+  "Site information",
+  "Mid control",
+  "Attack routes",
+  "Defensive routes",
+  "Rotation paths",
+  "Common angles",
+  "Chokepoints",
+  "Plant locations",
+  "Retake strategies",
+  "Post-plant strategies",
+  "Agent utility setups"
+ ],
+ "attribution": "Map names and callouts are used for reference; maps are property of Riot Games. AIM.AI is not affiliated with Riot Games. No map geometry or coordinates are bundled.",
+ "sources": [
+  "https://dotesports.com/valorant/news/valorants-competitive-map-pool-rotation-explained",
+  "https://valorantmaps.gg/rotation",
+  "https://www.thespike.gg/valorant/news/valorant-new-map-summit-release-details/8274"
+ ],
+ "maps": [
+  {
+   "id": "abyss",
+   "name": "Abyss",
+   "sites": [
+    "A",
+    "B"
+   ],
+   "mechanics": "Map without outer walls on its edges: players can fall off the map.",
+   "setting": null,
+   "released": null,
+   "competitive": true,
+   "callouts": [],
+   "callout_status": "not_bundled",
+   "tactical": {}
+  },
+  {
+   "id": "ascent",
+   "name": "Ascent",
+   "sites": [
+    "A",
+    "B"
+   ],
+   "mechanics": "Large open Mid; mechanical doors on both sites can be closed and broken.",
+   "setting": "Venice, Italy",
+   "released": null,
+   "competitive": false,
+   "callouts": [
+    {
+     "area": "A",
+     "name": "A Main"
+    },
+    {
+     "area": "A",
+     "name": "A Site"
+    },
+    {
+     "area": "A",
+     "name": "Generator"
+    },
+    {
+     "area": "A",
+     "name": "Heaven"
+    },
+    {
+     "area": "A",
+     "name": "Hell"
+    },
+    {
+     "area": "A",
+     "name": "Tree"
+    },
+    {
+     "area": "A",
+     "name": "Wine"
+    },
+    {
+     "area": "A",
+     "name": "Garden"
+    },
+    {
+     "area": "Mid",
+     "name": "Mid Courtyard"
+    },
+    {
+     "area": "Mid",
+     "name": "Catwalk"
+    },
+    {
+     "area": "Mid",
+     "name": "Market"
+    },
+    {
+     "area": "Mid",
+     "name": "Pizza"
+    },
+    {
+     "area": "B",
+     "name": "B Main"
+    },
+    {
+     "area": "B",
+     "name": "B Site"
+    },
+    {
+     "area": "B",
+     "name": "Boathouse"
+    },
+    {
+     "area": "B",
+     "name": "Lane"
+    },
+    {
+     "area": "B",
+     "name": "Stairs"
+    }
+   ],
+   "callout_status": "community_common",
+   "tactical": {}
+  },
+  {
+   "id": "bind",
+   "name": "Bind",
+   "sites": [
+    "A",
+    "B"
+   ],
+   "mechanics": "No Mid lane; one-way teleporters link the attacker side of each site.",
+   "setting": "Morocco",
+   "released": null,
+   "competitive": true,
+   "callouts": [
+    {
+     "area": "A",
+     "name": "A Short"
+    },
+    {
+     "area": "A",
+     "name": "Showers"
+    },
+    {
+     "area": "A",
+     "name": "A Lamps"
+    },
+    {
+     "area": "A",
+     "name": "Heaven"
+    },
+    {
+     "area": "A",
+     "name": "U-Hall"
+    },
+    {
+     "area": "A",
+     "name": "Truck"
+    },
+    {
+     "area": "B",
+     "name": "Hookah"
+    },
+    {
+     "area": "B",
+     "name": "B Long"
+    },
+    {
+     "area": "B",
+     "name": "B Garden"
+    },
+    {
+     "area": "B",
+     "name": "Elbow"
+    },
+    {
+     "area": "B",
+     "name": "B Window"
+    },
+    {
+     "area": "Both",
+     "name": "Teleporter"
+    }
+   ],
+   "callout_status": "community_common",
+   "tactical": {}
+  },
+  {
+   "id": "breeze",
+   "name": "Breeze",
+   "sites": [
+    "A",
+    "B"
+   ],
+   "mechanics": "Large open areas with long sightlines.",
+   "setting": "Caribbean",
+   "released": null,
+   "competitive": false,
+   "callouts": [
+    {
+     "area": "A",
+     "name": "A Cave"
+    },
+    {
+     "area": "A",
+     "name": "A Hall"
+    },
+    {
+     "area": "A",
+     "name": "A Shop"
+    },
+    {
+     "area": "A",
+     "name": "A Bridge"
+    },
+    {
+     "area": "A",
+     "name": "Metal Doors"
+    },
+    {
+     "area": "Mid",
+     "name": "Mid Pillar"
+    },
+    {
+     "area": "Mid",
+     "name": "Mid Nest"
+    },
+    {
+     "area": "Mid",
+     "name": "Wood Doors"
+    },
+    {
+     "area": "B",
+     "name": "B Main"
+    },
+    {
+     "area": "B",
+     "name": "B Back"
+    },
+    {
+     "area": "B",
+     "name": "B Tunnel"
+    },
+    {
+     "area": "B",
+     "name": "B Elbow"
+    },
+    {
+     "area": "B",
+     "name": "B Window"
+    }
+   ],
+   "callout_status": "community_common",
+   "tactical": {}
+  },
+  {
+   "id": "corrode",
+   "name": "Corrode",
+   "sites": [
+    "A",
+    "B"
+   ],
+   "mechanics": "Two-site map added in 2025.",
+   "setting": null,
+   "released": null,
+   "competitive": true,
+   "callouts": [],
+   "callout_status": "not_bundled",
+   "tactical": {}
+  },
+  {
+   "id": "fracture",
+   "name": "Fracture",
+   "sites": [
+    "A",
+    "B"
+   ],
+   "mechanics": "H-shaped map: attackers can approach both sites from either side; a zipline links the two halves of the attacker spawn.",
+   "setting": null,
+   "released": null,
+   "competitive": false,
+   "callouts": [
+    {
+     "area": "A",
+     "name": "A Main"
+    },
+    {
+     "area": "A",
+     "name": "A Rope"
+    },
+    {
+     "area": "A",
+     "name": "A Drop"
+    },
+    {
+     "area": "A",
+     "name": "A Hall"
+    },
+    {
+     "area": "A",
+     "name": "A Dish"
+    },
+    {
+     "area": "B",
+     "name": "B Arcade"
+    },
+    {
+     "area": "B",
+     "name": "B Bench"
+    },
+    {
+     "area": "B",
+     "name": "B Canteen"
+    },
+    {
+     "area": "B",
+     "name": "B Tower"
+    },
+    {
+     "area": "Mid",
+     "name": "Generator"
+    }
+   ],
+   "callout_status": "community_common",
+   "tactical": {}
+  },
+  {
+   "id": "haven",
+   "name": "Haven",
+   "sites": [
+    "A",
+    "B",
+    "C"
+   ],
+   "mechanics": "Three Spike sites.",
+   "setting": "Bhutan",
+   "released": null,
+   "competitive": true,
+   "callouts": [
+    {
+     "area": "A",
+     "name": "A Long"
+    },
+    {
+     "area": "A",
+     "name": "A Short"
+    },
+    {
+     "area": "A",
+     "name": "A Sewer"
+    },
+    {
+     "area": "A",
+     "name": "A Lobby"
+    },
+    {
+     "area": "A",
+     "name": "Heaven"
+    },
+    {
+     "area": "A",
+     "name": "Hell"
+    },
+    {
+     "area": "Mid",
+     "name": "Mid Courtyard"
+    },
+    {
+     "area": "Mid",
+     "name": "Mid Window"
+    },
+    {
+     "area": "Mid",
+     "name": "Garage"
+    },
+    {
+     "area": "B",
+     "name": "B Site"
+    },
+    {
+     "area": "C",
+     "name": "C Long"
+    },
+    {
+     "area": "C",
+     "name": "C Link"
+    },
+    {
+     "area": "C",
+     "name": "C Lobby"
+    }
+   ],
+   "callout_status": "community_common",
+   "tactical": {}
+  },
+  {
+   "id": "icebox",
+   "name": "Icebox",
+   "sites": [
+    "A",
+    "B"
+   ],
+   "mechanics": "Ziplines for vertical movement on both sites.",
+   "setting": "Russia",
+   "released": null,
+   "competitive": false,
+   "callouts": [
+    {
+     "area": "A",
+     "name": "A Belt"
+    },
+    {
+     "area": "A",
+     "name": "A Pipes"
+    },
+    {
+     "area": "A",
+     "name": "A Rafters"
+    },
+    {
+     "area": "A",
+     "name": "A Nest"
+    },
+    {
+     "area": "A",
+     "name": "A Screen"
+    },
+    {
+     "area": "Mid",
+     "name": "Mid Boiler"
+    },
+    {
+     "area": "Mid",
+     "name": "Mid Blue"
+    },
+    {
+     "area": "Mid",
+     "name": "Mid Pallet"
+    },
+    {
+     "area": "Mid",
+     "name": "Kitchen"
+    },
+    {
+     "area": "B",
+     "name": "B Yellow"
+    },
+    {
+     "area": "B",
+     "name": "B Orange"
+    },
+    {
+     "area": "B",
+     "name": "B Green"
+    },
+    {
+     "area": "B",
+     "name": "B Snowman"
+    },
+    {
+     "area": "B",
+     "name": "B Fence"
+    },
+    {
+     "area": "B",
+     "name": "Tube"
+    },
+    {
+     "area": "B",
+     "name": "B Hall"
+    }
+   ],
+   "callout_status": "community_common",
+   "tactical": {}
+  },
+  {
+   "id": "lotus",
+   "name": "Lotus",
+   "sites": [
+    "A",
+    "B",
+    "C"
+   ],
+   "mechanics": "Three Spike sites with rotating doors and a destructible wall.",
+   "setting": "India",
+   "released": null,
+   "competitive": true,
+   "callouts": [
+    {
+     "area": "A",
+     "name": "A Main"
+    },
+    {
+     "area": "A",
+     "name": "A Root"
+    },
+    {
+     "area": "A",
+     "name": "A Rubble"
+    },
+    {
+     "area": "A",
+     "name": "A Tree"
+    },
+    {
+     "area": "A",
+     "name": "A Hut"
+    },
+    {
+     "area": "A",
+     "name": "A Drop"
+    },
+    {
+     "area": "B",
+     "name": "B Main"
+    },
+    {
+     "area": "B",
+     "name": "B Upper"
+    },
+    {
+     "area": "C",
+     "name": "C Mound"
+    },
+    {
+     "area": "C",
+     "name": "C Waterfall"
+    },
+    {
+     "area": "C",
+     "name": "C Bend"
+    },
+    {
+     "area": "C",
+     "name": "C Hall"
+    }
+   ],
+   "callout_status": "community_common",
+   "tactical": {}
+  },
+  {
+   "id": "pearl",
+   "name": "Pearl",
+   "sites": [
+    "A",
+    "B"
+   ],
+   "mechanics": "Underwater city with no special map mechanics.",
+   "setting": "Lisbon, Portugal",
+   "released": null,
+   "competitive": false,
+   "callouts": [
+    {
+     "area": "A",
+     "name": "A Main"
+    },
+    {
+     "area": "A",
+     "name": "A Art"
+    },
+    {
+     "area": "A",
+     "name": "A Flowers"
+    },
+    {
+     "area": "A",
+     "name": "A Secret"
+    },
+    {
+     "area": "Mid",
+     "name": "Mid Plaza"
+    },
+    {
+     "area": "Mid",
+     "name": "Mid Shops"
+    },
+    {
+     "area": "Mid",
+     "name": "Mid Doors"
+    },
+    {
+     "area": "B",
+     "name": "B Main"
+    },
+    {
+     "area": "B",
+     "name": "B Ramp"
+    },
+    {
+     "area": "B",
+     "name": "B Tower"
+    },
+    {
+     "area": "B",
+     "name": "B Hall"
+    },
+    {
+     "area": "B",
+     "name": "B Club"
+    }
+   ],
+   "callout_status": "community_common",
+   "tactical": {}
+  },
+  {
+   "id": "split",
+   "name": "Split",
+   "sites": [
+    "A",
+    "B"
+   ],
+   "mechanics": "Ropes give vertical access on both sites and Mid.",
+   "setting": "Tokyo, Japan",
+   "released": null,
+   "competitive": false,
+   "callouts": [
+    {
+     "area": "A",
+     "name": "A Main"
+    },
+    {
+     "area": "A",
+     "name": "A Ramps"
+    },
+    {
+     "area": "A",
+     "name": "A Heaven"
+    },
+    {
+     "area": "A",
+     "name": "A Rafters"
+    },
+    {
+     "area": "A",
+     "name": "A Sewer"
+    },
+    {
+     "area": "Mid",
+     "name": "Mid Mail"
+    },
+    {
+     "area": "Mid",
+     "name": "Mid Vents"
+    },
+    {
+     "area": "Mid",
+     "name": "Mid Top"
+    },
+    {
+     "area": "Mid",
+     "name": "Mid Bottom"
+    },
+    {
+     "area": "B",
+     "name": "B Main"
+    },
+    {
+     "area": "B",
+     "name": "B Garage"
+    },
+    {
+     "area": "B",
+     "name": "B Heaven"
+    },
+    {
+     "area": "B",
+     "name": "B Rafters"
+    },
+    {
+     "area": "B",
+     "name": "B Alley"
+    },
+    {
+     "area": "B",
+     "name": "B Tower"
+    }
+   ],
+   "callout_status": "community_common",
+   "tactical": {}
+  },
+  {
+   "id": "summit",
+   "name": "Summit",
+   "sites": [
+    "A",
+    "B"
+   ],
+   "mechanics": "Three-lane map. Droppable walls on A, B and Mid permanently cut sightlines and rotations for the rest of the round once dropped.",
+   "setting": "Zhangjiajie, China",
+   "released": "2026-06 (patch 13.00)",
+   "competitive": true,
+   "callouts": [],
+   "callout_status": "not_bundled",
+   "tactical": {}
+  },
+  {
+   "id": "sunset",
+   "name": "Sunset",
+   "sites": [
+    "A",
+    "B"
+   ],
+   "mechanics": "Two-site map with a contested Mid.",
+   "setting": "Los Angeles, USA",
+   "released": null,
+   "competitive": true,
+   "callouts": [
+    {
+     "area": "A",
+     "name": "A Main"
+    },
+    {
+     "area": "A",
+     "name": "A Alley"
+    },
+    {
+     "area": "A",
+     "name": "A Elbow"
+    },
+    {
+     "area": "Mid",
+     "name": "Mid Top"
+    },
+    {
+     "area": "Mid",
+     "name": "Mid Courtyard"
+    },
+    {
+     "area": "Mid",
+     "name": "Mid Tiles"
+    },
+    {
+     "area": "B",
+     "name": "B Main"
+    },
+    {
+     "area": "B",
+     "name": "B Market"
+    },
+    {
+     "area": "B",
+     "name": "B Boba"
+    }
+   ],
+   "callout_status": "community_common",
+   "tactical": {}
+  }
+ ]
+}

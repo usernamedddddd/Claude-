@@ -1,0 +1,115 @@
+"""Drives every page offscreen: navigation, an aim session, CRUD through the UI."""
+import pytest
+
+pytest.importorskip("PySide6")
+from PySide6.QtWidgets import QApplication  # noqa: E402
+
+
+@pytest.fixture
+def win(ctx):
+    from app.ui.main_window import MainWindow
+    from app.ui.theme import QSS
+    app = QApplication.instance() or QApplication([])
+    app.setStyleSheet(QSS)
+    w = MainWindow(ctx)
+    w.resize(1400, 900)
+    w.show()
+    yield w
+    w.close()
+
+
+def test_every_page_builds_and_refreshes(win):
+    from app.ui.main_window import NAV
+    for key, _t, _c in NAV:
+        win.navigate(key)
+        QApplication.processEvents()
+        assert win.stack.currentWidget() is win.pages[key]
+
+
+def test_aim_session_through_ui(win, ctx):
+    win.navigate("aim")
+    page = win.pages["aim"]
+    page.select("flick")
+    page.duration.setValue(15)
+    page.start()
+    arena = page.arena
+    s = arena.session
+    s.tick(500)
+    for _ in range(12):
+        t = s.targets[0]
+        s.click(t.x, t.y)
+    t = s.targets[0]
+    s.click(t.x + t.r * 3, t.y)
+    arena.stop(emit=True)
+    QApplication.processEvents()
+    rows = ctx.analytics.sessions()
+    assert len(rows) == 1 and rows[0]["hits"] == 12 and rows[0]["shots"] == 13
+    assert "Score" in page.res_lbl.text()
+    win.navigate("analytics")
+    win.navigate("command")
+    assert win.pages["command"].table.rowCount() == 1
+
+
+def test_lineup_strategy_playbook_via_ui(win, ctx):
+    win.navigate("lineups", agent="Sova")
+    lp = win.pages["lineups"]
+    lp.new()
+    lp.e["title"].setText("Recon B")
+    lp.e["map"].setCurrentText("Bind")
+    lp.e["agent"].setCurrentText("Sova")
+    lp.e["ability"].setCurrentText("Recon Bolt")
+    lp.save()
+    assert ctx.lineups.search(agent="Sova")[0]["ability"] == "Recon Bolt"
+    lp.e["notes"].setPlainText("edited")
+    lp.save()
+    assert ctx.lineups.search()[0]["notes"] == "edited"
+
+    win.navigate("strategy")
+    sp = win.pages["strategy"]
+    sp.new()
+    sp.name.setText("Default")
+    for (a, p, _r), n in zip(sp.slots, ["Omen", "Sova", "Jett", "Killjoy", "Breach"]):
+        a.setCurrentText(n)
+        p.setText(n + " player")
+    sp._add_step({"timing": "1:20", "agent": "Omen", "ability": "Dark Cover", "target": "Hookah"})
+    sp._set_pins([{"x": 0.2, "y": 0.4, "label": "smoke", "kind": "smoke"}])
+    sp.save()
+    s = ctx.strategies.list()[0]
+    assert s["steps"][0]["ability"] == "Dark Cover" and len(s["composition"]) == 5
+    assert "Controller" in sp.balance.text()
+
+    win.navigate("playbook")
+    pb = win.pages["playbook"]
+    pb.new()
+    pb.title_ed.setText("Don't dry peek")
+    pb.body.setPlainText("wait for util")
+    pb.save()
+    assert ctx.playbook.list()[0]["title"] == "Don't dry peek"
+
+
+def test_notes_and_quiz_via_ui(win, ctx):
+    win.navigate("maps", select="haven")
+    mp = win.pages["maps"]
+    assert mp.current == "haven"
+    mp.sec_note.setPlainText("C long lurk")
+    mp.section.setCurrentIndex(2)          # switching section saves the previous one
+    assert ctx.knowledge.note("map", "haven", ctx.knowledge.maps_data["tactical_sections"][0]) == "C long lurk"
+    mp.select("bind")                      # switching map must not copy the section text over
+    assert ctx.knowledge.note("map", "bind", ctx.knowledge.maps_data["tactical_sections"][2]) == ""
+
+    win.navigate("agents", role="Controller")
+    ap = win.pages["agents"]
+    assert ap.list.count() == 7
+    win.navigate("missions")
+    mi = win.pages["missions"]
+    mi.next_question("agent")
+    mi.answer(mi.question["answer"])
+    assert ctx.progression.total_xp() >= 10
+
+
+def test_coach_page_offline(win, ctx):
+    win.navigate("coach")
+    cp = win.pages["coach"]
+    ans, src = ctx.coach.ask("What should I train today?")
+    assert src == "offline"
+    cp._append("assistant", ans)

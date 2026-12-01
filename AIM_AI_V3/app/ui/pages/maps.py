@@ -1,0 +1,224 @@
+"""Map Intelligence: library, Competitive rotation, callouts, tactical notes, annotations."""
+from __future__ import annotations
+
+from PySide6.QtCore import Qt, QTimer
+from PySide6.QtWidgets import (QCheckBox, QComboBox, QFileDialog, QHBoxLayout, QLineEdit,
+                               QListWidget, QListWidgetItem, QPlainTextEdit, QPushButton,
+                               QSplitter, QTabWidget, QVBoxLayout, QWidget)
+
+from ..widgets import KIND_COLORS, AnnotationCanvas, Card, hbox, label
+from .base import Page
+
+
+class MapsPage(Page):
+    title = "Map Intelligence"
+
+    def __init__(self, ctx, window=None):
+        super().__init__(ctx, window)
+        k = ctx.knowledge
+        body = QWidget()
+        body.setObjectName("root")
+        h = QHBoxLayout(body)
+        h.setContentsMargins(20, 20, 20, 20)
+        self.root.addWidget(body)
+        split = QSplitter()
+        h.addWidget(split)
+
+        left = Card("Maps")
+        self.search = QLineEdit(placeholderText="Search maps, mechanics, callouts…")
+        self.search.textChanged.connect(self._fill)
+        self.comp_only = QCheckBox("Competitive rotation only")
+        self.comp_only.toggled.connect(self._fill)
+        self.list = QListWidget()
+        self.list.currentItemChanged.connect(lambda c, _p: c and self.show_map(c.data(Qt.UserRole)))
+        left.add(self.search)
+        left.add(self.comp_only)
+        left.add(self.list)
+        left.add(label(k.maps_data["pool_note"], "muted", wrap=True))
+        left.setMinimumWidth(260)
+        split.addWidget(left)
+
+        right = QWidget()
+        rl = QVBoxLayout(right)
+        rl.setContentsMargins(8, 0, 0, 0)
+        self.name = label("", "h1")
+        self.badge = label("", "badge")
+        rl.addLayout(hbox(self.name, self.badge, None))
+        self.tabs = QTabWidget()
+        rl.addWidget(self.tabs, 1)
+        split.addWidget(right)
+        split.setStretchFactor(1, 3)
+
+        # overview
+        ov = QWidget()
+        ol = QVBoxLayout(ov)
+        self.overview = label("", wrap=True)
+        self.overview.setTextFormat(Qt.RichText)
+        ol.addWidget(self.overview)
+        ol.addWidget(label("Your overview notes", "h2"))
+        self.ov_note = QPlainTextEdit()
+        ol.addWidget(self.ov_note, 1)
+        self.tabs.addTab(ov, "Overview")
+
+        # callouts
+        co = QWidget()
+        cl = QVBoxLayout(co)
+        self.callouts = label("", wrap=True)
+        self.callouts.setTextFormat(Qt.RichText)
+        cl.addWidget(self.callouts)
+        cl.addWidget(label("Your callouts / corrections", "h2"))
+        self.call_note = QPlainTextEdit()
+        cl.addWidget(self.call_note, 1)
+        self.tabs.addTab(co, "Callouts")
+
+        # tactical notes per section
+        tac = QWidget()
+        tl = QVBoxLayout(tac)
+        tl.addWidget(label("No tactical guides are bundled: AIM.AI does not invent strategies. "
+                           "Write your own per section; notes are stored in your personal database "
+                           "and survive knowledge updates.", "muted", wrap=True))
+        self.section = QComboBox()
+        self.section.addItems(k.maps_data["tactical_sections"])
+        self.section.currentTextChanged.connect(self._load_section)
+        tl.addLayout(hbox(label("Section"), self.section, None))
+        self.sec_note = QPlainTextEdit()
+        tl.addWidget(self.sec_note, 1)
+        self.tabs.addTab(tac, "Tactics && notes")
+
+        # annotations
+        an = QWidget()
+        al = QVBoxLayout(an)
+        self.kind = QComboBox()
+        self.kind.addItems(list(KIND_COLORS))
+        img_btn = QPushButton("Load minimap image…")
+        img_btn.clicked.connect(self._pick_image)
+        clr_btn = QPushButton("Clear image")
+        clr_btn.clicked.connect(lambda: self._set_image(None))
+        al.addLayout(hbox(label("Pin type"), self.kind, None, img_btn, clr_btn))
+        self.canvas = AnnotationCanvas()
+        self.kind.currentTextChanged.connect(lambda t: setattr(self.canvas, "kind", t))
+        self.canvas.added.connect(self._add_pin)
+        self.canvas.removed.connect(self._remove_pin)
+        al.addWidget(self.canvas, 1)
+        al.addWidget(label("Use a minimap image you have the right to use (e.g. your own "
+                           "screenshot). The image path is stored in your settings only.",
+                           "muted", wrap=True))
+        self.tabs.addTab(an, "Annotations")
+
+        self.current: str | None = None
+        self._pins: list[dict] = []
+        self._save_timer = QTimer(self, singleShot=True, interval=600)
+        self._save_timer.timeout.connect(self._save_notes)
+        for ed in (self.ov_note, self.call_note, self.sec_note):
+            ed.textChanged.connect(self._save_timer.start)
+        self._fill()
+
+    def _fill(self):
+        cur = self.current
+        self.list.blockSignals(True)
+        self.list.clear()
+        for m in self.ctx.knowledge.map_list(self.search.text(), self.comp_only.isChecked()):
+            it = QListWidgetItem(m["name"] + ("   ●" if m["competitive"] else ""))
+            it.setData(Qt.UserRole, m["id"])
+            it.setToolTip("In Competitive rotation" if m["competitive"] else "Not in rotation")
+            self.list.addItem(it)
+        self.list.blockSignals(False)
+        self.select(cur or (self.list.item(0).data(Qt.UserRole) if self.list.count() else None))
+
+    def select(self, map_id: str | None):
+        if not map_id:
+            return
+        for i in range(self.list.count()):
+            if self.list.item(i).data(Qt.UserRole) == map_id:
+                self.list.setCurrentRow(i)
+                return
+        self.show_map(map_id)
+
+    def show_map(self, map_id: str):
+        self._save_notes()
+        k = self.ctx.knowledge
+        m = k.maps[map_id]
+        self.current = map_id
+        self.name.setText(m["name"])
+        self.badge.setText("COMPETITIVE ROTATION" if m["competitive"] else "MAP LIBRARY")
+        self.badge.setObjectName("badgeOk" if m["competitive"] else "badge")
+        self.badge.style().unpolish(self.badge)
+        self.badge.style().polish(self.badge)
+        rel = f"<br><b>Released:</b> {m['released']}" if m.get("released") else ""
+        setting = f"<br><b>Setting:</b> {m['setting']}" if m.get("setting") else ""
+        self.overview.setText(
+            f"<b>Spike sites:</b> {' / '.join(m['sites'])}<br><b>Mechanics:</b> {m['mechanics']}"
+            f"{setting}{rel}<br><br><span style='color:#8b9099'>Knowledge snapshot "
+            f"{k.maps_data['snapshot_date']} (patch {k.maps_data['patch']}). "
+            f"{k.maps_data['attribution']}</span>")
+        if m["callouts"]:
+            by: dict[str, list[str]] = {}
+            for c in m["callouts"]:
+                by.setdefault(c["area"], []).append(c["name"])
+            self.callouts.setText("<br>".join(f"<b>{a}:</b> {', '.join(v)}" for a, v in by.items())
+                                  + "<br><br><span style='color:#8b9099'>Common community callouts; "
+                                  "names can differ between teams and after map updates.</span>")
+        else:
+            self.callouts.setText("<span style='color:#8b9099'>No verified callout list is bundled "
+                                  "for this map yet. Add your own below.</span>")
+        for ed, sec in ((self.ov_note, "Overview"), (self.call_note, "Callouts")):
+            ed.blockSignals(True)
+            ed.setPlainText(k.note("map", map_id, sec))
+            ed.blockSignals(False)
+        self._loaded_section = None  # don't save the old map's section text into this map
+        self._load_section(self.section.currentText())
+        self.canvas.title = m["name"]
+        self._set_image(self.ctx.config.get("map_images", map_id), save=False)
+        self._load_pins()
+
+    def _load_section(self, sec: str):
+        if not self.current:
+            return
+        if getattr(self, "_loaded_section", None):
+            self._save_notes()  # persist the section we are leaving
+        self.sec_note.blockSignals(True)
+        self.sec_note.setPlainText(self.ctx.knowledge.note("map", self.current, sec))
+        self.sec_note.blockSignals(False)
+        self._loaded_section = sec
+
+    def _save_notes(self):
+        if not self.current:
+            return
+        k = self.ctx.knowledge
+        k.set_note("map", self.current, "Overview", self.ov_note.toPlainText())
+        k.set_note("map", self.current, "Callouts", self.call_note.toPlainText())
+        sec = getattr(self, "_loaded_section", None)
+        if sec:
+            k.set_note("map", self.current, sec, self.sec_note.toPlainText())
+
+    def _load_pins(self):
+        self._pins = self.ctx.knowledge.annotations(self.current)
+        self.canvas.set_pins(self._pins)
+
+    def _add_pin(self, x, y, text, kind):
+        self.ctx.knowledge.add_annotation(self.current, x, y, text, kind)
+        self._load_pins()
+
+    def _remove_pin(self, idx):
+        self.ctx.knowledge.delete_annotation(self._pins[idx]["id"])
+        self._load_pins()
+
+    def _pick_image(self):
+        path, _ = QFileDialog.getOpenFileName(self, "Minimap image", "", "Images (*.png *.jpg *.jpeg *.webp *.bmp)")
+        if path:
+            self._set_image(path)
+
+    def _set_image(self, path, save=True):
+        if save and self.current:
+            imgs = dict(self.ctx.config.get("map_images") or {})
+            if path:
+                imgs[self.current] = path
+            else:
+                imgs.pop(self.current, None)
+            self.ctx.config.data["map_images"] = imgs
+            self.ctx.config.save()
+        self.canvas.set_image(path)
+
+    def hideEvent(self, ev):
+        self._save_notes()
+        super().hideEvent(ev)
