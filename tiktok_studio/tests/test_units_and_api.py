@@ -115,7 +115,22 @@ def test_produce_from_claude_written_script(tmp_path):
     assert out["status"] == "awaiting_approval" and out["qa_passed"], out["failed_checks"]
     assert out["video"].endswith(".mp4") and len(out["stories"]) == 6
     p = ctx.db.get("projects", out["project_id"])
-    assert p["hashtags"] == ["science", "sky"] and p["script"]["scenes"][0]["speaker"] != "Ghost"  # normalised
+    assert p["hashtags"] == ["science", "sky"]
+    # story characters are kept and cast with their own stable look
+    assert p["script"]["scenes"][0]["speaker"] == "Ghost"
+    assert "Ghost" in [c["name"] for c in p["storyboard"]["characters"]]
+
+
+def test_cast_specs_are_stable_and_capped():
+    from studio.agents.creative import MAX_EXTRA_CAST, Scriptwriter, cast_spec
+    from studio.models import Scene, Script
+    assert cast_spec("Mom") == cast_spec("Mom") and cast_spec("Mom").hair_style in ("long", "bun")
+    assert cast_spec("Little Kid").body == "small" and cast_spec("Mom").outfit != "" and cast_spec("Boss") != cast_spec("Mom")
+    names = [f"Extra{i}" for i in range(MAX_EXTRA_CAST + 3)]
+    s = Script(title="t", format="facts", hook="h", cta="c", caption="c", hashtags=[],
+               scenes=[Scene(narration="x", speaker=n) for n in names] + [Scene(narration="end", layout="outro")])
+    out = Scriptwriter._normalise(s, ["Host"])
+    assert len({sc.speaker for sc in out.scenes if sc.speaker}) == MAX_EXTRA_CAST + 1  # extras beyond the cap fall back to the host
 
 
 def test_produce_presets_and_named_voice(tmp_path, monkeypatch):

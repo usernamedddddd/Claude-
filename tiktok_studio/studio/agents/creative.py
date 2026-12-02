@@ -34,6 +34,9 @@ SCRIPT_SYSTEM = """You are the head writer of an animated TikTok channel. You wr
 - environment = where this beat happens, matching the story: street (city street at night), bedroom, office (desk and screens), creepy (dark hallway, for horror), space (Moon/space), ocean (beach/sea), desert, forest, mountain, snow, castle (medieval), history (old town/bridge), night (city at night), city, nature (countryside), lab, room (indoors), abstract (plaza). Change it when the story moves.
 - Only state facts you are highly confident are true; prefer well-established facts and soften uncertain ones.
 - Never imitate real creators, use copyrighted characters or lyrics, or depict real private people.
+- Cast: besides the host, a story may give lines to up to 4 named side characters (e.g. "Mom", "The Boss", "Stranger", "Grandpa"):
+  set speaker to that name on their scenes and list them in characters. Each gets its own look and voice, the same every time the
+  name is used. Dialogue scenes show the speaker with the last other character who spoke. Narration scenes use the host.
 - story_time scripts are clearly fictional first-person stories written by you (do not reuse real Reddit posts).
 - reddit_story format: an ORIGINAL first-person story written by you in the style of a popular subreddit (AITA, TIFU, petty or pro revenge,
   malicious compliance, entitled people, relationship or roommate drama, workplace stories, creepy encounters). Never copy, paraphrase or retell a
@@ -92,9 +95,12 @@ class Scriptwriter(Agent):
 
     @staticmethod
     def _normalise(script: Script, chars: list[str]) -> Script:
-        known = set(chars)
+        # Story characters ("Mom", "The Boss") are kept and cast; only the cast size is capped.
+        cast = list(dict.fromkeys(chars + [s.speaker.strip() for s in script.scenes if s.speaker.strip()]))
+        keep = set(cast[:len(chars) + MAX_EXTRA_CAST])
         for s in script.scenes:
-            if s.speaker and s.speaker not in known:
+            s.speaker = s.speaker.strip()
+            if s.speaker and s.speaker not in keep:
                 s.speaker = chars[0] if chars else ""
         if script.scenes and script.scenes[-1].layout != "outro":
             script.scenes[-1].layout = "outro"
@@ -107,6 +113,25 @@ PALETTES = [
     ("#7C5CFF", "#00D1B2", "#FFD166"), ("#FF5D8F", "#3A86FF", "#FFBE0B"), ("#06D6A0", "#118AB2", "#FFD166"),
     ("#F72585", "#4CC9F0", "#FEE440"), ("#FB5607", "#8338EC", "#FFBE0B"),
 ]
+MAX_EXTRA_CAST = 4
+CAST_OUTFITS = ["#D98BB8", "#E07A5F", "#81B29A", "#F2CC8F", "#6D597A", "#3D5A80", "#B56576", "#90BE6D", "#577590", "#C9ADA7"]
+FEMME_HINTS = ("mom", "mother", "sister", "girl", "woman", "wife", "grandma", "aunt", "lady", "queen", "she", "her", "mrs", "ms ", "miss")
+
+
+def cast_spec(name: str) -> CharacterSpec:
+    """A stable look for a story character, derived from its name: same name, same character, every video."""
+    h = int(hashlib.sha1(name.lower().encode()).hexdigest()[:8], 16)
+    low = name.lower()
+    femme = any(k in low for k in FEMME_HINTS)
+    hair = ["long", "bun"][h % 2] if femme else ["short", "spiky", "curly", "short"][h % 4]
+    acc = ["none", "none", "glasses", "cap", "headphones"][(h >> 4) % 5] if not femme else ["none", "glasses", "bow"][(h >> 4) % 3]
+    if any(k in low for k in ("grand", "old")):
+        acc = "glasses"
+        hair = "bun" if femme else "bald"
+    body = "small" if any(k in low for k in ("kid", "child", "son", "daughter", "boy", "girl", "baby")) else ["round", "tall", "round"][(h >> 8) % 3]
+    return CharacterSpec(name=name, outfit=CAST_OUTFITS[(h >> 12) % len(CAST_OUTFITS)], hair_style=hair, accessory=acc, body=body)
+
+
 # Storybook soldiers: round heads, dot eyes, tall shako hats (pairs with the "world3d" art style).
 HOST_POOL = [
     dict(name="Captain Pip", face="dots", accessory="shako", outfit="#C8102E", accent="#F2C14E", hair="#3B2A20", body="small"),
@@ -147,6 +172,11 @@ class ArtDirector(Agent):
         p = self.db.get("projects", project_id)
         brand, chars = self.ensure_identity(p["account_id"])
         script = Script(**p["script"])
+        known = {c.name for c in chars}
+        for name in dict.fromkeys(s.speaker for s in script.scenes if s.speaker):
+            if name not in known:  # cast the story's own characters
+                chars.append(cast_spec(name))
+                known.add(name)
         boards = []
         for i, s in enumerate(script.scenes):
             # keep the opening scene visually loud and the camera varied

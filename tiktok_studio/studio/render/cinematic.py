@@ -250,7 +250,7 @@ def draw_face(d, cx, cy, r, expr, mouth, blink, look):
 
 
 def _is_femme(spec: CharacterSpec) -> bool:
-    return spec.hair_style in ("long", "bun", "curly") or spec.accessory == "bow"
+    return spec.hair_style in ("long", "bun") or spec.accessory == "bow"
 
 
 @lru_cache(maxsize=512)
@@ -276,10 +276,34 @@ def _figure(spec_json: str, expr: str, mouth: int, blink: bool, arms: tuple, loo
         ex, ey = sx + math.cos(a) * 185, sy + math.sin(a) * 185
         d.line(P(sx, sy, ex, ey), fill=shirt, width=int(18 * k))
         d.ellipse(P(ex - 13, ey - 13, ex + 13, ey + 13), fill=INK)
-    if femme:
-        d.ellipse(P(176, 28, 230, 82), fill=INK)  # hair bun
+    hs = spec.hair_style
+    if hs == "bun":
+        d.ellipse(P(176, 28, 230, 82), fill=INK)
+    elif hs == "long":  # hair falling to the shoulders, behind the head
+        d.rounded_rectangle(P(80, 70, 220, 240), radius=50 * k, fill=INK)
     d.ellipse(P(88, 48, 212, 172), fill=INK)
+    if hs == "spiky":
+        for x in range(96, 206, 22):
+            d.polygon(P(x, 70, x + 11, 30, x + 22, 70), fill=INK)
+    elif hs == "curly":
+        for x in range(92, 212, 24):
+            d.ellipse(P(x, 34, x + 30, 64), fill=INK)
+    if spec.accessory == "cap":
+        d.chord(P(86, 38, 214, 130), 180, 360, fill=hex_rgb(spec.accent))
+        d.rounded_rectangle(P(150, 76, 246, 92), radius=8 * k, fill=hex_rgb(spec.accent))
+    elif spec.accessory == "headphones":
+        d.arc(P(80, 30, 220, 150), 180, 360, fill=(60, 64, 80), width=int(12 * k))
+        for x in (78, 206):
+            d.rounded_rectangle(P(x, 96, x + 18, 136), radius=8 * k, fill=hex_rgb(spec.accent))
+    elif spec.accessory == "bow":
+        d.polygon(P(180, 50, 214, 32, 214, 68), fill=hex_rgb(spec.accent))
+        d.polygon(P(180, 50, 146, 32, 146, 68), fill=hex_rgb(spec.accent))
     draw_face(d, 150 * k, 110 * k, 62 * k, expr, mouth, blink, look)
+    if spec.accessory == "glasses":
+        for sgn in (-1, 1):
+            cx = 150 + sgn * 24 + look * 4
+            d.ellipse(P(cx - 19, 83, cx + 19, 121), outline=WHITE, width=max(1, int(3 * k)))
+        d.line(P(145 + look * 4, 100, 155 + look * 4, 100), fill=WHITE, width=max(1, int(3 * k)))
     return img.resize((int(300 * k / SS), int(760 * k / SS)), Image.LANCZOS)
 
 
@@ -446,8 +470,9 @@ def _figures(img, r, sc, t, lt, s, kind, spk, expr, act, mouth, dialogue):
     feet = FLOOR_Y if kind in ("room", "creepy", "bedroom", "office") else GROUND_Y
     names = list(r.plan.characters)
     cast = [spk]
-    if dialogue:
-        other = next((n for n in names if n != spk), None)
+    if dialogue:  # talk to whoever spoke last before this scene, else the next cast member
+        prev = [x.data.get("speaker") for x in r.plan.scenes[:sc.index] if x.data.get("speaker") not in (None, "", spk)]
+        other = prev[-1] if prev and prev[-1] in r.plan.characters else next((n for n in names if n != spk), None)
         if other:
             cast = [spk, other]
     xs = {1: [440 if kind == "room" else 540], 2: [380, 720]}[len(cast)]
@@ -464,7 +489,7 @@ def _figures(img, r, sc, t, lt, s, kind, spk, expr, act, mouth, dialogue):
         look = (1 if x < 540 else -1) if dialogue else 0
         blink = ch.is_blinking(t, hash(name) % 97)
         e = expr if speaking else "neutral"
-        hpx = FIG_H * s * (0.94 + 0.06 * pop)
+        hpx = FIG_H * s * (0.94 + 0.06 * pop) * {"small": 0.72, "tall": 1.08}.get(spec.body, 1.0)
         spr = figure(spec, e, mouth if speaking else 0, blink, arms, look, hpx)
         bob = math.sin(t * 2 * math.pi * 0.6 + i) * 3 * s
         if a == "celebrate":
