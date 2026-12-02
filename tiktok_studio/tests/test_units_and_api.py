@@ -192,3 +192,22 @@ def test_cinematic_style_renders_every_shot():
     r = Renderer(RenderPlan(scenes, len(shots), {}, chars, "You", extra={"style": "cinematic"}), scale=0.2)
     for i in range(len(shots)):
         assert r.frame(i + 0.5).size == r.size
+
+
+def test_no_two_identical_wide_shots_in_a_row(tmp_path):
+    from studio.agents.base import Context
+    from studio.agents.creative import ArtDirector
+    from studio.models import Scene, Script
+    from studio.pipeline import Orchestrator
+    from studio.render import cinematic
+    ctx = Context.create(make_settings(tmp_path))
+    acct = Orchestrator(ctx).default_account()
+    sc = Script(title="t", format="facts", hook="h", cta="c", caption="c", hashtags=[],
+                scenes=[Scene(narration="a", layout="character", environment="room"), Scene(narration="b", layout="character", environment="room"),
+                        Scene(narration="c", layout="outro")])
+    pid = ctx.db.insert("projects", account_id=acct, title="t", format="facts", niche="", status="queued", stage="storyboard",
+                        script=sc.model_dump(), created_at=0, updated_at=0)
+    ArtDirector(ctx).execute(project_id=pid)
+    layouts = [s["layout"] for s in ctx.db.get("projects", pid)["storyboard"]["scenes"]]
+    assert layouts[:2] == ["character", "closeup"]
+    assert len({cinematic.set_image("room", 1, 0.1, g).getpixel((5, 5)) for g in range(len(cinematic.GRADES))}) == len(cinematic.GRADES)

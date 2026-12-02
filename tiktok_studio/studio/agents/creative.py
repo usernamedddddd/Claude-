@@ -34,6 +34,10 @@ SCRIPT_SYSTEM = """You are the head writer of an animated TikTok channel. You wr
 - environment = where this beat happens, matching the story: street (city street at night), bedroom, office (desk and screens), creepy (dark hallway, for horror), space (Moon/space), ocean (beach/sea), desert, forest, mountain, snow, castle (medieval), history (old town/bridge), night (city at night), city, nature (countryside), lab, room (indoors), abstract (plaza). Change it when the story moves.
 - Only state facts you are highly confident are true; prefer well-established facts and soften uncertain ones.
 - Never imitate real creators, use copyrighted characters or lyrics, or depict real private people.
+- Variety: no two scenes in a row may share the same layout AND environment; alternate wide shots (character, dialogue) with
+  cinematic shots (stat, counter, clock, phone, closeup, title), never use the same cinematic shot twice in a row, and use at least
+  3 different environments and 4 different layouts per video. Every video must feel new: a different premise, hook style, twist,
+  opening line, opening environment and side characters from the channel's recent videos.
 - Cast: besides the host, a story may give lines to up to 4 named side characters (e.g. "Mom", "The Boss", "Stranger", "Grandpa"):
   set speaker to that name on their scenes and list them in characters. Each gets its own look and voice, the same every time the
   name is used. Dialogue scenes show the speaker with the last other character who spoke. Narration scenes use the host.
@@ -182,6 +186,9 @@ class ArtDirector(Agent):
             # keep the opening scene visually loud and the camera varied
             if i == 0 and s.camera == "static":
                 s.camera = "push_in"
+            prev = script.scenes[i - 1] if i else None
+            if prev and s.layout == prev.layout and s.environment == prev.environment and s.layout in ("character", "dialogue"):
+                s.layout = "closeup"  # never two identical wide shots in a row
             if i > 0 and s.camera == script.scenes[i - 1].camera and s.camera != "shake":
                 s.camera = {"zoom_in": "pan_right", "pan_right": "zoom_out", "zoom_out": "pan_left"}.get(s.camera, "zoom_in")
             boards.append({

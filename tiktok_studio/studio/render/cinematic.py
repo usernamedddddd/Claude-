@@ -68,8 +68,18 @@ def _glow(img, cx, cy, rx, ry, col, alpha):
 
 
 # ---- sets -------------------------------------------------------------------
+GRADES = [None, (90, 140, 255), (255, 170, 90), (80, 220, 200), (190, 110, 255), (255, 110, 140), (140, 230, 120)]
+
+
 @lru_cache(maxsize=12)
-def set_image(kind: str, seed: int, scale: float) -> Image.Image:
+def set_image(kind: str, seed: int, scale: float, grade: int = 0) -> Image.Image:
+    """The set for one scene, colour-graded per video so no two videos share a look."""
+    img = _set_base(kind, seed, scale)
+    tint = GRADES[grade % len(GRADES)]
+    return Image.blend(img, Image.new("RGB", img.size, tint), 0.10) if tint else img
+
+
+def _set_base(kind: str, seed: int, scale: float) -> Image.Image:
     k = scale * SS
     w, h = int(W * k), int(H * k)
     P = lambda *v: [x * k for x in v]  # noqa: E731
@@ -361,7 +371,8 @@ def frame(r, sc, t, lt, u) -> Image.Image:
     layout = sc.data.get("layout", "character")
     env = sc.data.get("environment", "room")
     kind = SETS.get(env, "room")
-    base = set_image(kind, r.plan.seed + (0 if kind == "room" else sc.index), s).copy()
+    grade = r.plan.seed % len(GRADES)  # one colour grade per video
+    base = set_image(kind, r.plan.seed + (0 if kind == "room" else sc.index), s, grade).copy()
     spk = sc.data.get("speaker") or r.plan.host
     fi = int(t * r.fps)
     amp = float(sc.amp[fi]) if fi < len(sc.amp) else 0.0
@@ -378,7 +389,7 @@ def frame(r, sc, t, lt, u) -> Image.Image:
         _room_props(img, sc, t, lt, s, kind)
         _figures(img, r, sc, t, lt, s, kind, spk, expr, act, mouth, layout == "dialogue")
     else:
-        dim = base.filter(ImageFilter.GaussianBlur(10 * s)) if layout not in ("stat",) else set_image("void", 0, s)
+        dim = base.filter(ImageFilter.GaussianBlur(10 * s)) if layout not in ("stat",) else set_image("void", 0, s, grade)
         img = Image.blend(dim, Image.new("RGB", dim.size, (8, 10, 18)), 0.45 if layout != "stat" else 0).convert("RGBA")
         globals().get(f"_insert_{layout}", _insert_title)(img, r, sc, t, lt, s, spk, expr, mouth)
     draw_particles(img, sc.data.get("effect", "none"), t, r.plan.seed + sc.index, s)
@@ -475,7 +486,10 @@ def _figures(img, r, sc, t, lt, s, kind, spk, expr, act, mouth, dialogue):
         other = prev[-1] if prev and prev[-1] in r.plan.characters else next((n for n in names if n != spk), None)
         if other:
             cast = [spk, other]
-    xs = {1: [440 if kind == "room" else 540], 2: [380, 720]}[len(cast)]
+    # vary blocking from scene to scene so consecutive shots never look the same
+    solo = ([440, 330, 560] if kind == "room" else [540, 360, 720])[(sc.index + r.plan.seed) % 3]
+    pair = [380, 720] if (sc.index + r.plan.seed) % 2 == 0 else [300, 640]
+    xs = {1: [solo], 2: pair}[len(cast)]
     pop = spring(lt / 0.5) if lt < 1.0 else 1.0
     slide = (1 - ease_out_cubic(clamp(lt / 0.45))) * 160  # characters walk in from the side
     for i, (name, x) in enumerate(zip(cast, xs)):
