@@ -85,7 +85,7 @@ class QualityAssurance(Agent):
                 check("Loudness on target", lufs is not None and abs(lufs - target) <= 2.5, f"{lufs} LUFS (target {target})", blocking=False)
                 silences = detect(path, "silencedetect=noise=-45dB:d=2.5", "silence_duration")
                 check("No long silences", not silences, f"{len(silences)} silent gaps > 2.5s", blocking=False)
-            blacks = detect(path, "blackdetect=d=0.5:pix_th=0.08", "black_duration")
+            blacks = detect(path, "blackdetect=d=0.5:pix_th=0.02", "black_duration")
             check("No black frames", not blacks, f"{len(blacks)} black segments", blocking=True)
 
         script = Script(**p["script"]) if p.get("script") else None

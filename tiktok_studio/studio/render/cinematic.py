@@ -345,7 +345,7 @@ def frame(r, sc, t, lt, u) -> Image.Image:
     expr = sc.data.get("expression", "neutral")
     act = sc.data.get("action", "talk")
 
-    if kind == "creepy":  # the bulb flickers: short dark dips, deterministic per time
+    if kind == "creepy" and layout not in INSERTS:  # the bulb flickers (not under full-screen cards: keeps them readable)
         if (math.sin(t * 13.1) + math.sin(t * 7.3 + 1.7)) > 1.55:
             base = Image.blend(base, Image.new("RGB", base.size, (0, 0, 0)), 0.55)
     if layout not in INSERTS:
