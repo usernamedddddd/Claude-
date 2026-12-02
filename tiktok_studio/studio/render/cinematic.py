@@ -28,6 +28,7 @@ from PIL import Image, ImageDraw, ImageFilter
 
 from ..models import CharacterSpec
 from . import characters as ch
+from .effects import draw_particles
 from .canvas import H, W, clamp, ease_out_cubic, font, hex_rgb, mix, spring, wrap
 
 SS = 2
@@ -40,8 +41,9 @@ FLOOR_Y = 1250  # where feet stand in the room set; outdoor sets use GROUND_Y
 GROUND_Y = 1330
 FIG_H = 500     # figure height in design px
 SETS = {  # script environment → set
-    "room": "room", "lab": "room", "abstract": "void", "space": "void", "creepy": "creepy",
-    "city": "skyline", "night": "skyline", "desert": "skyline", "mountain": "skyline",
+    "room": "room", "lab": "office", "office": "office", "bedroom": "bedroom", "abstract": "void",
+    "space": "space", "creepy": "creepy", "street": "street", "night": "street",
+    "city": "skyline", "desert": "skyline", "mountain": "skyline",
     "history": "house", "castle": "house",
     "nature": "outdoor", "forest": "outdoor", "snow": "outdoor", "ocean": "outdoor",
 }
@@ -138,6 +140,72 @@ def set_image(kind: str, seed: int, scale: float) -> Image.Image:
         _glow(img, 540 * k, 260 * k, 260 * k, 200 * k, (230, 220, 180), 0.25)
         d.line(P(540, 0, 540, 220), fill=(30, 28, 32), width=int(3 * k))
         d.ellipse(P(526, 214, 554, 246), fill=(255, 240, 200))
+    elif kind == "street":  # night street: buildings both sides, lamps, wet road
+        img = _grad(w, h, [(0, (10, 12, 26)), (0.5, (26, 24, 52)), (GROUND_Y / H, (40, 34, 66)), (GROUND_Y / H + 0.001, (18, 18, 26)), (1, (8, 8, 14))])
+        d = ImageDraw.Draw(img)
+        for side in (-1, 1):
+            x = 540 + side * 260
+            while 0 <= x <= W:
+                bw, bh = rnd.uniform(120, 200), rnd.uniform(500, 1000)
+                x0, x1 = (x, x + bw) if side > 0 else (x - bw, x)
+                d.rectangle(P(x0, GROUND_Y - bh, x1, GROUND_Y), fill=mix((22, 20, 36), (34, 30, 52), rnd.random()))
+                for wy in range(int(GROUND_Y - bh + 30), GROUND_Y - 40, 46):
+                    for wx in range(int(x0 + 16), int(x1 - 20), 34):
+                        if rnd.random() < 0.3:
+                            d.rectangle(P(wx, wy, wx + 14, wy + 20), fill=(255, 196, 110))
+                x += side * (bw + 8)
+        d.rectangle(P(0, GROUND_Y, W, H), fill=(20, 20, 28))
+        d.polygon(P(330, GROUND_Y, 750, GROUND_Y, 1080, H, 0, H), fill=(30, 30, 40))
+        for i in range(6):
+            y0 = GROUND_Y + 40 + i * i * 22
+            d.rectangle(P(532, y0, 548, y0 + 12 + i * 8), fill=(200, 190, 140))
+        for lx in (230, 850):
+            d.line(P(lx, GROUND_Y + 40, lx, GROUND_Y - 520), fill=(40, 40, 52), width=int(10 * k))
+            _glow(img, lx * k, (GROUND_Y - 520) * k, 150 * k, 150 * k, (255, 210, 140), 0.45)
+            ImageDraw.Draw(img).ellipse(P(lx - 18, GROUND_Y - 538, lx + 18, GROUND_Y - 502), fill=(255, 228, 170))
+            _glow(img, lx * k, (GROUND_Y + 60) * k, 160 * k, 50 * k, (255, 210, 140), 0.3)
+    elif kind == "bedroom":  # dark bedroom: bed, window with moon, warm lamp
+        img = _grad(w, h, [(0, (18, 20, 38)), (FLOOR_Y / H, (30, 32, 58)), (FLOOR_Y / H + 0.001, (22, 20, 34)), (1, (12, 11, 20))])
+        d = ImageDraw.Draw(img)
+        d.rectangle(P(620, 300, 960, 700), fill=(16, 26, 58), outline=(46, 52, 84), width=int(10 * k))
+        d.line(P(790, 300, 790, 700), fill=(46, 52, 84), width=int(8 * k))
+        d.ellipse(P(840, 360, 910, 430), fill=(236, 232, 210))
+        _glow(img, 875 * k, 395 * k, 90 * k, 90 * k, (200, 210, 255), 0.3)
+        d = ImageDraw.Draw(img)
+        d.rounded_rectangle(P(60, 1000, 560, 1160), radius=20 * k, fill=(60, 52, 92))
+        d.rounded_rectangle(P(60, 960, 200, 1020), radius=20 * k, fill=(210, 206, 226))
+        d.rectangle(P(40, 860, 70, FLOOR_Y), fill=(44, 34, 40))
+        d.rectangle(P(160, 1160, 180, FLOOR_Y), fill=(44, 34, 40))
+        d.rectangle(P(460, 1160, 480, FLOOR_Y), fill=(44, 34, 40))
+        d.polygon(P(640, 900, 720, 900, 700, 960, 660, 960), fill=(255, 214, 140))
+        d.line(P(680, 960, 680, 1100), fill=(40, 34, 40), width=int(8 * k))
+        _glow(img, 680 * k, 940 * k, 200 * k, 160 * k, (255, 200, 120), 0.35)
+    elif kind == "office":  # late-night office: desk, glowing monitors, blinds
+        img = _grad(w, h, [(0, (20, 24, 34)), (FLOOR_Y / H, (34, 40, 56)), (FLOOR_Y / H + 0.001, (24, 26, 34)), (1, (12, 13, 18))])
+        d = ImageDraw.Draw(img)
+        d.rectangle(P(120, 260, 960, 640), fill=(30, 46, 76))
+        for y in range(270, 640, 22):
+            d.line(P(120, y, 960, y), fill=(22, 30, 48), width=int(8 * k))
+        d.rectangle(P(560, 980, 1040, 1010), fill=(70, 56, 48))
+        d.rectangle(P(590, 1010, 610, FLOOR_Y), fill=(50, 40, 36))
+        d.rectangle(P(990, 1010, 1010, FLOOR_Y), fill=(50, 40, 36))
+        for mx in (640, 820):
+            d.rounded_rectangle(P(mx, 800, mx + 160, 950), radius=10 * k, fill=(14, 16, 22))
+            d.rectangle(P(mx + 70, 950, mx + 90, 980), fill=(30, 30, 36))
+        _glow(img, 800 * k, 900 * k, 300 * k, 200 * k, (90, 170, 255), 0.25)
+    elif kind == "space":  # deep space: stars, a ringed planet, a moon
+        img = _grad(w, h, [(0, (4, 5, 16)), (1, (12, 10, 30))])
+        _glow(img, 300 * k, 700 * k, 500 * k, 300 * k, (70, 40, 110), 0.35)
+        d = ImageDraw.Draw(img)
+        for _ in range(260):
+            x, y, r_ = rnd.uniform(0, W), rnd.uniform(0, H), rnd.choice((1, 1, 1.5, 2.2))
+            d.ellipse(P(x - r_, y - r_, x + r_, y + r_), fill=mix((255, 255, 255), (150, 160, 220), rnd.random()))
+        d.ellipse(P(560, 420, 900, 760), fill=(214, 140, 90))
+        d.chord(P(560, 420, 900, 760), 120, 300, fill=(170, 100, 70))
+        d.arc(P(470, 540, 990, 640), 160, 380, fill=(240, 210, 170), width=int(10 * k))
+        d.ellipse(P(-200, 1380, 1280, 2600), fill=(70, 72, 86))
+        for cx, cy, cr in ((300, 1500, 60), (700, 1560, 40), (520, 1700, 80)):
+            d.ellipse(P(cx - cr, cy - cr * 0.5, cx + cr, cy + cr * 0.5), fill=(56, 58, 70))
     else:  # void
         img = _grad(w, h, [(0, (12, 15, 26)), (1, (8, 10, 18))])
         _glow(img, 540 * k, 900 * k, 560 * k, 760 * k, (26, 32, 56), 0.7)
@@ -282,13 +350,63 @@ def frame(r, sc, t, lt, u) -> Image.Image:
             base = Image.blend(base, Image.new("RGB", base.size, (0, 0, 0)), 0.55)
     if layout not in INSERTS:
         img = base.convert("RGBA")
+        _ambient(img, kind, t, s, r.plan.seed + sc.index)
         _room_props(img, sc, t, lt, s, kind)
         _figures(img, r, sc, t, lt, s, kind, spk, expr, act, mouth, layout == "dialogue")
     else:
         dim = base.filter(ImageFilter.GaussianBlur(10 * s)) if layout not in ("stat",) else set_image("void", 0, s)
         img = Image.blend(dim, Image.new("RGB", dim.size, (8, 10, 18)), 0.45 if layout != "stat" else 0).convert("RGBA")
         globals().get(f"_insert_{layout}", _insert_title)(img, r, sc, t, lt, s, spk, expr, mouth)
+    draw_particles(img, sc.data.get("effect", "none"), t, r.plan.seed + sc.index, s)
     return _camera(img, sc.data.get("camera", "static"), u, t)
+
+
+def _ambient(img, kind, t, s, seed):
+    """Small looping motion so no set is ever a still: stars, clouds, cars, dust, screens, windows."""
+    d = ImageDraw.Draw(img)
+    rnd = random.Random(seed)
+    if kind in ("space", "bedroom", "street", "skyline"):  # twinkling stars
+        n = {"space": 40, "bedroom": 10, "street": 24, "skyline": 18}[kind]
+        for i in range(n):
+            x = rnd.uniform(0, W) if kind != "bedroom" else rnd.uniform(630, 950)
+            y = rnd.uniform(0, 900) if kind != "bedroom" else rnd.uniform(310, 690)
+            a = 0.5 + 0.5 * math.sin(t * rnd.uniform(1.5, 4) + i)
+            if a > 0.6:
+                rr = (1.5 + 2.5 * a) * s
+                d.ellipse((x * s - rr, y * s - rr, x * s + rr, y * s + rr), fill=(255, 255, 240, int(255 * a)))
+    if kind in ("outdoor", "skyline"):  # drifting clouds
+        for i in range(3):
+            cy = 200 + i * 170
+            cx = ((t * (14 + i * 6) + i * 400) % (W + 600)) - 300
+            for dx, dy, rr in ((0, 0, 70), (70, -20, 90), (150, 0, 60)):
+                d.ellipse(((cx + dx - rr) * s, (cy + dy - rr * 0.5) * s, (cx + dx + rr) * s, (cy + dy + rr * 0.5) * s), fill=(255, 220, 200, 50))
+    if kind in ("street", "skyline"):  # cars passing: headlights + tail lights sweep across
+        period = 6.0
+        p = (t % period) / period
+        x = -200 + p * (W + 400)
+        y = GROUND_Y + 160
+        d.rounded_rectangle(((x - 120) * s, (y - 40) * s, (x + 120) * s, (y + 20) * s), radius=24 * s, fill=(14, 14, 20, 230))
+        d.ellipse(((x + 100) * s, (y - 16) * s, (x + 124) * s, (y + 6) * s), fill=(255, 244, 200))
+        d.ellipse(((x - 124) * s, (y - 16) * s, (x - 104) * s, (y + 4) * s), fill=(255, 60, 60))
+    if kind in ("room", "office", "creepy", "bedroom"):  # dust in the light
+        for i in range(22):
+            bx, by = rnd.uniform(200, 900), rnd.uniform(400, 1200)
+            x = bx + 30 * math.sin(t * 0.4 + i)
+            y = by - (t * 12 + i * 37) % 300
+            rr = rnd.uniform(1.5, 3.5) * s
+            d.ellipse((x * s - rr, y * s - rr, x * s + rr, y * s + rr), fill=(255, 240, 210, 70))
+    if kind == "office":  # monitors flicker with scrolling lines
+        for mx in (640, 820):
+            glow = 150 + int(30 * math.sin(t * 9 + mx))
+            d.rectangle(((mx + 10) * s, 810 * s, (mx + 150) * s, 940 * s), fill=(40, 120, glow))
+            for j in range(5):
+                ly = 820 + ((j * 24 + t * 30) % 110)
+                d.line(((mx + 20) * s, ly * s, (mx + 20 + 40 + (j * 17) % 80) * s, ly * s), fill=(200, 240, 255), width=max(1, int(3 * s)))
+    if kind == "skyline":  # a few windows switch on and off
+        for i in range(8):
+            if math.sin(t * 0.7 + i * 1.9) > 0.6:
+                x, y = rnd.uniform(40, 1040), rnd.uniform(700, 1250)
+                d.rectangle((x * s, y * s, (x + 10) * s, (y + 14) * s), fill=(255, 236, 190))
 
 
 def _camera(img, cam, u, t):
@@ -325,7 +443,7 @@ def _room_props(img, sc, t, lt, s, kind):
 
 
 def _figures(img, r, sc, t, lt, s, kind, spk, expr, act, mouth, dialogue):
-    feet = FLOOR_Y if kind in ("room", "creepy") else GROUND_Y
+    feet = FLOOR_Y if kind in ("room", "creepy", "bedroom", "office") else GROUND_Y
     names = list(r.plan.characters)
     cast = [spk]
     if dialogue:
@@ -334,7 +452,9 @@ def _figures(img, r, sc, t, lt, s, kind, spk, expr, act, mouth, dialogue):
             cast = [spk, other]
     xs = {1: [440 if kind == "room" else 540], 2: [380, 720]}[len(cast)]
     pop = spring(lt / 0.5) if lt < 1.0 else 1.0
+    slide = (1 - ease_out_cubic(clamp(lt / 0.45))) * 160  # characters walk in from the side
     for i, (name, x) in enumerate(zip(cast, xs)):
+        x = x + slide * (-1 if x < 540 else 1)
         spec = r.char_spec(name)
         speaking = name == spk
         a = act if speaking else "idle"

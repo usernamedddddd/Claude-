@@ -28,7 +28,7 @@ PALETTES = {
 }
 
 
-ALIAS = {"forest": "nature", "mountain": "nature", "snow": "nature", "night": "city", "castle": "history", "creepy": "space"}  # flat style
+ALIAS = {"forest": "nature", "mountain": "nature", "snow": "nature", "night": "city", "castle": "history", "creepy": "space", "street": "city", "bedroom": "room", "office": "lab"}  # flat style
 
 
 def _gradient(w, h, top, bottom) -> Image.Image:

@@ -30,7 +30,8 @@ SCRIPT_SYSTEM = """You are the head writer of an animated TikTok channel. You wr
 - Choose layout per scene: title (big statement), list_item (countdowns; set list_number), fact_card (a key fact),
   quote (motivational line), dialogue (two characters talking; set speaker), character (host talks), outro.
 - Pick expression/action/camera/effect/transition that match the emotion of each beat; vary the camera.
-- environment = where this beat happens, matching the story: creepy (dark hallway, for horror), space (Moon/space), ocean (beach/sea), desert, forest, mountain, snow, castle (medieval), history (old town/bridge), night (city at night), city, nature (countryside), lab, room (indoors), abstract (plaza). Change it when the story moves.
+- Use effect to add motion that fits the beat (rain for sad or tense scenes, embers for danger, sparkles for wins, dust in old rooms, stars at night); change the environment when the story moves so the background keeps changing.
+- environment = where this beat happens, matching the story: street (city street at night), bedroom, office (desk and screens), creepy (dark hallway, for horror), space (Moon/space), ocean (beach/sea), desert, forest, mountain, snow, castle (medieval), history (old town/bridge), night (city at night), city, nature (countryside), lab, room (indoors), abstract (plaza). Change it when the story moves.
 - Only state facts you are highly confident are true; prefer well-established facts and soften uncertain ones.
 - Never imitate real creators, use copyrighted characters or lyrics, or depict real private people.
 - story_time scripts are clearly fictional first-person stories written by you (do not reuse real Reddit posts).

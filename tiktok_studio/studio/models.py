@@ -29,7 +29,8 @@ Expression = Literal["neutral", "happy", "excited", "surprised", "thinking", "sa
 Action = Literal["idle", "talk", "wave", "point", "shrug", "celebrate", "facepalm"]
 Camera = Literal["static", "zoom_in", "zoom_out", "pan_left", "pan_right", "push_in", "tilt_up", "shake"]
 Environment = Literal["space", "city", "nature", "lab", "room", "ocean", "abstract", "desert", "history",
-                      "forest", "mountain", "snow", "night", "castle", "creepy"]
+                      "forest", "mountain", "snow", "night", "castle", "creepy",
+                      "street", "bedroom", "office"]
 Effect = Literal["none", "sparkles", "confetti", "stars", "dust", "rain", "bubbles", "embers"]
 Layout = Literal["character", "title", "list_item", "fact_card", "quote", "dialogue", "outro",
                  "stat", "counter", "clock", "phone", "closeup"]  # the last five are cinematic inserts
