@@ -474,9 +474,9 @@ def _hook_headline(img, sc, s):
     """The opener's headline sits at the top from frame 0, so a scroller reads the hook before a word is spoken."""
     p = [x.upper() for x in _parts(sc) if x]
     d = ImageDraw.Draw(img)
-    _text(d, (540, 260), p[0], _fit(p[0], 84, 900, s=s), WHITE, s=s)
+    _text(d, (540, 205), p[0], _fit(p[0], 84, 900, s=s), WHITE, s=s)
     if len(p) > 1:
-        _text(d, (540, 360), p[1], _fit(p[1], 56, 900, s=s), GOLD, s=s)
+        _text(d, (540, 290), p[1], _fit(p[1], 56, 900, s=s), GOLD, s=s)
 
 
 def _ambient(img, kind, t, s, seed):

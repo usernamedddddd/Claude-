@@ -188,6 +188,6 @@ def test_opener_headline_shows_from_frame_zero():
     from PIL import ImageChops, ImageStat
     with_text = _bible_renderer([{"layout": "character", "on_screen_text": "NEVER ANSWER|CHANNEL FOUR"}, {}], {}, scale=0.5)
     without = _bible_renderer([{"layout": "character"}, {}], {}, scale=0.5)
-    box = (0, 100, with_text.size[0], 200)  # the headline band (y 200-400 at full size)
+    box = (0, 75, with_text.size[0], 160)  # the headline band (y 150-320 at full size)
     diff = ImageChops.difference(with_text.frame(0.0).crop(box), without.frame(0.0).crop(box)).convert("L")
     assert ImageStat.Stat(diff).mean[0] > 2
