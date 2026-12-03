@@ -66,7 +66,9 @@ class LineupsPage(Page):
         self.table.setHorizontalHeaderLabels(["★", "Title", "Map", "Agent", "Side", "Site", "Category"])
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
         self.table.horizontalHeader().setMinimumSectionSize(64)  # readable headers on small windows
-        self.table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeToContents)
+        # Fixed, not ResizeToContents: that re-measures every row on each setItem (slow with many lineups).
+        self.table.horizontalHeader().setSectionResizeMode(0, QHeaderView.Fixed)
+        self.table.setColumnWidth(0, 28)
         self.table.verticalHeader().setVisible(False)
         self.table.setSelectionBehavior(QTableWidget.SelectRows)
         self.table.setSelectionMode(QTableWidget.SingleSelection)

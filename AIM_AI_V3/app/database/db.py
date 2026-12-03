@@ -189,9 +189,13 @@ class Database:
         self.recovered_from: Path | None = None
         try:
             self._open()
-        except sqlite3.DatabaseError:
+        except sqlite3.DatabaseError as exc:
+            # "Can't open" (missing folder, permissions, locked) is not corruption: report it.
+            if isinstance(exc, sqlite3.OperationalError) or not self.path.is_file():
+                raise
             # Unreadable file: keep it for the user (never delete), start a fresh database.
-            self.conn.close()
+            if getattr(self, "conn", None) is not None:
+                self.conn.close()
             stamp = time.strftime("%Y%m%d-%H%M%S")
             self.recovered_from = self.path.with_name(f"{self.path.stem}.corrupt-{stamp}{self.path.suffix}")
             self.path.rename(self.recovered_from)

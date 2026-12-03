@@ -98,3 +98,17 @@ def test_corrupt_settings_twice_keeps_starting(tmp_path):
         c = Config(p)
         assert c.get("mouse", "dpi") == 800
     assert (tmp_path / "settings.broken.json").exists()
+
+
+def test_unopenable_database_is_reported_not_treated_as_corrupt(tmp_path):
+    import sqlite3 as _sq
+    with pytest.raises(_sq.OperationalError):
+        Database(tmp_path / "missing-folder" / "aimai.sqlite3")
+    assert not list(tmp_path.glob("**/*.corrupt-*"))
+
+
+def test_context_creates_its_folder(tmp_path):
+    from app.core.context import AppContext
+    ctx = AppContext.create(tmp_path / "new" / "home")
+    assert (tmp_path / "new" / "home" / "aimai.sqlite3").exists()
+    ctx.db.close()

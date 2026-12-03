@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import json
 from datetime import date, datetime, timedelta
-from statistics import mean
 
 from app.aim_engine import metrics
 from app.database.db import Database, now_iso
@@ -69,15 +68,31 @@ class Analytics:
             args.append((datetime.now() - timedelta(days=days)).isoformat(timespec="seconds"))
         return self.db.query(sql, args)
 
-    def heatmap(self, **filters):
+    def heatmap(self, session_id: int | None = None, exercise: str | None = None,
+                days: int | None = None):
         """Click offsets. Tracking samples and reaction clicks are excluded unless
         that exercise is asked for explicitly (they are not aimed clicks)."""
-        rows = self.shots(**filters)
-        if not filters.get("exercise"):
-            skip = {r["id"] for r in self.db.query(
-                "SELECT id FROM training_sessions WHERE exercise IN ('tracking', 'reaction')")}
-            rows = [r for r in rows if r["session_id"] not in skip]
-        return metrics.heatmap([(r["dx"], r["dy"]) for r in rows])
+        sql = ("SELECT e.dx, e.dy FROM shot_events e JOIN training_sessions s ON s.id = e.session_id"
+               " WHERE 1=1")
+        args: list = []
+        if session_id:
+            sql += " AND e.session_id = ?"
+            args.append(session_id)
+        if exercise:
+            sql += " AND s.exercise = ?"
+            args.append(exercise)
+        else:
+            sql += " AND s.exercise NOT IN ('tracking', 'reaction')"
+        if days:
+            sql += " AND s.started_at >= ?"
+            args.append((datetime.now() - timedelta(days=days)).isoformat(timespec="seconds"))
+        # Plain tuples straight from the cursor: no per-row dicts for 100k+ shots.
+        cur = self.db.conn.cursor()
+        cur.row_factory = None
+        return metrics.heatmap(cur.execute(sql, args).fetchall())
+
+    def session_count(self) -> int:
+        return self.db.one("SELECT COUNT(*) AS c FROM training_sessions")["c"]
 
     def summary(self, days: int | None = None, exercise: str | None = None) -> dict:
         rows = self.sessions(exercise=exercise, days=days)
@@ -168,7 +183,7 @@ class Analytics:
 
 def _avg(rows: list[dict], key: str) -> float | None:
     vals = [r[key] for r in rows if r.get(key) is not None]
-    return round(mean(vals), 2) if vals else None
+    return round(sum(vals) / len(vals), 2) if vals else None  # statistics.mean is ~10x slower
 
 
 def _summarise(rows: list[dict]) -> dict:

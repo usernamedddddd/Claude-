@@ -32,6 +32,7 @@ class AppContext:
     @classmethod
     def create(cls, home: Path | None = None) -> "AppContext":
         user = home or paths.user_dir()
+        user.mkdir(parents=True, exist_ok=True)
         config = Config(user / "settings.json")
         db = Database(user / "aimai.sqlite3")
         knowledge = Knowledge(db)

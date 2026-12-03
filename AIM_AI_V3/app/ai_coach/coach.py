@@ -154,8 +154,7 @@ class Coach:
         return plan
 
     def recommendations(self) -> list[str]:
-        total = self.analytics.summary()["sessions"]
-        if total == 0:
+        if self.analytics.session_count() == 0:
             return ["No training data yet. Start with one session of each Aim Lab exercise so "
                     "the coach can find your weak spots."]
         recs = [f"{w['text']} {self.EXPLAIN[w['issue']]}" for w in self.weaknesses()[:3]]
