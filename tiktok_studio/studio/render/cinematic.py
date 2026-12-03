@@ -464,7 +464,19 @@ def frame(r, sc, t, lt, u) -> Image.Image:
         img = Image.blend(dim, Image.new("RGB", dim.size, (8, 10, 18)), 0.45 if layout != "stat" else 0).convert("RGBA")
         globals().get(f"_insert_{layout}", _insert_title)(img, r, sc, t, lt, s, spk, expr, mouth)
     draw_particles(img, sc.data.get("effect", "none"), t, r.plan.seed + sc.index, s)
-    return _camera(img, sc.data.get("camera", "static"), u, t)
+    out = _camera(img, sc.data.get("camera", "static"), u, t)
+    if sc.index == 0 and layout not in INSERTS and any(_parts(sc)):
+        _hook_headline(out, sc, s)
+    return out
+
+
+def _hook_headline(img, sc, s):
+    """The opener's headline sits at the top from frame 0, so a scroller reads the hook before a word is spoken."""
+    p = [x.upper() for x in _parts(sc) if x]
+    d = ImageDraw.Draw(img)
+    _text(d, (540, 260), p[0], _fit(p[0], 84, 900, s=s), WHITE, s=s)
+    if len(p) > 1:
+        _text(d, (540, 360), p[1], _fit(p[1], 56, 900, s=s), GOLD, s=s)
 
 
 def _ambient(img, kind, t, s, seed):

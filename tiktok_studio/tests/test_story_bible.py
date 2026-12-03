@@ -154,3 +154,40 @@ def test_new_set_or_shot_is_not_a_repeated_wide_shot(tmp_path):
                         script=sc.model_dump(), created_at=0, updated_at=0)
     ArtDirector(ctx).execute(project_id=pid)
     assert [s["layout"] for s in ctx.db.get("projects", pid)["storyboard"]["scenes"]][:3] == ["character"] * 3
+
+
+def test_opening_scene_is_never_a_static_card(tmp_path):
+    from studio.agents.base import Context
+    from studio.agents.creative import ArtDirector
+    from studio.models import Scene, Script
+    from studio.pipeline import Orchestrator
+    from tests.conftest import make_settings
+    ctx = Context.create(make_settings(tmp_path))
+    acct = Orchestrator(ctx).default_account()
+    sc = Script(title="t", format="horror", hook="h", cta="c", caption="c", hashtags=[],
+                scenes=[Scene(narration="a", layout="title", on_screen_text="NEVER ANSWER|CHANNEL FOUR"),
+                        Scene(narration="b", layout="title"), Scene(narration="c", layout="outro")])
+    pid = ctx.db.insert("projects", account_id=acct, title="t", format="horror", niche="", status="queued", stage="storyboard",
+                        script=sc.model_dump(), created_at=0, updated_at=0)
+    ArtDirector(ctx).execute(project_id=pid)
+    p = ctx.db.get("projects", pid)
+    scenes, script = p["storyboard"]["scenes"], p["script"]["scenes"]
+    assert scenes[0]["layout"] == "character" and script[0]["shot"] == "close"
+    assert scenes[1]["layout"] == "title"  # only the opener is forced
+
+
+def test_first_frame_is_not_faded_in():
+    r = _bible_renderer([{"layout": "character", "shot": "close", "on_screen_text": "NEVER ANSWER"},
+                         {"layout": "character"}], {})
+    from PIL import ImageStat
+    first, later = (ImageStat.Stat(r.frame(t).convert("L")).mean[0] for t in (0.0, 0.6))
+    assert first > 0.85 * later
+
+
+def test_opener_headline_shows_from_frame_zero():
+    from PIL import ImageChops, ImageStat
+    with_text = _bible_renderer([{"layout": "character", "on_screen_text": "NEVER ANSWER|CHANNEL FOUR"}, {}], {}, scale=0.5)
+    without = _bible_renderer([{"layout": "character"}, {}], {}, scale=0.5)
+    box = (0, 100, with_text.size[0], 200)  # the headline band (y 200-400 at full size)
+    diff = ImageChops.difference(with_text.frame(0.0).crop(box), without.frame(0.0).crop(box)).convert("L")
+    assert ImageStat.Stat(diff).mean[0] > 2

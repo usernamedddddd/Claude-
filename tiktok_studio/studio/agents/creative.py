@@ -188,6 +188,9 @@ SIDEKICK_POOL = [
 ]
 
 
+STATIC_CARDS = {"title", "fact_card", "quote", "stat", "counter", "list_item"}
+
+
 class ArtDirector(Agent):
     name = "art_director"
     title = "Art Director"
@@ -226,6 +229,9 @@ class ArtDirector(Agent):
             # keep the opening scene visually loud and the camera varied
             if i == 0 and s.camera == "static":
                 s.camera = "push_in"
+            if i == 0 and s.layout in STATIC_CARDS:  # a text card loses viewers in the first second: open on a face
+                s.layout = "character"
+                s.shot = "close" if s.shot == "auto" else s.shot
             prev = script.scenes[i - 1] if i else None
             same_place = (s.set, s.environment, s.shot) == (prev.set, prev.environment, prev.shot) if prev else False
             if prev and s.layout == prev.layout and same_place and s.layout in ("character", "dialogue"):
