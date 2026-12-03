@@ -1,0 +1,70 @@
+name: AIM.AI V3 Windows build
+
+# Builds the Windows .exe (and installer) on a real Windows machine, runs the tests,
+# launches the built app once as a smoke test, and uploads the results as artifacts.
+on:
+  push:
+    branches: [claude/aim-ai-v3-development-ocuuui]
+    paths: ["AIM_AI_V3/**", ".github/workflows/aimai-windows.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: AIM_AI_V3
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: AIM_AI_V3/requirements.txt
+
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Run tests
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: python -m pytest -q tests
+
+      - name: Build the app (PyInstaller)
+        run: pyinstaller build/aim_ai.spec --noconfirm
+
+      - name: Smoke test - launch the built app
+        run: |
+          $env:AIMAI_HOME = Join-Path $env:RUNNER_TEMP "aimai-smoke"
+          $p = Start-Process -FilePath "dist\AIM_AI_V3\AIM_AI_V3.exe" -PassThru
+          Start-Sleep -Seconds 15
+          if ($p.HasExited) { throw "AIM_AI_V3.exe exited early with code $($p.ExitCode)" }
+          if (-not (Test-Path (Join-Path $env:AIMAI_HOME "aimai.sqlite3"))) { throw "database was not created" }
+          Stop-Process -Id $p.Id -Force
+          Write-Host "Built app started and created its database."
+
+      - name: Build the installer (Inno Setup)
+        run: |
+          choco install innosetup -y --no-progress
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" build\installer.iss
+
+      - name: Package the portable app
+        run: Compress-Archive -Path dist\AIM_AI_V3\* -DestinationPath dist\AIM_AI_V3_Windows_Portable.zip
+
+      - name: Upload portable app
+        uses: actions/upload-artifact@v4
+        with:
+          name: AIM_AI_V3_Windows_Portable
+          path: AIM_AI_V3/dist/AIM_AI_V3_Windows_Portable.zip
+
+      - name: Upload installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: AIM_AI_V3_Setup
+          path: AIM_AI_V3/dist/AIM_AI_V3_Setup.exe

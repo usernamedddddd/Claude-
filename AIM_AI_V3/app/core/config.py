@@ -57,7 +57,7 @@ class Config:
         except (OSError, ValueError) as exc:
             # Keep the broken file for the user; start from defaults.
             log.warning("settings unreadable (%s); using defaults", exc)
-            self.path.rename(self.path.with_suffix(".broken.json"))
+            self.path.replace(self.path.with_suffix(".broken.json"))  # replace: works on Windows when an old copy exists
 
     def save(self) -> None:
         tmp = self.path.with_suffix(".tmp")

@@ -88,3 +88,13 @@ def test_corrupt_database_is_moved_aside_not_deleted(tmp_path):
     assert db.recovered_from.read_bytes().startswith(b"this is not sqlite")
     db.insert("xp_events", {"at": "now", "source": "t", "amount": 1})
     db.close()
+
+
+def test_corrupt_settings_twice_keeps_starting(tmp_path):
+    from app.core.config import Config
+    p = tmp_path / "settings.json"
+    for _ in range(2):  # second time an old .broken.json already exists
+        p.write_text("{broken")
+        c = Config(p)
+        assert c.get("mouse", "dpi") == 800
+    assert (tmp_path / "settings.broken.json").exists()
