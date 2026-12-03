@@ -133,6 +133,17 @@ class Analytics:
                            for k in ("avg_accuracy", "avg_reaction_ms", "avg_score",
                                      "avg_consistency")}}
 
+    def best_score(self, exercise: str, difficulty: int) -> float | None:
+        """Personal best for one scenario at one difficulty (scores at different levels don't compare)."""
+        row = self.db.one("SELECT MAX(score) AS b FROM training_sessions WHERE exercise=? AND difficulty=?",
+                          [exercise, difficulty])
+        return row["b"] if row else None
+
+    def score_history(self, exercise: str, difficulty: int, limit: int = 30) -> list[float]:
+        rows = self.db.query("SELECT score FROM training_sessions WHERE exercise=? AND difficulty=?"
+                             " ORDER BY started_at DESC, id DESC LIMIT ?", [exercise, difficulty, limit])
+        return [r["score"] for r in reversed(rows)]
+
     def personal_records(self) -> dict[str, dict]:
         out = {}
         for r in self.db.query(

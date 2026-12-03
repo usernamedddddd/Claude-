@@ -116,3 +116,22 @@ def test_import_non_json_is_readable(ctx, tmp_path):
     with pytest.raises(ValueError) as e:
         ctx.strategies.import_file(bad)
     assert "not a valid" in str(e.value)
+
+
+def test_best_score_and_history_per_difficulty(ctx):
+    from app.aim_engine.world import SCENARIOS, WorldSession
+    a = ctx.analytics
+    assert a.best_score("w_grid", 5) is None and a.score_history("w_grid", 5) == []
+    for diff, kills, gap in ((5, 3, 600), (5, 6, 300), (9, 10, 200)):  # gap = ms per kill
+        s = WorldSession(SCENARIOS["w_grid"], 1.0, 1.0, seed=kills, duration_ms=10000)
+        for i in range(kills):
+            s.tick(gap * (i + 1))
+            t = s.targets[0]
+            s.look(t.yaw - s.view_yaw, -(t.pitch - s.view_pitch))
+            s.click()
+        r = s.result()
+        a.record_session(r, s.events, diff)
+    hist = a.score_history("w_grid", 5)
+    assert len(hist) == 2 and hist[1] > hist[0]
+    assert a.best_score("w_grid", 5) == max(hist)
+    assert a.best_score("w_grid", 9) > a.best_score("w_grid", 5)

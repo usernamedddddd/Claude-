@@ -6,6 +6,7 @@ from __future__ import annotations
 from datetime import date
 
 from app.aim_engine.exercises import EXERCISES
+from app.aim_engine.world import exercise_name
 from app.analytics.service import Analytics
 from app.database.db import Database, now_iso
 from app.maps.knowledge import Knowledge
@@ -42,7 +43,7 @@ class Coach:
         for ex, s in per.items():
             if s["sessions"] == 0:
                 continue
-            name = EXERCISES[ex].name if ex in EXERCISES else ex
+            name = exercise_name(ex)
             if ex in GOOD_ACCURACY and s["avg_accuracy"] is not None \
                     and s["avg_accuracy"] < GOOD_ACCURACY[ex]:
                 found.append({"exercise": ex, "issue": "accuracy", "severity":

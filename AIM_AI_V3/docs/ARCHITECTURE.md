@@ -119,7 +119,10 @@ Key decisions:
 
 Verified in this environment (Linux container, Python 3.13, PySide6 6.12, offscreen Qt):
 
-* `pytest`: 68 passed
+* `pytest`: 77 passed
+* 3D Aim Lab (`app/aim_engine/world.py`, `app/ui/camera_arena.py`): genre mechanics of
+  dedicated aim trainers with AIM.AI's own scenario names and look. Every 3D scenario was
+  played under Xvfb with real cursor warping, clicks and held fire; all saved.
 * End-to-end QA (`tools/qa_xvfb.py`) on a real X display (Xvfb, 1920×1080) with real
   mouse and keyboard events: 27 scenario groups covering every page, all 7 exercises,
   full screen, the Sens Finder with real cursor warping, imports/exports, dialogs, bad

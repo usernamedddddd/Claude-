@@ -131,6 +131,8 @@ class MainWindow(QMainWindow):
 
     def closeEvent(self, ev):
         for p in self.pages.values():
+            if hasattr(p, "shutdown"):
+                p.shutdown()  # end runs (incl. full-screen ones) while the database is still open
             p.hide()  # flush pending note saves
         self.ctx.db.close()
         super().closeEvent(ev)

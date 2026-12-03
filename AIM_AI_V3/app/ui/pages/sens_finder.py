@@ -268,6 +268,11 @@ class SensFinderPage(Page):
         self._show_last()
         self.notify(f"Saved {f.estimate} as your sensitivity. Set it in game yourself.")
 
+    def shutdown(self):
+        if self.arena.session or self.finder:
+            self.abort()
+        self.fs.exit()
+
     def hideEvent(self, ev):
         if self.arena.session:
             self.abort()

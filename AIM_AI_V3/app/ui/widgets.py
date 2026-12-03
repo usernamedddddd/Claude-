@@ -251,6 +251,22 @@ class AnnotationCanvas(QWidget):
             self.added.emit(round(x, 4), round(y, 4), text.strip(), self.kind)
 
 
+def _find_slot(lay, w):
+    """(layout, index) of the layout that directly holds `w`, searching nested layouts."""
+    if lay is None:
+        return None, -1
+    idx = lay.indexOf(w)
+    if idx >= 0:
+        return lay, idx
+    for i in range(lay.count()):
+        child = lay.itemAt(i).layout()
+        if child is not None:
+            found = _find_slot(child, w)
+            if found[0] is not None:
+                return found
+    return None, -1
+
+
 class Fullscreen:
     """Moves a widget out of its layout into its own full-screen window and back."""
 
@@ -267,11 +283,15 @@ class Fullscreen:
         if self.active:
             return
         parent = self.w.parentWidget()
-        lay = parent.layout()
-        self._slot = (parent, lay, lay.indexOf(self.w))
+        lay, idx = _find_slot(parent.layout(), self.w)
+        if lay is None:
+            raise RuntimeError("widget is not in a layout")
+        screen = self.w.screen().geometry()
+        self._slot = (parent, lay, idx)
         lay.removeWidget(self.w)
         self.w.setParent(None)
         self.w.setWindowTitle("AIM.AI")
+        self.w.setGeometry(screen)  # explicit, so it also fills the screen without a window manager
         self.w.showFullScreen()
         self.w.activateWindow()
         self.w.setFocus()

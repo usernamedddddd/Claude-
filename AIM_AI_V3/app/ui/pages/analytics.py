@@ -6,6 +6,7 @@ from PySide6.QtWidgets import (QComboBox, QFileDialog, QGridLayout, QHeaderView,
                                QTableWidget, QTableWidgetItem)
 
 from app.aim_engine.exercises import EXERCISES
+from app.aim_engine.world import SCENARIOS, exercise_name
 from app.core.tasks import run_async
 from app.vision import recording
 
@@ -32,8 +33,8 @@ class AnalyticsPage(Page):
 
         self.ex = QComboBox()
         self.ex.addItem("All exercises", "")
-        for s in EXERCISES.values():
-            self.ex.addItem(s.name, s.key)
+        for s in list(SCENARIOS.values()) + list(EXERCISES.values()):
+            self.ex.addItem(s.name + (" (3D)" if s.key in SCENARIOS else ""), s.key)
         self.metric_cb = QComboBox()
         for k, n in METRICS:
             self.metric_cb.addItem(n, k)
@@ -142,7 +143,7 @@ class AnalyticsPage(Page):
 
         prs = a.personal_records()
         self.pr_lbl.setText("\n".join(
-            f"{EXERCISES[k].name if k in EXERCISES else k}: best score {v['best_score']:.0f}, "
+            f"{exercise_name(k)}: best score {v['best_score']:.0f}, "
             f"best accuracy {v['best_accuracy']:.1f}%"
             + (f", fastest {v['best_reaction_ms']:.0f} ms" if v["best_reaction_ms"] else "")
             for k, v in prs.items()) or "No records yet.")
@@ -152,7 +153,7 @@ class AnalyticsPage(Page):
         self.table.setRowCount(len(rows))
         for i, r in enumerate(rows):
             vals = [str(r["id"]), r["started_at"].replace("T", " ")[:16],
-                    EXERCISES[r["exercise"]].name if r["exercise"] in EXERCISES else r["exercise"],
+                    exercise_name(r["exercise"]),
                     str(r["difficulty"]), f"{r['accuracy']:.1f}%",
                     _fmt(r["avg_reaction_ms"], " ms"), f"{r['score']:.0f}"]
             for j, v in enumerate(vals):

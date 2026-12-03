@@ -154,11 +154,13 @@ class Progression:
             "level_10": self.level()[0] >= 10,
         }
         if last:
-            kind = EXERCISES[last["exercise"]].kind if last["exercise"] in EXERCISES else "click"
+            from app.aim_engine.world import SCENARIOS
+            spec = EXERCISES.get(last["exercise"]) or SCENARIOS.get(last["exercise"])
+            kind = spec.kind if spec else "click"
             cond["sharpshooter"] = kind == "click" and last["shots"] >= 20 and last["accuracy"] >= 90
             cond["lightning"] = last["exercise"] == "reaction" and bool(last.get("avg_reaction_ms")) \
                 and last["avg_reaction_ms"] < 200 and last["hits"] >= 5
-            cond["glued"] = last["exercise"] == "tracking" and (last.get("tracking_pct") or 0) >= 70
+            cond["glued"] = kind == "tracking" and (last.get("tracking_pct") or 0) >= 70
         new = []
         for k, ok in cond.items():
             if ok and k not in have:

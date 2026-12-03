@@ -4,7 +4,7 @@ from __future__ import annotations
 from PySide6.QtWidgets import (QGridLayout, QHeaderView, QProgressBar, QPushButton,
                                QTableWidget, QTableWidgetItem)
 
-from app.aim_engine.exercises import EXERCISES
+from app.aim_engine.world import exercise_name
 from app.core import hardware
 from app.core.tasks import run_async
 from app.missions.service import level_for_xp
@@ -112,7 +112,7 @@ class CommandPage(Page):
         self.table.setRowCount(len(rows))
         for i, r in enumerate(rows):
             vals = [r["started_at"].replace("T", " ")[:16],
-                    EXERCISES[r["exercise"]].name if r["exercise"] in EXERCISES else r["exercise"],
+                    exercise_name(r["exercise"]),
                     f"{r['accuracy']:.1f}%", f"{r['avg_reaction_ms']:.0f} ms" if r["avg_reaction_ms"] else "—",
                     f"{r['score']:.0f}"]
             for j, v in enumerate(vals):

@@ -38,6 +38,9 @@ class CameraArena(QWidget):
         self.timer = QTimer(self)
         self.timer.setTimerType(Qt.PreciseTimer)
         self.timer.timeout.connect(self._frame)
+        self.sounds = None      # optional app.ui.sound.Sounds
+        self.marker = None      # (hit, at_ms) of the last shot, for the hit marker
+        self._kills_seen = 0
 
     # ---- control ----------------------------------------------------------
     def start(self, session: CameraSession, crosshair: dict, title: str = "", countdown_ms: int = 1500):
@@ -80,6 +83,12 @@ class CameraArena(QWidget):
             self.stop(emit=False)
             self.finished.emit(s)
             return
+        kills = getattr(s, "kills", 0)
+        if s.__class__.__name__ == "WorldSession" and s.scenario.kind == "tracking" and kills > self._kills_seen:
+            if self.sounds:
+                self.sounds.play("kill")
+            self.marker = (True, self.clock.elapsed())
+        self._kills_seen = kills
         self.update()
 
     # ---- input ------------------------------------------------------------
@@ -98,9 +107,20 @@ class CameraArena(QWidget):
         QCursor.setPos(centre)
 
     def mousePressEvent(self, ev):
-        if self.session and ev.button() == Qt.LeftButton and self.clock.elapsed() >= self.countdown_ms:
-            self.session.click()
+        s = self.session
+        if s and ev.button() == Qt.LeftButton and self.clock.elapsed() >= self.countdown_ms:
+            shot = s.click()
+            if hasattr(s, "fire"):
+                s.fire(True)
+            if shot is not None:
+                self.marker = (shot.hit, self.clock.elapsed())
+                if self.sounds:
+                    self.sounds.play("hit" if shot.hit else "miss")
             self.update()
+
+    def mouseReleaseEvent(self, ev):
+        if self.session and ev.button() == Qt.LeftButton and hasattr(self.session, "fire"):
+            self.session.fire(False)
 
     def keyPressEvent(self, ev):
         key = ev.key()
@@ -161,28 +181,55 @@ class CameraArena(QWidget):
         p.setPen(QPen(QColor(T["accent_dim"]), 1))
         p.drawLine(QPointF(0, hy), QPointF(w, hy))
 
+        scenario = getattr(s, "scenario", None)
+        if scenario is not None:  # the wall the targets live on
+            yr, pr = scenario.yaw_range + scenario.radius * 2, scenario.pitch_range + scenario.radius * 2
+            corners = [s.project(y, pc, w, h) for y, pc in ((-yr, pr), (yr, pr), (yr, -pr), (-yr, -pr))]
+            if all(corners):
+                p.setPen(QPen(QColor(255, 255, 255, 30), 1))
+                p.setBrush(QColor(255, 255, 255, 10))
+                p.drawPolygon(QPolygonF([QPointF(*c) for c in corners]))
+
         el = self.clock.elapsed() - self.countdown_ms
         p.setFont(small)
         p.setPen(QColor(T["text"]))
-        left = max(0.0, (s.duration_ms - s.now_ms) / 1000)
-        hits = sum(e.hit for e in s.events)
-        p.drawText(QRectF(16, 12, w - 32, 24), Qt.AlignLeft, f"{self.title}   ·   hits {hits}   ·   {left:4.1f}s   ·   Esc: abort")
+        if hasattr(s, "hud"):
+            status = s.hud()
+        else:
+            left = max(0.0, (s.duration_ms - s.now_ms) / 1000)
+            status = f"hits {sum(e.hit for e in s.events)}   ·   {left:4.1f}s"
+        p.drawText(QRectF(16, 12, w - 32, 24), Qt.AlignLeft, f"{self.title}   ·   {status}   ·   Esc: stop")
         if el < 0:
             p.setFont(big)
             p.drawText(self.rect(), Qt.AlignCenter, f"{self.title}\n{math.ceil(-el / 1000)}")
-        elif s.target:
-            t = s.target
-            pos = s.project(t.yaw, t.pitch, w, h)
-            r = s.radius_px(w)
-            if pos and 0 <= pos[0] <= w and 0 <= pos[1] <= h:
-                g = QRadialGradient(QPointF(*pos), r)
+        else:
+            targets = s.visible() if hasattr(s, "visible") else ([s.target] if s.target else [])
+            f = (w / 2) / math.tan(math.radians(s.hfov) / 2)
+            on_screen = False
+            for t in targets:
+                pos = s.project(t.yaw, t.pitch, w, h)
+                r = f * math.tan(math.radians(t.radius))
+                if not (pos and -r <= pos[0] <= w + r and -r <= pos[1] <= h + r):
+                    continue
+                on_screen = True
+                g = QRadialGradient(QPointF(pos[0] - r * 0.3, pos[1] - r * 0.3), r * 1.3)
                 g.setColorAt(0, QColor(T["accent_hi"]))
-                g.setColorAt(0.8, QColor(T["accent"]))
+                g.setColorAt(0.7, QColor(T["accent"]))
                 g.setColorAt(1, QColor(T["accent_dim"]))
                 p.setPen(QPen(QColor(255, 255, 255, 110), 1))
                 p.setBrush(g)
                 p.drawEllipse(QPointF(*pos), r, r)
-            else:  # off-screen: arrow at the edge pointing toward it
+                if scenario is not None and scenario.hp_ms:  # health bar
+                    frac = max(0.0, getattr(t, "hp_left", 0) / scenario.hp_ms)
+                    bw = max(24.0, r * 2.2)
+                    bar = QRectF(pos[0] - bw / 2, pos[1] - r - 10, bw, 4)
+                    p.setPen(Qt.NoPen)
+                    p.setBrush(QColor(0, 0, 0, 160))
+                    p.drawRect(bar)
+                    p.setBrush(QColor(T["good"]))
+                    p.drawRect(QRectF(bar.left(), bar.top(), bw * frac, 4))
+            if targets and not on_screen:  # arrow at the edge pointing toward the nearest target
+                t = min(targets, key=lambda t: abs((t.yaw - s.view_yaw + 180) % 360 - 180))
                 dyaw = (t.yaw - s.view_yaw + 180) % 360 - 180
                 dpitch = t.pitch - s.view_pitch
                 ang = math.atan2(-dpitch, dyaw)
@@ -195,4 +242,14 @@ class CameraArena(QWidget):
                 p.setBrush(QColor(T["accent"]))
                 p.setPen(Qt.NoPen)
                 p.drawPolygon(QPolygonF([tip, back + side, back - side]))
-        draw_crosshair(p, QPointF(w / 2, h / 2), self.crosshair)
+        c = QPointF(w / 2, h / 2)
+        tracking_hit = scenario is not None and scenario.kind == "tracking" and s.firing and s._aimed()[0]
+        if self.marker or tracking_hit:  # hit marker: an X around the crosshair
+            hit, at = self.marker or (True, self.clock.elapsed())
+            age = self.clock.elapsed() - at
+            if tracking_hit or age < 160:
+                col = QColor(T["good"] if hit else T["bad"])
+                p.setPen(QPen(col, 2))
+                for dx, dy in ((1, 1), (1, -1), (-1, 1), (-1, -1)):
+                    p.drawLine(c + QPointF(dx * 7, dy * 7), c + QPointF(dx * 13, dy * 13))
+        draw_crosshair(p, c, self.crosshair)

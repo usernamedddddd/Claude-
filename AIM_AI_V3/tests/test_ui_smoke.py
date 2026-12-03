@@ -119,6 +119,7 @@ def test_aim_lab_fullscreen_roundtrip(win):
     from PySide6.QtTest import QTest
     win.navigate("aim")
     page = win.pages["aim"]
+    page.select("flick")                     # classic 2D drill
     arena = page.arena
     page.toggle_fullscreen()
     QTest.qWait(50)
@@ -242,3 +243,69 @@ def test_lineup_ability_does_not_go_stale_on_agent_change(win, ctx):
     lp.e["ability"].setCurrentText("Dark Cover")
     lp.e["agent"].setCurrentText("Omen")
     assert lp.e["ability"].currentText() == "Dark Cover"
+
+
+def test_aim_lab_3d_session_pb_and_playlist(win, ctx):
+    from PySide6.QtTest import QTest
+    win.navigate("aim")
+    page = win.pages["aim"]
+    page.select("w_grid")
+    assert page.arena3d.isVisible() and not page.arena.isVisible()
+    assert "cm/360" in page.sens_lbl.text()
+
+    def run(kills, gap):
+        page.start()
+        s = page.arena3d.session
+        assert s is not None and s.scenario.key == "w_grid"
+        page.arena3d.countdown_ms = 0
+        for i in range(kills):
+            s.tick(gap * (i + 1))
+            t = s.targets[0]
+            s.look((t.yaw - s.view_yaw) / s.deg_per_count, -(t.pitch - s.view_pitch) / s.deg_per_count)
+            s.click()
+        page.arena3d.stop(emit=True)
+        QTest.qWait(20)
+
+    run(4, 600)
+    assert "first run" in page.res_lbl.text()
+    run(8, 250)
+    assert "NEW PERSONAL BEST" in page.res_lbl.text()
+    rows = ctx.analytics.sessions(exercise="w_grid")
+    assert len(rows) == 2 and '"fov"' in rows[0]["settings_json"]
+
+    # playlist: all 3D scenarios queue up and auto-advance after the break
+    page.playlist.setCurrentIndex(2)
+    page.start()
+    first = page.arena3d.session.scenario.key
+    assert len(page.queue) == len(page._playlist_keys()) - 1
+    page.arena3d.countdown_ms = 0
+    s = page.arena3d.session
+    s.tick(100)
+    s.fire(True)
+    s.click()
+    page.arena3d.stop(emit=True)
+    assert page._break.isActive() and "Next:" in page.arena3d.message
+    page._arena_key("continue")             # Space skips the break
+    assert page.arena3d.session.scenario.key != first
+    page._arena_key("abort")                # Esc stops the run and the playlist
+    assert not page.queue and page.arena3d.session is None
+    page.playlist.setCurrentIndex(0)
+
+
+def test_fullscreen_returns_widget_to_its_nested_slot(win):
+    from PySide6.QtTest import QTest
+    win.navigate("aim")
+    page = win.pages["aim"]
+    for key, arena, fs in (("w_grid", page.arena3d, page.fs3d), ("flick", page.arena, page.fs)):
+        page.select(key)
+        lay_before = arena.parentWidget().layout()
+        from app.ui.widgets import _find_slot
+        slot_before = _find_slot(lay_before, arena)
+        page.toggle_fullscreen()
+        QTest.qWait(30)
+        assert fs.active and arena.isWindow()
+        assert arena.width() >= arena.screen().geometry().width() - 1
+        page.toggle_fullscreen()
+        QTest.qWait(30)
+        assert not arena.isWindow()
+        assert _find_slot(arena.parentWidget().layout(), arena) == slot_before

@@ -15,7 +15,7 @@ DEFAULTS: dict[str, Any] = {
     "mouse": {"dpi": 800, "sensitivity": 0.35, "game_yaw": "valorant"},
     "crosshair": {"color": "#00ffaa", "length": 6, "thickness": 2, "gap": 3,
                   "dot": True, "outline": True},
-    "aim": {"difficulty": 5, "duration_s": 45, "sound": False},
+    "aim": {"difficulty": 5, "duration_s": 60, "sound": True},
     "ai": {
         "llm_enabled": False,
         "endpoint": "http://127.0.0.1:11434",

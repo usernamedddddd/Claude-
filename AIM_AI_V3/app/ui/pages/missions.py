@@ -5,7 +5,7 @@ import random
 
 from PySide6.QtWidgets import QGridLayout, QProgressBar, QPushButton
 
-from app.aim_engine.exercises import EXERCISES
+from app.aim_engine.world import exercise_name
 from app.missions.service import ACHIEVEMENTS
 
 from ..theme import T
@@ -99,7 +99,7 @@ class MissionsPage(Page):
             for k, (n, d) in ACHIEVEMENTS.items()))
         prs = self.ctx.analytics.personal_records()
         self.rec_lbl.setText("\n".join(
-            f"{EXERCISES[k].name if k in EXERCISES else k}: {v['best_score']:.0f} pts · "
+            f"{exercise_name(k)}: {v['best_score']:.0f} pts · "
             f"{v['best_accuracy']:.1f}%" for k, v in prs.items()) or "Train to set records.")
 
     def next_question(self, kind: str):
