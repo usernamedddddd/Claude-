@@ -5,7 +5,8 @@ import hashlib
 import random
 import time
 
-from ..models import BrandKit, CharacterSpec, Script
+from ..models import BrandKit, CharacterSpec, Script, SetSpec
+from ..render.cinematic import SETS as ENV_SETS
 from .base import Agent
 from .offline import offline_script
 
@@ -20,12 +21,15 @@ STORY_ARC = """Story arc (every format, facts and lists included):
 Scenes connect with cause and effect ("so", "but", "then"), never as a loose list of facts.
 Keep the same characters and a consistent world from start to end; no loose ends."""
 
-SCRIPT_SYSTEM = """You are the head writer of an animated TikTok channel. You write 30-50 second vertical videos
-(roughly 90-140 spoken words; what_if, reddit_story and horror are longer, see below) that each tell one complete story and maximise retention:
+SCRIPT_SYSTEM = """You are the head writer of an animated TikTok channel. You write 45-65 second vertical videos
+(110-160 spoken words, every format) that each tell one complete story and maximise retention:
 """ + STORY_ARC + """
 - Every scene adds new information or a twist; every open loop is closed before the outro.
 - Short spoken sentences (<= 16 words). Natural, conversational, energetic.
-- 7 to 11 scenes (what_if, reddit_story, horror: 14-26). The last scene is the call to action with layout "outro".
+- 9 to 16 scenes. The last scene is the call to action with layout "outro".
+- Visual hook: scene 1 has at most 12 spoken words, starts mid-action and shows the conflict (shot close or establishing,
+  camera push_in or shake, sfx impact or riser); never a greeting or a plain title card. The last story scene before the
+  outro lands the twist or asks the viewer a direct question.
 - on_screen_text is a punchy headline of at most 7 words (may be empty for pure dialogue scenes).
 - Choose layout per scene: title (big statement), list_item (countdowns; set list_number), fact_card (a key fact),
   quote (motivational line), dialogue (two characters talking; set speaker), character (host talks), outro.
@@ -36,26 +40,36 @@ SCRIPT_SYSTEM = """You are the head writer of an animated TikTok channel. You wr
 - Never imitate real creators, use copyrighted characters or lyrics, or depict real private people.
 - Variety: no two scenes in a row may share the same layout AND environment; alternate wide shots (character, dialogue) with
   cinematic shots (stat, counter, clock, phone, closeup, title), never use the same cinematic shot twice in a row, and use at least
-  3 different environments and 4 different layouts per video. Every video must feel new: a different premise, hook style, twist,
+  2 sets, 3 shot types and 4 different layouts per video. Every video must feel new: a different premise, hook style, twist,
   opening line, opening environment and side characters from the channel's recent videos.
-- Cast: besides the host, a story may give lines to up to 4 named side characters (e.g. "Mom", "The Boss", "Stranger", "Grandpa"):
-  set speaker to that name on their scenes and list them in characters. Each gets its own look and voice, the same every time the
-  name is used. Dialogue scenes show the speaker with the last other character who spoke. Narration scenes use the host.
+- Story bible (required). cast = every character in this story, invented for it (protagonist first; "You" in second-person stories),
+  at most 6: name, role, personality, outfit_type (tee, hoodie, suit, dress, uniform, jacket), outfit and accent colours (#RRGGBB),
+  hair_style, body (round, tall, small), accessory. Fit the look to the role (a nurse in a uniform, a lawyer in a suit) and make every
+  cast member look different from the others. sets = 2-5 locations the story visits: id, kind (apartment, bedroom, restaurant, school,
+  office, mall, street, parking_lot, car_interior, police_station, hospital, creepy, skyline, house, outdoor, space), optional wall,
+  floor and accent colours (#RRGGBB), time (day, dusk, night, neon) and props (phone, laptop, door, window, bed, desk, table, car,
+  shelf, lamp, money, documents, keys, backpack, food, tv, plant).
+- Direct every scene: set (a sets id), shot (establishing when the story arrives somewhere, wide, medium, close for reactions and
+  reveals, ots for conversations), props (what is in hand or in focus; it must be in that set's props), sfx (0-2 of footsteps, door,
+  phone, impact, riser, whoosh, silence, only where the story makes the sound; silence drops the music for a beat before a reveal)
+  and transition (cut, whip, zoom, slide_up, flash, fade, door, focus, match; door when someone enters, match between two moments
+  of the same thing, focus for a memory or a realisation). speaker is always a cast name ("" for the narrator); dialogue scenes show
+  the speaker with the last other character who spoke. Keep environment as the nearest fallback for older renderers.
 - story_time scripts are clearly fictional first-person stories written by you (do not reuse real Reddit posts).
 - reddit_story format: an ORIGINAL first-person story written by you in the style of a popular subreddit (AITA, TIFU, petty or pro revenge,
   malicious compliance, entitled people, relationship or roommate drama, workplace stories, creepy encounters). Never copy, paraphrase or retell a
-  real post, and never use real usernames, real private people or identifiable places. 60-120 seconds, 170-300 spoken words, 14-26 scenes.
+  real post, and never use real usernames, real private people or identifiable places.
   Open with the conflict in one line ("My sister banned me from her wedding over a cake."), escalate with specific, believable details,
   land a satisfying turn, and end with a verdict question to the viewer ("So... am I the jerk?"). Use phone, closeup and dialogue shots.
 horror format: an ORIGINAL horror story (NoSleep style): ordinary setting, one rule or strange detail, slow escalation, a final line that
-  reframes everything. Dread over gore: no graphic violence, no self-harm, no real tragedies, places or people. 60-120 seconds,
-  170-300 spoken words, 14-26 scenes. Use environment "creepy" for the scariest beats, camera "shake" or "push_in", and closeup for reactions.
+  reframes everything. Dread over gore: no graphic violence, no self-harm, no real tragedies, places or people.
+  Use the creepy set kind or a night set for the scariest beats, camera "shake" or "push_in", and close shots for reactions.
 Both are fiction: say so in the caption (e.g. "Fictional story.") and use the tags storytime and fiction.
 - Cinematic shots (use one every 2-3 scenes to carry the story; on_screen_text parts are split by "|"):
   stat "5 MINUTES|INSIDE|5 YEARS|OUTSIDE" (big|small|big|small, the 2nd pair is optional), counter "BALANCE|$3,000,000|03:00" (label|amount|sub),
   clock "06:00", phone "MOM|Where have you been?" (sender|message), closeup (the speaker's face, huge; expression matters), title "ONE MINUTE|ONE MILLION DOLLARS".
   In character/dialogue scenes on_screen_text is the small running number on the wall screen (e.g. "$5,000,000") or empty.
-- what_if format: a second-person "what if" story ("You wake up in a room..."): 60-120 seconds, 170-300 spoken words, 14-26 scenes.
+- what_if format: a second-person "what if" story ("You wake up in a room...").
   One simple rule or offer, a running counter or clock that escalates, temptations and warnings, then a twist that reframes everything
   (a hidden cost, time passing differently, a catch in the rules). End on a question to the viewer ("Would you stay?") before the follow CTA.
   The narrator speaks; the protagonist is "You" (the host). Recurring props (the clock, the door, the screen) return at the end.
@@ -100,6 +114,7 @@ class Scriptwriter(Agent):
     @staticmethod
     def _normalise(script: Script, chars: list[str]) -> Script:
         # Story characters ("Mom", "The Boss") are kept and cast; only the cast size is capped.
+        chars = [c.name for c in script.cast] or chars  # a story bible brings its own cast
         cast = list(dict.fromkeys(chars + [s.speaker.strip() for s in script.scenes if s.speaker.strip()]))
         keep = set(cast[:len(chars) + MAX_EXTRA_CAST])
         for s in script.scenes:
@@ -110,7 +125,30 @@ class Scriptwriter(Agent):
             script.scenes[-1].layout = "outro"
         script.hashtags = [h.lstrip("#").replace(" ", "").lower() for h in script.hashtags][:6]
         script.caption = script.caption[:150]
-        return script
+        return repair_bible(script)
+
+
+def repair_bible(script: Script) -> Script:
+    """Close continuity gaps in a story bible: every speaker is cast, every scene's set exists, every scene prop is in its set."""
+    if not (script.cast or script.sets):
+        return script  # an old script: nothing to repair
+    names = {c.name for c in script.cast}
+    for s in script.scenes:
+        if s.speaker and s.speaker not in names:
+            script.cast.append(cast_spec(s.speaker))
+            names.add(s.speaker)
+    sets = {x.id: x for x in script.sets}
+    for s in script.scenes:
+        if s.set not in sets:
+            sid = s.set or f"env_{s.environment}"
+            if sid not in sets:
+                sets[sid] = SetSpec(id=sid, kind=ENV_SETS.get(s.environment, "apartment"))
+                script.sets.append(sets[sid])
+            s.set = sid
+        for p in s.props:
+            if p not in sets[s.set].props:
+                sets[s.set].props.append(p)
+    return script
 
 
 PALETTES = [
@@ -175,7 +213,9 @@ class ArtDirector(Agent):
     def execute(self, project_id=None, **_):
         p = self.db.get("projects", project_id)
         brand, chars = self.ensure_identity(p["account_id"])
-        script = Script(**p["script"])
+        script = repair_bible(Script(**p["script"]))
+        if script.cast:  # the story's own cast replaces the channel's recurring characters
+            chars = list(script.cast)
         known = {c.name for c in chars}
         for name in dict.fromkeys(s.speaker for s in script.scenes if s.speaker):
             if name not in known:  # cast the story's own characters
@@ -187,7 +227,8 @@ class ArtDirector(Agent):
             if i == 0 and s.camera == "static":
                 s.camera = "push_in"
             prev = script.scenes[i - 1] if i else None
-            if prev and s.layout == prev.layout and s.environment == prev.environment and s.layout in ("character", "dialogue"):
+            same_place = (s.set, s.environment, s.shot) == (prev.set, prev.environment, prev.shot) if prev else False
+            if prev and s.layout == prev.layout and same_place and s.layout in ("character", "dialogue"):
                 s.layout = "closeup"  # never two identical wide shots in a row
             if i > 0 and s.camera == script.scenes[i - 1].camera and s.camera != "shake":
                 s.camera = {"zoom_in": "pan_right", "pan_right": "zoom_out", "zoom_out": "pan_left"}.get(s.camera, "zoom_in")

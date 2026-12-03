@@ -1,9 +1,9 @@
 """Structured data the agents exchange. Every agent reads and writes these shapes."""
 from __future__ import annotations
 
-from typing import Literal
+from typing import Literal, get_args
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 FORMATS = [
     "animated_story", "cartoon", "educational", "story_time", "top_list",
@@ -34,7 +34,25 @@ Environment = Literal["space", "city", "nature", "lab", "room", "ocean", "abstra
 Effect = Literal["none", "sparkles", "confetti", "stars", "dust", "rain", "bubbles", "embers"]
 Layout = Literal["character", "title", "list_item", "fact_card", "quote", "dialogue", "outro",
                  "stat", "counter", "clock", "phone", "closeup"]  # the last five are cinematic inserts
-Transition = Literal["cut", "whip", "zoom", "slide_up", "flash", "fade"]
+Transition = Literal["cut", "whip", "zoom", "slide_up", "flash", "fade", "door", "focus", "match"]
+# Story bible: each story gets its own cast and sets. Unknown names are dropped or defaulted, never fatal.
+OutfitType = Literal["tee", "hoodie", "suit", "dress", "uniform", "jacket"]
+SetKind = Literal["apartment", "bedroom", "restaurant", "school", "office", "mall", "street", "parking_lot", "car_interior",
+                  "police_station", "hospital", "room", "creepy", "skyline", "house", "outdoor", "space", "void"]
+Prop = Literal["phone", "laptop", "door", "window", "bed", "desk", "table", "car", "shelf", "lamp", "money", "documents",
+               "keys", "backpack", "food", "tv", "plant"]
+Shot = Literal["auto", "establishing", "wide", "medium", "close", "ots"]
+Sfx = Literal["footsteps", "door", "phone", "impact", "riser", "whoosh", "silence", "boom", "pop", "ding"]
+TimeOfDay = Literal["day", "dusk", "night", "neon"]
+
+
+def _known(values, allowed) -> list:
+    ok = set(get_args(allowed))
+    return [v for v in (values or []) if v in ok]
+
+
+def _or(value, allowed, default):
+    return value if value in get_args(allowed) else default
 
 
 class TrendItem(BaseModel):
@@ -72,6 +90,25 @@ class Scene(BaseModel):
     emphasis_words: list[str] = Field(default_factory=list)
     list_number: int | None = None
     image_prompt: str = Field("", description="Optional description for an AI background image.")
+    set: str = Field("", description="Id of the story-bible set this scene happens in.")
+    shot: Shot = "auto"
+    props: list[Prop] = Field(default_factory=list, description="Props in hand or in focus this scene.")
+    sfx: list[Sfx] = Field(default_factory=list, description="Sound effects at the start of the scene.")
+
+    @field_validator("props", mode="before")
+    @classmethod
+    def _props(cls, v):
+        return _known(v, Prop)
+
+    @field_validator("sfx", mode="before")
+    @classmethod
+    def _sfx(cls, v):
+        return _known(v, Sfx)
+
+    @field_validator("shot", mode="before")
+    @classmethod
+    def _shot(cls, v):
+        return _or(v, Shot, "auto")
 
 
 class Script(BaseModel):
@@ -84,6 +121,8 @@ class Script(BaseModel):
     hashtags: list[str] = Field(description="4-6 relevant hashtags without '#'.")
     music_mood: Literal["upbeat", "chill", "epic", "mysterious", "emotional", "funny"] = "upbeat"
     characters: list[str] = Field(default_factory=list, description="Names of recurring characters used.")
+    cast: list["CharacterSpec"] = Field(default_factory=list, description="Story bible: every character, used verbatim.")
+    sets: list["SetSpec"] = Field(default_factory=list, description="Story bible: the locations scenes refer to by id.")
 
 
 class CharacterSpec(BaseModel):
@@ -98,6 +137,39 @@ class CharacterSpec(BaseModel):
     accessory: Literal["none", "glasses", "cap", "headphones", "crown", "bow", "shako"] = "none"
     species: Literal["human", "robot", "blob", "cat"] = "human"
     face: Literal["classic", "dots"] = "classic"  # "dots": storybook look, black dot eyes
+    outfit_type: OutfitType = "tee"
+    role: str = ""
+    personality: str = ""
+
+    @field_validator("outfit_type", mode="before")
+    @classmethod
+    def _outfit(cls, v):
+        return _or(v, OutfitType, "tee")
+
+
+class SetSpec(BaseModel):
+    id: str
+    kind: SetKind = "apartment"
+    wall: str = ""
+    floor: str = ""
+    accent: str = ""
+    time: TimeOfDay = "night"
+    props: list[Prop] = Field(default_factory=list)
+
+    @field_validator("kind", mode="before")
+    @classmethod
+    def _kind(cls, v):
+        return _or(v, SetKind, "apartment")
+
+    @field_validator("time", mode="before")
+    @classmethod
+    def _time(cls, v):
+        return _or(v, TimeOfDay, "night")
+
+    @field_validator("props", mode="before")
+    @classmethod
+    def _props(cls, v):
+        return _known(v, Prop)
 
 
 class BrandKit(BaseModel):
@@ -131,3 +203,6 @@ class QAReport(BaseModel):
     passed: bool
     checks: list[dict]
     warnings: list[str] = Field(default_factory=list)
+
+
+Script.model_rebuild()

@@ -21,13 +21,15 @@ import json
 import math
 import re
 import random
+import zlib
 from functools import lru_cache
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 from ..models import CharacterSpec
 from . import characters as ch
+from . import sets as bible
 from .effects import draw_particles
 from .canvas import H, W, clamp, ease_out_cubic, font, hex_rgb, mix, spring, wrap
 
@@ -40,6 +42,9 @@ LAVENDER = (201, 207, 248)
 FLOOR_Y = 1250  # where feet stand in the room set; outdoor sets use GROUND_Y
 GROUND_Y = 1330
 FIG_H = 500     # figure height in design px
+CAPTION_Y = 1380  # caption baseline band: inside the TikTok safe area, below standing faces
+INDOOR = {"room", "creepy", "bedroom", "office"} | (set(bible.KINDS) - {"parking_lot"})
+SHOT_SCALE = {"establishing": 0.6, "wide": 0.8, "close": 3.0}
 SETS = {  # script environment → set
     "room": "room", "lab": "office", "office": "office", "bedroom": "bedroom", "abstract": "void",
     "space": "space", "creepy": "creepy", "street": "street", "night": "street",
@@ -72,19 +77,39 @@ GRADES = [None, (90, 140, 255), (255, 170, 90), (80, 220, 200), (190, 110, 255),
 
 
 @lru_cache(maxsize=12)
-def set_image(kind: str, seed: int, scale: float, grade: int = 0) -> Image.Image:
-    """The set for one scene, colour-graded per video so no two videos share a look."""
-    img = _set_base(kind, seed, scale)
+def set_image(kind: str, seed: int, scale: float, grade: int = 0, spec_json: str = "") -> Image.Image:
+    """The set for one scene, colour-graded per video so no two videos share a look.
+
+    ``spec_json`` is a story-bible set (palette, time of day, props); empty for old scripts."""
+    spec = json.loads(spec_json) if spec_json else {}
+    img = _set_base(kind, seed, scale, spec)
     tint = GRADES[grade % len(GRADES)]
     return Image.blend(img, Image.new("RGB", img.size, tint), 0.10) if tint else img
 
 
-def _set_base(kind: str, seed: int, scale: float) -> Image.Image:
+@lru_cache(maxsize=6)
+def blurred_set(kind: str, seed: int, scale: float, grade: int, spec_json: str, radius: int) -> Image.Image:
+    """Shallow depth of field for close and over-the-shoulder shots."""
+    return set_image(kind, seed, scale, grade, spec_json).filter(ImageFilter.GaussianBlur(radius))
+
+
+def resolve_set(r, sc) -> tuple[str, dict]:
+    """Scene → (set kind, bible spec). A missing or unknown set id falls back to the scene's environment."""
+    sid = sc.data.get("set") or ""
+    spec = (r.plan.extra.get("sets") or {}).get(sid)
+    if spec:
+        return spec.get("kind") or "apartment", spec
+    return SETS.get(sc.data.get("environment", "room"), "room"), {}
+
+
+def _set_base(kind: str, seed: int, scale: float, spec: dict | None = None) -> Image.Image:
     k = scale * SS
     w, h = int(W * k), int(H * k)
     P = lambda *v: [x * k for x in v]  # noqa: E731
     rnd = random.Random(seed)
-    if kind == "room":
+    if kind in bible.KINDS:
+        img = bible.draw_set(kind, w, h, k, spec or {}, rnd)
+    elif kind == "room":
         img = _grad(w, h, [(0, (20, 25, 42)), (FLOOR_Y / H, (31, 38, 64)), (FLOOR_Y / H + 0.001, (19, 24, 41)), (1, (11, 14, 24))])
         _glow(img, 540 * k, 760 * k, 520 * k, 560 * k, (44, 54, 90), 0.55)
         _glow(img, 540 * k, 1265 * k, 420 * k, 70 * k, (40, 49, 82), 0.6)
@@ -219,6 +244,8 @@ def _set_base(kind: str, seed: int, scale: float) -> Image.Image:
     else:  # void
         img = _grad(w, h, [(0, (12, 15, 26)), (1, (8, 10, 18))])
         _glow(img, 540 * k, 900 * k, 560 * k, 760 * k, (26, 32, 56), 0.7)
+    if spec:
+        img = bible.dress_set(img, kind, k, spec)
     return img.resize((int(W * scale), int(H * scale)), Image.LANCZOS)
 
 
@@ -264,15 +291,18 @@ def _is_femme(spec: CharacterSpec) -> bool:
 
 
 @lru_cache(maxsize=512)
-def _figure(spec_json: str, expr: str, mouth: int, blink: bool, arms: tuple, look: int, height: int) -> Image.Image:
+def _figure(spec_json: str, expr: str, mouth: int, blink: bool, arms: tuple, look: int, height: int,
+            rim: tuple | None = None) -> Image.Image:
     spec = CharacterSpec.model_validate_json(spec_json)
     k = height / 740 * SS
     img = Image.new("RGBA", (int(300 * k), int(760 * k)), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
     P = lambda *v: [x * k for x in v]  # noqa: E731
     shirt = hex_rgb(spec.outfit)
-    legs = (29, 32, 48)
-    femme = _is_femme(spec)
+    ot = spec.outfit_type
+    dark = mix(shirt, (0, 0, 0), 0.4)
+    legs = {"suit": dark, "uniform": dark}.get(ot, (29, 32, 48))
+    femme = _is_femme(spec) or ot == "dress"
     hip = 470 if femme else 400
     for x0, x1 in ((134, 128), (166, 172)):
         d.line(P(x0, hip - 10, x1, 718), fill=legs, width=int(22 * k))
@@ -281,12 +311,15 @@ def _figure(spec_json: str, expr: str, mouth: int, blink: bool, arms: tuple, loo
         d.polygon(P(114, 180, 186, 180, 214, 470, 86, 470), fill=shirt)
     else:
         d.rounded_rectangle(P(112, 180, 188, 410), radius=26 * k, fill=shirt)
+    _outfit_details(d, P, k, ot, shirt, dark, hex_rgb(spec.accent))
     for (sx, sy), ang in zip(((116, 202), (184, 202)), arms):
         a = math.radians(ang)
         ex, ey = sx + math.cos(a) * 185, sy + math.sin(a) * 185
         d.line(P(sx, sy, ex, ey), fill=shirt, width=int(18 * k))
         d.ellipse(P(ex - 13, ey - 13, ex + 13, ey + 13), fill=INK)
     hs = spec.hair_style
+    if ot == "hoodie":  # hood behind the head
+        d.ellipse(P(80, 44, 220, 196), fill=dark)
     if hs == "bun":
         d.ellipse(P(176, 28, 230, 82), fill=INK)
     elif hs == "long":  # hair falling to the shoulders, behind the head
@@ -298,9 +331,10 @@ def _figure(spec_json: str, expr: str, mouth: int, blink: bool, arms: tuple, loo
     elif hs == "curly":
         for x in range(92, 212, 24):
             d.ellipse(P(x, 34, x + 30, 64), fill=INK)
-    if spec.accessory == "cap":
-        d.chord(P(86, 38, 214, 130), 180, 360, fill=hex_rgb(spec.accent))
-        d.rounded_rectangle(P(150, 76, 246, 92), radius=8 * k, fill=hex_rgb(spec.accent))
+    if spec.accessory == "cap" or (ot == "uniform" and spec.accessory == "none"):
+        cap = hex_rgb(spec.accent) if spec.accessory == "cap" else dark
+        d.chord(P(86, 38, 214, 130), 180, 360, fill=cap)
+        d.rounded_rectangle(P(150, 76, 246, 92), radius=8 * k, fill=cap)
     elif spec.accessory == "headphones":
         d.arc(P(80, 30, 220, 150), 180, 360, fill=(60, 64, 80), width=int(12 * k))
         for x in (78, 206):
@@ -314,11 +348,38 @@ def _figure(spec_json: str, expr: str, mouth: int, blink: bool, arms: tuple, loo
             cx = 150 + sgn * 24 + look * 4
             d.ellipse(P(cx - 19, 83, cx + 19, 121), outline=WHITE, width=max(1, int(3 * k)))
         d.line(P(145 + look * 4, 100, 155 + look * 4, 100), fill=WHITE, width=max(1, int(3 * k)))
+    if rim:  # key light from the left: a thin coloured edge along the figure's lit side
+        a = img.getchannel("A")
+        edge = ImageChops.subtract(a, ImageChops.offset(a, max(1, int(6 * k)), max(1, int(3 * k))))
+        img.paste(Image.new("RGBA", img.size, (*rim, 255)), (0, 0), edge.point(lambda v: int(v * 0.85)))
     return img.resize((int(300 * k / SS), int(760 * k / SS)), Image.LANCZOS)
 
 
-def figure(spec, expr, mouth, blink, arms, look, height_px):
-    return _figure(spec.model_dump_json(), expr, mouth, blink, tuple(arms), look, int(height_px))
+def _outfit_details(d, P, k, ot, shirt, dark, accent):
+    """What makes a hoodie, suit, uniform or jacket read as one at a glance."""
+    if ot == "suit":
+        d.polygon(P(136, 182, 164, 182, 150, 246), fill=(236, 234, 228))
+        d.polygon(P(146, 192, 154, 192, 158, 300, 150, 318, 142, 300), fill=accent)
+        d.line(P(124, 186, 146, 270), fill=dark, width=int(5 * k))
+        d.line(P(176, 186, 154, 270), fill=dark, width=int(5 * k))
+    elif ot == "hoodie":
+        d.rounded_rectangle(P(122, 318, 178, 372), radius=10 * k, fill=dark)
+        for x0, x1 in ((140, 138), (160, 162)):
+            d.line(P(x0, 188, x1, 252), fill=(236, 234, 228), width=max(1, int(3 * k)))
+    elif ot == "uniform":
+        d.ellipse(P(160, 222, 178, 240), fill=accent)
+        d.rectangle(P(112, 390, 188, 404), fill=(20, 20, 26))
+        d.line(P(150, 186, 150, 390), fill=dark, width=max(1, int(3 * k)))
+    elif ot == "jacket":
+        d.rectangle(P(140, 184, 160, 408), fill=accent)
+        d.line(P(140, 184, 132, 300), fill=dark, width=int(5 * k))
+        d.line(P(160, 184, 168, 300), fill=dark, width=int(5 * k))
+    elif ot == "dress":
+        d.line(P(118, 300, 182, 300), fill=accent, width=int(6 * k))
+
+
+def figure(spec, expr, mouth, blink, arms, look, height_px, rim=None):
+    return _figure(spec.model_dump_json(), expr, mouth, blink, tuple(arms), look, int(height_px), rim)
 
 
 @lru_cache(maxsize=64)
@@ -369,10 +430,16 @@ def frame(r, sc, t, lt, u) -> Image.Image:
     """One frame in the cinematic style. ``r`` is the compositor's Renderer."""
     s = r.s
     layout = sc.data.get("layout", "character")
-    env = sc.data.get("environment", "room")
-    kind = SETS.get(env, "room")
+    kind, spec = resolve_set(r, sc)
+    spec_json = json.dumps(spec, sort_keys=True) if spec else ""
+    shot = sc.data.get("shot") or "auto"
     grade = r.plan.seed % len(GRADES)  # one colour grade per video
-    base = set_image(kind, r.plan.seed + (0 if kind == "room" else sc.index), s, grade).copy()
+    # a bible set looks the same in every scene that uses it (continuity); old scripts vary per scene
+    seed = r.plan.seed + (zlib.crc32(str(sc.data.get("set")).encode()) % 997 if spec else (0 if kind == "room" else sc.index))
+    if shot in ("close", "ots") and layout not in INSERTS:
+        base = blurred_set(kind, seed, s, grade, spec_json, max(2, int(9 * s))).copy()
+    else:
+        base = set_image(kind, seed, s, grade, spec_json).copy()
     spk = sc.data.get("speaker") or r.plan.host
     fi = int(t * r.fps)
     amp = float(sc.amp[fi]) if fi < len(sc.amp) else 0.0
@@ -387,7 +454,11 @@ def frame(r, sc, t, lt, u) -> Image.Image:
         img = base.convert("RGBA")
         _ambient(img, kind, t, s, r.plan.seed + sc.index)
         _room_props(img, sc, t, lt, s, kind)
-        _figures(img, r, sc, t, lt, s, kind, spk, expr, act, mouth, layout == "dialogue")
+        accent = bible.palette(kind, spec)[2] if spec else None
+        _figures(img, r, sc, t, lt, s, kind, spk, expr, act, mouth, layout == "dialogue", shot, accent)
+        if kind == "car_interior":
+            _dashboard(img, s, accent or (120, 200, 255))
+        _hand_props(img, sc, t, s, accent or GOLD, (spec or {}).get("time", "night"))
     else:
         dim = base.filter(ImageFilter.GaussianBlur(10 * s)) if layout not in ("stat",) else set_image("void", 0, s, grade)
         img = Image.blend(dim, Image.new("RGB", dim.size, (8, 10, 18)), 0.45 if layout != "stat" else 0).convert("RGBA")
@@ -423,7 +494,7 @@ def _ambient(img, kind, t, s, seed):
         d.rounded_rectangle(((x - 120) * s, (y - 40) * s, (x + 120) * s, (y + 20) * s), radius=24 * s, fill=(14, 14, 20, 230))
         d.ellipse(((x + 100) * s, (y - 16) * s, (x + 124) * s, (y + 6) * s), fill=(255, 244, 200))
         d.ellipse(((x - 124) * s, (y - 16) * s, (x - 104) * s, (y + 4) * s), fill=(255, 60, 60))
-    if kind in ("room", "office", "creepy", "bedroom"):  # dust in the light
+    if kind in INDOOR and kind != "car_interior":  # dust in the light
         for i in range(22):
             bx, by = rnd.uniform(200, 900), rnd.uniform(400, 1200)
             x = bx + 30 * math.sin(t * 0.4 + i)
@@ -477,11 +548,11 @@ def _room_props(img, sc, t, lt, s, kind):
         _text(d, (285, 430), txt.upper(), size, GOLD, s=s)
 
 
-def _figures(img, r, sc, t, lt, s, kind, spk, expr, act, mouth, dialogue):
-    feet = FLOOR_Y if kind in ("room", "creepy", "bedroom", "office") else GROUND_Y
+def _figures(img, r, sc, t, lt, s, kind, spk, expr, act, mouth, dialogue, shot="auto", rim=None):
+    feet = FLOOR_Y if kind in INDOOR else GROUND_Y
     names = list(r.plan.characters)
     cast = [spk]
-    if dialogue:  # talk to whoever spoke last before this scene, else the next cast member
+    if dialogue or shot == "ots":  # talk to whoever spoke last before this scene, else the next cast member
         prev = [x.data.get("speaker") for x in r.plan.scenes[:sc.index] if x.data.get("speaker") not in (None, "", spk)]
         other = prev[-1] if prev and prev[-1] in r.plan.characters else next((n for n in names if n != spk), None)
         if other:
@@ -489,28 +560,65 @@ def _figures(img, r, sc, t, lt, s, kind, spk, expr, act, mouth, dialogue):
     # vary blocking from scene to scene so consecutive shots never look the same
     solo = ([440, 330, 560] if kind == "room" else [540, 360, 720])[(sc.index + r.plan.seed) % 3]
     pair = [380, 720] if (sc.index + r.plan.seed) % 2 == 0 else [300, 640]
-    xs = {1: [solo], 2: pair}[len(cast)]
+    if shot == "establishing":
+        pair = [300, 780]
+    if shot == "close":
+        cast, xs = [spk], [540]
+    elif shot == "ots":
+        xs = [700, 250][:len(cast)]
+    else:
+        xs = {1: [solo], 2: pair}[len(cast)]
     pop = spring(lt / 0.5) if lt < 1.0 else 1.0
-    slide = (1 - ease_out_cubic(clamp(lt / 0.45))) * 160  # characters walk in from the side
+    walk = shot not in ("close", "ots")
+    slide = (1 - ease_out_cubic(clamp(lt / 0.45))) * 160 if walk else 0  # characters walk in from the side
     for i, (name, x) in enumerate(zip(cast, xs)):
         x = x + slide * (-1 if x < 540 else 1)
         spec = r.char_spec(name)
         speaking = name == spk
+        back = shot == "ots" and i == 1  # the listener's shoulder, out of focus in the foreground
         a = act if speaking else "idle"
         if not speaking and a in ("talk", "wave", "point"):
             a = "idle"
         arms = ch.arm_angles(a, t)
-        look = (1 if x < 540 else -1) if dialogue else 0
+        look = (1 if x < 540 else -1) if len(cast) > 1 else 0
         blink = ch.is_blinking(t, hash(name) % 97)
         e = expr if speaking else "neutral"
-        hpx = FIG_H * s * (0.94 + 0.06 * pop) * {"small": 0.72, "tall": 1.08}.get(spec.body, 1.0)
-        spr = figure(spec, e, mouth if speaking else 0, blink, arms, look, hpx)
+        m, f = SHOT_SCALE.get(shot, 1.0), feet
+        if shot == "close":
+            f = 1990  # crop at the chest: the face sits around y 720
+        elif kind == "car_interior":
+            f = 1500  # seated: the dashboard hides everything below the shoulders
+        elif shot == "ots":
+            m, f = (1.15, feet + 60) if i == 0 else (2.5, 2080)
+        breath = round(math.sin(t * 1.9 + i)) * 3 * s  # three cached sizes: chest rises and falls
+        hpx = FIG_H * s * m * (0.94 + 0.06 * pop) * {"small": 0.72, "tall": 1.08}.get(spec.body, 1.0) + breath
+        spr = figure(spec, e, mouth if speaking else 0, blink, arms, look, hpx, None if back else rim)
+        if back:
+            sil = Image.new("RGBA", spr.size, (6, 7, 12, 0))
+            sil.putalpha(spr.getchannel("A").point(lambda v: int(v * 0.92)))
+            spr = sil.filter(ImageFilter.GaussianBlur(max(1, int(7 * s))))
         bob = math.sin(t * 2 * math.pi * 0.6 + i) * 3 * s
         if a == "celebrate":
             bob -= abs(math.sin(t * 2 * math.pi * 2.2)) * 40 * s
         d = ImageDraw.Draw(img)
-        d.ellipse((x * s - 70 * s, feet * s - 10 * s, x * s + 70 * s, feet * s + 12 * s), fill=(6, 8, 14, 150))
-        img.alpha_composite(spr, (int(x * s - spr.width / 2), int(feet * s - spr.height * 0.985 + bob)))
+        if shot not in ("close", "ots"):
+            d.ellipse((x * s - 70 * s * m, f * s - 10 * s, x * s + 70 * s * m, f * s + 12 * s), fill=(6, 8, 14, 150))
+        img.alpha_composite(spr, (int(x * s - spr.width / 2), int(f * s - spr.height * 0.985 + bob)))
+
+
+def _hand_props(img, sc, t, s, accent, time):
+    """Props in hand or in focus this scene, in the foreground above the captions."""
+    names = [p for p in (sc.data.get("props") or []) if p in bible.HAND_PROPS][:2]
+    for j, name in enumerate(names):
+        bible.draw_prop(img, name, 900 - j * 190, 1320 + 6 * math.sin(t * 2 + j), s, accent, time, scale=1.4)
+
+
+def _dashboard(img, s, accent):
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle((-40 * s, 1190 * s, 1120 * s, 1990 * s), radius=60 * s, fill=(14, 14, 18, 255))
+    d.arc((150 * s, 1120 * s, 450 * s, 1420 * s), 180, 360, fill=(30, 30, 36, 255), width=max(1, int(26 * s)))
+    for i in range(3):
+        d.ellipse(((620 + i * 110) * s, 1260 * s, (690 + i * 110) * s, 1330 * s), outline=(*accent, 255), width=max(1, int(4 * s)))
 
 
 def _panel(img, box, s, glow=True):
@@ -684,7 +792,7 @@ def captions(r, img, sc, t):
         f = font("Inter-Black", int(56 * s * 960 * s / total))
         sp = f.getlength(" ")
         total = sum(f.getlength(w) for w in toks) + sp * (len(toks) - 1)
-    x, y = W * s / 2 - total / 2, 1560 * s
+    x, y = W * s / 2 - total / 2, CAPTION_Y * s
     d = ImageDraw.Draw(img)
     for w, tok in zip(active, toks):
         on = w["start"] <= t <= w["end"] + 0.05

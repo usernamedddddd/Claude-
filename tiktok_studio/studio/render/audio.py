@@ -200,6 +200,44 @@ def sfx(kind: str, seed: int = 0) -> np.ndarray:
         t = np.arange(n) / SR
         x = np.sin(2 * np.pi * 1320 * t) + 0.4 * np.sin(2 * np.pi * 2640 * t) + 0.2 * np.sin(2 * np.pi * 3960 * t)
         return x * np.exp(-t * 6) * 0.25
+    if kind == "footsteps":  # four soft heel strikes
+        n = int(1.5 * SR)
+        out = np.zeros(n)
+        for i in range(4):
+            m = int(0.12 * SR)
+            t = np.arange(m) / SR
+            step = _lowpass(rng.standard_normal(m), 700) * np.exp(-t * 40) * 1.6 + np.sin(2 * np.pi * 90 * t) * np.exp(-t * 50) * 0.5
+            _add(out, step, int(i * 0.36 * SR))
+        return out * 0.8
+    if kind == "door":  # creak, then the latch thud
+        n = int(0.9 * SR)
+        t = np.arange(n) / SR
+        f = 320 - 140 * t / 0.9
+        creak = np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) * (0.5 + 0.5 * np.sin(2 * np.pi * 23 * t)) * 0.12
+        creak *= np.clip(t / 0.05, 0, 1) * np.clip((0.6 - t) / 0.1, 0, 1)
+        thud_t = t[: int(0.3 * SR)]
+        thud = np.sin(2 * np.pi * 70 * thud_t) * np.exp(-thud_t * 25) * 0.7
+        out = _lowpass(creak, 2500)
+        _add(out, thud, int(0.6 * SR))
+        return out
+    if kind == "phone":  # two vibration buzzes
+        n = int(1.0 * SR)
+        t = np.arange(n) / SR
+        gate = ((t % 0.5) < 0.3).astype(float)
+        return np.tanh(3 * np.sin(2 * np.pi * 175 * t)) * gate * 0.3
+    if kind == "impact":  # low hit plus a crack
+        n = int(0.7 * SR)
+        t = np.arange(n) / SR
+        f = 110 * np.exp(-t * 6) + 40
+        hit = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 6) * 0.8
+        crack = rng.standard_normal(n) * np.exp(-t * 60) * 0.5
+        return hit + crack
+    if kind == "riser":  # tension swell into the scene
+        n = int(1.6 * SR)
+        t = np.arange(n) / SR
+        f = 180 * (8 ** (t / 1.6))
+        tone = np.sin(2 * np.pi * np.cumsum(f) / SR) * 0.25 + _lowpass(rng.standard_normal(n), 3000) * 0.4
+        return tone * (t / 1.6) ** 2 * 0.8
     if kind == "boom":
         n = int(0.8 * SR)
         t = np.arange(n) / SR
@@ -221,6 +259,13 @@ def mix_track(seconds: float, voice: list[tuple[float, np.ndarray]], sfx_events:
     if music is not None:
         m = np.zeros(n, np.float32)
         _add(m, music, 0)
+        for t, kind in sfx_events:  # "silence": the music drops out for a beat (before a reveal)
+            if kind == "silence":
+                a, b = int(t * SR), int((t + 1.0) * SR)
+                fade = int(0.08 * SR)
+                m[a:b] = 0
+                m[max(0, a - fade):a] *= np.linspace(1, 0, len(m[max(0, a - fade):a]), dtype=np.float32)
+                m[b:b + fade] *= np.linspace(0, 1, len(m[b:b + fade]), dtype=np.float32)
         # sidechain-style ducking: smoothed voice envelope lowers the music
         hop = 1024
         k = max(1, n // hop)

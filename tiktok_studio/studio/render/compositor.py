@@ -448,6 +448,20 @@ class Renderer:
         w, h = out.size
         if kind == "fade":
             return Image.blend(prev, out, p)
+        if kind == "door":  # the old scene splits down the middle and swings open
+            res = out.copy()
+            off = int(w / 2 * p)
+            res.paste(prev.crop((0, 0, w // 2, h)), (-off, 0))
+            res.paste(prev.crop((w // 2, 0, w, h)), (w // 2 + off, 0))
+            return res
+        if kind == "focus":  # rack focus: the old scene blurs away, the new one sharpens in
+            r = max(1, int(24 * self.s * (1 - abs(p - 0.5) * 2)))
+            return (prev if p < 0.5 else out).filter(ImageFilter.GaussianBlur(r))
+        if kind == "match":  # match cut: push into the old frame while the new one takes its place
+            zs = 1 + p * 0.15
+            zw, zh = int(w * zs), int(h * zs)
+            big = prev.resize((zw, zh), Image.BILINEAR).crop(((zw - w) // 2, (zh - h) // 2, (zw - w) // 2 + w, (zh - h) // 2 + h))
+            return Image.blend(big, out, p)
         if kind == "flash":
             base = prev if p < 0.5 else out
             white = Image.new("RGB", out.size, (255, 255, 255))

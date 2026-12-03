@@ -100,6 +100,7 @@ def produce_script(ctx, orch, acct: int, path: str) -> dict:
     return {"project_id": pid, "status": status, "qa_passed": bool((p.get("qa") or {}).get("passed")),
             "failed_checks": [c["name"] for c in (p.get("qa") or {}).get("checks", []) if not c["ok"]],
             "video": p.get("video_path"), "thumb": p.get("thumb_path"), "duration": (p.get("timeline") or {}).get("duration"),
+            "cast_sheet": next((a["path"] for a in p.get("assets") or [] if a.get("kind") == "cast_sheet"), None),
             "stories": stories}
 
 

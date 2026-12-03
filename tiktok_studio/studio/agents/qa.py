@@ -6,6 +6,7 @@ import re
 import subprocess
 from pathlib import Path
 
+import numpy as np
 from pydantic import BaseModel
 
 from ..models import QAReport, Script
@@ -36,6 +37,34 @@ def loudness(path: str) -> float | None:
                        capture_output=True, text=True)
     m = re.findall(r"I:\s+(-?[\d.]+) LUFS", r.stderr)
     return float(m[-1]) if m else None
+
+
+def flicker_jumps(path: str, fps: int = 6) -> int:
+    """Sudden whole-frame brightness jumps (strobing) sampled at ``fps``; the first half second is ignored."""
+    try:
+        raw = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-vf", f"fps={fps},scale=54:96,format=gray", "-f", "rawvideo", "-"],
+                             capture_output=True, timeout=300).stdout
+    except (OSError, subprocess.TimeoutExpired):
+        return 0
+    luma = np.frombuffer(raw, np.uint8)[: len(raw) // (54 * 96) * 54 * 96].reshape(-1, 54 * 96).mean(axis=1)
+    return int((np.abs(np.diff(luma[fps // 2:])) > 60).sum())
+
+
+def bible_problems(script: Script) -> list[str]:
+    """Continuity gaps in a story bible (none for scripts without one)."""
+    if not (script.cast or script.sets):
+        return []
+    names = {c.name for c in script.cast}
+    sets = {x.id: x for x in script.sets}
+    out = []
+    for i, s in enumerate(script.scenes, 1):
+        if s.speaker and s.speaker not in names:
+            out.append(f"scene {i}: speaker {s.speaker} not in cast")
+        if s.set not in sets:
+            out.append(f"scene {i}: set {s.set or '(none)'} not in sets")
+        else:
+            out += [f"scene {i}: prop {p} not in set {s.set}" for p in s.props if p not in sets[s.set].props]
+    return out
 
 
 def detect(path: str, filt: str, key: str) -> list[float]:
@@ -87,6 +116,8 @@ class QualityAssurance(Agent):
                 check("No long silences", not silences, f"{len(silences)} silent gaps > 2.5s", blocking=False)
             blacks = detect(path, "blackdetect=d=0.5:pix_th=0.02", "black_duration")
             check("No black frames", not blacks, f"{len(blacks)} black segments", blocking=True)
+            jumps = flicker_jumps(path)
+            check("No flicker", jumps <= max(3, dur / 10 * 3), f"{jumps} brightness jumps", blocking=False)
 
         script = Script(**p["script"]) if p.get("script") else None
         tl = p.get("timeline") or {}
@@ -95,7 +126,11 @@ class QualityAssurance(Agent):
             check("Captions synced to narration", words > 0 and all(s.get("words") for s in tl.get("scenes", [])), f"{words} timed words")
             caption = (p.get("caption") or "") + " " + " ".join("#" + h for h in p.get("hashtags") or [])
             check("Description length", len(caption) <= 2200, f"{len(caption)} chars")
-            check("Hook in first scene", len(script.scenes[0].narration.split()) <= 20, script.scenes[0].narration[:80], blocking=False)
+            check("Hook in first scene", len(script.scenes[0].narration.split()) <= 12, script.scenes[0].narration[:80], blocking=False)
+            dur = float(tl.get("duration") or 0)
+            check("Length 45-65s", 45 <= dur <= 65, f"{dur:.1f}s", blocking=False)
+            gaps = bible_problems(script)
+            check("Story bible continuity", not gaps, "; ".join(gaps[:4]) or "consistent")
             text = " ".join([script.title, script.caption, *[s.narration + " " + s.on_screen_text for s in script.scenes]])
             bad = BLOCKLIST.findall(text)
             check("Content moderation (blocklist)", not bad, ", ".join(set(bad)) or "clean")
