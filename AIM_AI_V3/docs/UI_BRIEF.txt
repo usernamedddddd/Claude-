@@ -1,0 +1,317 @@
+AIM.AI V3 — UI DESIGN BRIEF
+===========================
+Snapshot: 2026-12-03. Describes the app as built, so a new UI can be designed for it.
+Source of truth for behaviour: the code in AIM_AI_V3/app. Current UI: PySide6 (Qt) desktop app.
+
+
+1. WHAT THE PRODUCT IS
+----------------------
+A standalone Windows desktop app for Valorant players: aim training, sensitivity tuning,
+training analytics, a local AI coach, and a tactical knowledge base (maps, agents,
+lineups, strategies, personal notes).
+
+Hard rules the UI must respect:
+- Fully standalone. It never touches the game, its files, memory or anti-cheat, and never
+  automates input. Do not design overlays on the game or "live in-game" features.
+- Local only by default. The optional AI model runs on the user's own PC.
+- Never invent game data. Unknown values are shown as "UNKNOWN" / "verify in-game".
+  Community content always shows its source link.
+- Personal data (sessions, lineups, notes) is separate from bundled game knowledge.
+
+Target user: competitive Valorant player who wants an "esports analytics command center"
+feel. Primary hardware: Windows 10/11, 1080p–1440p monitor, high-polling mouse.
+
+
+2. VISUAL IDENTITY (current tokens — keep or replace)
+-----------------------------------------------------
+Mood: premium, futuristic, dark command center. Crimson accents. No generic default widgets.
+
+Colour tokens
+  bg          #0e0f12   app background (dark charcoal)
+  panel       #060607   sidebar, inputs, lists (near black)
+  surface     #16181c   cards
+  surface2    #1d2025   buttons, raised elements
+  border      #262930
+  accent      #e0193a   crimson (primary buttons, selection, active nav bar)
+  accent_hi   #ff3355   hover / highlights / target centre
+  accent_dim  #5a0d1a   selected rows, badges background
+  text        #eceef2
+  muted       #8b9099   captions, secondary text
+  good        #2bd47d   success, PB, health bars, "in rotation"
+  warn        #f5a524   warnings, disputed data
+  bad         #ff4d4d   errors, misses, destructive actions
+  info        #4da3ff   tags, links
+
+Role colours (agents)
+  Duelist #ff4d6d · Controller #9b7bff · Initiator #33c3ff · Sentinel #2bd47d
+
+Typography: Segoe UI / Inter, 13 px base; page title 24 px bold; card title 15 px semibold;
+KPI value 26 px bold; KPI caption 11 px uppercase letter-spaced.
+
+Components in use: sidebar nav with left accent bar on the active item, cards (10 px
+radius, 1 px border), KPI tiles, pill badges (accent / ok / warn variants), primary /
+normal / danger buttons, tabs with accent underline, tables with alternating rows,
+progress bars with crimson gradient, line charts (crimson line + soft fill), heatmap
+(dark → crimson), annotation canvas (minimap image + coloured pins), status bar for toasts.
+
+
+3. APP SHELL
+------------
+- Left sidebar (230 px): logo "AIM.AI" + "V3 · COMMAND", 12 nav items, footer
+  "Standalone · local only / Knowledge patch 13.10".
+- Main area: one page at a time. Remembers the last page.
+- Bottom status bar: short toast messages ("Session saved…", "Mission complete…").
+- Keyboard: Ctrl+1 … Ctrl+9 jump to the first nine pages.
+- Minimum window 1100×700, default 1440×900.
+
+Navigation order
+  1 Command Center   2 Aim Lab   3 Sens Finder   4 Analytics   5 AI Coach
+  6 Map Intelligence 7 Agents    8 Lineup Lab    9 Strategy Builder
+  10 Playbook        11 Daily Missions           12 Settings
+
+
+4. PAGES
+--------
+
+4.1 COMMAND CENTER (home dashboard)
+  Shows
+  - KPI row: Sessions (7 d) + minutes trained · Avg accuracy (7 d) · Avg reaction (7 d)
+    · Training streak (days) · Level + XP to next.
+  - Accuracy trend chart (30 days, one point per day).
+  - Daily goals: 5 missions with progress bars and XP reward.
+  - Recent sessions table (when, exercise, accuracy, reaction, score) + "Open Aim Lab".
+  - AI recommendations (2–4 text bullets) + "Ask the coach".
+  - Shortcuts: 7 Competitive-pool map buttons, 4 agent-role buttons.
+  - Hardware status: GPU name, VRAM, CUDA yes/no, CPU threads, OS, local-LLM on/off,
+    a one-line model recommendation (loads in the background).
+  Empty state: "No training data yet…" recommendation; charts say "No data yet".
+
+4.2 AIM LAB (core feature)
+  Layout today: left control card · centre arena · right results card.
+  Scenario list, in two sections:
+    3D · your game sensitivity (first-person, mouse look like a shooter)
+      Wall Grid        3 targets on a 3×3 wall, click
+      Wide Flicks      1 target across a wide arc, click
+      Micro Adjust     small targets near the last one, click
+      Pinpoint         tiny static targets, click
+      Strafe Clicks    moving targets that expire, click
+      Smooth Track     hold fire on a smoothly strafing target
+      Reactive Track   hold fire, frequent direction changes
+      Switch Track     3 targets with health bars, hold fire, switch after each kill
+      Reflex Pop       target pops up after a random delay, vanishes fast
+    2D · classic desktop drills (cursor moves freely in the window)
+      Flick, Micro-Flick, Tracking, Reaction Test (wait for green), Target Switching,
+      Precision, Moving Targets
+    ★ Custom scenarios the user created (2D)
+  Controls: description text · Difficulty 1–10 slider · Duration (15–300 s, default 60)
+    · Run: Single scenario / Today's coach plan (3D) / All 3D scenarios
+    · Hit sounds checkbox · line "3D uses your Settings sensitivity: 0.35 (valorant) at
+      800 DPI = 46.7 cm/360, FOV 103°" · Start · Stop (Esc) · Full screen (F11)
+    · Custom… (create) · Delete (custom only).
+  Arena states
+    Idle: big message ("Pick a scenario and press Start", or last result) + key hints.
+    Countdown: 2–3 s big number.
+    Running (3D): sky/floor split by a horizon, faint world poles, translucent target
+      wall, red sphere targets, green health bars (Switch Track), off-screen arrow at the
+      screen edge, crosshair, green/red hit-marker "X", HUD top-left:
+      "Wall Grid · kills 6 · accuracy 100% · 42.3 s · Esc: stop"
+      (tracking HUD: "on target 84%").
+    Running (2D): dark grid, red targets, expiry ring on timed targets, click flashes.
+    Reaction Test: whole arena red "Wait for green…" then green "CLICK!".
+    Finished: "Wall Grid: score 6701 · accuracy 100% · NEW PERSONAL BEST".
+    Playlist break: adds "Next: Smooth Track in 3 s · Space: start now · Esc: stop playlist".
+  Results card: scenario + difficulty, score, PB status ("first run" / "best 6200" /
+    NEW PERSONAL BEST), kills, accuracy (hits/shots), time on target, avg reaction,
+    overshoot / undershoot %, consistency /100, expired targets, mission and achievement
+    unlocks · score-history mini chart (same scenario + difficulty) · click heatmap
+    (offsets in target radii, ring = target edge).
+  Full screen: the arena becomes its own full-screen window. Space start, Esc stop,
+    second Esc leaves full screen. F11 is ignored mid-run.
+  Custom scenario dialog fields: name, type (click/tracking), target radius, targets at
+    once, speed, lifetime ms, spawn spread, description.
+
+4.3 SENS FINDER
+  Purpose: find the most precise sensitivity by blind A/B testing in the same 3D view.
+  Setup card: game scale (valorant, cs2, apex, overwatch2, fortnite), mouse DPI, starting
+    sensitivity, horizontal FOV, rounds (4–14, default 10), trials per side (1–3),
+    trial length (6–30 s), target size (°), "Run full screen", estimate line
+    ("40 trials, about 9 min… final precision ±0.05%"), Start / Abort, advice text
+    (Windows pointer speed 6/11, Enhance pointer precision off).
+  Arena: first-person view; HUD "Trial 3 of 40 · hits 5 · 8.2 s · Esc: abort".
+    The user is never told which sensitivity is being tested.
+  Round screen: "Round 2 complete. Lower scored 16.7 · higher scored 12.0. Keeping the
+    lower half. Space: continue · L: I preferred lower · H: I preferred higher".
+  Progress card: round x/N, trial x/N, current range ± %, table (round, low·score,
+    high·score, kept), final result (big sensitivity value ± %, cm/360, eDPI),
+    "Use this sensitivity" button, last saved result.
+
+4.4 ANALYTICS
+  Filters: exercise (all, each 3D and 2D scenario), metric (accuracy, reaction, score,
+    consistency, overshoot, undershoot, time on target), period (7/30/90/365 days).
+  KPI row: avg accuracy (+ session count), avg reaction, consistency, overshoot,
+    undershoot, tracking.
+  Cards: history line chart · click heatmap · weekly + monthly report with change vs the
+    previous period (green/red deltas) · personal records per exercise · personalised
+    recommendations · session table (multi-select two rows to compare; delete selected)
+    · Recording review (pick a video file you recorded → motion timeline chart +
+    busiest moments in seconds; optional, offline).
+
+4.5 AI COACH
+  Badge: "Offline coach · no language model needed" or "Local model: <name>".
+  Chat card: transcript (You / Coach), input, Send, quick-ask buttons
+    ("What are my weaknesses?", "What should I train today?", "How am I progressing?").
+    Shows "…thinking" while waiting. Model errors appear as one readable line, then the
+    offline answer.
+  Side cards: identified weaknesses (each with an explanation) · today's training plan
+    (5 steps, each with a "Train" button that opens that drill) · long-term summary.
+
+4.6 MAP INTELLIGENCE
+  Left: search (name, mechanics, callouts), "Competitive rotation only" toggle, list of 13
+    maps (dot = in rotation), pool note.
+  Header: map name + badge (COMPETITIVE ROTATION / MAP LIBRARY).
+  Tabs
+    Overview: sites, mechanics, setting, release, data snapshot + attribution;
+      "Your overview notes" editor (autosaves).
+    Playbook:
+      - Comp picker + "Open comp in Strategy Builder".
+      - My team: 5 agent pickers (remembered), Clear, Save plan, → Strategy.
+      - Adapted view (when a team is set): "Your team on <map>", role counts and warnings,
+        map fit per agent, popular agents you lack, closest sourced comp (x/5 shared)
+        with swap suggestions ("Swap Sova → Fade (same role)"), tips split into
+        "Tips your team can run" / "General tips" / "Needs agents you don't have".
+      - Full community playbook: comps (agents in role colours) and Attack / Defense /
+        Retake / Post-plant / General tips, each with a [source] link.
+    Callouts: grouped by area (A / B / C / Mid…), note on reliability; user callout notes.
+    Tactics & notes: section picker (Site information, Mid control, Attack routes,
+      Defensive routes, Rotation paths, Common angles, Chokepoints, Plant locations,
+      Retake strategies, Post-plant strategies, Agent utility setups) + note editor.
+    Annotations: pin type (note, smoke, flash, molly, recon, player, trap, danger),
+      "Load minimap image…" (user-supplied), canvas: left-click adds a labelled pin,
+      right-click removes. Without an image a neutral grid is shown.
+
+4.7 AGENTS
+  Left: search (names, abilities, tags), role filter (All / Duel. / Cont. / Init. / Sent.),
+    list of 30 agents.
+  Header: name, role badge (role colour), verification badge
+    (NAMES CROSS-CHECKED / DISPUTED – VERIFY).
+  Tabs
+    Abilities: agent tags; per ability — key chip (C/Q/E/X/—), name, slot
+      (basic/signature/ultimate/passive), cost or "cost UNKNOWN" / ult points + [source],
+      description, tactical tags (info colour), stated flags (affects allies, passes
+      through walls, needs line of sight…), warning notes for disputed data; patch
+      change notes; verification + official page link.
+    Tactics & notes: sections (Tactical applications, Map strengths, Map weaknesses,
+      Attack strategies, Defensive strategies, Agent synergies, Team compositions,
+      Beginner tips, Advanced tips) + note editor.
+    Lineups: the user's lineups for this agent + "Open Lineup Laboratory".
+    Status effects: glossary (Blind/Flash, Concuss, Decay, Deafen, Detain, Hinder,
+      Nearsight, Reveal, Slow, Suppress, Vulnerable, Displacement, Smoke, Wall).
+
+4.8 LINEUP LAB
+  Note: nothing preloaded — every lineup is the user's own.
+  Filter card: text search, map, agent, side, site, ability type, category, difficulty,
+    favourites only, Clear filters.
+  Table: ★, title, map, agent, side, site, category.
+  Editor: title*, map*, agent*, side, site, ability (list follows the agent), ability
+    type, category, difficulty 1–5, standing location, crosshair reference, throw
+    instructions, charge, bounces, landing location, expected result, personal notes,
+    source attribution, images (add/remove + preview), video references (one per line).
+  Actions: New · ★ Favourite · Practised ✔ (counter) · Delete · Save.
+  Status line: "Editing #4 · practised 3× · ★ favourite".
+
+4.9 STRATEGY BUILDER
+  Left: saved strategies (filter by map), New strategy, Import…
+  Header: name, map, side (attack/defense), type (execute, default, defensive setup,
+    retake, post-plant).
+  Tabs
+    Composition & roles: 5 slots (agent, player, job) + role-balance line with warnings
+      ("No Controller…").
+    Utility sequence: table (timing, player, agent, ability, target/purpose), add,
+      remove, move up/down.
+    Annotations: same canvas as maps, pins saved with the strategy.
+    Notes.
+  Actions: Delete · Export… (Markdown or JSON) · Save. Can be pre-filled from a map
+    playbook comp or "My team".
+
+4.10 PLAYBOOK (personal)
+  Categories: All, ★ Favourite lineups, Agent setups, Map notes, Round reviews,
+    Mistakes, Successful strategies, Practice lessons, Training routines.
+  Middle: search + entry list + New entry.
+  Editor: title, category, map, agent, tags, body; Delete · ★ Pin · Save.
+  Saved team plans from Map Intelligence land in "Agent setups".
+
+4.11 DAILY MISSIONS
+  KPI row: level, total XP, streak, achievements x/12; level progress bar.
+  Today's missions (5): e.g. "Complete 4 Aim Lab sessions", "Reach 70% accuracy in Flick",
+    "Answer 3 agent quiz questions", "Answer 3 map quiz questions", "Practise or create a
+    lineup" — progress bars, XP, ✔ when done. New set each day.
+  Knowledge quiz: Agent question / Map question buttons, question, answer buttons,
+    result line (Correct! +10 XP / correct answer shown).
+  Achievements list (unlocked in green, locked greyed) · personal records.
+
+4.12 SETTINGS
+  Sensitivity calculator: DPI, sensitivity, game scale, convert-to game, target cm/360;
+    live result (cm/360, inches, eDPI, converted sensitivity, sensitivity for target).
+  Crosshair (used in Aim Lab and Sens Finder): colour, line length, thickness, gap, centre
+    dot, outline + live preview.
+  Local AI coach: enable, endpoint, model (editable list), GPU layers (auto / 0 = CPU),
+    context size, allow remote server; Test connection, Save; status line.
+  Your data: Back up database, Export to JSON, Import JSON (merge), Import JSON (replace,
+    destructive, asks first); knowledge/schema versions.
+  Game independence: the policy statement (always visible).
+
+
+5. CROSS-PAGE FLOWS TO DESIGN FOR
+---------------------------------
+- Train: Command Center → Aim Lab → pick scenario → Start → (full screen) → result + PB →
+  analytics updated → missions/XP/achievements may pop.
+- Find sens: Sens Finder → ~9 min blind test → result → "Use this sensitivity" →
+  Aim Lab 3D uses it.
+- Coach plan: AI Coach → "Train" on a plan step → Aim Lab with that drill selected;
+  or Aim Lab Run = "Today's coach plan (3D)" playlist.
+- Team prep: Map Intelligence → Playbook → set My team → adapted plan → Save plan
+  (Playbook) or → Strategy Builder (pre-filled).
+- Lineups: Agents → Lineups tab → Lineup Lab filtered to that agent; favourite lineups
+  appear in Playbook.
+- Data safety: Settings backup/export/import; corrupt database on start is moved aside
+  with a warning dialog explaining where files are.
+
+
+6. STATES & FEEDBACK TO COVER
+-----------------------------
+- Empty states (no sessions, no lineups, no strategies, no team set, map without sourced
+  callouts).
+- Loading in background (hardware probe, AI reply, video analysis) — UI never blocks.
+- Validation errors (missing title/map/agent, duplicate agent, invalid endpoint,
+  non-JSON import) — shown as a dialog today.
+- Destructive confirmations (delete lineup/strategy/session, replace import).
+- Toasts in the status bar for saves, missions, PBs.
+- Disputed / unknown data markers (warn colour, "UNKNOWN", [source] links).
+- Full-screen training windows with their own HUD and key hints.
+
+
+7. DATA THE UI READS (for mock data)
+------------------------------------
+Training session: exercise key, difficulty, started_at, duration_s, shots, hits,
+  accuracy %, avg_reaction_ms, score, overshoot %, undershoot %, consistency 0–100,
+  tracking %, kills (3D), settings (sensitivity, FOV, DPI, crosshair).
+Agent: agent_id, display_name, role, tags[], abilities[] (ability_id, display_name, key,
+  slot_type, description, tactical_tags[], cost|unknown, ult_points|unknown, cost_source,
+  flags true/false/unknown, notes), patch_version_verified, last_verified_date, source_url.
+Map: id, name, sites, mechanics, setting, released, competitive, callouts[{area,name}],
+  playbook {comps[{agents[5], label, source}], attack/defense/retake/post_plant/general
+  [{text, source}]}.
+Lineup, strategy, playbook entry, mission, achievement: fields as listed in section 4.
+Bundled sample sizes: 30 agents, 13 maps (7 in rotation), 9 3D + 7 2D scenarios,
+  12 achievements, 5 daily missions.
+
+
+8. CONSTRAINTS FOR A NEW UI
+---------------------------
+- Keep it a desktop app (PySide6/Qt today). A redesign can restyle via the theme tokens
+  (app/ui/theme.py) and per-page layouts (app/ui/pages/*.py) without touching logic.
+- Training arenas are custom-painted widgets (app/ui/aim_arena.py, app/ui/camera_arena.py);
+  they must stay fast, with no animations or effects layered over them during a run.
+- Opacity/fade effects over whole pages caused rendering glitches in Qt; avoid them.
+- Text must stay readable at 1080p; long knowledge text needs scrollable areas.
+- Every community fact keeps its source link visible.
