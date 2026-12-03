@@ -119,7 +119,12 @@ Key decisions:
 
 Verified in this environment (Linux container, Python 3.13, PySide6 6.12, offscreen Qt):
 
-* `pytest`: 77 passed
+* `pytest`: 87 passed
+* Remaining features from the supplied agent database list are built: counterplay
+  reference, flash dodge drill, recon reading, smoke placement, movement prediction,
+  utility recognition, matchup notes, sound recognition (user clips only) and crosshair
+  placement. Counterplay/matchup text is derived from ability tags and the glossary only.
+  Schema v2 adds `sound_clips` (existing databases migrate with a backup first).
 * 3D Aim Lab (`app/aim_engine/world.py`, `app/ui/camera_arena.py`): genre mechanics of
   dedicated aim trainers with AIM.AI's own scenario names and look. Every 3D scenario was
   played under Xvfb with real cursor warping, clicks and held fire; all saved.

@@ -309,3 +309,64 @@ def test_fullscreen_returns_widget_to_its_nested_slot(win):
         QTest.qWait(30)
         assert not arena.isWindow()
         assert _find_slot(arena.parentWidget().layout(), arena) == slot_before
+
+
+def test_game_sense_drills_save_sessions(win, ctx, tmp_path):
+    win.navigate("gamesense")
+    gs = win.pages["gamesense"]
+    # recon: answer every round perfectly
+    gs._recon_start()
+    for _ in range(5):
+        gs._recon_hide()
+        for e in list(gs.recon.enemies):
+            gs._recon_click(e, False)
+        if gs.recon_round < 5:
+            gs._recon_next()
+    assert ctx.analytics.sessions(exercise="gs_recon")[0]["accuracy"] == 100
+    # smoke: place smokes on the benchmark spots -> at least benchmark coverage
+    best, best_cov = gs.smoke.greedy_best()
+    for s in best:
+        gs._smoke_click(s, False)
+    gs._smoke_check()
+    row = ctx.analytics.sessions(exercise="gs_smoke")[0]
+    assert row["accuracy"] >= best_cov - 0.01
+    # prediction: click the true answer each round
+    gs._pred_start()
+    for _ in range(5):
+        gs._pred_click(gs.mover.answer, False)
+        gs._pred_reveal()
+        if gs.pred_round < 5:
+            gs._pred_next()
+    assert ctx.analytics.sessions(exercise="gs_predict")[0]["hits"] == 5
+    # utility quiz: ten correct answers
+    gs._util_start()
+    for _ in range(10):
+        gs._util_answer(gs.util_qd["answer"])
+        if gs.util_n < 10:
+            gs._util_next()
+    assert ctx.analytics.sessions(exercise="gs_utility")[0]["hits"] == 10
+    # sound library + quiz (no audio device needed to score)
+    wav = tmp_path / "c.wav"
+    wav.write_bytes(b"RIFF....WAVE")
+    gs.lib.add(str(wav), "Sova", "Recon Bolt")
+    gs._snd_fill()
+    assert gs.snd_table.rowCount() == 1
+    gs.snd_qd = gs.lib.question(ctx.knowledge)
+    gs._snd_answer(gs.snd_qd["answer"])
+    assert gs.snd_stats == [1, 1]
+    gs.shutdown()
+
+
+def test_agents_counterplay_and_matchup_notes(win, ctx):
+    win.navigate("agents")
+    ap = win.pages["agents"]
+    ap.show_agent("kayo")
+    assert "Abilities that answer utility" in ap.counter.toPlainText()
+    ap.vs.setCurrentText("Sova")
+    assert "KAY/O vs Sova" in ap.matchup_view.toPlainText()
+    ap.matchup_note.setPlainText("Suppress before his drone comes out")
+    assert ctx.knowledge.note("matchup", "kayo>sova", "notes") == "Suppress before his drone comes out"
+    ap.vs.setCurrentText("Jett")
+    assert ap.matchup_note.toPlainText() == ""
+    ap.vs.setCurrentText("Sova")
+    assert ap.matchup_note.toPlainText().startswith("Suppress")

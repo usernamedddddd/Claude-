@@ -36,7 +36,7 @@ class MissionsPage(Page):
         quiz = Card("Knowledge quiz")
         self.q_kind = "agent"
         kinds = hbox()
-        for kd in ("agent", "map"):
+        for kd in ("agent", "map", "utility"):
             b = QPushButton(f"{kd.capitalize()} question")
             b.clicked.connect(lambda _=False, x=kd: self.next_question(x))
             kinds.addWidget(b)

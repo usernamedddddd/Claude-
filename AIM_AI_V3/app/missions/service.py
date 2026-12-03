@@ -208,4 +208,22 @@ class Progression:
             rng.shuffle(choices)
             return {"question": f"Which map is this? “{m['mechanics']}”",
                     "choices": choices, "answer": m["name"]}
-        raise ValueError("quiz kind must be agent or map")
+        if kind == "utility":
+            # recognise an ability from its description (defensive utility weighted higher)
+            pool = [(a, ab) for a in agents for ab in a["abilities"] if ab["slot"] != "passive"]
+            defensive = [p for p in pool if p[0]["role"] == "Sentinel" or
+                         set(p[1].get("tactical_tags", [])) & {"trap", "wall", "smoke", "anti-utility"}]
+            a, ab = rng.choice(defensive if rng.random() < 0.7 else pool)
+            answer = f"{a['name']} – {ab['name']}"
+            others = set()
+            while len(others) < 3:
+                oa, oab = rng.choice(pool)
+                label_ = f"{oa['name']} – {oab['name']}"
+                if label_ != answer:
+                    others.add(label_)
+            choices = [answer] + sorted(others)
+            rng.shuffle(choices)
+            desc = ab["description"].replace(a["name"], "this agent")  # don't give the answer away
+            return {"question": f"Which ability is this? “{desc}”",
+                    "choices": choices, "answer": answer}
+        raise ValueError("quiz kind must be agent, map or utility")

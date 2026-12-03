@@ -252,7 +252,7 @@ EXTRA_TAGS = {  # tactical words that are not status effects
  "heal": ["heal", "overheal", "regeneration"], "teleport": ["teleport"], "damage": ["damag", "explo"],
  "trap": ["trap", "tripwire"], "stim": ["stim"], "recon": ["recon", "drone", "camera", "eye that reveals"],
  "mobility": ["dash", "propel", "sprint", "glide", "upward"], "shield": ["shield"],
- "anti-utility": ["destroys qualifying enemy utility", "suppress"], "revive": ["revive", "return temporarily from death"],
+ "anti-utility": ["destroys qualifying enemy utility"], "revive": ["revive", "return temporarily from death"],
 }
 
 ALLY_WORDS = ("ally", "allies", "teammate")

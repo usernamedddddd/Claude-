@@ -23,7 +23,7 @@ SAMPLE_MS = 100  # tracking sample interval for heatmaps and consistency
 class Scenario3D:
     key: str
     name: str
-    kind: str                    # click | tracking | reflex
+    kind: str                    # click | tracking | reflex | flash
     description: str
     radius: float = 1.2          # target angular radius, degrees
     targets: int = 1             # alive at once
@@ -37,6 +37,8 @@ class Scenario3D:
     hp_ms: int = 0               # tracking: ms of hold-fire on target to kill (0 = never dies)
     delay_ms: tuple[int, int] = (0, 0)  # reflex: wait before a target appears
     duration_s: int = 60
+    fixed_pitch: float | None = None  # crosshair placement: targets appear on this head line
+    dodge_angle: float = 90.0         # flash: degrees you must be turned away when it pops
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -71,6 +73,15 @@ SCENARIOS: dict[str, Scenario3D] = {s.key: s for s in [
                "Three strafing targets with health. Hold fire to take one down, then switch.",
                radius=1.8, targets=3, yaw_range=30, pitch_range=8, speed=20,
                strafe_ms=(500, 1200), hp_ms=700),
+    Scenario3D("w_headline", "Head Line", "click",
+               "Targets peek out at head height after a short delay and vanish fast. Keep your "
+               "crosshair on the head line while you wait; placement error is scored.",
+               radius=1.4, yaw_range=32, pitch_range=0, fixed_pitch=0.0, lifetime_ms=1300,
+               delay_ms=(300, 1100)),
+    Scenario3D("w_flash", "Flash Dodge", "flash",
+               "A bright orb appears and pops after a short fuse. Turn away before it pops; "
+               "no shooting. Score is dodge rate and how fast you turn.",
+               radius=1.6, yaw_range=40, pitch_range=10, lifetime_ms=750, delay_ms=(500, 1300)),
     Scenario3D("w_reflex", "Reflex Pop", "reflex",
                "A target pops up after a random delay and disappears fast. React, flick, click.",
                radius=1.8, yaw_range=22, pitch_range=8, lifetime_ms=900, delay_ms=(400, 1400)),
@@ -122,6 +133,10 @@ class WorldSession:
     on_target_ms: float = 0.0
     firing_ms: float = 0.0
     _next_sample: float = 0.0
+    placement_errors: list = field(default_factory=list)  # head line: pitch error when a target appears
+    flashed_until: float = 0.0
+    dodges: int = 0
+    flashes: int = 0
     _last_cell: int | None = None
     _last_spot: tuple[float, float] = (0.0, 0.0)
 
@@ -168,6 +183,11 @@ class WorldSession:
                 pitch = self.rng.uniform(-sc.pitch_range, sc.pitch_range)
                 if all(angle_between((yaw, pitch), (t.yaw, t.pitch)) > 3 * sc.radius for t in self.targets):
                     break
+        if sc.fixed_pitch is not None:
+            pitch = sc.fixed_pitch
+        if sc.kind == "flash":  # pops up in front of you, wherever you are looking
+            yaw = self.view_yaw + self.rng.uniform(-sc.yaw_range, sc.yaw_range) * 0.6
+            pitch = max(-20.0, min(20.0, self.view_pitch + self.rng.uniform(-sc.pitch_range, sc.pitch_range)))
         visible_at = self.now_ms + (self.rng.uniform(*sc.delay_ms) if sc.delay_ms[1] else 0)
         t = WTarget(yaw, pitch, sc.radius, visible_at, (self.view_yaw, self.view_pitch),
                     cell=cell, hp_left=sc.hp_ms, visible_at=visible_at,
@@ -212,7 +232,7 @@ class WorldSession:
 
     def click(self) -> ShotEvent | None:
         """A single shot. Click scenarios score on clicks; tracking uses fire()."""
-        if self.finished or self.scenario.kind == "tracking":
+        if self.finished or self.scenario.kind in ("tracking", "flash"):
             return None
         hit, near, _err = self._aimed()
         if not near:
@@ -258,7 +278,25 @@ class WorldSession:
                 if abs(t.pitch) > sc.pitch_range:
                     t.pitch = math.copysign(sc.pitch_range, t.pitch)
                     t.vpitch = -t.vpitch
+        if sc.fixed_pitch is not None:
+            for t in self.targets:
+                if now_ms >= t.visible_at and t.cell is None:
+                    t.cell = -1  # mark: placement error recorded for this target
+                    self.placement_errors.append(abs(self.view_pitch - t.pitch))
         for t in list(self.targets):
+            if sc.kind == "flash" and t.expires_ms and now_ms >= t.expires_ms:
+                away = angle_between((self.view_yaw, self.view_pitch), (t.yaw, t.pitch))
+                dodged = away >= sc.dodge_angle
+                self.flashes += 1
+                self.dodges += dodged
+                turn = t.hp_left if t.hp_left > 0 else None  # time it took to get turned away
+                self.events.append(ShotEvent(now_ms, 0, 0, .5, .5, dodged, turn if dodged else None,
+                                             None if dodged else "flashed"))
+                if not dodged:
+                    self.flashed_until = now_ms + 700
+                self.targets.remove(t)
+                self._spawn()
+                continue
             if t.expires_ms and now_ms >= t.expires_ms:
                 self.expired += 1
                 if sc.kind == "reflex":  # a missed pop-up counts as a missed shot
@@ -267,6 +305,11 @@ class WorldSession:
                 self._spawn()
         if sc.kind == "tracking":
             self._track(dt)
+        if sc.kind == "flash":  # remember when you first got turned away from each live orb
+            for t in self.visible():
+                if t.hp_left <= 0 and angle_between((self.view_yaw, self.view_pitch),
+                                                    (t.yaw, t.pitch)) >= sc.dodge_angle:
+                    t.hp_left = max(1.0, now_ms - t.visible_at)
 
     def _track(self, dt: float) -> None:
         if not self.firing:
@@ -304,6 +347,8 @@ class WorldSession:
 
     def hud(self) -> str:
         left = max(0.0, (self.duration_ms - self.now_ms) / 1000)
+        if self.scenario.kind == "flash":
+            return f"dodged {self.dodges}/{self.flashes}   ·   {left:4.1f}s"
         if self.scenario.kind == "tracking":
             acc = 100 * self.on_target_ms / self.firing_ms if self.firing_ms else 0
             extra = f"kills {self.kills}   ·   " if self.scenario.hp_ms else ""
@@ -335,6 +380,16 @@ class WorldSession:
                        # on-target seconds per minute, plus a bonus per kill
                        score=round(self.on_target_ms / elapsed * 60_000 / 10 + self.kills * 25, 1))
             return res
+        if sc.kind == "flash":
+            turns = [e.reaction_ms for e in evs if e.reaction_ms is not None]
+            rate = self.dodges / self.flashes if self.flashes else 0.0
+            res.update(shots=self.flashes, hits=self.dodges, accuracy=round(100 * rate, 2),
+                       avg_reaction_ms=round(sum(turns) / len(turns), 1) if turns else None,
+                       overshoot_pct=None, undershoot_pct=None,
+                       consistency=round(metrics.consistency(turns), 1) if metrics.consistency(turns) else None,
+                       # dodge rate, with a bonus for turning away early
+                       score=round(1000 * rate * (1 + max(0, 500 - (sum(turns) / len(turns) if turns else 500)) / 500), 1))
+            return res
         shots = len(evs)
         hits = sum(e.hit for e in evs)
         acc = hits / shots if shots else 0.0
@@ -348,12 +403,19 @@ class WorldSession:
                    consistency=round(cons, 1) if cons is not None else None,
                    # kills per minute × 10, weighted by accuracy so spraying clicks doesn't pay
                    score=round(hits / elapsed * 60_000 * 10 * acc, 1))
+        if self.placement_errors:  # head line: reward crosshair already at head height
+            err = sum(self.placement_errors) / len(self.placement_errors)
+            res["placement_err_deg"] = round(err, 2)
+            res["score"] = round(res["score"] / (1 + err / 2), 1)
         return res
 
 
 def exercise_name(key: str) -> str:
     """Display name for any stored exercise key (2D, 3D or custom)."""
     from .exercises import EXERCISES
+    from app.gamesense.drills import DRILL_NAMES
+    if key in DRILL_NAMES:
+        return DRILL_NAMES[key]
     if key in SCENARIOS:
         return SCENARIOS[key].name
     if key in EXERCISES:

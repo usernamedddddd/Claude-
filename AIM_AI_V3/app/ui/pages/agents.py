@@ -6,8 +6,9 @@ import html
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtWidgets import (QButtonGroup, QComboBox, QHBoxLayout, QLineEdit, QListWidget,
                                QListWidgetItem, QPlainTextEdit, QPushButton, QSplitter,
-                               QTabWidget, QVBoxLayout, QWidget)
+                               QTabWidget, QTextBrowser, QVBoxLayout, QWidget)
 
+from app.agents.counterplay import ANSWERS, answering_abilities, counterplay, matchup, matchup_ref
 from app.maps.knowledge import AGENT_SECTIONS, ROLES
 
 from ..theme import ROLE_COLORS, T
@@ -116,6 +117,27 @@ class AgentsPage(Page):
         gll.addStretch(1)
         self.tabs.addTab(gl, "Status effects")
 
+        cp = QWidget()
+        cpl = QVBoxLayout(cp)
+        self.counter = QTextBrowser()
+        self.counter.setOpenExternalLinks(True)
+        cpl.addWidget(self.counter)
+        self.tabs.addTab(cp, "Counterplay")
+
+        mu = QWidget()
+        mul = QVBoxLayout(mu)
+        self.vs = QComboBox()
+        self.vs.addItems(sorted(a["name"] for a in ctx.knowledge.agents.values()))
+        self.vs.currentTextChanged.connect(lambda _t: self._render_matchup())
+        mul.addLayout(hbox(label("You play this agent vs"), self.vs, None))
+        self.matchup_view = QTextBrowser()
+        mul.addWidget(self.matchup_view, 2)
+        mul.addWidget(label("Your matchup notes (saved per pair)", "h2"))
+        self.matchup_note = QPlainTextEdit()
+        self.matchup_note.textChanged.connect(self._save_matchup)
+        mul.addWidget(self.matchup_note, 1)
+        self.tabs.addTab(mu, "Matchups")
+
         self.current: str | None = None
         self._section: str | None = None
         self._timer = QTimer(self, singleShot=True, interval=600)
@@ -189,11 +211,55 @@ class AgentsPage(Page):
         self.abilities.setText("".join(rows))
         self._section = None
         self._load_section(self.section.currentText())
+        self._render_counterplay(a)
+        self._render_matchup()
         self.lineups.clear()
         for l in self.ctx.lineups.search(agent=a["name"]):
             self.lineups.addItem(f"{'★ ' if l['favorite'] else ''}{l['title']} · {l['map']} · {l['side']}")
         if not self.lineups.count():
             self.lineups.addItem("No lineups saved for this agent yet.")
+
+    def _render_counterplay(self, a: dict):
+        k = self.ctx.knowledge
+        rows = [f"<p style='color:{T['muted']}'>Derived from this agent's ability tags and the status "
+                "glossary: general ways to play around each effect, not exact game numbers.</p>"]
+        for item in counterplay(a, k.agents):
+            rows.append(f"<h3>{html.escape(item['key'])} · {html.escape(item['ability'])}</h3><ul>")
+            rows += [f"<li><b>{html.escape(t)}</b>: {html.escape(tip)}</li>" for t, tip in item["tips"]]
+            rows.append("</ul>")
+        ans = answering_abilities(k.agents, exclude=a["id"])
+        if ans:
+            rows.append("<h3>Abilities that answer utility in general</h3>")
+            for tag, lst in ans.items():
+                rows.append(f"<p><b>{html.escape(ANSWERS[tag])}:</b> {html.escape(', '.join(lst))}</p>")
+        self.counter.setHtml("".join(rows))
+
+    def _render_matchup(self):
+        if not self.current:
+            return
+        k = self.ctx.knowledge
+        a, b = k.agents[self.current], k.agent_by_name(self.vs.currentText())
+        if not b:
+            return
+        m = matchup(a, b)
+        out = [f"<h2>{html.escape(a['name'])} vs {html.escape(b['name'])}</h2>",
+               f"<p style='color:{T['muted']}'>Derived from ability tags; add what you learn below.</p>"]
+        for title, key in ((f"{a['name']} can answer", "a_answers_b"), (f"{b['name']} can answer", "b_answers_a")):
+            if m[key]:
+                out.append(f"<h3>{html.escape(title)}</h3><ul>" + "".join(f"<li>{html.escape(x)}</li>" for x in m[key]) + "</ul>")
+        if m["play_around_b"]:
+            out.append(f"<h3>Playing around {html.escape(b['name'])}</h3><ul>" + "".join(
+                f"<li><b>{html.escape(t)}</b>: {html.escape(tip)}</li>" for t, tip in m["play_around_b"]) + "</ul>")
+        self.matchup_view.setHtml("".join(out))
+        self.matchup_note.blockSignals(True)
+        self.matchup_note.setPlainText(k.note("matchup", matchup_ref(a["id"], b["id"]), "notes"))
+        self.matchup_note.blockSignals(False)
+
+    def _save_matchup(self):
+        b = self.ctx.knowledge.agent_by_name(self.vs.currentText())
+        if self.current and b:
+            self.ctx.knowledge.set_note("matchup", matchup_ref(self.current, b["id"]), "notes",
+                                        self.matchup_note.toPlainText())
 
     def _load_section(self, sec: str):
         if not self.current:

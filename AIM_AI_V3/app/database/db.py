@@ -158,13 +158,24 @@ MIGRATIONS: list[str] = [
         content TEXT NOT NULL
     );
     """,
+    # v2: user-recorded ability sound clips for the sound-recognition drill
+    """
+    CREATE TABLE sound_clips (
+        id INTEGER PRIMARY KEY,
+        agent TEXT NOT NULL,
+        ability TEXT NOT NULL,
+        path TEXT NOT NULL,
+        note TEXT NOT NULL DEFAULT '',
+        created_at TEXT NOT NULL
+    );
+    """,
 ]
 
 # Tables included in export/import, in dependency order.
 USER_TABLES = (
     "training_sessions", "shot_events", "lineups", "strategies", "playbook_entries",
     "knowledge_notes", "map_annotations", "custom_scenarios", "xp_events", "missions",
-    "achievements", "quiz_results", "coach_messages",
+    "achievements", "quiz_results", "coach_messages", "sound_clips",
 )
 
 

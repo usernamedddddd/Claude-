@@ -15,6 +15,7 @@ from .pages.agents import AgentsPage
 from .pages.aim_lab import AimLabPage
 from .pages.analytics import AnalyticsPage
 from .pages.coach import CoachPage
+from .pages.gamesense import GameSensePage
 from .pages.command import CommandPage
 from .pages.lineups import LineupsPage
 from .pages.maps import MapsPage
@@ -31,6 +32,7 @@ NAV = [
     ("command", "◈  Command Center", CommandPage),
     ("aim", "◎  Aim Lab", AimLabPage),
     ("sens", "⌖  Sens Finder", SensFinderPage),
+    ("gamesense", "◬  Game Sense", GameSensePage),
     ("analytics", "▤  Analytics", AnalyticsPage),
     ("coach", "✦  AI Coach", CoachPage),
     ("maps", "▦  Map Intelligence", MapsPage),

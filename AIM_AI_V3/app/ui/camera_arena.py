@@ -189,6 +189,12 @@ class CameraArena(QWidget):
                 p.setPen(QPen(QColor(255, 255, 255, 30), 1))
                 p.setBrush(QColor(255, 255, 255, 10))
                 p.drawPolygon(QPolygonF([QPointF(*c) for c in corners]))
+            if scenario.fixed_pitch is not None:  # the head line to keep your crosshair on
+                a_ = s.project(-yr, scenario.fixed_pitch, w, h)
+                b_ = s.project(yr, scenario.fixed_pitch, w, h)
+                if a_ and b_:
+                    p.setPen(QPen(QColor(T["info"]), 1, Qt.DashLine))
+                    p.drawLine(QPointF(*a_), QPointF(*b_))
 
         el = self.clock.elapsed() - self.countdown_ms
         p.setFont(small)
@@ -212,6 +218,21 @@ class CameraArena(QWidget):
                 if not (pos and -r <= pos[0] <= w + r and -r <= pos[1] <= h + r):
                     continue
                 on_screen = True
+                if scenario is not None and scenario.kind == "flash":  # bright orb + fuse ring
+                    g = QRadialGradient(QPointF(*pos), r * 1.6)
+                    g.setColorAt(0, QColor("#ffffff"))
+                    g.setColorAt(0.5, QColor("#fff3a0"))
+                    g.setColorAt(1, QColor(255, 240, 160, 0))
+                    p.setPen(Qt.NoPen)
+                    p.setBrush(g)
+                    p.drawEllipse(QPointF(*pos), r * 1.6, r * 1.6)
+                    if t.expires_ms:
+                        left = max(0.0, (t.expires_ms - s.now_ms) / scenario.lifetime_ms)
+                        p.setPen(QPen(QColor("#fff3a0"), 2))
+                        p.setBrush(Qt.NoBrush)
+                        rr = r * 2.2
+                        p.drawArc(QRectF(pos[0] - rr, pos[1] - rr, 2 * rr, 2 * rr), 90 * 16, int(360 * 16 * left))
+                    continue
                 g = QRadialGradient(QPointF(pos[0] - r * 0.3, pos[1] - r * 0.3), r * 1.3)
                 g.setColorAt(0, QColor(T["accent_hi"]))
                 g.setColorAt(0.7, QColor(T["accent"]))
@@ -228,7 +249,7 @@ class CameraArena(QWidget):
                     p.drawRect(bar)
                     p.setBrush(QColor(T["good"]))
                     p.drawRect(QRectF(bar.left(), bar.top(), bw * frac, 4))
-            if targets and not on_screen:  # arrow at the edge pointing toward the nearest target
+            if targets and not on_screen and not (scenario is not None and scenario.kind == "flash"):  # arrow at the edge pointing toward the nearest target
                 t = min(targets, key=lambda t: abs((t.yaw - s.view_yaw + 180) % 360 - 180))
                 dyaw = (t.yaw - s.view_yaw + 180) % 360 - 180
                 dpitch = t.pitch - s.view_pitch
@@ -242,6 +263,9 @@ class CameraArena(QWidget):
                 p.setBrush(QColor(T["accent"]))
                 p.setPen(Qt.NoPen)
                 p.drawPolygon(QPolygonF([tip, back + side, back - side]))
+        if getattr(s, "flashed_until", 0) > s.now_ms:  # flashed: white-out that fades
+            alpha = int(255 * min(1.0, (s.flashed_until - s.now_ms) / 500))
+            p.fillRect(self.rect(), QColor(255, 255, 255, alpha))
         c = QPointF(w / 2, h / 2)
         tracking_hit = scenario is not None and scenario.kind == "tracking" and s.firing and s._aimed()[0]
         if self.marker or tracking_hit:  # hit marker: an X around the crosshair

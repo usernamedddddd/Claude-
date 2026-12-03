@@ -2147,8 +2147,7 @@
      "slot_type": "signature",
      "description": "Throw a suppression blade that sticks to a surface and suppresses enemies in its radius.",
      "tactical_tags": [
-      "suppress",
-      "anti-utility"
+      "suppress"
      ],
      "affects_allies": "unknown",
      "affects_enemies": true,
@@ -2170,7 +2169,6 @@
      "tactical_tags": [
       "suppress",
       "stim",
-      "anti-utility",
       "revive"
      ],
      "affects_allies": true,
@@ -2441,8 +2439,7 @@
      "tactical_tags": [
       "reveal",
       "suppress",
-      "recon",
-      "anti-utility"
+      "recon"
      ],
      "affects_allies": "unknown",
      "affects_enemies": true,

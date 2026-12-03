@@ -378,8 +378,14 @@ class AimLabPage(Page):
             lines.append(f"✔ Mission complete: {m}")
         for a in out["achievements"]:
             lines.append(f"🏆 Achievement: {a}")
-        if is3d and res.get("kills") is not None:
+        if is3d and spec.kind == "flash":
+            lines[2] = f"Dodged: {res['hits']}/{res['shots']} ({res['accuracy']:.0f}%)"
+            if res["avg_reaction_ms"]:
+                lines.append(f"Avg time to turn away: {res['avg_reaction_ms']:.0f} ms")
+        elif is3d and res.get("kills") is not None:
             lines.insert(3, f"Kills: {res['kills']}")
+        if res.get("placement_err_deg") is not None:
+            lines.insert(3, f"Crosshair placement error: {res['placement_err_deg']:.1f}° from the head line")
         self.res_lbl.setText("<br>".join(lines))
         if spec.kind != "reaction":
             self.heat.set_data(metrics.heatmap([(e.dx, e.dy) for e in session.events]))

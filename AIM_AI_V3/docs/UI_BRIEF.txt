@@ -65,9 +65,9 @@ progress bars with crimson gradient, line charts (crimson line + soft fill), hea
 - Minimum window 1100×700, default 1440×900.
 
 Navigation order
-  1 Command Center   2 Aim Lab   3 Sens Finder   4 Analytics   5 AI Coach
-  6 Map Intelligence 7 Agents    8 Lineup Lab    9 Strategy Builder
-  10 Playbook        11 Daily Missions           12 Settings
+  1 Command Center   2 Aim Lab   3 Sens Finder   4 Game Sense   5 Analytics
+  6 AI Coach         7 Map Intelligence          8 Agents       9 Lineup Lab
+  10 Strategy Builder   11 Playbook   12 Daily Missions   13 Settings
 
 
 4. PAGES
@@ -98,6 +98,10 @@ Navigation order
       Smooth Track     hold fire on a smoothly strafing target
       Reactive Track   hold fire, frequent direction changes
       Switch Track     3 targets with health bars, hold fire, switch after each kill
+      Head Line        targets peek at head height; crosshair placement error is scored
+                       (dashed head line drawn on the wall)
+      Flash Dodge      bright orb with a fuse ring; turn away before it pops, no shooting;
+                       a white-out fades over the screen if you get flashed
       Reflex Pop       target pops up after a random delay, vanishes fast
     2D · classic desktop drills (cursor moves freely in the window)
       Flick, Micro-Flick, Tracking, Reaction Test (wait for green), Target Switching,
@@ -144,6 +148,23 @@ Navigation order
   Progress card: round x/N, trial x/N, current range ± %, table (round, low·score,
     high·score, kept), final result (big sensitivity value ± %, cm/360, eDPI),
     "Use this sensitivity" button, last saved result.
+
+4.3b GAME SENSE
+  Difficulty slider (1–10) shared by all tabs; every finished set is saved to Analytics.
+  Tabs (each uses a square abstract play area with a faint grid; messages sit at the
+    bottom on a dark backdrop):
+    Recon Recall: Start set (5 rounds). Red enemy dots shown briefly → hidden → user
+      clicks positions (blue dots) → result with dashed lines guess→enemy, "Found 3/4".
+    Smoke Lab: blue triangle "watchers", red square "entries", sightlines (red = still
+      visible, faint = blocked). Click places grey smoke circles (limit shown), right-click
+      removes. Check → green dashed benchmark circles + "You blocked 56% · benchmark 100%".
+    Movement Prediction: Start set (5 rounds). Red runner moves, enters a grey cover band;
+      prompt "Where will they be in 1.4 s? Click it" → reveal true spot + error.
+    Utility Recognition: Start set (10). Ability description (agent name hidden) +
+      4 answer buttons "Agent – Ability"; correct/incorrect line; running score.
+    Sound Recognition: clip library table (agent, ability, note, file) with agent/ability
+      pickers, note, Add clip…, Play selected, Delete; Quiz me / Replay clip + 4 answers.
+      Must say clearly that no game audio is bundled — clips are the user's own.
 
 4.4 ANALYTICS
   Filters: exercise (all, each 3D and 2D scenario), metric (accuracy, reaction, score,
@@ -204,6 +225,11 @@ Navigation order
       Attack strategies, Defensive strategies, Agent synergies, Team compositions,
       Beginner tips, Advanced tips) + note editor.
     Lineups: the user's lineups for this agent + "Open Lineup Laboratory".
+    Counterplay: per ability, its effect tags with a general "how to play around it"
+      tip; list of roster abilities that answer utility (suppress / destroy utility).
+      Labelled "derived from ability tags".
+    Matchups: "You play this agent vs [picker]" → derived interactions both ways +
+      "Playing around <enemy>" tips + a notes editor saved per pair.
     Status effects: glossary (Blind/Flash, Concuss, Decay, Deafen, Detain, Hinder,
       Nearsight, Reveal, Slow, Suppress, Vulnerable, Displacement, Smoke, Wall).
 
