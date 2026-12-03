@@ -8,7 +8,7 @@ from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QFormLayout,
                                QHBoxLayout, QLineEdit, QListWidget, QListWidgetItem, QPushButton,
-                               QSlider, QSpinBox, QVBoxLayout, QWidget)
+                               QSlider, QSpinBox, QTabWidget, QVBoxLayout, QWidget)
 
 from app.aim_engine import metrics
 from app.aim_engine import sensitivity as sens
@@ -20,7 +20,7 @@ from ..aim_arena import AimArena
 from ..camera_arena import CameraArena
 from ..sound import Sounds
 from ..widgets import Card, Fullscreen, Heatmap, hbox, label, line_chart, plot_series
-from .sens_finder import DEFAULT_HFOV
+from .sens_finder import DEFAULT_HFOV, SensFinderPage
 
 # 2D drill -> closest 3D scenario, used to turn the coach's daily plan into a 3D playlist
 PLAN_3D = {"flick": "w_wide", "microflick": "w_micro", "tracking": "w_smooth", "reaction": "w_reflex",
@@ -81,7 +81,14 @@ class AimLabPage(Page):
         h = QHBoxLayout(body)
         h.setContentsMargins(20, 20, 20, 20)
         h.setSpacing(16)
-        self.root.addWidget(body)
+        # two modes: training, and the sensitivity finder (which trains on the same 3D scenarios)
+        self.mode_tabs = QTabWidget()
+        self.mode_tabs.addTab(body, "Train")
+        self.finder = SensFinderPage(ctx, window)
+        self.finder.on_applied = self._finder_applied
+        self.mode_tabs.addTab(self.finder, "Find my sensitivity")
+        self.mode_tabs.currentChanged.connect(self._mode_changed)
+        self.root.addWidget(self.mode_tabs)
 
         side = QVBoxLayout()
         side.setSpacing(12)
@@ -422,7 +429,24 @@ class AimLabPage(Page):
     def refresh(self):
         self._update_hint()
 
+    def _mode_changed(self, index: int):
+        # never leave a run going (and the mouse grabbed) in the tab you just left
+        if index == 1:
+            self.stop()
+        elif self.finder.arena.session or (self.finder.finder and not self.finder.finder.done):
+            self.finder.abort()  # only a run in progress; a finished result stays on screen
+        self._update_hint()
+
+    def _finder_applied(self):
+        self.mode_tabs.setCurrentIndex(0)
+        self.select(self._key() if self._is3d() else "w_grid")
+        self._update_hint()
+
+    def show_finder(self):
+        self.mode_tabs.setCurrentIndex(1)
+
     def shutdown(self):
+        self.finder.shutdown()
         self.stop()
         self.fs.exit()
         self.fs3d.exit()

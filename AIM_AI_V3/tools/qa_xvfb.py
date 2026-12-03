@@ -233,7 +233,7 @@ check(not any(s.name == "QA Ünïcode scenario" for s in ctx.playbook.scenarios(
 # ---------------------------------------------------------------- sens finder
 step("sens finder: real cursor deltas in full screen")
 win.navigate("sens")
-sf = win.pages["sens"]
+sf = win.pages["aim"].finder
 sf.rounds.setValue(4)
 sf.trials.setValue(1)
 sf.seconds.setValue(6)
@@ -288,6 +288,8 @@ from PySide6.QtWidgets import QWidget  # noqa: E402
 check(QWidget.mouseGrabber() is None, "mouse grab released after finder")
 
 step("sens finder: abort with Esc mid-trial, then navigate away mid-trial")
+check(win.pages["aim"].mode_tabs.currentIndex() == 0, "applying a result switches to the Train tab")
+win.navigate("sens")  # reopen the finder tab
 QTest.mouseClick(sf.start_btn, Qt.LeftButton)
 wait(500)
 QTest.keyClick(ca, Qt.Key_Escape)

@@ -141,6 +141,7 @@ def _play_finder(page, ctx, fullscreen):
     from app.aim_engine.session import ShotEvent
     page.rounds.setValue(4)
     page.trials.setValue(1)
+    page.test_sc.setCurrentIndex(page.test_sc.findData("w_wide"))
     page.fullscreen.setChecked(fullscreen)
     page.start()
     QTest.qWait(400)
@@ -168,8 +169,9 @@ def _play_finder(page, ctx, fullscreen):
 
 
 def test_sens_finder_flow(win, ctx):
-    win.navigate("sens")
-    page = win.pages["sens"]
+    win.navigate("sens")                    # old route now opens the Aim Lab's finder tab
+    page = win.pages["aim"].finder
+    assert win.pages["aim"].mode_tabs.currentWidget() is page
     page.base.setValue(0.4)
     _play_finder(page, ctx, fullscreen=False)
     page.base.setValue(0.4)
@@ -178,8 +180,9 @@ def test_sens_finder_flow(win, ctx):
 
 def test_sens_finder_abort(win):
     from PySide6.QtTest import QTest
-    win.navigate("sens")
-    page = win.pages["sens"]
+    win.navigate("sens")                    # old route now opens the Aim Lab's finder tab
+    page = win.pages["aim"].finder
+    assert win.pages["aim"].mode_tabs.currentWidget() is page
     page.fullscreen.setChecked(True)
     page.start()
     QTest.qWait(400)
@@ -370,3 +373,39 @@ def test_agents_counterplay_and_matchup_notes(win, ctx):
     assert ap.matchup_note.toPlainText() == ""
     ap.vs.setCurrentText("Sova")
     assert ap.matchup_note.toPlainText().startswith("Suppress")
+
+
+def test_finder_inside_aim_lab_uses_3d_scenarios_and_feeds_training(win, ctx):
+    from app.aim_engine.world import WorldSession
+    win.navigate("aim")
+    aim = win.pages["aim"]
+    assert "sens" not in win.pages and "sens" not in win.buttons
+    aim.show_finder()
+    f = aim.finder
+    f.fullscreen.setChecked(False)
+    f.rounds.setValue(4)
+    f.trials.setValue(1)
+    assert f.test_sc.currentData() == "rotate"
+    assert [f.round_scenario(i).key for i in range(4)] == ["w_wide", "w_smooth", "w_micro", "w_wide"]
+    f.start()
+    f._next_trial()
+    s = f.arena.session
+    assert isinstance(s, WorldSession) and s.scenario.key == "w_wide"
+    # switching to the Train tab aborts the finder and releases the mouse
+    aim.mode_tabs.setCurrentIndex(0)
+    assert f.finder is None and f.arena.session is None
+    # a finished finder result becomes the training sensitivity and FOV
+    aim.show_finder()
+    f.base.setValue(0.5)
+    f.fov.setValue(100)
+    f.start()
+    while not f.finder.done:
+        f.finder.record(1.0)
+        if f.finder.round_ready:
+            f.finder.decide()
+    f._finish()
+    f.apply()
+    assert aim.mode_tabs.currentIndex() == 0
+    assert ctx.config.get("mouse", "sensitivity") == f.finder.estimate
+    assert ctx.config.get("mouse", "fov") == 100
+    assert str(f.finder.estimate) in aim.sens_lbl.text() and "FOV 100" in aim.sens_lbl.text()

@@ -10,7 +10,7 @@ from PySide6.QtWidgets import (QCheckBox, QComboBox, QDoubleSpinBox, QFormLayout
                                QVBoxLayout, QWidget)
 
 from app.aim_engine import sensitivity as sens
-from app.aim_engine.camera import CameraSession
+from app.aim_engine import world
 from app.aim_engine.sensfinder import SensFinder
 
 from ..camera_arena import CameraArena
@@ -22,8 +22,15 @@ from .base import Page
 DEFAULT_HFOV = {"valorant": 103.0, "cs2": 106.26, "overwatch2": 103.0, "apex": 106.26, "fortnite": 80.0}
 
 
+# Rotation used by default: one flick, one tracking and one micro scenario, a round each.
+ROTATION = ("w_wide", "w_smooth", "w_micro")
+TEST_SCENARIOS = [k for k, s in world.SCENARIOS.items() if s.kind in ("click", "tracking")
+                  and k not in ("w_headline",)]
+
+
 class SensFinderPage(Page):
-    title = "Sens Finder"
+    """Embedded in the Aim Lab as the "Find my sensitivity" tab."""
+    title = "Find my sensitivity"
 
     def __init__(self, ctx, window=None):
         super().__init__(ctx, window)
@@ -35,12 +42,12 @@ class SensFinderPage(Page):
         self.root.addWidget(body)
 
         # ---- setup ----
-        setup = Card("Sens Finder")
+        setup = Card("Find my sensitivity")
         setup.setFixedWidth(300)
-        setup.add(label("Blind A/B test: each round you play the low and high end of a "
-                        "sensitivity range (A-B-B-A), the better-scoring half is kept, and the "
-                        "range halves again. You are never told which sensitivity you are using.",
-                        "muted", wrap=True))
+        setup.add(label("Blind A/B test using the Aim Lab's 3D scenarios: each round you play the "
+                        "low and high end of a sensitivity range (A-B-B-A) in the same scenario, "
+                        "the better-scoring half is kept, and the range halves again. You are never "
+                        "told which sensitivity you are using.", "muted", wrap=True))
         f = QFormLayout()
         mouse = ctx.config.get("mouse")
         self.game = QComboBox()
@@ -54,12 +61,15 @@ class SensFinderPage(Page):
         self.rounds = QSpinBox(minimum=4, maximum=14, value=10)
         self.trials = QSpinBox(minimum=1, maximum=3, value=2)
         self.seconds = QSpinBox(minimum=6, maximum=30, value=12, suffix=" s")
-        self.size = QDoubleSpinBox(decimals=2, minimum=0.3, maximum=4, singleStep=0.1, value=1.1, suffix="°")
+        self.test_sc = QComboBox()
+        self.test_sc.addItem("Rotate: Wide Flicks · Smooth Track · Micro Adjust", "rotate")
+        for k in TEST_SCENARIOS:
+            self.test_sc.addItem(world.SCENARIOS[k].name, k)
         self.fullscreen = QCheckBox("Run full screen")
         self.fullscreen.setChecked(True)
         for t, w in (("Game scale", self.game), ("Mouse DPI", self.dpi), ("Starting sensitivity", self.base),
                      ("Horizontal FOV", self.fov), ("Rounds", self.rounds), ("Trials per side", self.trials),
-                     ("Trial length", self.seconds), ("Target size", self.size)):
+                     ("Trial length", self.seconds), ("Test with", self.test_sc)):
             f.addRow(t, w)
         setup.add(f)
         setup.add(self.fullscreen)
@@ -113,6 +123,7 @@ class SensFinderPage(Page):
         h.addWidget(prog, 0)
 
         self.finder: SensFinder | None = None
+        self.on_applied = None  # set by the Aim Lab to switch back to training
         self.trial_no = 0
         self.awaiting_decision = False
         self._update_eta()
@@ -138,7 +149,7 @@ class SensFinderPage(Page):
 
     def _set_running(self, running: bool):
         for w in (self.start_btn, self.game, self.dpi, self.base, self.fov, self.rounds,
-                  self.trials, self.seconds, self.size, self.fullscreen):
+                  self.trials, self.seconds, self.test_sc, self.fullscreen):
             w.setEnabled(not running)
 
     def _status(self):
@@ -177,11 +188,19 @@ class SensFinderPage(Page):
         side, value = f.current()
         self.trial_no += 1
         self._status()
-        session = CameraSession(value, sens.GAME_YAW[self.game.currentText()], hfov=self.fov.value(),
-                                duration_ms=self.seconds.value() * 1000, target_radius=self.size.value(),
-                                seed=random.randrange(1 << 30))
+        sc = self.round_scenario(len(f.history))
+        session = world.WorldSession(sc, value, sens.GAME_YAW[self.game.currentText()], hfov=self.fov.value(),
+                                     duration_ms=self.seconds.value() * 1000, seed=random.randrange(1 << 30))
+        hold = " (hold fire)" if sc.kind == "tracking" else ""
         self.arena.start(session, self.ctx.config.get("crosshair"),
-                         title=f"Trial {self.trial_no} of {f.total_trials}")
+                         title=f"Trial {self.trial_no} of {f.total_trials} · {sc.name}{hold}")
+
+    def round_scenario(self, round_index: int) -> world.Scenario3D:
+        """Both sides of a round use the same scenario so their scores compare."""
+        key = self.test_sc.currentData()
+        if key == "rotate":
+            key = ROTATION[round_index % len(ROTATION)]
+        return world.SCENARIOS[key]
 
     def _trial_done(self, session):
         if not self.finder:
@@ -194,7 +213,7 @@ class SensFinderPage(Page):
         sugg = f.suggested_winner()
         lo, hi = f.means()
         self.awaiting_decision = True
-        self.arena.message = (f"Round {len(f.history) + 1} complete\n\n"
+        self.arena.message = (f"Round {len(f.history) + 1} complete · {self.round_scenario(len(f.history)).name}\n\n"
                               f"Lower sensitivity scored {lo:.1f}   ·   higher scored {hi:.1f}\n"
                               f"Keeping the {'lower' if sugg == 'low' else 'higher'} half.\n\n"
                               "Space: continue   ·   L: I preferred lower   ·   H: I preferred higher")
@@ -262,11 +281,15 @@ class SensFinderPage(Page):
         if not f or not f.done:
             return
         m = self.ctx.config.data["mouse"]
-        m.update(sensitivity=f.estimate, dpi=self.dpi.value(), game_yaw=self.game.currentText())
+        m.update(sensitivity=f.estimate, dpi=self.dpi.value(), game_yaw=self.game.currentText(),
+                 fov=self.fov.value())
         self.ctx.config.save()
         self.base.setValue(f.estimate)
         self._show_last()
-        self.notify(f"Saved {f.estimate} as your sensitivity. Set it in game yourself.")
+        self.notify(f"Saved {f.estimate} as your sensitivity — the Aim Lab now trains with it. "
+                    "Set it in game yourself.")
+        if self.on_applied:
+            self.on_applied()
 
     def shutdown(self):
         if self.arena.session or self.finder:

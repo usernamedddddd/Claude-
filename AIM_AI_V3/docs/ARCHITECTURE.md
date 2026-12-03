@@ -119,7 +119,8 @@ Key decisions:
 
 Verified in this environment (Linux container, Python 3.13, PySide6 6.12, offscreen Qt):
 
-* `pytest`: 87 passed
+* `pytest`: 88 passed
+* The Sens Finder is a tab inside the Aim Lab and runs its trials on the 3D scenario engine.
 * Remaining features from the supplied agent database list are built: counterplay
   reference, flash dodge drill, recon reading, smoke placement, movement prediction,
   utility recognition, matchup notes, sound recognition (user clips only) and crosshair

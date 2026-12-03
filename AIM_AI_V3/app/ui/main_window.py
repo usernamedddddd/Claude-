@@ -20,7 +20,6 @@ from .pages.command import CommandPage
 from .pages.lineups import LineupsPage
 from .pages.maps import MapsPage
 from .pages.missions import MissionsPage
-from .pages.sens_finder import SensFinderPage
 from .pages.playbook import PlaybookPage
 from .pages.settings import SettingsPage
 from .pages.strategy import StrategyPage
@@ -31,7 +30,6 @@ log = logging.getLogger(__name__)
 NAV = [
     ("command", "◈  Command Center", CommandPage),
     ("aim", "◎  Aim Lab", AimLabPage),
-    ("sens", "⌖  Sens Finder", SensFinderPage),
     ("gamesense", "◬  Game Sense", GameSensePage),
     ("analytics", "▤  Analytics", AnalyticsPage),
     ("coach", "✦  AI Coach", CoachPage),
@@ -102,6 +100,8 @@ class MainWindow(QMainWindow):
         return self.pages[key]
 
     def navigate(self, key: str, **kw) -> None:
+        if key == "sens":  # the Sens Finder lives inside the Aim Lab now
+            key, kw = "aim", {**kw, "finder": True}
         p = self.page(key)
         self.buttons[key].setChecked(True)
         self.stack.setCurrentWidget(p)
@@ -114,7 +114,10 @@ class MainWindow(QMainWindow):
             if key == "strategy" and kw.get("prefill"):
                 pf = kw["prefill"]
                 p.prefill(pf["map"], pf["agents"], pf.get("label", ""))
+            if key == "aim" and kw.get("finder"):
+                p.show_finder()
             if key == "aim" and kw.get("select"):
+                p.mode_tabs.setCurrentIndex(0)
                 p.select(kw["select"])
             if key == "lineups":
                 if kw.get("agent") or kw.get("map"):

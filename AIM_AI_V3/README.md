@@ -17,8 +17,7 @@ guarantee.
 | Module | What it does |
 |---|---|
 | Command Center | 7-day KPIs, 30-day accuracy trend, recent sessions, daily goals, coach recommendations, map/agent shortcuts, hardware status |
-| Aim Lab | **3D first-person scenarios** at your real game sensitivity and FOV (mouse look by counts × sens × yaw): Wall Grid, Wide Flicks, Micro Adjust, Pinpoint, Strafe Clicks, Smooth Track, Reactive Track, Switch Track (hold fire, target health), Head Line (crosshair placement, scored by error from head height), Flash Dodge (turn away before the orb pops), Reflex Pop; hit/miss/kill sounds, hit markers, personal best per scenario and difficulty, score history chart, playlists (single, today's coach plan, all 3D) with auto-advance. Plus classic 2D drills: Flick, Micro-Flick, Tracking, Reaction Test, Target Switching, Precision, Moving Targets; difficulty 1–10; custom scenarios; full-screen mode (F11, Space to start, Esc to stop/leave); accuracy, reaction, overshoot/undershoot, consistency, heatmap |
-| Sens Finder | Blind A/B/B/A sensitivity search in a first-person arena that turns by mouse counts × sensitivity × game yaw at the game's FOV. Geometric bisection over 4–14 rounds (default 10 → ±0.05 %), measured scores pick each round, L/H keys override by feel. Result shown as sensitivity, cm/360 and eDPI |
+| Aim Lab | Two tabs: **Train** and **Find my sensitivity** (the blind A/B finder runs on the same 3D scenarios — rotating Wide Flicks, Smooth Track and Micro Adjust by default — and "Use this sensitivity" feeds straight back into training, FOV included). **3D first-person scenarios** at your real game sensitivity and FOV (mouse look by counts × sens × yaw): Wall Grid, Wide Flicks, Micro Adjust, Pinpoint, Strafe Clicks, Smooth Track, Reactive Track, Switch Track (hold fire, target health), Head Line (crosshair placement, scored by error from head height), Flash Dodge (turn away before the orb pops), Reflex Pop; hit/miss/kill sounds, hit markers, personal best per scenario and difficulty, score history chart, playlists (single, today's coach plan, all 3D) with auto-advance. Plus classic 2D drills: Flick, Micro-Flick, Tracking, Reaction Test, Target Switching, Precision, Moving Targets; difficulty 1–10; custom scenarios; full-screen mode (F11, Space to start, Esc to stop/leave); accuracy, reaction, overshoot/undershoot, consistency, heatmap |
 | Game Sense | Recon Recall (memorise revealed enemies), Smoke Lab (block sightlines, compared with a computed benchmark), Movement Prediction (where a runner will be behind cover), Utility Recognition (ability from its description), Sound Recognition (quiz on clips you record and import yourself; no game audio is bundled). Results go to Analytics |
 | Analytics | History per metric/exercise, click heatmap, weekly/monthly reports with change vs previous period, personal records, session comparison, offline recording review |
 | AI Coach | Rule-based weakness analysis, daily plan, explanations, long-term trend, knowledge Q&A. Optional local Ollama-compatible model for free-form chat; falls back automatically |
@@ -71,7 +70,7 @@ python -m pytest -q tests
 python tools\qa_xvfb.py qa_out      # end-to-end QA with real input events (Linux: prefix xvfb-run -a)
 ```
 
-87 tests: aim engine maths and sessions, database migrations/backup/import, knowledge
+88 tests: aim engine maths and sessions, database migrations/backup/import, knowledge
 validation and search, lineup/strategy/playbook CRUD, analytics, coach (including model
 failure), missions/quizzes, sens finder convergence and camera maths, full-screen round trips, offline recording analysis, a source scan for forbidden
 game-access code, and offscreen UI tests that drive every page.
