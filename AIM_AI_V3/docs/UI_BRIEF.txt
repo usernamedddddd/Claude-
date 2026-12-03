@@ -271,7 +271,7 @@ Navigation order
   Today's missions (5): e.g. "Complete 4 Aim Lab sessions", "Reach 70% accuracy in Flick",
     "Answer 3 agent quiz questions", "Answer 3 map quiz questions", "Practise or create a
     lineup" — progress bars, XP, ✔ when done. New set each day.
-  Knowledge quiz: Agent question / Map question buttons, question, answer buttons,
+  Knowledge quiz: Agent question / Map question / Utility question buttons, question, answer buttons,
     result line (Correct! +10 XP / correct answer shown).
   Achievements list (unlocked in green, locked greyed) · personal records.
 
