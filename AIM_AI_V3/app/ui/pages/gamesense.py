@@ -25,7 +25,7 @@ class DrillCanvas(QWidget):
 
     def __init__(self):
         super().__init__()
-        self.setMinimumSize(420, 420)
+        self.setMinimumSize(320, 320)
         self.setMouseTracking(True)
         self.painter_fn = None
         self.click_fn = None
@@ -80,6 +80,7 @@ def dot(p: QPainter, c: QPointF, r: float, col: str):
 
 class GameSensePage(Page):
     title = "Game Sense"
+    subtitle = "Information, utility and prediction drills on abstract scenes. Results are saved to Analytics."
 
     def __init__(self, ctx, window=None):
         super().__init__(ctx, window)
@@ -88,9 +89,6 @@ class GameSensePage(Page):
         v = QVBoxLayout(body)
         v.setContentsMargins(20, 20, 20, 20)
         self.root.addWidget(body)
-        v.addWidget(label("Game Sense", "h1"))
-        v.addWidget(label("Information, utility and prediction drills on abstract scenes. "
-                          "Results are saved to Analytics like aim sessions.", "muted", wrap=True))
         self.diff = QSlider(Qt.Horizontal, minimum=1, maximum=10, value=5)
         self.diff_lbl = label("Difficulty 5/10")
         self.diff.valueChanged.connect(lambda x: self.diff_lbl.setText(f"Difficulty {x}/10"))
@@ -126,6 +124,7 @@ class GameSensePage(Page):
         self.recon_cv = DrillCanvas()
         self.recon_cv.painter_fn = self._recon_paint
         self.recon_cv.click_fn = self._recon_click
+        self.recon_cv.message = "Press Start set to begin"
         lay.addWidget(self.recon_cv, 1)
         self.tabs.addTab(w, "Recon Recall")
         self.recon = None
@@ -294,6 +293,7 @@ class GameSensePage(Page):
         self.pred_cv = DrillCanvas()
         self.pred_cv.painter_fn = self._pred_paint
         self.pred_cv.click_fn = self._pred_click
+        self.pred_cv.message = "Press Start set to begin"
         lay.addWidget(self.pred_cv, 1)
         self.tabs.addTab(w, "Movement Prediction")
         self.mover = None

@@ -37,7 +37,7 @@ class AimArena(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setMouseTracking(True)
-        self.setMinimumSize(480, 360)
+        self.setMinimumSize(320, 280)
         self.setFocusPolicy(Qt.StrongFocus)
         self.session: AimSession | None = None
         self.crosshair: dict = {}
@@ -137,7 +137,11 @@ class AimArena(QWidget):
             super().keyPressEvent(ev)
 
     def resizeEvent(self, ev):
-        if self.session:  # geometry changed mid-run: end cleanly instead of mis-scoring
+        s = self.session
+        if s and self._elapsed() < 0 and not s.events:
+            # still counting down: re-fit the run to the new size instead of ending it
+            s.refit(self.width(), self.height())
+        elif s:  # geometry changed mid-run: end cleanly instead of mis-scoring
             self.stop(emit=True)
         super().resizeEvent(ev)
 

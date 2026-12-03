@@ -10,7 +10,7 @@ from PySide6.QtWidgets import (QCheckBox, QComboBox, QFileDialog, QFormLayout, Q
 
 from app.lineups.repo import ABILITY_TYPES, CATEGORIES, SIDES
 
-from ..widgets import Card, hbox, label
+from ..widgets import EmptyHint, Card, hbox, label
 from .base import Page
 
 
@@ -25,6 +25,7 @@ def _combo(items, any_label="Any"):
 
 class LineupsPage(Page):
     title = "Lineup Laboratory"
+    subtitle = "Your own lineup library. Nothing is preloaded — every lineup is written by you, with your source."
 
     def __init__(self, ctx, window=None):
         super().__init__(ctx, window)
@@ -36,9 +37,6 @@ class LineupsPage(Page):
         v = QVBoxLayout(body)
         v.setContentsMargins(20, 20, 20, 20)
         self.root.addWidget(body)
-        v.addWidget(label("Lineup Laboratory", "h1"))
-        v.addWidget(label("Your own lineup library. Nothing is preloaded — every lineup here was "
-                          "written by you, with your source attribution.", "muted", wrap=True))
 
         f = Card()
         grid = QGridLayout()
@@ -67,12 +65,14 @@ class LineupsPage(Page):
         self.table = QTableWidget(0, 7)
         self.table.setHorizontalHeaderLabels(["★", "Title", "Map", "Agent", "Side", "Site", "Category"])
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
+        self.table.horizontalHeader().setMinimumSectionSize(64)  # readable headers on small windows
         self.table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeToContents)
         self.table.verticalHeader().setVisible(False)
         self.table.setSelectionBehavior(QTableWidget.SelectRows)
         self.table.setSelectionMode(QTableWidget.SingleSelection)
         self.table.setEditTriggers(QTableWidget.NoEditTriggers)
         self.table.itemSelectionChanged.connect(self._load_selected)
+        self.table_empty = EmptyHint(self.table, "")
         split.addWidget(self.table)
 
         ed = QWidget()
@@ -165,6 +165,10 @@ class LineupsPage(Page):
             favorites_only=self.f_fav.isChecked())
         self.table.blockSignals(True)
         self.table.setRowCount(len(self._rows))
+        total = self.ctx.db.one("SELECT COUNT(*) AS c FROM lineups")["c"]
+        self.table_empty.sync(len(self._rows), "No lineups match these filters." if total else
+                              "No lineups yet — nothing is preloaded.\nFill in the editor on the right "
+                              "and press Save to add your first one.")
         for i, r in enumerate(self._rows):
             for j, v in enumerate(["★" if r["favorite"] else "", r["title"], r["map"], r["agent"],
                                    r["side"], r["site"], r["category"]]):

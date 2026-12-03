@@ -10,12 +10,13 @@ from app.core.tasks import run_async
 from app.missions.service import level_for_xp
 
 from ..theme import T
-from ..widgets import Card, Kpi, hbox, label, line_chart, page, plot_series
+from ..widgets import EmptyHint, Card, Kpi, hbox, label, line_chart, page, plot_series
 from .base import Page
 
 
 class CommandPage(Page):
     title = "Command Center"
+    subtitle = "Your training at a glance. Everything shown comes from sessions stored on this computer."
 
     def __init__(self, ctx, window=None):
         super().__init__(ctx, window)
@@ -51,6 +52,8 @@ class CommandPage(Page):
         self.table.setEditTriggers(QTableWidget.NoEditTriggers)
         self.table.setAlternatingRowColors(True)
         self.table.setMinimumHeight(220)
+        self.table_empty = EmptyHint(self.table, "No sessions yet. Open the Aim Lab and play any scenario — "
+                                                 "your results show up here.")
         recent.add(self.table)
         recent.add(hbox(None, self._btn("Open Aim Lab", lambda: self.go("aim"), primary=True)))
         grid.addWidget(recent, 1, 0, 1, 2)
@@ -110,6 +113,7 @@ class CommandPage(Page):
 
         rows = a.sessions(limit=8)
         self.table.setRowCount(len(rows))
+        self.table_empty.sync(len(rows))
         for i, r in enumerate(rows):
             vals = [r["started_at"].replace("T", " ")[:16],
                     exercise_name(r["exercise"]),

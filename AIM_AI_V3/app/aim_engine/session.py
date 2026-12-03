@@ -71,6 +71,18 @@ class AimSession:
             for _ in range(self.spec.targets):
                 self._spawn()
 
+    def refit(self, width: float, height: float) -> None:
+        """New arena size before any shot was taken: respawn targets for the new area."""
+        if self.events:
+            raise RuntimeError("cannot re-fit a run that has started")
+        self.width, self.height = width, height
+        self.unit = min(width, height)
+        self.cursor = (width / 2, height / 2)
+        n = len(self.targets)
+        self.targets.clear()
+        for _ in range(n):
+            self._spawn()
+
     # ---- spawning ---------------------------------------------------------
     def _spawn(self) -> Target:
         r = self.spec.radius * self.unit

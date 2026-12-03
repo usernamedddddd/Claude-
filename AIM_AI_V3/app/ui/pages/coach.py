@@ -15,6 +15,7 @@ from .base import Page
 
 class CoachPage(Page):
     title = "AI Coach"
+    subtitle = "Runs on this computer. Works without a language model; a local Ollama-compatible model is optional."
 
     def __init__(self, ctx, window=None):
         super().__init__(ctx, window)
@@ -29,6 +30,8 @@ class CoachPage(Page):
         lay.addLayout(g)
         chat = Card("Ask the coach")
         self.log = QTextBrowser()
+        self.log.setPlaceholderText("Ask about your weaknesses, today's plan, your progress, or any agent, "
+                                    "ability or map in the local database.")
         self.log.setOpenExternalLinks(False)
         self.log.setMinimumHeight(380)
         chat.add(self.log)
@@ -40,8 +43,10 @@ class CoachPage(Page):
         self.send_btn.clicked.connect(self.send)
         chat.add(hbox(self.input, self.send_btn))
         quick = hbox()
-        for q in ("What are my weaknesses?", "What should I train today?", "How am I progressing?"):
-            b = QPushButton(q)
+        for short, q in (("My weaknesses", "What are my weaknesses?"), ("Today's plan", "What should I train today?"),
+                         ("My progress", "How am I progressing?")):
+            b = QPushButton(short)
+            b.setToolTip(q)
             b.clicked.connect(lambda _=False, t=q: (self.input.setText(t), self.send()))
             quick.addWidget(b)
         quick.addStretch(1)
@@ -95,8 +100,10 @@ class CoachPage(Page):
             for m in c.history(30):
                 self._append(m["role"], m["content"])
 
-    def _append(self, role: str, text: str):
+    def _append(self, role: str, text: str, source: str | None = None):
         who, col = ("You", T["muted"]) if role == "user" else ("Coach", T["accent_hi"])
+        if role != "user" and source:
+            who += " · local model" if source == "llm" else " · offline coach"
         body = html.escape(text).replace("\n", "<br>")
         self.log.append(f"<p><b style='color:{col}'>{who}</b><br>{body}</p>")
 
@@ -112,7 +119,7 @@ class CoachPage(Page):
         def done(result):
             answer, source = result
             self._drop_thinking()
-            self._append("assistant", answer + ("" if source == "llm" else ""))
+            self._append("assistant", answer, source)
             self.send_btn.setEnabled(True)
 
         def fail(err):

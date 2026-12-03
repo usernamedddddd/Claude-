@@ -28,6 +28,7 @@ def _flags(ab: dict) -> str:
 
 class AgentsPage(Page):
     title = "Agents"
+    subtitle = "30 agents: abilities, counterplay, matchups and your notes. Unverified values say UNKNOWN."
 
     def __init__(self, ctx, window=None):
         super().__init__(ctx, window)
@@ -35,7 +36,7 @@ class AgentsPage(Page):
         body = QWidget()
         body.setObjectName("root")
         h = QHBoxLayout(body)
-        h.setContentsMargins(20, 20, 20, 20)
+        h.setContentsMargins(16, 16, 16, 16)
         self.root.addWidget(body)
         split = QSplitter()
         h.addWidget(split)
@@ -94,7 +95,7 @@ class AgentsPage(Page):
         self.section.addItems(AGENT_SECTIONS)
         self.section.currentTextChanged.connect(self._load_section)
         tl.addLayout(hbox(label("Section"), self.section, None))
-        self.note = QPlainTextEdit()
+        self.note = QPlainTextEdit(placeholderText="Nothing written for this section yet. Saved automatically.")
         tl.addWidget(self.note, 1)
         self.tabs.addTab(tac, "Tactics && notes")
 
@@ -133,7 +134,7 @@ class AgentsPage(Page):
         self.matchup_view = QTextBrowser()
         mul.addWidget(self.matchup_view, 2)
         mul.addWidget(label("Your matchup notes (saved per pair)", "h2"))
-        self.matchup_note = QPlainTextEdit()
+        self.matchup_note = QPlainTextEdit(placeholderText="What works in this matchup? Saved per pair.")
         self.matchup_note.textChanged.connect(self._save_matchup)
         mul.addWidget(self.matchup_note, 1)
         self.tabs.addTab(mu, "Matchups")

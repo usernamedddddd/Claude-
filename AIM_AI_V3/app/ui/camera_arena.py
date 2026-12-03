@@ -26,7 +26,7 @@ class CameraArena(QWidget):
 
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.setMinimumSize(480, 320)
+        self.setMinimumSize(320, 280)
         self.setMouseTracking(True)
         self.setFocusPolicy(Qt.StrongFocus)
         self.session: CameraSession | None = None

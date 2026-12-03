@@ -12,7 +12,7 @@ from PySide6.QtWidgets import (QComboBox, QFileDialog, QFormLayout, QGridLayout,
 from app.strategies.repo import KINDS, SIDES, composition_warnings, role_balance
 
 from ..theme import ROLE_COLORS
-from ..widgets import KIND_COLORS, AnnotationCanvas, Card, hbox, label
+from ..widgets import EmptyHint, KIND_COLORS, AnnotationCanvas, Card, hbox, label
 from .base import Page
 
 STEP_COLS = ["Timing", "Player", "Agent", "Ability", "Target / purpose"]
@@ -20,6 +20,7 @@ STEP_COLS = ["Timing", "Player", "Agent", "Ability", "Target / purpose"]
 
 class StrategyPage(Page):
     title = "Strategy Builder"
+    subtitle = "Compositions, roles, utility sequences and annotations. Export as Markdown or JSON."
 
     def __init__(self, ctx, window=None):
         super().__init__(ctx, window)
@@ -28,7 +29,7 @@ class StrategyPage(Page):
         body = QWidget()
         body.setObjectName("root")
         h = QHBoxLayout(body)
-        h.setContentsMargins(20, 20, 20, 20)
+        h.setContentsMargins(16, 16, 16, 16)
         self.root.addWidget(body)
         split = QSplitter()
         h.addWidget(split)
@@ -41,6 +42,8 @@ class StrategyPage(Page):
         self.filter_map.currentIndexChanged.connect(self.refresh)
         left.add(self.filter_map)
         self.list = QListWidget()
+        self.list_empty = EmptyHint(self.list, "No strategies yet.\nPress New strategy, or open a comp "
+                                               "from a map playbook.")
         self.list.currentItemChanged.connect(lambda c, _p: c and self.load(c.data(Qt.UserRole)))
         left.add(self.list)
         new = QPushButton("New strategy")
@@ -228,6 +231,7 @@ class StrategyPage(Page):
             if s["id"] == self.current:
                 self.list.setCurrentItem(it)
         self.list.blockSignals(False)
+        self.list_empty.sync(self.list.count())
 
     def new(self):
         self.current = None

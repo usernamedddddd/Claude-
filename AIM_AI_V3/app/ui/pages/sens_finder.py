@@ -15,7 +15,7 @@ from app.aim_engine.sensfinder import SensFinder
 
 from ..camera_arena import CameraArena
 from ..theme import T
-from ..widgets import Card, Fullscreen, hbox, label
+from ..widgets import Card, Fullscreen, hbox, label, vscroll
 from .base import Page
 
 # horizontal FOV each game renders at 16:9 with default settings
@@ -31,19 +31,20 @@ TEST_SCENARIOS = [k for k, s in world.SCENARIOS.items() if s.kind in ("click", "
 class SensFinderPage(Page):
     """Embedded in the Aim Lab as the "Find my sensitivity" tab."""
     title = "Find my sensitivity"
+    subtitle = "Blind A/B sensitivity test on the Aim Lab's 3D scenarios."
 
     def __init__(self, ctx, window=None):
         super().__init__(ctx, window)
         body = QWidget()
         body.setObjectName("root")
         h = QHBoxLayout(body)
-        h.setContentsMargins(20, 20, 20, 20)
-        h.setSpacing(16)
+        h.setContentsMargins(12, 12, 12, 12)
+        h.setSpacing(14)
         self.root.addWidget(body)
 
         # ---- setup ----
         setup = Card("Find my sensitivity")
-        setup.setFixedWidth(300)
+        setup.setFixedWidth(236)
         setup.add(label("Blind A/B test using the Aim Lab's 3D scenarios: each round you play the "
                         "low and high end of a sensitivity range (A-B-B-A) in the same scenario, "
                         "the better-scoring half is kept, and the range halves again. You are never "
@@ -82,12 +83,18 @@ class SensFinderPage(Page):
         self.start_btn.clicked.connect(self.start)
         self.abort_btn = QPushButton("Abort")
         self.abort_btn.clicked.connect(self.abort)
-        setup.add(hbox(self.start_btn, self.abort_btn))
+        finder_actions = Card()
+        finder_actions.setFixedWidth(248)
+        finder_actions.add(hbox(self.start_btn, self.abort_btn))
         setup.add(label("For exact results set Windows pointer speed to 6/11 and turn OFF "
                         "\"Enhance pointer precision\" (1 pixel = 1 mouse count). Use the same "
                         "DPI as in game.", "muted", wrap=True))
         setup.lay.addStretch(1)
-        h.addWidget(setup, 0)
+        left_col = QVBoxLayout()  # setup scrolls; Start/Abort stay visible
+        left_col.setSpacing(10)
+        left_col.addWidget(vscroll(setup, 236), 1)
+        left_col.addWidget(finder_actions, 0)
+        h.addLayout(left_col, 0)
 
         # ---- arena ----
         mid = QVBoxLayout()
@@ -100,7 +107,7 @@ class SensFinderPage(Page):
 
         # ---- progress ----
         prog = Card("Progress")
-        prog.setFixedWidth(330)
+        prog.setFixedWidth(228)
         self.status = label("Not started.", wrap=True)
         self.status.setTextFormat(Qt.RichText)
         prog.add(self.status)
@@ -120,7 +127,7 @@ class SensFinderPage(Page):
         prog.add(self.apply_btn)
         self.last = label("", "muted", wrap=True)
         prog.add(self.last)
-        h.addWidget(prog, 0)
+        h.addWidget(vscroll(prog, 228), 0)
 
         self.finder: SensFinder | None = None
         self.on_applied = None  # set by the Aim Lab to switch back to training

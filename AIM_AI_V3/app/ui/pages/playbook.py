@@ -8,7 +8,7 @@ from PySide6.QtWidgets import (QComboBox, QFormLayout, QHBoxLayout, QLineEdit, Q
 
 from app.playbook.repo import CATEGORIES
 
-from ..widgets import Card, hbox, label
+from ..widgets import EmptyHint, Card, hbox, label
 from .base import Page
 
 FAV_LINEUPS = "__fav_lineups__"
@@ -16,13 +16,14 @@ FAV_LINEUPS = "__fav_lineups__"
 
 class PlaybookPage(Page):
     title = "Personal Playbook"
+    subtitle = "Personal notes, reviews and plans — kept separate from the bundled game knowledge."
 
     def __init__(self, ctx, window=None):
         super().__init__(ctx, window)
         body = QWidget()
         body.setObjectName("root")
         h = QHBoxLayout(body)
-        h.setContentsMargins(20, 20, 20, 20)
+        h.setContentsMargins(16, 16, 16, 16)
         self.root.addWidget(body)
         split = QSplitter()
         h.addWidget(split)
@@ -44,6 +45,7 @@ class PlaybookPage(Page):
         self.q.textChanged.connect(self.refresh)
         mid.add(self.q)
         self.list = QListWidget()
+        self.list_empty = EmptyHint(self.list, "")
         self.list.currentItemChanged.connect(lambda c, _p: c and self.load(c.data(Qt.UserRole)))
         mid.add(self.list)
         new = QPushButton("New entry")
@@ -69,7 +71,7 @@ class PlaybookPage(Page):
         f.addRow("Agent", self.agent)
         f.addRow("Tags", self.tags)
         ed.add(f)
-        self.body = QPlainTextEdit()
+        self.body = QPlainTextEdit(placeholderText="Write your note, review or plan here…")
         ed.add(self.body)
         self.status = label("New entry", "muted")
         save = QPushButton("Save")
@@ -103,6 +105,8 @@ class PlaybookPage(Page):
                 it.setData(Qt.UserRole, e["id"])
                 self.list.addItem(it)
         self.list.blockSignals(False)
+        self.list_empty.sync(self.list.count(), "No favourite lineups yet. Star one in the Lineup Lab."
+                             if cat == FAV_LINEUPS else "Nothing here yet.\nPress New entry to write one.")
 
     def load(self, eid: int):
         if eid < 0:  # favourite lineup: open it in the Lineup Laboratory

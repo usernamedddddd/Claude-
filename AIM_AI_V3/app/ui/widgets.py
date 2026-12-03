@@ -5,14 +5,14 @@ from pathlib import Path
 
 import numpy as np
 import pyqtgraph as pg
-from PySide6.QtCore import QPointF, QRectF, Qt, Signal
+from PySide6.QtCore import QEvent, QObject, QPointF, QRectF, Qt, Signal
 from PySide6.QtGui import QBrush, QColor, QFont, QPainter, QPen, QPixmap
 from PySide6.QtWidgets import (QFrame, QHBoxLayout, QInputDialog, QLabel, QScrollArea,
                                QSizePolicy, QVBoxLayout, QWidget)
 
 from .theme import T
 
-pg.setConfigOptions(antialias=True, background=T["surface"], foreground=T["muted"])
+pg.setConfigOptions(antialias=True, background=T["card"], foreground=T["muted"])
 
 
 def label(text: str = "", obj: str | None = None, wrap: bool = False) -> QLabel:
@@ -46,6 +46,7 @@ class Card(QFrame):
 class Kpi(Card):
     def __init__(self, caption: str, value: str = "—", sub: str = ""):
         super().__init__()
+        self.setObjectName("kpi")  # card with a crimson top edge
         self.lay.setSpacing(2)
         self.cap = label(caption.upper(), "kpiLabel")
         self.val = label(value, "kpiValue")
@@ -60,23 +61,57 @@ class Kpi(Card):
         self.val.setStyleSheet(f"color: {color};" if color else "")
 
 
-def page(title: str, subtitle: str = "") -> tuple[QWidget, QVBoxLayout]:
-    """Scrollable page with a header. Returns (page widget, content layout)."""
+def page(title: str = "", subtitle: str = "") -> tuple[QWidget, QVBoxLayout]:
+    """Scrollable page body. The title and context line live in the shell header
+    (each Page's `title` and `subtitle`), so they are not repeated here."""
     outer = QScrollArea()
     outer.setWidgetResizable(True)
     inner = QWidget()
     inner.setObjectName("root")
     lay = QVBoxLayout(inner)
-    lay.setContentsMargins(28, 24, 28, 24)
+    lay.setContentsMargins(24, 20, 24, 24)
     lay.setSpacing(16)
-    head = QVBoxLayout()
-    head.setSpacing(2)
-    head.addWidget(label(title, "h1"))
-    if subtitle:
-        head.addWidget(label(subtitle, "muted", wrap=True))
-    lay.addLayout(head)
     outer.setWidget(inner)
     return outer, lay
+
+
+class EmptyHint(QLabel):
+    """Centered helper text shown over a list or table while it has no rows."""
+
+    def __init__(self, view, text: str):
+        super().__init__(text, view.viewport())
+        self.setObjectName("empty")
+        self.setAlignment(Qt.AlignCenter)
+        self.setWordWrap(True)
+        self.setAttribute(Qt.WA_TransparentForMouseEvents)
+        self.view = view
+        view.viewport().installEventFilter(self)
+        self._fit()
+
+    def _fit(self):
+        self.setGeometry(self.view.viewport().rect())
+
+    def eventFilter(self, obj: QObject, ev: QEvent) -> bool:
+        if ev.type() == QEvent.Resize:
+            self._fit()
+        return False
+
+    def sync(self, count: int, text: str | None = None) -> None:
+        if text is not None:
+            self.setText(text)
+        self.setVisible(count == 0)
+        self._fit()
+
+
+def vscroll(widget: QWidget, width: int) -> QScrollArea:
+    """Fixed-width column that scrolls vertically when the window is short."""
+    sc = QScrollArea()
+    sc.setWidget(widget)
+    sc.setWidgetResizable(True)
+    sc.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+    sc.setFixedWidth(width + 12)
+    widget.setFixedWidth(width)
+    return sc
 
 
 def hbox(*widgets, spacing: int = 10) -> QHBoxLayout:
@@ -173,7 +208,7 @@ class AnnotationCanvas(QWidget):
         self.pix: QPixmap | None = None
         self.kind = "note"
         self.title = ""
-        self.setMinimumSize(360, 360)
+        self.setMinimumSize(300, 300)
         self.setCursor(Qt.CrossCursor)
 
     def set_image(self, path: str | None):

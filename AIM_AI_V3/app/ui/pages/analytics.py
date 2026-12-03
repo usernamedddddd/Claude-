@@ -11,7 +11,7 @@ from app.core.tasks import run_async
 from app.vision import recording
 
 from ..theme import T
-from ..widgets import Card, Heatmap, Kpi, hbox, label, line_chart, page, plot_series
+from ..widgets import EmptyHint, Card, Heatmap, Kpi, hbox, label, line_chart, page, plot_series
 from .base import Page
 
 METRICS = [("accuracy", "Accuracy %"), ("avg_reaction_ms", "Reaction ms"), ("score", "Score"),
@@ -25,6 +25,7 @@ def _fmt(v, unit=""):
 
 class AnalyticsPage(Page):
     title = "Analytics"
+    subtitle = "Every number here is computed from your stored sessions."
 
     def __init__(self, ctx, window=None):
         super().__init__(ctx, window)
@@ -86,6 +87,7 @@ class AnalyticsPage(Page):
         self.table.setSelectionBehavior(QTableWidget.SelectRows)
         self.table.setEditTriggers(QTableWidget.NoEditTriggers)
         self.table.setMinimumHeight(240)
+        self.table_empty = EmptyHint(self.table, "No sessions match these filters.")
         self.table.itemSelectionChanged.connect(self._compare)
         cmp.add(self.table)
         self.cmp_lbl = label("", "muted", wrap=True)
@@ -151,6 +153,7 @@ class AnalyticsPage(Page):
 
         rows = a.sessions(exercise=ex or None, days=days, limit=200)
         self.table.setRowCount(len(rows))
+        self.table_empty.sync(len(rows))
         for i, r in enumerate(rows):
             vals = [str(r["id"]), r["started_at"].replace("T", " ")[:16],
                     exercise_name(r["exercise"]),

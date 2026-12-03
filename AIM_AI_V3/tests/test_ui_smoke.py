@@ -409,3 +409,16 @@ def test_finder_inside_aim_lab_uses_3d_scenarios_and_feeds_training(win, ctx):
     assert ctx.config.get("mouse", "sensitivity") == f.finder.estimate
     assert ctx.config.get("mouse", "fov") == 100
     assert str(f.finder.estimate) in aim.sens_lbl.text() and "FOV 100" in aim.sens_lbl.text()
+
+
+def test_2d_run_survives_layout_change_during_countdown(win):
+    win.navigate("aim")
+    page = win.pages["aim"]
+    page.select("w_grid")
+    page.select("flick")        # swaps the 3D arena for the 2D one
+    page.start()                # before the layout settles
+    s = page.arena.session
+    page.arena.resize(page.arena.width() - 40, page.arena.height() - 30)
+    assert page.arena.session is s and s.width == page.arena.width()
+    assert all(t.r <= t.x <= s.width - t.r for t in s.targets)
+    page.arena.stop(emit=False)

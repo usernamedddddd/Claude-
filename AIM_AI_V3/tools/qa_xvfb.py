@@ -26,7 +26,9 @@ problems, dialogs, log = [], [], []
 
 
 def excepthook(t, v, tb):
-    problems.append("EXCEPTION: " + "".join(traceback.format_exception(t, v, tb))[-1500:])
+    text = "".join(traceback.format_exception(t, v, tb))
+    problems.append("EXCEPTION: " + text[-1500:])
+    print(text, file=sys.stderr, flush=True)  # an uncaught error at top level must not exit silently
 
 
 sys.excepthook = excepthook
@@ -206,6 +208,8 @@ check(aim.fs_btn.text().startswith("⛶"), "fullscreen button label reset after 
 step("aim lab: window resize mid-session")
 QTest.mouseClick(aim.start_btn, Qt.LeftButton)
 wait(100)
+arena.countdown_ms = 0   # past the countdown: a resize now ends the run
+wait(50)
 win.resize(1200, 800)
 wait(200)
 check(arena.session is None, "resize ends session cleanly")

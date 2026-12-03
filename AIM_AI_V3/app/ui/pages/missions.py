@@ -15,6 +15,7 @@ from .base import Page
 
 class MissionsPage(Page):
     title = "Daily Missions"
+    subtitle = "New missions every day. Quizzes are generated from the local agent and map database."
 
     def __init__(self, ctx, window=None):
         super().__init__(ctx, window)

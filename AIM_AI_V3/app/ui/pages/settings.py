@@ -36,6 +36,7 @@ class CrosshairPreview(QWidget):
 
 class SettingsPage(Page):
     title = "Settings"
+    subtitle = "Sensitivity, crosshair, local AI and your data."
 
     def __init__(self, ctx, window=None):
         super().__init__(ctx, window)
@@ -110,6 +111,8 @@ class SettingsPage(Page):
         self.ai_on.setChecked(ai["llm_enabled"])
         self.ai_url = QLineEdit(ai["endpoint"])
         self.ai_model = QComboBox()
+        self.ai_model.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)
+        self.ai_model.setMinimumContentsLength(14)
         self.ai_model.setEditable(True)
         self.ai_model.addItem(ai["model"])
         self.ai_gpu = QSpinBox(minimum=-1, maximum=200, value=int(ai["num_gpu"]))
@@ -130,6 +133,7 @@ class SettingsPage(Page):
                      "muted", wrap=True))
         test = QPushButton("Test connection")
         test.clicked.connect(self._test_ai)
+        self.test_btn = test
         save_ai = QPushButton("Save AI settings")
         save_ai.setObjectName("primary")
         save_ai.clicked.connect(self._save_ai)
@@ -144,13 +148,14 @@ class SettingsPage(Page):
         dc.add(label("Personal data (sessions, lineups, strategies, notes) is stored in SQLite in "
                      "your user folder, separate from the bundled game knowledge, so knowledge "
                      "updates never erase it.", "muted", wrap=True))
+        dc.add(label(f"Folder: {paths.user_dir()}", "muted", wrap=True))
         b1 = QPushButton("Back up database")
         b1.clicked.connect(self._backup)
         b2 = QPushButton("Export to JSON…")
         b2.clicked.connect(self._export)
-        b3 = QPushButton("Import JSON (merge)…")
+        b3 = QPushButton("Import (merge)…")
         b3.clicked.connect(lambda: self._import(False))
-        b4 = QPushButton("Import JSON (replace)…")
+        b4 = QPushButton("Import (replace)…")
         b4.setObjectName("danger")
         b4.clicked.connect(lambda: self._import(True))
         dc.add(hbox(b1, b2, None))
@@ -223,13 +228,20 @@ class SettingsPage(Page):
 
     def _test_ai(self):
         vals = self._ai_values()
+        self.test_btn.setEnabled(False)
+        self.test_btn.setText("Testing…")
         self.ai_status.setText("Contacting local model server…")
+
+        def reset():
+            self.test_btn.setEnabled(True)
+            self.test_btn.setText("Test connection")
 
         def probe():
             client = OllamaClient.from_config(vals)
             return client.models()
 
         def done(models):
+            reset()
             cur = self.ai_model.currentText()
             self.ai_model.clear()
             self.ai_model.addItems(models or [cur])
@@ -239,7 +251,7 @@ class SettingsPage(Page):
                                    + ("Selected model found." if ok else
                                       f"'{cur}' is not installed — pick one above or pull it."))
 
-        run_async(probe, done, lambda e: self.ai_status.setText(f"Not reachable: {e}"))
+        run_async(probe, done, lambda e: (reset(), self.ai_status.setText(f"Not reachable: {e}")))
 
     # ---- data -------------------------------------------------------------
     def _backup(self):

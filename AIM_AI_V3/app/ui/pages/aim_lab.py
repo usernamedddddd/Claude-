@@ -19,7 +19,7 @@ from app.core import paths
 from ..aim_arena import AimArena
 from ..camera_arena import CameraArena
 from ..sound import Sounds
-from ..widgets import Card, Fullscreen, Heatmap, hbox, label, line_chart, plot_series
+from ..widgets import Card, Fullscreen, vscroll, Heatmap, hbox, label, line_chart, plot_series
 from .sens_finder import DEFAULT_HFOV, SensFinderPage
 
 # 2D drill -> closest 3D scenario, used to turn the coach's daily plan into a 3D playlist
@@ -73,14 +73,15 @@ class ScenarioDialog(QDialog):
 
 class AimLabPage(Page):
     title = "Aim Lab"
+    subtitle = "3D scenarios at your game sensitivity, classic 2D drills, and the blind sensitivity finder."
 
     def __init__(self, ctx, window=None):
         super().__init__(ctx, window)
         body = QWidget()
         body.setObjectName("root")
         h = QHBoxLayout(body)
-        h.setContentsMargins(20, 20, 20, 20)
-        h.setSpacing(16)
+        h.setContentsMargins(12, 12, 12, 12)
+        h.setSpacing(14)
         # two modes: training, and the sensitivity finder (which trains on the same 3D scenarios)
         self.mode_tabs = QTabWidget()
         self.mode_tabs.addTab(body, "Train")
@@ -90,11 +91,16 @@ class AimLabPage(Page):
         self.mode_tabs.currentChanged.connect(self._mode_changed)
         self.root.addWidget(self.mode_tabs)
 
-        side = QVBoxLayout()
+        side_w = QWidget()
+        side = QVBoxLayout(side_w)
+        side.setContentsMargins(0, 0, 0, 0)
         side.setSpacing(12)
-        h.addLayout(side, 0)
+        left_col = QVBoxLayout()  # scrolling options on top, actions pinned below (always visible)
+        left_col.setSpacing(10)
+        left_col.addWidget(vscroll(side_w, 224), 1)
+        h.addLayout(left_col, 0)
         pick = Card("Scenarios")
-        pick.setFixedWidth(260)
+        pick.setFixedWidth(224)
         self.list = QListWidget()
         self.list.setMinimumHeight(240)
         self.list.currentItemChanged.connect(self._on_pick)
@@ -125,10 +131,13 @@ class AimLabPage(Page):
         self.start_btn.clicked.connect(self.start)
         self.stop_btn = QPushButton("Stop (Esc)")
         self.stop_btn.clicked.connect(self.stop)
-        pick.add(hbox(self.start_btn, self.stop_btn))
+        actions = Card()
+        actions.setFixedWidth(236)
+        actions.add(hbox(self.start_btn, self.stop_btn))
         self.fs_btn = QPushButton("⛶  Full screen (F11)")
         self.fs_btn.clicked.connect(self.toggle_fullscreen)
-        pick.add(self.fs_btn)
+        actions.add(self.fs_btn)
+        left_col.addWidget(actions, 0)
         new_btn = QPushButton("Custom…")
         new_btn.clicked.connect(self.new_scenario)
         self.del_btn = QPushButton("Delete")
@@ -164,7 +173,7 @@ class AimLabPage(Page):
         mid.addWidget(self.hint)
 
         res = Card("Last session")
-        res.setFixedWidth(260)
+        res.setFixedWidth(220)
         self.res_lbl = label("No session yet.", wrap=True)
         res.add(self.res_lbl)
         self.hist_chart = line_chart()
@@ -176,7 +185,7 @@ class AimLabPage(Page):
         self.heat = Heatmap()
         res.add(self.heat)
         res.lay.addStretch(1)
-        h.addWidget(res, 0)
+        h.addWidget(vscroll(res, 220), 0)
 
         self.custom: dict[str, ExerciseSpec] = {}
         self._fill()

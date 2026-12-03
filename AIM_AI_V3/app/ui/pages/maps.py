@@ -24,6 +24,7 @@ def _article(role: str | None) -> str:
 
 class MapsPage(Page):
     title = "Map Intelligence"
+    subtitle = "13 maps, the Competitive rotation, sourced community playbooks, your team adapter and notes."
 
     def __init__(self, ctx, window=None):
         super().__init__(ctx, window)
@@ -31,7 +32,7 @@ class MapsPage(Page):
         body = QWidget()
         body.setObjectName("root")
         h = QHBoxLayout(body)
-        h.setContentsMargins(20, 20, 20, 20)
+        h.setContentsMargins(16, 16, 16, 16)
         self.root.addWidget(body)
         split = QSplitter()
         h.addWidget(split)
@@ -47,7 +48,7 @@ class MapsPage(Page):
         left.add(self.comp_only)
         left.add(self.list)
         left.add(label(k.maps_data["pool_note"], "muted", wrap=True))
-        left.setMinimumWidth(260)
+        left.setMinimumWidth(220)
         split.addWidget(left)
 
         right = QWidget()
@@ -68,7 +69,7 @@ class MapsPage(Page):
         self.overview.setTextFormat(Qt.RichText)
         ol.addWidget(self.overview)
         ol.addWidget(label("Your overview notes", "h2"))
-        self.ov_note = QPlainTextEdit()
+        self.ov_note = QPlainTextEdit(placeholderText="Your notes for this map — saved automatically.")
         ol.addWidget(self.ov_note, 1)
         self.tabs.addTab(ov, "Overview")
 
@@ -76,6 +77,8 @@ class MapsPage(Page):
         pb = QWidget()
         pl = QVBoxLayout(pb)
         self.comp_pick = QComboBox()
+        self.comp_pick.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)
+        self.comp_pick.setMinimumContentsLength(24)
         to_strat = QPushButton("Open comp in Strategy Builder")
         to_strat.setObjectName("primary")
         to_strat.clicked.connect(self._open_comp)
@@ -103,11 +106,9 @@ class MapsPage(Page):
         team_strat = QPushButton("→ Strategy")
         team_strat.setToolTip("Open your team in the Strategy Builder")
         team_strat.clicked.connect(self._open_team)
-        team_row.addWidget(clear_team)
         team_row.addStretch(1)
-        team_row.addWidget(save_plan)
-        team_row.addWidget(team_strat)
         pl.addLayout(team_row)
+        pl.addLayout(hbox(None, clear_team, save_plan, team_strat))
         self.playbook = QTextBrowser()
         self.playbook.setOpenExternalLinks(True)
         pl.addWidget(self.playbook, 1)
@@ -120,7 +121,7 @@ class MapsPage(Page):
         self.callouts.setTextFormat(Qt.RichText)
         cl.addWidget(self.callouts)
         cl.addWidget(label("Your callouts / corrections", "h2"))
-        self.call_note = QPlainTextEdit()
+        self.call_note = QPlainTextEdit(placeholderText="Your own callouts or corrections — saved automatically.")
         cl.addWidget(self.call_note, 1)
         self.tabs.addTab(co, "Callouts")
 
@@ -134,7 +135,8 @@ class MapsPage(Page):
         self.section.addItems(k.maps_data["tactical_sections"])
         self.section.currentTextChanged.connect(self._load_section)
         tl.addLayout(hbox(label("Section"), self.section, None))
-        self.sec_note = QPlainTextEdit()
+        self.sec_note = QPlainTextEdit(placeholderText="Nothing written for this section yet. "
+                                                       "Your notes are saved automatically.")
         tl.addWidget(self.sec_note, 1)
         self.tabs.addTab(tac, "Tactics && notes")
 
