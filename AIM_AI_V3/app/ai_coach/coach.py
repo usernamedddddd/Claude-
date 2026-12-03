@@ -77,7 +77,37 @@ class Coach:
                     found.append({"exercise": ex, "issue": "undershoot", "severity": under - over,
                                   "text": f"In {name} you undershoot ({under:.0f}% of shots) far more "
                                           f"than you overshoot ({over:.0f}%)."})
+        found += self.detail_weaknesses(days)
         return sorted(found, key=lambda w: -w["severity"])
+
+    def detail_weaknesses(self, days: int = 30) -> list[dict]:
+        """Rules on the 3D breakdowns stored with each session (flicks, direction changes)."""
+        import json
+        gaps, ratios = [], []
+        for r in self.analytics.sessions(days=days, limit=60):
+            try:
+                d = json.loads(r["settings_json"]).get("details") or {}
+            except ValueError:
+                continue
+            a, s = d.get("on_target_after_turn_pct"), d.get("on_target_steady_pct")
+            if a is not None and s is not None:
+                gaps.append(s - a)
+            bins = d.get("flick_ttk_by_distance") or {}
+            short = next((v["avg_ttk_ms"] for k, v in bins.items() if k.startswith("short")), None)
+            long_ = next((v["avg_ttk_ms"] for k, v in bins.items() if k.startswith("long")), None)
+            if short and long_:
+                ratios.append(long_ / short)
+        out = []
+        if len(gaps) >= 2 and sum(gaps) / len(gaps) >= 15:
+            g = sum(gaps) / len(gaps)
+            out.append({"exercise": "w_reactive", "issue": "turns", "severity": g,
+                        "text": f"In 3D tracking you are on target {g:.0f} points less in the 0.3 s "
+                                "after a target changes direction than while it moves steadily."})
+        if len(ratios) >= 2 and sum(ratios) / len(ratios) >= 2.2:
+            q = sum(ratios) / len(ratios)
+            out.append({"exercise": "w_wide", "issue": "long_flicks", "severity": (q - 1) * 10,
+                        "text": f"Long flicks (>25°) take {q:.1f}× as long to kill as short ones (<10°)."})
+        return out
 
     EXPLAIN = {
         "accuracy": "Slow down until you hit 80% or more, then add speed back. Accuracy built at "
@@ -90,12 +120,17 @@ class Coach:
                        "hesitating before clicking or rushing some flicks.",
         "overshoot": "You move past targets. Your sensitivity may be high for your control, or you "
                      "are tensing up. Try a slightly slower flick and let the crosshair settle.",
+        "turns": "Watch the target's body, not your crosshair, and react to the change instead of "
+                 "anticipating it. Reactive Track at a lower difficulty builds this.",
+        "long_flicks": "Big flicks need your arm, not just your wrist. Practise Wide Flicks slowly, "
+                       "then add speed; check your sensitivity isn't too low for large turns.",
         "undershoot": "You stop short of targets. Commit to the full flick, then micro-correct. "
                       "If it persists, your sensitivity may be too low for your arm movement.",
     }
 
     PLAN_FOR = {"accuracy": "precision", "tracking": "tracking", "reaction": "reaction",
-                "consistency": "flick", "overshoot": "microflick", "undershoot": "flick"}
+                "consistency": "flick", "overshoot": "microflick", "undershoot": "flick",
+                "turns": "tracking", "long_flicks": "flick"}
 
     def daily_plan(self, today: date | None = None) -> list[dict]:
         """5-step plan (~15 minutes) built from the current weaknesses."""

@@ -112,6 +112,31 @@ class SensFinder:
         self._trial = 0
         return res
 
+    # ---- saving progress --------------------------------------------------
+    def to_dict(self) -> dict:
+        """Everything needed to resume this search later (JSON-safe)."""
+        return {"base": self.base, "rounds": self.rounds, "trials_per_side": self.trials_per_side,
+                "spread": self.spread, "decimals": self.decimals, "lo": self.lo, "hi": self.hi,
+                "scores": {k: list(v) for k, v in self._scores.items()}, "trial": self._trial,
+                "history": [{"low": r.low, "high": r.high, "low_scores": r.low_scores,
+                             "high_scores": r.high_scores, "winner": r.winner,
+                             "overridden": r.overridden} for r in self.history]}
+
+    @classmethod
+    def from_dict(cls, d: dict) -> "SensFinder":
+        f = cls(float(d["base"]), rounds=int(d["rounds"]), trials_per_side=int(d["trials_per_side"]),
+                spread=float(d["spread"]), decimals=int(d.get("decimals", 3)))
+        f.lo, f.hi = float(d["lo"]), float(d["hi"])
+        if not (0 < f.lo < f.hi):
+            raise ValueError("saved range is invalid")
+        f._scores = {"low": [float(x) for x in d["scores"]["low"]],
+                     "high": [float(x) for x in d["scores"]["high"]]}
+        f._trial = int(d["trial"])
+        f.history = [RoundResult(**r) for r in d["history"]]
+        if len(f.history) > f.rounds or f._trial > len(f.order):
+            raise ValueError("saved progress does not match its settings")
+        return f
+
     # ---- results ----------------------------------------------------------
     @property
     def estimate(self) -> float:

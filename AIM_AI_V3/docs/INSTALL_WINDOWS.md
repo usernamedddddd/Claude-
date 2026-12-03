@@ -70,3 +70,21 @@ another PC (*merge* adds to existing data; *replace* swaps it after making a bac
 ## Uninstall
 
 Delete the program folder. To also remove your data, delete `%APPDATA%\AIM_AI_V3\`.
+
+## 7. Installer and code signing (optional)
+
+- **Installer:** install [Inno Setup 6](https://jrsoftware.org/isinfo.php), then run
+  `build_windows.bat`. It builds `dist\AIM_AI_V3_Setup.exe` (per-user install, no admin
+  rights, Start-menu and optional desktop shortcut, uninstaller). Installing, upgrading or
+  uninstalling never touches your data in `%APPDATA%\AIM_AI_V3`.
+- **Signing:** SmartScreen warns about unsigned programs. With your own code-signing
+  certificate (.pfx) and the Windows SDK's `signtool` on PATH:
+
+  ```bat
+  set AIMAI_SIGN_PFX=C:\path\to\certificate.pfx
+  set AIMAI_SIGN_PASSWORD=your-certificate-password
+  build_windows.bat
+  ```
+
+  Both the app and the installer are then signed and timestamped. Keep the .pfx and its
+  password private; don't commit them or put them in shared scripts.

@@ -67,10 +67,55 @@ class PlaybookRepo:
         out = []
         for r in self.db.query("SELECT * FROM custom_scenarios ORDER BY name"):
             try:
-                out.append(ExerciseSpec.from_dict(json.loads(r["spec_json"])))
+                data = json.loads(r["spec_json"])
+                if data.get("engine") == "3d":
+                    continue  # 3D scenarios are listed by scenarios3d()
+                out.append(ExerciseSpec.from_dict(data))
             except (ValueError, TypeError):
                 continue  # skip corrupted rows instead of breaking the Aim Lab
         return out
+
+    # ---- custom 3D scenarios -------------------------------------------------
+    def save_scenario3d(self, sc) -> None:
+        from app.aim_engine.world import validate3d
+        validate3d(sc)
+        data = dict(sc.to_dict(), engine="3d")
+        self.db.execute(
+            "INSERT INTO custom_scenarios (name, spec_json, created_at) VALUES (?,?,?)"
+            " ON CONFLICT(name) DO UPDATE SET spec_json = excluded.spec_json",
+            [sc.name, json.dumps(data), now_iso()])
+
+    def scenarios3d(self) -> list:
+        from app.aim_engine.world import scenario_from_dict
+        out = []
+        for r in self.db.query("SELECT * FROM custom_scenarios ORDER BY name"):
+            try:
+                data = json.loads(r["spec_json"])
+                if data.get("engine") == "3d":
+                    out.append(scenario_from_dict(data))
+            except (ValueError, TypeError):
+                continue  # skip corrupted rows instead of breaking the Aim Lab
+        return out
+
+    @staticmethod
+    def export_scenario3d(sc, dest) -> None:
+        from pathlib import Path
+        Path(dest).write_text(json.dumps({"app": "AIM.AI", "type": "scenario3d",
+                                          "scenario": sc.to_dict()}, indent=2), encoding="utf-8")
+
+    @staticmethod
+    def read_scenario3d(src):
+        """Parse a shared scenario file (validated; never executed)."""
+        from pathlib import Path
+
+        from app.aim_engine.world import scenario_from_dict
+        try:
+            payload = json.loads(Path(src).read_text(encoding="utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError, OSError) as exc:
+            raise ValueError("not a valid AIM.AI scenario file") from exc
+        if not isinstance(payload, dict) or payload.get("type") != "scenario3d":
+            raise ValueError("not an AIM.AI 3D scenario file")
+        return scenario_from_dict(payload.get("scenario"))
 
     def delete_scenario(self, name: str) -> None:
         self.db.execute("DELETE FROM custom_scenarios WHERE name = ?", [name])

@@ -422,3 +422,132 @@ def test_2d_run_survives_layout_change_during_countdown(win):
     assert page.arena.session is s and s.width == page.arena.width()
     assert all(t.r <= t.x <= s.width - t.r for t in s.targets)
     page.arena.stop(emit=False)
+
+
+def test_setup_wizard_saves_and_warms_up(win, ctx):
+    from PySide6.QtCore import QTimer
+    from PySide6.QtWidgets import QApplication
+
+    from app.ui.setup_wizard import SetupWizard, run_first_time
+    dlg = SetupWizard(ctx.config, win)
+    dlg.game.setCurrentText("cs2")
+    assert dlg.fov.value() == 106.26
+    dlg.dpi.setValue(1600)
+    dlg.sens.setValue(1.2)
+    assert "cm per 360" in dlg.calc.text()
+    dlg.accept()
+    m = ctx.config.get("mouse")
+    assert (m["game_yaw"], m["dpi"], m["sensitivity"]) == ("cs2", 1600, 1.2)
+    assert ctx.config.get("ui", "setup_done") is True
+
+    def accept_dialog():
+        for w in QApplication.topLevelWidgets():
+            if isinstance(w, SetupWizard) and w.isVisible():
+                w.accept()
+    QTimer.singleShot(100, accept_dialog)
+    run_first_time(win)                      # warm-up checked by default
+    aim = win.pages["aim"]
+    assert win.stack.currentWidget() is aim and aim.arena3d.session is not None
+    assert aim.arena3d.session.scenario.key == "w_grid" and aim.arena3d.session.duration_ms == 30000
+    aim.stop()
+
+
+def _quick_3d_run(page, kills, gap):
+    page.start()
+    s = page.arena3d.session
+    page.arena3d.countdown_ms = 0
+    for i in range(kills):
+        s.tick(gap * (i + 1))
+        t = s.targets[0]
+        s.look((t.yaw - s.view_yaw) / s.deg_per_count, -(t.pitch - s.view_pitch) / s.deg_per_count)
+        s.click()
+    page.arena3d.stop(emit=True)
+
+
+def test_rank_and_breakdown_in_results(win, ctx):
+    win.navigate("aim")
+    page = win.pages["aim"]
+    page.select("w_wide")
+    _quick_3d_run(page, 4, 500)
+    assert "Unranked" in page.res_lbl.text() and "Time to kill by flick size" in page.res_lbl.text()
+    for _ in range(5):
+        _quick_3d_run(page, 4, 500)
+    _quick_3d_run(page, 10, 150)               # much faster: beats every earlier run
+    assert "Master" in page.res_lbl.text() and "Rank: Master" in page.arena3d.message
+    import json
+    row = ctx.analytics.sessions(exercise="w_wide", limit=1)[0]
+    assert "flick_ttk_by_distance" in json.loads(row["settings_json"])["details"]
+
+
+def test_custom_3d_scenario_editor_and_files(win, ctx, tmp_path):
+    from PySide6.QtWidgets import QFileDialog
+
+    from app.ui.pages.aim_lab import Scenario3DDialog
+    win.navigate("aim")
+    page = win.pages["aim"]
+    page.select("w_smooth")
+    dlg = Scenario3DDialog(page, page._spec())
+    dlg.name.setText("Slow Track")
+    dlg.speed.setValue(12)
+    dlg.radius.setValue(2.5)
+    sc = dlg.scenario()
+    ctx.playbook.save_scenario3d(sc)
+    page._fill()
+    page.select("c3d:Slow Track")
+    assert page._is3d() and page.export_btn.isEnabled() and page.del_btn.isEnabled()
+    page.start()
+    assert page.arena3d.session.scenario.name == "Slow Track"
+    page.stop()
+    out = tmp_path / "slow.json"
+    orig_save, orig_open = QFileDialog.getSaveFileName, QFileDialog.getOpenFileName
+    try:
+        QFileDialog.getSaveFileName = staticmethod(lambda *a, **k: (str(out), ""))
+        page.export_scenario()
+        ctx.playbook.delete_scenario("Slow Track")
+        page._fill()
+        QFileDialog.getOpenFileName = staticmethod(lambda *a, **k: (str(out), ""))
+        page.import_scenario()
+    finally:
+        QFileDialog.getSaveFileName, QFileDialog.getOpenFileName = orig_save, orig_open
+    assert [s.name for s in ctx.playbook.scenarios3d()] == ["Slow Track"]
+    assert page._key() == "c3d:Slow Track"
+    dlg.speed.setValue(0)
+    dlg.s_min.setValue(4000)
+    dlg.s_max.setValue(100)
+    import pytest
+    with pytest.raises(ValueError):
+        dlg.scenario()
+
+
+def test_finder_progress_survives_closing_and_resumes(win, ctx):
+    win.navigate("sens")
+    f = win.pages["aim"].finder
+    f.fullscreen.setChecked(False)
+    f.rounds.setValue(4)
+    f.trials.setValue(1)
+    f.seconds.setValue(8)
+    f.start()
+    f.finder.record(10)
+    f._save_progress()
+    f.finder.record(5)                        # round 1 complete
+    f.finder.decide()
+    f._save_progress()
+    lo, hi = f.finder.lo, f.finder.hi
+    f.abort()                                 # like closing mid-test
+    assert f.resume_btn.isVisible() and "round 2 of 4" in f.resume_lbl.text()
+    saved = ctx.config.get("sens_finder")["in_progress"]
+    assert saved["settings"]["seconds"] == 8
+    # a fresh window (app restart) offers to resume
+    f.seconds.setValue(20)
+    f.resume()
+    assert f.finder is not None and (f.finder.lo, f.finder.hi) == (lo, hi)
+    assert f.seconds.value() == 8 and len(f.finder.history) == 1 and f.table.rowCount() == 1
+    f.abort()
+    f.discard_saved()
+    assert "in_progress" not in ctx.config.get("sens_finder") and not f.resume_btn.isVisible()
+    # a corrupted save is discarded with a message, never a crash
+    ctx.config.data["sens_finder"]["in_progress"] = {"finder": {"base": "x"}}
+    errors = []
+    f.error = errors.append                   # the real dialog is modal
+    f.resume()
+    assert "in_progress" not in ctx.config.get("sens_finder") and "discarded" in errors[0]

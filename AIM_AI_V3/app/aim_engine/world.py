@@ -17,6 +17,8 @@ from .camera import _dir, angle_between
 from .session import ShotEvent
 
 SAMPLE_MS = 100  # tracking sample interval for heatmaps and consistency
+TURN_WINDOW_MS = 300  # tracking time right after a target changes direction
+FLICK_BINS = ((0, 10, "short (<10°)"), (10, 25, "medium (10–25°)"), (25, 1e9, "long (>25°)"))
 
 
 @dataclass(frozen=True)
@@ -88,6 +90,49 @@ SCENARIOS: dict[str, Scenario3D] = {s.key: s for s in [
 ]}
 
 
+CUSTOM_PREFIX = "c3d:"
+KINDS_3D = ("click", "tracking", "reflex")
+SPAWNS = ("random", "grid", "near")
+
+
+def validate3d(sc: Scenario3D) -> None:
+    checks = [
+        (bool(sc.name.strip()), "name is required"),
+        (sc.kind in KINDS_3D, f"type must be one of {', '.join(KINDS_3D)}"),
+        (sc.spawn in SPAWNS, f"spawn must be one of {', '.join(SPAWNS)}"),
+        (0.2 <= sc.radius <= 6, "target size must be 0.2–6°"),
+        (1 <= sc.targets <= 6, "targets at once must be 1–6"),
+        (0 <= sc.yaw_range <= 80 and 0 <= sc.pitch_range <= 40, "spawn area must be within ±80° × ±40°"),
+        (0 <= sc.speed <= 120, "speed must be 0–120°/s"),
+        (50 <= sc.strafe_ms[0] <= sc.strafe_ms[1] <= 5000, "strafe change must be 50–5000 ms, min ≤ max"),
+        (0 <= sc.lifetime_ms <= 10000 and 0 <= sc.hp_ms <= 10000, "lifetime and health must be 0–10000 ms"),
+        (0 <= sc.delay_ms[0] <= sc.delay_ms[1] <= 5000, "delay must be 0–5000 ms, min ≤ max"),
+        (10 <= sc.duration_s <= 600, "duration must be 10–600 s"),
+    ]
+    for ok, msg in checks:
+        if not ok:
+            raise ValueError(msg)
+
+
+def scenario_from_dict(d: dict) -> Scenario3D:
+    """Build and validate a 3D scenario from stored or imported JSON."""
+    if not isinstance(d, dict):
+        raise ValueError("not a scenario")
+    fields = Scenario3D.__dataclass_fields__
+    data = {k: v for k, v in d.items() if k in fields and k not in ("fixed_pitch", "dodge_angle")}
+    for k in ("strafe_ms", "delay_ms"):
+        if k in data:
+            data[k] = tuple(int(x) for x in data[k])
+    try:
+        sc = Scenario3D(**data)
+    except TypeError as exc:
+        raise ValueError(f"incomplete scenario: {exc}") from exc
+    if not sc.key.startswith(CUSTOM_PREFIX):
+        sc = replace(sc, key=CUSTOM_PREFIX + sc.name.strip())
+    validate3d(sc)
+    return sc
+
+
 def scaled(sc: Scenario3D, level: int) -> Scenario3D:
     """Difficulty 1-10; 5 is the base scenario."""
     level = max(1, min(10, int(level)))
@@ -133,7 +178,10 @@ class WorldSession:
     on_target_ms: float = 0.0
     firing_ms: float = 0.0
     _next_sample: float = 0.0
-    placement_errors: list = field(default_factory=list)  # head line: pitch error when a target appears
+    placement_errors: list = field(default_factory=list)
+    flicks: list = field(default_factory=list)        # (flick distance °, time to kill ms) per kill
+    track_samples: list = field(default_factory=list)  # (t ms, error °, on target, just after a direction change)
+    _last_turn: float = -1e9  # head line: pitch error when a target appears
     flashed_until: float = 0.0
     dodges: int = 0
     flashes: int = 0
@@ -197,8 +245,10 @@ class WorldSession:
         self.targets.append(t)
         return t
 
-    def _new_heading(self, t: WTarget) -> None:
+    def _new_heading(self, t: WTarget, turning: bool = False) -> None:
         sc = self.scenario
+        if turning:
+            self._last_turn = self.now_ms
         if sc.vertical:
             ang = self.rng.uniform(0, 2 * math.pi)
             t.vyaw, t.vpitch = sc.speed * math.cos(ang), sc.speed * math.sin(ang) * 0.5
@@ -241,6 +291,7 @@ class WorldSession:
         dy = (near.pitch - self.view_pitch) / near.radius
         if hit:
             ev = ShotEvent(self.now_ms, dx, dy, 0.5, 0.5, True, self.now_ms - hit.spawned_ms)
+            self.flicks.append((angle_between(hit.origin, (hit.yaw, hit.pitch)), self.now_ms - hit.spawned_ms))
             self._kill(hit)
         else:
             kind = metrics.classify_miss(near.origin, (near.yaw, near.pitch),
@@ -269,7 +320,7 @@ class WorldSession:
         for t in self.targets:
             if sc.speed and now_ms >= t.visible_at:
                 if now_ms >= t.turn_at:
-                    self._new_heading(t)
+                    self._new_heading(t, turning=True)
                 t.yaw += t.vyaw * dt / 1000
                 t.pitch += t.vpitch * dt / 1000
                 if abs(t.yaw) > sc.yaw_range:
@@ -314,8 +365,10 @@ class WorldSession:
     def _track(self, dt: float) -> None:
         if not self.firing:
             return
-        hit, near, _ = self._aimed()
+        hit, near, err = self._aimed()
         self.firing_ms += dt
+        if near:
+            self.track_samples.append((self.now_ms, err, bool(hit), self.now_ms - self._last_turn < TURN_WINDOW_MS))
         if hit:
             self.on_target_ms += dt
             if self.scenario.hp_ms:
@@ -357,8 +410,36 @@ class WorldSession:
         acc = 100 * sum(e.hit for e in self.events) / shots if shots else 0
         return f"kills {self.kills}   ·   accuracy {acc:4.1f}%   ·   {left:4.1f}s"
 
+    # ---- detailed stats ---------------------------------------------------
+    def details(self) -> dict:
+        """Breakdowns the coach can use: flick speed by distance, tracking around direction changes."""
+        out: dict = {}
+        if self.flicks:
+            bins = {}
+            for lo, hi, name in FLICK_BINS:
+                ttk = [t for d, t in self.flicks if lo <= d < hi]
+                if ttk:
+                    bins[name] = {"kills": len(ttk), "avg_ttk_ms": round(sum(ttk) / len(ttk), 1)}
+            out["flick_ttk_by_distance"] = bins
+        if self.track_samples:
+            after = [s for s in self.track_samples if s[3]]
+            steady = [s for s in self.track_samples if not s[3]]
+            pct = lambda xs: round(100 * sum(s[2] for s in xs) / len(xs), 1) if xs else None
+            out["on_target_after_turn_pct"] = pct(after)
+            out["on_target_steady_pct"] = pct(steady)
+            per_sec: dict[int, list[float]] = {}
+            for t, e, _hit, _turn in self.track_samples:
+                per_sec.setdefault(int(t // 1000), []).append(e)
+            out["error_per_second_deg"] = [round(sum(v) / len(v), 2) for _k, v in sorted(per_sec.items())]
+        return out
+
     # ---- results ----------------------------------------------------------
     def result(self) -> dict:
+        res = self._result()
+        res["details"] = self.details()
+        return res
+
+    def _result(self) -> dict:
         sc = self.scenario
         evs = self.events
         elapsed = max(self.now_ms, 1.0)

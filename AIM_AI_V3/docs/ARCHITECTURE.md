@@ -98,6 +98,21 @@ Key decisions:
   Liquipedia, neuralboost.gg, turbosmurfs.gg and others). Old or conflicting figures were
   left out.
 
+## 3b. Additions (2026-12-03)
+
+- Raw mouse input (`app/ui/rawinput.py`): Windows Raw Input API on AIM.AI's own window only
+  (no input sink, nothing sent anywhere); falls back to cursor re-centring elsewhere. Struct
+  layout and decoding are unit-tested; real Windows behaviour is not yet verified.
+- First-run setup wizard (`app/ui/setup_wizard.py`), rerunnable from Settings.
+- Ranks from the user's own history (`app/aim_engine/ranks.py`), per scenario and difficulty,
+  after 5 runs. No outside benchmark tables.
+- 3D details stored per session (`settings_json.details`) and used by the coach.
+- Custom 3D scenarios (validated, stored with `engine: 3d`, exported/imported as JSON).
+- Sens Finder progress saved after every trial and round; resume or discard.
+- App icon (`tools/make_icon.py`), Windows taskbar identity, Inno Setup installer
+  (`build/installer.iss`, per-user, keeps user data) and optional signing in
+  `build_windows.bat` with the user's own certificate.
+
 ## 4. Development checklist
 
 | Phase | Item | Status |
@@ -119,7 +134,7 @@ Key decisions:
 
 Verified in this environment (Linux container, Python 3.13, PySide6 6.12, offscreen Qt):
 
-* `pytest`: 88 passed
+* `pytest`: 103 passed
 * The Sens Finder is a tab inside the Aim Lab and runs its trials on the 3D scenario engine.
 * Remaining features from the supplied agent database list are built: counterplay
   reference, flash dodge drill, recon reading, smoke placement, movement prediction,

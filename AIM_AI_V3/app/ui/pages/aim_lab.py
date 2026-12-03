@@ -5,14 +5,15 @@ from __future__ import annotations
 import random
 
 from PySide6.QtCore import Qt, QTimer
-from PySide6.QtGui import QKeySequence, QShortcut
-from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QFormLayout,
+from PySide6.QtGui import QIcon, QKeySequence, QShortcut
+from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QFileDialog,
+                               QFormLayout,
                                QHBoxLayout, QLineEdit, QListWidget, QListWidgetItem, QPushButton,
                                QSlider, QSpinBox, QTabWidget, QVBoxLayout, QWidget)
 
 from app.aim_engine import metrics
 from app.aim_engine import sensitivity as sens
-from app.aim_engine import world
+from app.aim_engine import ranks, world
 from app.aim_engine.exercises import EXERCISES, ExerciseSpec, scaled
 from app.core import paths
 
@@ -55,6 +56,9 @@ class ScenarioDialog(QDialog):
                         ("Spawn spread (0-1)", self.spread), ("Description", self.desc)):
             f.addRow(text, w)
         bb = QDialogButtonBox(QDialogButtonBox.Save | QDialogButtonBox.Cancel)
+        for b in bb.buttons():
+            b.setIcon(QIcon())  # themed buttons, no platform icons
+        bb.button(QDialogButtonBox.Save).setObjectName("primary")
         bb.accepted.connect(self.accept)
         bb.rejected.connect(self.reject)
         f.addRow(bb)
@@ -69,6 +73,69 @@ class ScenarioDialog(QDialog):
             "radius": self.radius.value(), "targets": self.targets.value(),
             "speed": self.speed.value(), "lifetime_ms": self.lifetime.value(),
             "spawn_spread": self.spread.value()})
+
+
+class Scenario3DDialog(QDialog):
+    """Create a 3D scenario. Starts from the selected 3D scenario's values."""
+
+    def __init__(self, parent=None, base=None):
+        super().__init__(parent)
+        self.setWindowTitle("Custom 3D scenario")
+        base = base if isinstance(base, world.Scenario3D) else world.SCENARIOS["w_grid"]
+        f = QFormLayout(self)
+        is_custom = base.key.startswith(world.CUSTOM_PREFIX)
+        self.name = QLineEdit(base.name if is_custom else f"My {base.name}")
+        self.kind = QComboBox()
+        self.kind.addItems(list(world.KINDS_3D))
+        self.kind.setCurrentText(base.kind if base.kind in world.KINDS_3D else "click")
+        self.spawn = QComboBox()
+        self.spawn.addItems(list(world.SPAWNS))
+        self.spawn.setCurrentText(base.spawn)
+        dsb = lambda lo, hi, val, step=0.1, dec=2, suf="": QDoubleSpinBox(
+            minimum=lo, maximum=hi, value=val, singleStep=step, decimals=dec, suffix=suf)
+        isb = lambda lo, hi, val, step=50, suf="": QSpinBox(minimum=lo, maximum=hi, value=val, singleStep=step, suffix=suf)
+        self.radius = dsb(0.2, 6, base.radius, 0.1, 2, "°")
+        self.targets = isb(1, 6, base.targets, 1)
+        self.yaw = dsb(0, 80, base.yaw_range, 1, 1, "°")
+        self.pitch = dsb(0, 40, base.pitch_range, 1, 1, "°")
+        self.speed = dsb(0, 120, base.speed, 1, 1, "°/s")
+        self.s_min = isb(50, 5000, base.strafe_ms[0], suf=" ms")
+        self.s_max = isb(50, 5000, base.strafe_ms[1], suf=" ms")
+        self.vertical = QCheckBox("Strafe up and down too")
+        self.vertical.setChecked(base.vertical)
+        self.life = isb(0, 10000, base.lifetime_ms, suf=" ms")
+        self.hp = isb(0, 10000, base.hp_ms, suf=" ms")
+        self.d_min = isb(0, 5000, base.delay_ms[0], suf=" ms")
+        self.d_max = isb(0, 5000, base.delay_ms[1], suf=" ms")
+        self.desc = QLineEdit(base.description)
+        for text, w in (("Name", self.name), ("Type", self.kind), ("Spawn", self.spawn),
+                        ("Target size (radius)", self.radius), ("Targets at once", self.targets),
+                        ("Spawn area: left/right", self.yaw), ("Spawn area: up/down", self.pitch),
+                        ("Strafe speed", self.speed), ("Direction change after (min)", self.s_min),
+                        ("Direction change after (max)", self.s_max), ("", self.vertical),
+                        ("Lifetime (0 = until killed)", self.life),
+                        ("Health: hold-fire time to kill (tracking)", self.hp),
+                        ("Pop-up delay (min)", self.d_min), ("Pop-up delay (max)", self.d_max),
+                        ("Description", self.desc)):
+            f.addRow(text, w)
+        bb = QDialogButtonBox(QDialogButtonBox.Save | QDialogButtonBox.Cancel)
+        for b in bb.buttons():
+            b.setIcon(QIcon())  # themed buttons, no platform icons
+        bb.button(QDialogButtonBox.Save).setObjectName("primary")
+        bb.accepted.connect(self.accept)
+        bb.rejected.connect(self.reject)
+        f.addRow(bb)
+
+    def scenario(self) -> "world.Scenario3D":
+        name = self.name.text().strip()
+        return world.scenario_from_dict({
+            "key": world.CUSTOM_PREFIX + name, "name": name, "kind": self.kind.currentText(),
+            "description": self.desc.text().strip() or "Custom 3D scenario",
+            "radius": self.radius.value(), "targets": self.targets.value(), "spawn": self.spawn.currentText(),
+            "yaw_range": self.yaw.value(), "pitch_range": self.pitch.value(), "speed": self.speed.value(),
+            "strafe_ms": [self.s_min.value(), self.s_max.value()], "vertical": self.vertical.isChecked(),
+            "lifetime_ms": self.life.value(), "hp_ms": self.hp.value(),
+            "delay_ms": [self.d_min.value(), self.d_max.value()]})
 
 
 class AimLabPage(Page):
@@ -144,6 +211,13 @@ class AimLabPage(Page):
         self.del_btn.setObjectName("danger")
         self.del_btn.clicked.connect(self.delete_scenario)
         pick.add(hbox(new_btn, self.del_btn))
+        self.export_btn = QPushButton("Export…")
+        self.export_btn.setToolTip("Save your 3D scenario to a file to share it")
+        self.export_btn.clicked.connect(self.export_scenario)
+        imp = QPushButton("Import…")
+        imp.setToolTip("Load a 3D scenario file someone shared")
+        imp.clicked.connect(self.import_scenario)
+        pick.add(hbox(self.export_btn, imp))
         side.addWidget(pick)
         side.addStretch(1)
 
@@ -188,6 +262,7 @@ class AimLabPage(Page):
         h.addWidget(vscroll(res, 220), 0)
 
         self.custom: dict[str, ExerciseSpec] = {}
+        self.custom3d: dict = {}
         self._fill()
 
     def _header(self, text: str):
@@ -209,7 +284,16 @@ class AimLabPage(Page):
             it = QListWidgetItem(spec.name)
             it.setData(Qt.UserRole, spec.key)
             self.list.addItem(it)
+        self.custom3d = {s.key: s for s in self.ctx.playbook.scenarios3d()}
+        if self.custom3d:
+            self._header("★ Your 3D scenarios")
+            for sc in self.custom3d.values():
+                it = QListWidgetItem("★ " + sc.name)
+                it.setData(Qt.UserRole, sc.key)
+                self.list.addItem(it)
         self.custom = {s.key: s for s in self.ctx.playbook.scenarios()}
+        if self.custom:
+            self._header("★ Your 2D drills")
         for spec in self.custom.values():
             it = QListWidgetItem("★ " + spec.name)
             it.setData(Qt.UserRole, spec.key)
@@ -226,11 +310,13 @@ class AimLabPage(Page):
         return it.data(Qt.UserRole) if it and it.data(Qt.UserRole) else "w_grid"
 
     def _is3d(self, key: str | None = None) -> bool:
-        return (key or self._key()) in world.SCENARIOS
+        key = key or self._key()
+        return key in world.SCENARIOS or key.startswith(world.CUSTOM_PREFIX)
 
     def _spec(self, key: str | None = None):
         key = key or self._key()
-        return world.SCENARIOS.get(key) or EXERCISES.get(key) or self.custom[key]
+        return (world.SCENARIOS.get(key) or EXERCISES.get(key) or self.custom3d.get(key)
+                or self.custom[key])
 
     def _active(self):
         return self.arena3d if self._is3d() else self.arena
@@ -245,7 +331,9 @@ class AimLabPage(Page):
             return
         spec = self._spec(cur.data(Qt.UserRole))
         self.desc.setText(spec.description)
-        self.del_btn.setEnabled(spec.key not in EXERCISES and spec.key not in world.SCENARIOS)
+        custom = spec.key not in EXERCISES and spec.key not in world.SCENARIOS
+        self.del_btn.setEnabled(custom)
+        self.export_btn.setEnabled(spec.key.startswith(world.CUSTOM_PREFIX))
         is3d = self._is3d(spec.key)
         if self.fs.active or self.fs3d.active:  # never switch arenas while one is full screen
             return
@@ -267,8 +355,12 @@ class AimLabPage(Page):
             cm = sens.cm_per_360(dpi, s, yaw)
             self.sens_lbl.setText(f"3D uses your Settings sensitivity: {s} ({game}) at {dpi:.0f} DPI = "
                                   f"{cm:.1f} cm/360, FOV {fov:g}°.")
-            self.hint.setText("Mouse look like a shooter: hold fire on tracking scenarios. For an exact "
-                              "match set Windows pointer speed 6/11 with Enhance pointer precision off. "
+            from ..rawinput import raw_mouse
+            raw = self.ctx.config.get("mouse", "raw_input", True) and raw_mouse().available
+            how = ("Raw mouse input is on: Windows pointer speed and acceleration don't matter."
+                   if raw else "For an exact match set Windows pointer speed 6/11 with Enhance pointer "
+                   "precision off (raw input is Windows-only).")
+            self.hint.setText(f"Mouse look like a shooter: hold fire on tracking scenarios. {how} "
                               "Space starts · F11 full screen · Esc stops.")
         else:
             self.sens_lbl.setText("")
@@ -341,6 +433,7 @@ class AimLabPage(Page):
             self._sounds.enabled = self.sound_on.isChecked()
             self.arena3d.sounds = self._sounds
             self.arena3d._kills_seen = 0
+            self.arena3d.use_raw = bool(self.ctx.config.get("mouse", "raw_input", True))
             left = f"  ·  {len(self.queue)} more in playlist" if self.queue else ""
             self.arena3d.start(session, crosshair, title=f"{sc.name}{left}", countdown_ms=2000)
         else:
@@ -372,6 +465,10 @@ class AimLabPage(Page):
             settings = {"spec": spec.to_dict(), "arena": [session.width, session.height],
                         "crosshair": self.ctx.config.get("crosshair")}
         prev_best = self.ctx.analytics.best_score(res["exercise"], self.diff.value())
+        earlier = self.ctx.analytics.score_history(res["exercise"], self.diff.value(), limit=500)
+        rk = ranks.rank(res["score"], earlier)
+        if is3d:
+            settings["details"] = res.get("details") or {}
         self.ctx.analytics.record_session(res, session.events, self.diff.value(), settings)
         out = self.ctx.progression.on_session(res)
         new_pb = prev_best is not None and res["score"] > prev_best
@@ -400,6 +497,20 @@ class AimLabPage(Page):
                 lines.append(f"Avg time to turn away: {res['avg_reaction_ms']:.0f} ms")
         elif is3d and res.get("kills") is not None:
             lines.insert(3, f"Kills: {res['kills']}")
+        if rk["tier"] == "Unranked":
+            lines.insert(2, f"Rank: <span style='color:{rk['colour']}'>Unranked</span> — "
+                            f"{rk['needed']} more run{'s' if rk['needed'] != 1 else ''} at this difficulty to rank")
+        else:
+            lines.insert(2, f"Rank: <b style='color:{rk['colour']}'>{rk['tier']}</b> — beats "
+                            f"{rk['percentile']:.0f}% of your {rk['runs']} earlier runs")
+        det = res.get("details") or {}
+        bins = det.get("flick_ttk_by_distance") or {}
+        if bins:
+            lines.append("Time to kill by flick size: " + " · ".join(
+                f"{k.split(' ')[0]} {v['avg_ttk_ms']:.0f} ms" for k, v in bins.items()))
+        if det.get("on_target_after_turn_pct") is not None and det.get("on_target_steady_pct") is not None:
+            lines.append(f"On target right after direction changes: {det['on_target_after_turn_pct']:.0f}% "
+                         f"vs {det['on_target_steady_pct']:.0f}% while steady")
         if res.get("placement_err_deg") is not None:
             lines.insert(3, f"Crosshair placement error: {res['placement_err_deg']:.1f}° from the head line")
         self.res_lbl.setText("<br>".join(lines))
@@ -407,7 +518,10 @@ class AimLabPage(Page):
             self.heat.set_data(metrics.heatmap([(e.dx, e.dy) for e in session.events]))
         self._show_history(res["exercise"])
         pb_txt = "  ·  NEW PERSONAL BEST" if new_pb else ""
-        arena.message = f"{spec.name}: score {res['score']:.0f} · accuracy {res['accuracy']:.1f}%{pb_txt}"
+        tier = "" if rk["tier"] == "Unranked" else f"\nRank: {rk['tier']}"
+        arena.message = f"{spec.name}: score {res['score']:.0f} · accuracy {res['accuracy']:.1f}%{pb_txt}{tier}"
+        if new_pb:
+            self.notify(f"Personal best on {spec.name}: {res['score']:.0f}", "success")
         if self.queue:
             arena.message += (f"\n\nNext: {world.exercise_name(self.queue[0])} in {BREAK_MS // 1000} s"
                               "   ·   Space: start now   ·   Esc: stop playlist")
@@ -417,6 +531,17 @@ class AimLabPage(Page):
 
     def new_scenario(self):
         base = self._spec()
+        if self._is3d():
+            dlg3 = Scenario3DDialog(self, base)
+            if dlg3.exec():
+                try:
+                    sc = dlg3.scenario()
+                except ValueError as exc:
+                    return self.error(str(exc))
+                self.ctx.playbook.save_scenario3d(sc)
+                self._fill()
+                self.select(sc.key)
+            return
         dlg = ScenarioDialog(self, base if isinstance(base, ExerciseSpec) else None)
         if dlg.exec():
             try:
@@ -434,6 +559,31 @@ class AimLabPage(Page):
         if self.confirm(f"Delete custom scenario '{spec.name}'?"):
             self.ctx.playbook.delete_scenario(spec.name)
             self._fill()
+
+    def export_scenario(self):
+        sc = self._spec()
+        if not sc.key.startswith(world.CUSTOM_PREFIX):
+            return
+        path, _ = QFileDialog.getSaveFileName(self, "Export scenario", f"{sc.name}.aimscenario.json",
+                                              "AIM.AI scenario (*.json)")
+        if path:
+            self.ctx.playbook.export_scenario3d(sc, path)
+            self.notify(f"Scenario exported: {path}")
+
+    def import_scenario(self):
+        path, _ = QFileDialog.getOpenFileName(self, "Import scenario", "", "AIM.AI scenario (*.json)")
+        if not path:
+            return
+        try:
+            sc = self.ctx.playbook.read_scenario3d(path)
+        except ValueError as exc:
+            return self.error(f"Import failed: {exc}")
+        if sc.key in self.custom3d and not self.confirm(f"Replace your scenario '{sc.name}'?"):
+            return
+        self.ctx.playbook.save_scenario3d(sc)
+        self._fill()
+        self.select(sc.key)
+        self.notify(f"Scenario imported: {sc.name}")
 
     def refresh(self):
         self._update_hint()

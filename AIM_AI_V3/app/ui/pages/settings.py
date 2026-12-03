@@ -66,6 +66,15 @@ class SettingsPage(Page):
         f.addRow("Convert to", self.to_game)
         f.addRow("Find sensitivity for cm/360", self.target_cm)
         sc.add(f)
+        self.raw = QCheckBox("Raw mouse input in 3D modes (Windows)")
+        self.raw.setChecked(bool(cfg.get("mouse", "raw_input", True)))
+        self.raw.setToolTip("Reads mouse counts sent to AIM.AI's own window. Pointer speed and "
+                            "acceleration then don't matter. Nothing else is read.")
+        self.raw.toggled.connect(lambda v: self.ctx.config.set("mouse", "raw_input", v))
+        sc.add(self.raw)
+        again = QPushButton("Run first-time setup again")
+        again.clicked.connect(self._rerun_setup)
+        sc.add(again)
         self.calc = label("", wrap=True)
         sc.add(self.calc)
         sc.add(label("These are plain calculations from numbers you type. AIM.AI never reads "
@@ -191,6 +200,15 @@ class SettingsPage(Page):
         c.data["mouse"].update(dpi=self.dpi.value(), sensitivity=self.sens.value(),
                                game_yaw=self.game.currentText())
         c.save()
+
+    def _rerun_setup(self):
+        from ..setup_wizard import run_first_time
+        run_first_time(self.window_)
+        m = self.ctx.config.get("mouse")  # reflect what the wizard saved
+        self.dpi.setValue(int(m.get("dpi", 800)))
+        self.sens.setValue(float(m.get("sensitivity", 0.35)))
+        self.game.setCurrentText(m.get("game_yaw", "valorant"))
+        self.raw.setChecked(bool(m.get("raw_input", True)))
 
     # ---- crosshair --------------------------------------------------------
     def _pick_color(self):

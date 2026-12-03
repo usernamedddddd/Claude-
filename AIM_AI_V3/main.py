@@ -24,11 +24,23 @@ def main() -> int:
     from app.ui.main_window import MainWindow
     from app.ui.theme import QSS
 
+    if sys.platform == "win32":  # own taskbar identity, so Windows shows AIM.AI's icon
+        import ctypes
+        try:
+            ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("AIMAI.V3")
+        except (AttributeError, OSError):
+            pass
     app = QApplication(sys.argv)
     app.setApplicationName("AIM.AI V3")
     app.setOrganizationName("AIM.AI")
     app.setStyle("Fusion")
     app.setStyleSheet(QSS)
+    from PySide6.QtGui import QIcon
+
+    from app.core import paths
+    icon = paths.assets_dir() / "aimai.png"
+    if icon.exists():
+        app.setWindowIcon(QIcon(str(icon)))
 
     def excepthook(etype, value, tb):
         logging.error("unhandled: %s", "".join(traceback.format_exception(etype, value, tb)))
@@ -43,6 +55,11 @@ def main() -> int:
         return 1
     win = MainWindow(ctx)
     win.show()
+    if not ctx.config.get("ui", "setup_done", False):
+        from PySide6.QtCore import QTimer
+
+        from app.ui.setup_wizard import run_first_time
+        QTimer.singleShot(250, lambda: run_first_time(win))
     if ctx.db.recovered_from:
         QMessageBox.warning(win, "AIM.AI", "Your database could not be read, so AIM.AI started with a "
                             f"fresh one.\n\nThe damaged file was kept here:\n{ctx.db.recovered_from}\n\n"

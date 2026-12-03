@@ -78,3 +78,19 @@ def test_override_and_validation():
     for bad in ({"base": 0}, {"base": 1, "rounds": 0}, {"base": 1, "spread": 1.2}):
         with pytest.raises(ValueError):
             SensFinder(**bad)
+
+
+def test_finder_progress_roundtrip():
+    import json
+    f = SensFinder(0.4, rounds=6, trials_per_side=2)
+    for score in (10, 12, 11, 9):
+        f.record(score)
+    f.decide()
+    f.record(5)
+    saved = json.loads(json.dumps(f.to_dict()))
+    g = SensFinder.from_dict(saved)
+    assert (g.lo, g.hi, g._trial, len(g.history)) == (f.lo, f.hi, f._trial, 1)
+    assert g.current() == f.current()
+    bad = dict(saved, lo=0.5, hi=0.1)
+    with pytest.raises(ValueError):
+        SensFinder.from_dict(bad)

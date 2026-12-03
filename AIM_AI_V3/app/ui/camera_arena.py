@@ -17,6 +17,7 @@ from PySide6.QtWidgets import QWidget
 from app.aim_engine.camera import CameraSession
 
 from .aim_arena import draw_crosshair
+from .rawinput import raw_mouse
 from .theme import T
 
 
@@ -39,6 +40,8 @@ class CameraArena(QWidget):
         self.timer.setTimerType(Qt.PreciseTimer)
         self.timer.timeout.connect(self._frame)
         self.sounds = None      # optional app.ui.sound.Sounds
+        self.use_raw = True     # try Windows raw mouse input when starting
+        self.raw_active = False
         self.marker = None      # (hit, at_ms) of the last shot, for the hit marker
         self._kills_seen = 0
 
@@ -53,10 +56,25 @@ class CameraArena(QWidget):
         self.setFocus()
         self.grabMouse()
         self._recentre()
+        self.raw_active = False
+        if self.use_raw:
+            rm = raw_mouse()
+            if rm.available and rm.register(int(self.window().winId())):
+                rm.listener = self._raw_move
+                self.raw_active = True
         self.timer.start(4)
+
+    def _raw_move(self, dx: int, dy: int) -> None:
+        """Raw mouse counts from Windows (already device units: no scaling needed)."""
+        s = self.session
+        if s and self.clock.elapsed() >= self.countdown_ms:
+            s.look(dx, dy)
 
     def stop(self, emit: bool = False):
         self.timer.stop()
+        if self.raw_active:
+            raw_mouse().unregister()
+            self.raw_active = False
         if QWidget.mouseGrabber() is self:
             self.releaseMouse()
         self.unsetCursor()
@@ -100,7 +118,7 @@ class CameraArena(QWidget):
         delta = QCursor.pos() - centre
         if delta.isNull():  # the move event caused by our own re-centring
             return
-        if self.clock.elapsed() >= self.countdown_ms:
+        if not self.raw_active and self.clock.elapsed() >= self.countdown_ms:
             # Qt reports logical pixels; scale back to device pixels = mouse counts.
             dpr = self.devicePixelRatioF()
             s.look(delta.x() * dpr, delta.y() * dpr)

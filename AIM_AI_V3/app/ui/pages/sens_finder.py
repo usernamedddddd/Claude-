@@ -50,6 +50,7 @@ class SensFinderPage(Page):
                         "the better-scoring half is kept, and the range halves again. You are never "
                         "told which sensitivity you are using.", "muted", wrap=True))
         f = QFormLayout()
+        f.setRowWrapPolicy(QFormLayout.WrapAllRows)  # labels above fields: fits the narrow column
         mouse = ctx.config.get("mouse")
         self.game = QComboBox()
         self.game.addItems(list(sens.GAME_YAW))
@@ -76,6 +77,15 @@ class SensFinderPage(Page):
         setup.add(self.fullscreen)
         self.eta = label("", "muted", wrap=True)
         setup.add(self.eta)
+        self.resume_lbl = label("", "badgeWarn", wrap=True)
+        self.resume_btn = QPushButton("Resume")
+        self.resume_btn.setToolTip("Continue the saved test where you stopped")
+        self.resume_btn.setObjectName("primary")
+        self.resume_btn.clicked.connect(self.resume)
+        self.discard_btn = QPushButton("Discard")
+        self.discard_btn.setObjectName("danger")
+        self.discard_btn.clicked.connect(self.discard_saved)
+
         for w in (self.rounds, self.trials, self.seconds, self.base):
             w.valueChanged.connect(self._update_eta)
         self.start_btn = QPushButton("Start finder  ▶")
@@ -85,10 +95,12 @@ class SensFinderPage(Page):
         self.abort_btn.clicked.connect(self.abort)
         finder_actions = Card()
         finder_actions.setFixedWidth(248)
+        finder_actions.add(self.resume_lbl)   # pinned, so a saved test is always visible
+        finder_actions.add(hbox(self.resume_btn, self.discard_btn))
         finder_actions.add(hbox(self.start_btn, self.abort_btn))
-        setup.add(label("For exact results set Windows pointer speed to 6/11 and turn OFF "
-                        "\"Enhance pointer precision\" (1 pixel = 1 mouse count). Use the same "
-                        "DPI as in game.", "muted", wrap=True))
+        setup.add(label("Use the same DPI as in game. On Windows, raw mouse input (Settings) makes "
+                        "pointer speed and acceleration irrelevant; without it set pointer speed 6/11 "
+                        "and turn OFF \"Enhance pointer precision\".", "muted", wrap=True))
         setup.lay.addStretch(1)
         left_col = QVBoxLayout()  # setup scrolls; Start/Abort stay visible
         left_col.setSpacing(10)
@@ -112,8 +124,10 @@ class SensFinderPage(Page):
         self.status.setTextFormat(Qt.RichText)
         prog.add(self.status)
         self.table = QTableWidget(0, 4)
-        self.table.setHorizontalHeaderLabels(["Round", "Low · score", "High · score", "Kept"])
+        self.table.setHorizontalHeaderLabels(["#", "Low", "High", "Kept"])
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
+        self.table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeToContents)
+        self.table.horizontalHeader().setMinimumSectionSize(24)
         self.table.verticalHeader().setVisible(False)
         self.table.setEditTriggers(QTableWidget.NoEditTriggers)
         prog.add(self.table)
@@ -135,6 +149,7 @@ class SensFinderPage(Page):
         self.awaiting_decision = False
         self._update_eta()
         self._show_last()
+        self._show_resume()
 
     # ---- helpers ----------------------------------------------------------
     def _update_eta(self, *_):
@@ -158,6 +173,7 @@ class SensFinderPage(Page):
         for w in (self.start_btn, self.game, self.dpi, self.base, self.fov, self.rounds,
                   self.trials, self.seconds, self.test_sc, self.fullscreen):
             w.setEnabled(not running)
+        self._show_resume()
 
     def _status(self):
         f = self.finder
@@ -176,13 +192,68 @@ class SensFinderPage(Page):
         except ValueError as exc:
             return self.error(str(exc))
         self.trial_no = 0
+        self._launch()
+
+    def _launch(self):
         self.table.setRowCount(0)
+        for r in self.finder.history:
+            self._add_row(r)
         self.result.setText("")
         self.apply_btn.setEnabled(False)
         self._set_running(True)
+        self._save_progress()
         if self.fullscreen.isChecked():
             self.fs.enter()
         QTimer.singleShot(300, self._next_trial)  # let the full-screen geometry settle
+
+    # ---- saved progress (resume after closing the app) ----------------------
+    def _saved(self) -> dict | None:
+        return (self.ctx.config.get("sens_finder") or {}).get("in_progress")
+
+    def _save_progress(self):
+        if not self.finder or self.finder.done:
+            return
+        self.ctx.config.data.setdefault("sens_finder", {})["in_progress"] = {
+            "finder": self.finder.to_dict(), "trial_no": self.trial_no,
+            "settings": {"game": self.game.currentText(), "dpi": self.dpi.value(), "fov": self.fov.value(),
+                         "seconds": self.seconds.value(), "test": self.test_sc.currentData()}}
+        self.ctx.config.save()
+
+    def discard_saved(self):
+        self.ctx.config.data.setdefault("sens_finder", {}).pop("in_progress", None)
+        self.ctx.config.save()
+        self._show_resume()
+
+    def _show_resume(self):
+        saved = self._saved()
+        running = bool(self.arena.session or (self.finder and not self.finder.done))
+        if saved and not running:
+            f = saved["finder"]
+            self.resume_lbl.setText(f"Saved test: round {len(f['history']) + 1} of {f['rounds']}, "
+                                    f"range {f['lo']:.3f}–{f['hi']:.3f}")
+        for w in (self.resume_lbl, self.resume_btn, self.discard_btn):
+            w.setVisible(bool(saved) and not running)
+
+    def resume(self):
+        saved = self._saved()
+        if not saved:
+            return
+        try:
+            self.finder = SensFinder.from_dict(saved["finder"])
+        except (KeyError, TypeError, ValueError) as exc:
+            self.discard_saved()
+            return self.error(f"The saved test could not be resumed ({exc}); it was discarded.")
+        st = saved.get("settings", {})
+        self.game.setCurrentText(st.get("game", self.game.currentText()))
+        self.dpi.setValue(int(st.get("dpi", self.dpi.value())))
+        self.fov.setValue(float(st.get("fov", self.fov.value())))
+        self.seconds.setValue(int(st.get("seconds", self.seconds.value())))
+        idx = self.test_sc.findData(st.get("test", "rotate"))
+        self.test_sc.setCurrentIndex(max(0, idx))
+        self.rounds.setValue(self.finder.rounds)
+        self.trials.setValue(self.finder.trials_per_side)
+        self.trial_no = int(saved.get("trial_no", 0))
+        self._launch()
 
     def _next_trial(self):
         f = self.finder
@@ -199,6 +270,7 @@ class SensFinderPage(Page):
         session = world.WorldSession(sc, value, sens.GAME_YAW[self.game.currentText()], hfov=self.fov.value(),
                                      duration_ms=self.seconds.value() * 1000, seed=random.randrange(1 << 30))
         hold = " (hold fire)" if sc.kind == "tracking" else ""
+        self.arena.use_raw = bool(self.ctx.config.get("mouse", "raw_input", True))
         self.arena.start(session, self.ctx.config.get("crosshair"),
                          title=f"Trial {self.trial_no} of {f.total_trials} · {sc.name}{hold}")
 
@@ -213,6 +285,7 @@ class SensFinderPage(Page):
         if not self.finder:
             return
         self.finder.record(session.result()["score"])
+        self._save_progress()
         self._next_trial()
 
     def _round_screen(self):
@@ -238,6 +311,7 @@ class SensFinderPage(Page):
             self.awaiting_decision = False
             res = self.finder.decide(None if action == "continue" else action)
             self._add_row(res)
+            self._save_progress()
             self.arena.message = ""
             self._next_trial()
 
@@ -245,11 +319,14 @@ class SensFinderPage(Page):
         r = self.table.rowCount()
         self.table.insertRow(r)
         avg = lambda xs: sum(xs) / len(xs)
-        vals = [str(r + 1), f"{res.low:.3f} · {avg(res.low_scores):.1f}",
-                f"{res.high:.3f} · {avg(res.high_scores):.1f}",
-                ("lower" if res.winner == "low" else "higher") + (" (feel)" if res.overridden else "")]
+        vals = [str(r + 1), f"{res.low:.3f}", f"{res.high:.3f}",
+                ("low" if res.winner == "low" else "high") + (" ✎" if res.overridden else "")]
+        tip = (f"Lower {res.low:.3f} scored {avg(res.low_scores):.1f} · higher {res.high:.3f} scored "
+               f"{avg(res.high_scores):.1f}" + (" · chosen by feel" if res.overridden else ""))
         for j, v in enumerate(vals):
-            self.table.setItem(r, j, QTableWidgetItem(v))
+            it = QTableWidgetItem(v)
+            it.setToolTip(tip)
+            self.table.setItem(r, j, it)
 
     def _finish(self):
         f = self.finder
@@ -271,6 +348,7 @@ class SensFinderPage(Page):
                      "rounds": [{"low": r.low, "high": r.high, "winner": r.winner,
                                  "overridden": r.overridden} for r in f.history]})
         self.ctx.config.data.setdefault("sens_finder", {})["history"] = hist[-20:]
+        self.ctx.config.data["sens_finder"].pop("in_progress", None)  # finished: nothing to resume
         self.ctx.config.save()
         self.notify(f"Sens Finder result: {f.estimate} ({cm:.1f} cm/360)")
 
@@ -278,10 +356,13 @@ class SensFinderPage(Page):
         self.arena.stop(emit=False)
         self.finder = None
         self.awaiting_decision = False
-        self.arena.message = "Finder aborted. Esc: leave full screen" if self.fs.active else "Finder aborted."
+        stopped = "Stopped — progress saved, resume any time." if self._saved() else "Finder aborted."
+        self.arena.message = f"{stopped} Esc: leave full screen" if self.fs.active else stopped
         self.arena.update()
         self._set_running(False)
-        self.status.setText("Aborted.")
+        saved = self._saved()
+        self.status.setText("Stopped. Your progress is saved — resume it any time." if saved else "Aborted.")
+        self._show_resume()
 
     def apply(self):
         f = self.finder
@@ -297,6 +378,10 @@ class SensFinderPage(Page):
                     "Set it in game yourself.")
         if self.on_applied:
             self.on_applied()
+
+    def showEvent(self, ev):
+        self._show_resume()
+        super().showEvent(ev)
 
     def shutdown(self):
         if self.arena.session or self.finder:

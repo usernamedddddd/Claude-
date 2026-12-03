@@ -12,7 +12,7 @@ from . import paths
 log = logging.getLogger(__name__)
 
 DEFAULTS: dict[str, Any] = {
-    "mouse": {"dpi": 800, "sensitivity": 0.35, "game_yaw": "valorant"},
+    "mouse": {"dpi": 800, "sensitivity": 0.35, "game_yaw": "valorant", "raw_input": True},
     "crosshair": {"color": "#00ffaa", "length": 6, "thickness": 2, "gap": 3,
                   "dot": True, "outline": True},
     "aim": {"difficulty": 5, "duration_s": 60, "sound": True},

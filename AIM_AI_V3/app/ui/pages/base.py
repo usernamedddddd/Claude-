@@ -20,9 +20,9 @@ class Page(QWidget):
     def refresh(self) -> None:
         """Called each time the page is shown."""
 
-    def notify(self, msg: str) -> None:
+    def notify(self, msg: str, kind: str | None = None) -> None:
         if self.window_:
-            self.window_.notify(msg)
+            self.window_.notify(msg, kind)
 
     def go(self, page: str, **kw) -> None:
         if self.window_:
