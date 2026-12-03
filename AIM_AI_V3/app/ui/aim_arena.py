@@ -5,7 +5,7 @@ from __future__ import annotations
 import math
 
 from PySide6.QtCore import QElapsedTimer, QPointF, QRectF, Qt, QTimer, Signal
-from PySide6.QtGui import QColor, QFont, QPainter, QPen, QRadialGradient
+from PySide6.QtGui import QColor, QFont, QPainter, QPen, QPixmap, QRadialGradient
 from PySide6.QtWidgets import QWidget
 
 from app.aim_engine.exercises import ExerciseSpec
@@ -146,22 +146,36 @@ class AimArena(QWidget):
         super().resizeEvent(ev)
 
     # ---- drawing ----------------------------------------------------------
+    def _background(self, colour: str) -> QPixmap:
+        """Static backdrop (fill, grid, frame), cached per size and colour: redrawing the
+        grid every frame cost ~5 ms at 1080p."""
+        key = (self.width(), self.height(), colour, self.devicePixelRatioF())
+        if getattr(self, "_bg_key", None) != key:
+            dpr = self.devicePixelRatioF()
+            pix = QPixmap(int(self.width() * dpr), int(self.height() * dpr))
+            pix.setDevicePixelRatio(dpr)
+            pix.fill(QColor(colour))
+            q = QPainter(pix)
+            q.setPen(QPen(QColor(255, 255, 255, 10), 1))
+            for x in range(0, self.width(), 40):
+                q.drawLine(x, 0, x, self.height())
+            for y in range(0, self.height(), 40):
+                q.drawLine(0, y, self.width(), y)
+            q.setRenderHint(QPainter.Antialiasing)
+            q.setPen(QPen(QColor(T["accent_dim"]), 2))
+            q.drawRect(QRectF(self.rect()).adjusted(1, 1, -1, -1))
+            q.end()
+            self._bg_pix, self._bg_key = pix, key
+        return self._bg_pix
+
     def paintEvent(self, _):
         p = QPainter(self)
         p.setRenderHint(QPainter.Antialiasing)
         s = self.session
-        bg = QColor("#08090b")
+        bg = "#08090b"
         if s and s.spec.kind == "reaction" and self._elapsed() >= 0:
-            bg = QColor("#0f5132") if s.reaction_state == "go" else QColor("#3a0a12")
-        p.fillRect(self.rect(), bg)
-        # subtle grid
-        p.setPen(QPen(QColor(255, 255, 255, 10), 1))
-        for x in range(0, self.width(), 40):
-            p.drawLine(x, 0, x, self.height())
-        for y in range(0, self.height(), 40):
-            p.drawLine(0, y, self.width(), y)
-        p.setPen(QPen(QColor(T["accent_dim"]), 2))
-        p.drawRect(self.rect().adjusted(1, 1, -1, -1))
+            bg = "#0f5132" if s.reaction_state == "go" else "#3a0a12"
+        p.drawPixmap(0, 0, self._background(bg))
 
         big = QFont(self.font())
         big.setPointSize(20)

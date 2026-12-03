@@ -146,8 +146,10 @@ def line_chart(title: str = "", y_label: str = "") -> pg.PlotWidget:
 def plot_series(pw: pg.PlotWidget, labels: list[str], values: list[float],
                 color: str = T["accent"]) -> None:
     pw.clear()
+    for ax in ("left", "bottom"):  # empty charts get no meaningless 0..1 axes
+        pw.showAxis(ax, bool(values))
     if not values:
-        txt = pg.TextItem("No data yet", color=T["muted"], anchor=(0.5, 0.5))
+        txt = pg.TextItem("No data yet — train to fill this chart", color=T["muted"], anchor=(0.5, 0.5))
         pw.addItem(txt)
         txt.setPos(0.5, 0.5)
         pw.setXRange(0, 1)
