@@ -476,7 +476,17 @@ def frame(r, sc, t, lt, u) -> Image.Image:
 HORROR_SHADOW, HORROR_MID, HORROR_HIGH = np.array((12, 14, 20.0)), np.array((44, 58, 62.0)), np.array((176, 172, 158.0))
 
 
-@lru_cache(maxsize=4)
+def _horror_lut():
+    """Per-luminance palette colour, pre-scaled by its 0.82 blend weight."""
+    l = np.arange(256, dtype=np.float32)[:, None] / 255
+    lo, hi = np.clip(l * 2, 0, 1), np.clip(l * 2 - 1, 0, 1)
+    return np.where(l < 0.5, HORROR_SHADOW + (HORROR_MID - HORROR_SHADOW) * lo, HORROR_MID + (HORROR_HIGH - HORROR_MID) * hi).astype(np.float32) * 0.82
+
+
+HORROR_LUT = _horror_lut()
+
+
+@lru_cache(maxsize=2)
 def _horror_layers(w, h, seed):
     yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
     r = np.hypot((xx - w / 2) / (w / 2), (yy - h / 2) / (h / 2))
@@ -484,22 +494,28 @@ def _horror_layers(w, h, seed):
     small = np.random.default_rng(seed).random((12, 8)).astype(np.float32)  # low-frequency fog, tiled 2x wide to scroll
     fog = np.asarray(Image.fromarray((small * 255).astype(np.uint8)).resize((w, h), Image.BICUBIC), np.float32) / 255
     fog = np.concatenate([fog, fog[:, ::-1]], axis=1) * np.linspace(0.35, 1.0, h, dtype=np.float32)[:, None]  # thicker near the floor
-    return vignette, fog
+    fog = fog[..., None] * np.array((70, 78, 80), np.float32) * 0.35
+    rng = np.random.default_rng(seed)
+    grain = [rng.normal(0, 7, (h, w, 1)).astype(np.float32) for _ in range(6)]  # cycled: fresh noise per frame cost ~0.1s
+    return vignette, fog, grain
 
 
 def horror_look(img, t, seed):
-    a = np.asarray(img.convert("RGB"), np.float32)
+    rgb = img.convert("RGB")
+    a = np.asarray(rgb, np.float32)
     h, w = a.shape[:2]
-    lum = (a @ np.array([0.299, 0.587, 0.114], np.float32))[..., None] / 255
-    lo, hi = np.clip(lum * 2, 0, 1), np.clip(lum * 2 - 1, 0, 1)
-    mapped = np.where(lum < 0.5, HORROR_SHADOW + (HORROR_MID - HORROR_SHADOW) * lo, HORROR_MID + (HORROR_HIGH - HORROR_MID) * hi)
-    red = np.clip((a[..., :1] - np.maximum(a[..., 1:2], a[..., 2:3]) - 40) / 80, 0, 1)  # strong reds survive as dark-red accents
-    out = mapped * 0.82 + a * 0.18
-    out = out * (1 - red) + (a * np.array((0.7, 0.12, 0.12), np.float32)) * red
-    vignette, fog = _horror_layers(w, h, seed)
+    out = HORROR_LUT[np.asarray(rgb.convert("L"))]
+    out += a * 0.18
+    redness = a[..., 0] - np.maximum(a[..., 1], a[..., 2])
+    m = redness > 40  # strong reds survive as dark-red accents
+    if m.any():
+        k = np.clip((redness[m] - 40) / 80, 0, 1)[:, None]
+        out[m] = out[m] * (1 - k) + a[m] * np.array((0.7, 0.12, 0.12), np.float32) * k
+    vignette, fog, grain = _horror_layers(w, h, seed)
     shift = int(t * w * 0.02) % w
-    out = out * vignette + fog[:, shift:shift + w, None] * np.array((70, 78, 80), np.float32) * 0.35
-    out += np.random.default_rng(int(t * 30) + seed).normal(0, 7, (h, w, 1)).astype(np.float32)  # grain, new every frame
+    out *= vignette
+    out += fog[:, shift:shift + w]
+    out += grain[int(t * 30) % len(grain)]
     return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8)).convert("RGBA")
 
 
