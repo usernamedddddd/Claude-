@@ -10,6 +10,7 @@ TikTok safe zone respected: key content stays inside x 60–960, y 150–1440.
 from __future__ import annotations
 
 import math
+import zlib
 import multiprocessing
 import os
 import subprocess
@@ -170,7 +171,7 @@ class Renderer:
         fi = int(t * self.fps)
         amp = float(sc.amp[fi]) if speaking and fi < len(sc.amp) else 0.0
         mouth = ch.mouth_level(amp) if speaking else 0
-        blink = ch.is_blinking(t, hash(spec.name) % 97)
+        blink = ch.is_blinking(t, zlib.crc32(spec.name.encode()) % 97)
         expr = expression or sc.data.get("expression", "neutral")
         act = action or sc.data.get("action", "talk")
         if not speaking and act in ("talk", "wave", "point"):
@@ -500,11 +501,12 @@ class Renderer:
         if workers < 2 or n_frames <= block:
             yield from (self.frame(i / self.fps) for i in range(n_frames))
             return
-        global _RENDERER
-        _RENDERER = self  # inherited by the forked workers
         starts = range(0, n_frames, block)
-        with multiprocessing.get_context("fork").Pool(workers) as pool:
-            for raw in pool.imap(_render_block, [(a, min(a + block, n_frames)) for a in starts]):
+        # spawn, not fork: the pipeline runs threads, and forking a threaded process can deadlock
+        with multiprocessing.get_context("spawn").Pool(workers, _init_worker, (self,)) as pool:
+            it = pool.imap(_render_block, [(a, min(a + block, n_frames)) for a in starts])
+            for _ in starts:
+                raw = it.next(timeout=600)  # a killed worker loses its block; fail instead of hanging
                 yield from (Image.frombytes("RGB", self.size, b) for b in raw)
 
     def _block(self, a: int, b: int) -> list[bytes]:
@@ -565,6 +567,11 @@ def encode_frames(frames, n_frames: int, size: tuple[int, int], fps: int, out_pa
 
 
 _RENDERER: "Renderer | None" = None
+
+
+def _init_worker(renderer):
+    global _RENDERER
+    _RENDERER = renderer
 
 
 def _render_block(span):

@@ -642,7 +642,7 @@ def _figures(img, r, sc, t, lt, s, kind, spk, expr, act, mouth, dialogue, shot="
             a = "idle"
         arms = ch.arm_angles(a, t)
         look = (1 if x < 540 else -1) if len(cast) > 1 else 0
-        blink = ch.is_blinking(t, hash(name) % 97)
+        blink = ch.is_blinking(t, zlib.crc32(name.encode()) % 97)
         e = expr if speaking else "neutral"
         m, f = SHOT_SCALE.get(shot, 1.0), feet
         if shot == "close":
@@ -801,7 +801,7 @@ def _insert_closeup(img, r, sc, t, lt, s, spk, expr, mouth):
     d = ImageDraw.Draw(lay)
     d.ellipse((140 * k, 760 * k, 940 * k, 1500 * k), fill=hex_rgb(spec.outfit))
     d.ellipse((240 * k, 150 * k, 840 * k, 750 * k), fill=INK, outline=(70, 80, 130), width=int(10 * k))
-    blink = ch.is_blinking(t, hash(spk) % 97)
+    blink = ch.is_blinking(t, zlib.crc32(spk.encode()) % 97)
     draw_face(d, 540 * k, 450 * k, 300 * k, expr, mouth, blink, 0)
     lay = lay.resize((int(1080 * s), int(1080 * s)), Image.LANCZOS)
     zoom = 1 + 0.06 * spring(lt / 0.5)
