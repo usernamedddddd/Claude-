@@ -207,3 +207,17 @@ def test_horror_look_is_dark_desaturated_and_alive():
     lo, hi = h.convert("L").getextrema()
     assert hi - lo > 40  # graded, not crushed flat
     assert horror.frame(0.5).tobytes() != horror.frame(0.6).tobytes()  # grain and fog move
+
+
+def test_parallel_render_matches_serial():
+    data = [{"layout": "character", "set": "a", "transition": t} for t in ("cut", "fade", "whip", "door")]
+    sets = {"a": {"id": "a", "kind": "apartment", "time": "night"}}
+    r = _bible_renderer(data, sets, scale=0.1)
+    r.fps = 12
+    n = int(r.plan.duration * r.fps)
+    serial = [r.frame(i / r.fps).tobytes() for i in range(n)]
+    fresh = _bible_renderer(data, sets, scale=0.1)
+    fresh.fps = 12
+    par = [im.tobytes() for im in fresh.frames(n, workers=3, block=5)]  # blocks start mid-scene, mid-transition
+    assert par == serial
+

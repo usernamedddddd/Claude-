@@ -10,6 +10,8 @@ TikTok safe zone respected: key content stays inside x 60–960, y 150–1440.
 from __future__ import annotations
 
 import math
+import multiprocessing
+import os
 import subprocess
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -490,8 +492,33 @@ class Renderer:
                progress: Callable[[float], None] | None = None, lufs: float = -14.0) -> Path:
         out_path = Path(out_path)
         n_frames = int(math.ceil(self.plan.duration * self.fps))
-        return encode_frames((self.frame(i / self.fps) for i in range(n_frames)), n_frames, self.size, self.fps,
-                             out_path, audio_path, progress, lufs)
+        return encode_frames(self.frames(n_frames), n_frames, self.size, self.fps, out_path, audio_path, progress, lufs)
+
+    def frames(self, n_frames: int, workers: int | None = None, block: int = 15):
+        """Frames in order, drawn in blocks across CPU cores. Identical to drawing them one by one."""
+        workers = workers or os.cpu_count() or 1
+        if workers < 2 or n_frames <= block:
+            yield from (self.frame(i / self.fps) for i in range(n_frames))
+            return
+        global _RENDERER
+        _RENDERER = self  # inherited by the forked workers
+        starts = range(0, n_frames, block)
+        with multiprocessing.get_context("fork").Pool(workers) as pool:
+            for raw in pool.imap(_render_block, [(a, min(a + block, n_frames)) for a in starts]):
+                yield from (Image.frombytes("RGB", self.size, b) for b in raw)
+
+    def _block(self, a: int, b: int) -> list[bytes]:
+        # Transitions blend from the previous scene's last raw frame, so rebuild that state first.
+        k = self.scene_at(a / self.fps).index
+        f0 = a
+        while f0 > 0 and self.scene_at((f0 - 1) / self.fps).index == k:
+            f0 -= 1
+        self._prev_frame, self._prev_scene = None, -1
+        if f0 > 0:
+            self.frame((f0 - 1) / self.fps)
+        if f0 < a:  # enter scene k so frame a sees the scene change already made
+            self.frame(f0 / self.fps)
+        return [self.frame(i / self.fps).tobytes() for i in range(a, b)]
 
     def still(self, t: float, path: str | Path) -> Path:
         self._prev_frame = None
@@ -535,3 +562,10 @@ def encode_frames(frames, n_frames: int, size: tuple[int, int], fps: int, out_pa
     if progress:
         progress(1.0)
     return out_path
+
+
+_RENDERER: "Renderer | None" = None
+
+
+def _render_block(span):
+    return _RENDERER._block(*span)
