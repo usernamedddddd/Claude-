@@ -465,9 +465,42 @@ def frame(r, sc, t, lt, u) -> Image.Image:
         globals().get(f"_insert_{layout}", _insert_title)(img, r, sc, t, lt, s, spk, expr, mouth)
     draw_particles(img, sc.data.get("effect", "none"), t, r.plan.seed + sc.index, s)
     out = _camera(img, sc.data.get("camera", "static"), u, t)
+    if r.plan.extra.get("format") == "horror":
+        out = horror_look(out, t, r.plan.seed)
     if sc.index == 0 and layout not in INSERTS and any(_parts(sc)):
         _hook_headline(out, sc, s)
     return out
+
+
+# Horror look: charcoal / navy / forest-green gradient map, kept dark-red accents, vignette, drifting fog, film grain.
+HORROR_SHADOW, HORROR_MID, HORROR_HIGH = np.array((12, 14, 20.0)), np.array((44, 58, 62.0)), np.array((176, 172, 158.0))
+
+
+@lru_cache(maxsize=4)
+def _horror_layers(w, h, seed):
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    r = np.hypot((xx - w / 2) / (w / 2), (yy - h / 2) / (h / 2))
+    vignette = np.clip(1.15 - 0.55 * r ** 2, 0.35, 1.0)[..., None]
+    small = np.random.default_rng(seed).random((12, 8)).astype(np.float32)  # low-frequency fog, tiled 2x wide to scroll
+    fog = np.asarray(Image.fromarray((small * 255).astype(np.uint8)).resize((w, h), Image.BICUBIC), np.float32) / 255
+    fog = np.concatenate([fog, fog[:, ::-1]], axis=1) * np.linspace(0.35, 1.0, h, dtype=np.float32)[:, None]  # thicker near the floor
+    return vignette, fog
+
+
+def horror_look(img, t, seed):
+    a = np.asarray(img.convert("RGB"), np.float32)
+    h, w = a.shape[:2]
+    lum = (a @ np.array([0.299, 0.587, 0.114], np.float32))[..., None] / 255
+    lo, hi = np.clip(lum * 2, 0, 1), np.clip(lum * 2 - 1, 0, 1)
+    mapped = np.where(lum < 0.5, HORROR_SHADOW + (HORROR_MID - HORROR_SHADOW) * lo, HORROR_MID + (HORROR_HIGH - HORROR_MID) * hi)
+    red = np.clip((a[..., :1] - np.maximum(a[..., 1:2], a[..., 2:3]) - 40) / 80, 0, 1)  # strong reds survive as dark-red accents
+    out = mapped * 0.82 + a * 0.18
+    out = out * (1 - red) + (a * np.array((0.7, 0.12, 0.12), np.float32)) * red
+    vignette, fog = _horror_layers(w, h, seed)
+    shift = int(t * w * 0.02) % w
+    out = out * vignette + fog[:, shift:shift + w, None] * np.array((70, 78, 80), np.float32) * 0.35
+    out += np.random.default_rng(int(t * 30) + seed).normal(0, 7, (h, w, 1)).astype(np.float32)  # grain, new every frame
+    return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8)).convert("RGBA")
 
 
 def _hook_headline(img, sc, s):

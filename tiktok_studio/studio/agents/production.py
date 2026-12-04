@@ -73,7 +73,7 @@ def build_plan(ctx, project: dict, fps: int) -> tuple[RenderPlan, np.ndarray]:
     seed = int(hashlib.sha1(project["title"].encode()).hexdigest()[:6], 16)
     plan = RenderPlan(scenes=scenes, duration=tl["duration"], brand=brand, characters=chars, host=board["host"],
                       handle=brand.get("handle", "@yourhandle"), seed=seed,
-                      extra={"style": ctx.ops("art_style", "world3d"), "sets": {x.id: x.model_dump() for x in script.sets}})
+                      extra={"style": ctx.ops("art_style", "world3d"), "format": script.format, "sets": {x.id: x.model_dump() for x in script.sets}})
     return plan, voice
 
 

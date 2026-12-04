@@ -191,3 +191,19 @@ def test_opener_headline_shows_from_frame_zero():
     box = (0, 75, with_text.size[0], 160)  # the headline band (y 150-320 at full size)
     diff = ImageChops.difference(with_text.frame(0.0).crop(box), without.frame(0.0).crop(box)).convert("L")
     assert ImageStat.Stat(diff).mean[0] > 2
+
+
+def test_horror_look_is_dark_desaturated_and_alive():
+    from PIL import ImageStat
+    data = [{"layout": "character", "set": "a"}, {}]
+    sets = {"a": {"id": "a", "kind": "apartment", "time": "day"}}
+    plain = _bible_renderer(data, sets)
+    horror = _bible_renderer(data, sets)
+    horror.plan.extra["format"] = "horror"
+    p, h = plain.frame(0.5), horror.frame(0.5)
+    sat = lambda im: float(np.ptp(np.asarray(im.convert("RGB"), float), axis=2).mean())  # chroma; HSV S overrates dark pixels
+    luma = lambda im: ImageStat.Stat(im.convert("L")).mean[0]
+    assert sat(h) < 0.7 * sat(p) and luma(h) < luma(p)
+    lo, hi = h.convert("L").getextrema()
+    assert hi - lo > 40  # graded, not crushed flat
+    assert horror.frame(0.5).tobytes() != horror.frame(0.6).tobytes()  # grain and fog move
