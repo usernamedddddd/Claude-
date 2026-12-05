@@ -138,7 +138,9 @@ class QualityAssurance(Agent):
             check("Description length", len(caption) <= 2200, f"{len(caption)} chars")
             check("Hook in first scene", len(script.scenes[0].narration.split()) <= 12, script.scenes[0].narration[:80], blocking=False)
             last = story_ending(script)
-            check("Story has an ending", not open_ending(last), last[-80:] or "no story scenes", blocking=False)
+            series = script.part < script.parts  # a non-final part may end on a cliffhanger; the last part resolves it
+            check("Story has an ending", series or not open_ending(last),
+                  f"part {script.part} of {script.parts}, continues" if series else last[-80:] or "no story scenes", blocking=False)
             dur = float(tl.get("duration") or 0)
             check("Length 45-65s", 45 <= dur <= 65, f"{dur:.1f}s", blocking=False)
             gaps = bible_problems(script)

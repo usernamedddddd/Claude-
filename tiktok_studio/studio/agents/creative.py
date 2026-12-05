@@ -31,6 +31,9 @@ SCRIPT_SYSTEM = """You are the head writer of an animated TikTok channel. You wr
   camera push_in or shake, sfx impact or riser); never a greeting or a plain title card.
 - Every story has a real ending: the last story scene before the outro resolves it with the final reveal or twist and
   says what happened to the main character. Never stop on a cliffhanger, "to be continued", "part 2" or an unanswered question.
+- Only when a story truly cannot fit in 65 seconds, split it into parts (at most 3): set part and parts on each script.
+  Every part is its own 45-65 second video with a hook; a non-final part ends on a cliffhanger and its outro says the
+  next part is coming; the last part resolves everything as above. The title and caption say "Part N".
 - on_screen_text is a punchy headline of at most 7 words (may be empty for pure dialogue scenes).
 - Choose layout per scene: title (big statement), list_item (countdowns; set list_number), fact_card (a key fact),
   quote (motivational line), dialogue (two characters talking; set speaker), character (host talks), outro.

@@ -123,6 +123,8 @@ class Script(BaseModel):
     characters: list[str] = Field(default_factory=list, description="Names of recurring characters used.")
     cast: list["CharacterSpec"] = Field(default_factory=list, description="Story bible: every character, used verbatim.")
     sets: list["SetSpec"] = Field(default_factory=list, description="Story bible: the locations scenes refer to by id.")
+    part: int = Field(1, ge=1, description="Which part of a multi-part story this is.")
+    parts: int = Field(1, ge=1, description="How many parts the story has; only the last part must resolve it.")
 
 
 class CharacterSpec(BaseModel):

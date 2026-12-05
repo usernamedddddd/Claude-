@@ -247,3 +247,10 @@ def test_story_must_resolve_before_outro():
                scenes=[sc("The door opened."), sc("It was my own voice on the tape the whole time."), sc("Follow.", "outro")])
     assert story_ending(s).startswith("It was my own voice") and not open_ending(story_ending(s))
     assert open_ending("But who was knocking?") and open_ending("To be continued.") and open_ending("")
+
+
+def test_only_the_last_part_must_resolve():
+    from studio.models import Scene, Script
+    s = Script(title="t", format="horror", hook="h", cta="c", caption="c", hashtags=[], part=1, parts=2,
+               scenes=[Scene(narration="Then the knocking started again. To be continued.")])
+    assert s.part < s.parts and Script(title="t", format="horror", hook="h", cta="c", caption="c", hashtags=[], scenes=[]).parts == 1
