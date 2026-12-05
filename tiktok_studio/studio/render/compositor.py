@@ -33,6 +33,9 @@ SUBJECT_Z = 6.0  # world3d: metres from the origin to where the speaker stands
 SAFE = (60, 150, 960, 1440)
 
 
+END_CARD_S = 2.5  # like + subscribe popup length at the end of every short
+
+
 @dataclass
 class TimedScene:
     index: int
@@ -94,6 +97,35 @@ class Renderer:
 
     # ---- frame --------------------------------------------------------------
     def frame(self, t: float) -> Image.Image:
+        return self._end_card(self._frame(t), t)
+
+    def _end_card(self, img: Image.Image, t: float) -> Image.Image:
+        """Like + subscribe popup over the last END_CARD_S seconds, after transitions so their blend stays clean."""
+        lt = t - (self.plan.duration - END_CARD_S)
+        if lt < 0:
+            return img
+        S, (w, h) = self.S, img.size
+        f = font("Inter-Black", S(52))
+        pills = [("LIKE", (255, 255, 255), (20, 20, 20), 0.0), ("SUBSCRIBE", (204, 0, 0), (255, 255, 255), 0.25)]
+        sizes = [(int(f.getlength(txt)) + S(110), S(104)) for txt, *_ in pills]
+        x = (w - sum(pw for pw, _ in sizes) - S(30)) // 2
+        cy = int(h * 0.8)
+        img = img.convert("RGBA")
+        for (txt, bg, fg, delay), (pw, ph) in zip(pills, sizes):
+            k = ease_out_back(clamp((lt - delay) / 0.4))
+            if txt == "SUBSCRIBE" and lt > 0.8:
+                k *= 1 + 0.06 * math.sin((lt - 0.8) * 2 * math.pi * 1.5)  # pulse to draw the tap
+            if k > 0.02:
+                pill = Image.new("RGBA", (pw, ph), (0, 0, 0, 0))
+                d = ImageDraw.Draw(pill)
+                d.rounded_rectangle((0, 0, pw - 1, ph - 1), radius=ph // 2, fill=(*bg, 245), outline=(0, 0, 0, 160), width=S(4))
+                d.text((pw // 2, ph // 2), txt, font=f, fill=fg, anchor="mm")
+                sw, sh = max(1, int(pw * k)), max(1, int(ph * k))
+                img.alpha_composite(pill.resize((sw, sh)), (x + (pw - sw) // 2, cy - sh // 2))
+            x += pw + S(30)
+        return img.convert("RGB")
+
+    def _frame(self, t: float) -> Image.Image:
         sc = self.scene_at(t)
         lt = t - sc.start
         dur = max(0.01, sc.end - sc.start)

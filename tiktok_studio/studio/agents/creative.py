@@ -28,8 +28,9 @@ SCRIPT_SYSTEM = """You are the head writer of an animated TikTok channel. You wr
 - Short spoken sentences (<= 16 words). Natural, conversational, energetic.
 - 9 to 16 scenes. The last scene is the call to action with layout "outro".
 - Visual hook: scene 1 has at most 12 spoken words, starts mid-action and shows the conflict (shot close or establishing,
-  camera push_in or shake, sfx impact or riser); never a greeting or a plain title card. The last story scene before the
-  outro lands the twist or asks the viewer a direct question.
+  camera push_in or shake, sfx impact or riser); never a greeting or a plain title card.
+- Every story has a real ending: the last story scene before the outro resolves it with the final reveal or twist and
+  says what happened to the main character. Never stop on a cliffhanger, "to be continued", "part 2" or an unanswered question.
 - on_screen_text is a punchy headline of at most 7 words (may be empty for pure dialogue scenes).
 - Choose layout per scene: title (big statement), list_item (countdowns; set list_number), fact_card (a key fact),
   quote (motivational line), dialogue (two characters talking; set speaker), character (host talks), outro.

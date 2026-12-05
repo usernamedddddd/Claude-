@@ -221,3 +221,29 @@ def test_parallel_render_matches_serial():
     par = [im.tobytes() for im in fresh.frames(n, workers=3, block=5)]  # blocks start mid-scene, mid-transition
     assert par == serial
 
+
+
+def test_like_subscribe_popup_in_last_seconds_only():
+    from studio.render.compositor import END_CARD_S
+    data = [{"layout": "character", "set": "a"}] * 4
+    sets = {"a": {"id": "a", "kind": "apartment", "time": "night"}}
+    r = _bible_renderer(data, sets, scale=0.2)
+    end = r.plan.duration
+    assert r._end_card(r._frame(1.5), 1.5).tobytes() == r._frame(1.5).tobytes()  # nothing before the end
+    t = end - 0.3
+    raw, shown = np.asarray(r._frame(t), np.int16), np.asarray(r.frame(t), np.int16)
+    diff = np.abs(shown - raw).sum(axis=2) > 30
+    assert diff.mean() > 0.01  # popup drawn
+    ys = np.nonzero(diff.any(axis=1))[0]
+    assert ys.min() > r.size[1] * 0.6 and ys.max() < r.size[1] * 0.9  # below captions, above platform UI
+    assert END_CARD_S >= 2
+
+
+def test_story_must_resolve_before_outro():
+    from studio.agents.qa import open_ending, story_ending
+    from studio.models import Scene, Script
+    sc = lambda n, lay="character": Scene(narration=n, layout=lay)
+    s = Script(title="t", format="horror", hook="h", cta="c", caption="c", hashtags=[],
+               scenes=[sc("The door opened."), sc("It was my own voice on the tape the whole time."), sc("Follow.", "outro")])
+    assert story_ending(s).startswith("It was my own voice") and not open_ending(story_ending(s))
+    assert open_ending("But who was knocking?") and open_ending("To be continued.") and open_ending("")

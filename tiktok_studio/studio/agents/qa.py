@@ -20,6 +20,16 @@ SENSITIVE = re.compile(r"\b(cure|diagnos|dosage|invest|stock tip|lawsuit|electio
 REQUIRED_LICENSES = {"voice", "music", "art"}
 
 
+
+def story_ending(script) -> str:
+    """Narration of the last scene before the outro: where the story must resolve."""
+    story = [sc for sc in script.scenes if sc.layout != "outro"]
+    return story[-1].narration.strip() if story else ""
+
+
+def open_ending(last: str) -> bool:
+    return not last or last.endswith("?") or bool(re.search(r"to be continued|part (2|two)|find out", last, re.I))
+
 class ModerationVerdict(BaseModel):
     safe: bool
     issues: list[str]
@@ -127,6 +137,8 @@ class QualityAssurance(Agent):
             caption = (p.get("caption") or "") + " " + " ".join("#" + h for h in p.get("hashtags") or [])
             check("Description length", len(caption) <= 2200, f"{len(caption)} chars")
             check("Hook in first scene", len(script.scenes[0].narration.split()) <= 12, script.scenes[0].narration[:80], blocking=False)
+            last = story_ending(script)
+            check("Story has an ending", not open_ending(last), last[-80:] or "no story scenes", blocking=False)
             dur = float(tl.get("duration") or 0)
             check("Length 45-65s", 45 <= dur <= 65, f"{dur:.1f}s", blocking=False)
             gaps = bible_problems(script)
