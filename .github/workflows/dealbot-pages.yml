@@ -1,13 +1,14 @@
 # Publishes the phone app in dealbot/web to GitHub Pages, plus deals.json: deals collected
 # every hour from Google News, Bing News, Slickdeals, deal blogs and Reddit (sites a phone
 # browser can't read directly). deals.json is the same for everyone and holds no location.
+# Also publishes the CarScan OBD2 app from carscan/web at /carscan/.
 # One-time setup: repo Settings → Pages → Source: "GitHub Actions".
 name: Deploy deal finder app
 
 on:
   push:
     branches: [memecoin-bot, claude/wizardly-mayer-1el2vl]
-    paths: ["dealbot/web/**", "dealbot/dealbot/**", "dealbot/pyproject.toml", ".github/workflows/dealbot-pages.yml"]
+    paths: ["dealbot/web/**", "carscan/web/**", "dealbot/dealbot/**", "dealbot/pyproject.toml", ".github/workflows/dealbot-pages.yml"]
   schedule:
     - cron: "41 * * * *"        # refresh deals.json every hour, at :41
   workflow_dispatch:
@@ -29,7 +30,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node --test dealbot/web/tests/*.test.mjs
+      - run: node --test dealbot/web/tests/*.test.mjs carscan/web/tests/*.test.mjs
 
   deploy:
     needs: test
@@ -45,6 +46,8 @@ jobs:
         run: |
           mkdir -p _site
           cp dealbot/web/*.html dealbot/web/*.js dealbot/web/*.webmanifest dealbot/web/*.svg dealbot/web/*.png _site/
+          mkdir -p _site/carscan
+          cp carscan/web/*.html carscan/web/*.js carscan/web/*.webmanifest carscan/web/*.svg carscan/web/*.png _site/carscan/
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"

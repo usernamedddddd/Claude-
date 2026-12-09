@@ -122,7 +122,7 @@ export function parseSupported(base, bytes) {
   return out;
 }
 
-function dtcCode(a, b) {
+export function dtcCode(a, b) {
   const hex = (n) => n.toString(16).toUpperCase();
   return "PCBU"[a >> 6] + ((a >> 4) & 3) + hex(a & 0xf) + hex(b).padStart(2, "0");
 }
