@@ -1,13 +1,12 @@
 // Driving math: fuel economy, trip computer, performance timer, battery test, CSV export.
 import { PIDS, convert } from "./logic.js";
 
-// Fuel flow from the fuel-rate PID if present, else from MAF and the stoichiometric ratio.
+// Fuel flow from the fuel-rate PID if present, else from MAF at the gasoline stoichiometric
+// ratio. Diesels run far leaner than stoichiometric, so MAF can't estimate their fuel.
 export function fuelFlowLph({ rate, maf, diesel = false }) {
   if (rate != null) return rate;
-  if (maf == null) return null;
-  const afr = diesel ? 14.5 : 14.7;
-  const density = diesel ? 832 : 740; // g per litre
-  return (maf / (afr * density)) * 3600;
+  if (maf == null || diesel) return null;
+  return (maf / (14.7 * 740)) * 3600; // 740 g per litre of gasoline
 }
 
 export function economy(speedKmh, lph) {
@@ -21,6 +20,7 @@ export function tripStep(trip, { t, speed, lph }) {
   if (!trip) return { start: t, last: { t, speed, lph }, km: 0, fuelL: 0, seconds: 0, idleSeconds: 0, maxSpeed: speed || 0 };
   const dt = t - trip.last.t;
   if (!(dt > 0)) return trip;
+  if (dt > 30) return { ...trip, last: { t, speed, lph }, start: trip.start + dt }; // polling gap: skip it
   const avgSpeed = ((trip.last.speed || 0) + (speed || 0)) / 2;
   const avgFlow = lph != null && trip.last.lph != null ? (trip.last.lph + lph) / 2 : null;
   return {

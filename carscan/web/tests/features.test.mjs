@@ -68,7 +68,9 @@ test("udsTargets sweeps 11-bit request IDs with the right reply IDs", () => {
 
 test("fuel flow and economy", () => {
   close(fuelFlowLph({ maf: 10 }), 3.309);
-  close(fuelFlowLph({ maf: 10, diesel: true }), 2.984);
+  // diesels run lean, so air flow can't give fuel flow; only the fuel-rate PID counts
+  assert.equal(fuelFlowLph({ maf: 10, diesel: true }), null);
+  assert.equal(fuelFlowLph({ rate: 1.5, maf: 10, diesel: true }), 1.5);
   assert.equal(fuelFlowLph({ rate: 2.5, maf: 10 }), 2.5);
   assert.equal(fuelFlowLph({}), null);
   const e = economy(100, 6);
@@ -89,6 +91,12 @@ test("tripStep integrates distance, fuel and idle time", () => {
   close(trip.idleSeconds, 0);
   trip = tripStep(trip, { t: 30, speed: 0, lph: 0.8 });
   close(trip.idleSeconds, 10);
+  // a long gap (stalled polling, reconnect) is skipped, not integrated
+  const before = trip.km;
+  trip = tripStep(trip, { t: 90, speed: 100, lph: 8 });
+  assert.equal(trip.km, before);
+  trip = tripStep(trip, { t: 91, speed: 100, lph: 8 });
+  close(trip.km - before, 100 / 3600, 0.001);
 });
 
 test("perfStep times 0-60, 0-100 and the quarter mile from a standstill", () => {

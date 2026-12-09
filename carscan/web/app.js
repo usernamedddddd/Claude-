@@ -83,15 +83,15 @@ async function connect(kind) {
     S.elm = new Elm(t);
     t.onClose = () => onDisconnected("Adapter disconnected");
     renderStatus("Starting adapter…");
-    S.adapter = cleanText(await S.elm.send("ATZ", 8000));
-    for (const c of ["ATE0", "ATL0", "ATH0", "ATSP0"]) await S.elm.send(c);
+    S.adapter = cleanText(await send("ATZ", 8000));
+    for (const c of ["ATE0", "ATL0", "ATH0", "ATST32", "ATSP0"]) await send(c); // ATST32: 200 ms reply window
     renderStatus("Talking to the car…");
     // First request makes the adapter search for the car's protocol, which can take a while.
-    const first = await S.elm.send("0100", 20000);
+    const first = await send("0100", 20000);
     if (!responseBytes(first, 1, 0x00)) throw new Error("The car didn't answer. Turn the ignition on and try again.");
     S.supported = parseSupported(0x00, responseBytes(first, 1, 0x00));
     for (let base = 0x20; S.supported.includes(base) && base < 0xe0; base += 0x20) {
-      const b = responseBytes(await S.elm.send(`01${hex(base)}`), 1, base);
+      const b = responseBytes(await send(`01${hex(base)}`), 1, base);
       if (!b) break;
       S.supported.push(...parseSupported(base, b));
     }
@@ -117,7 +117,7 @@ async function disconnect(silent) {
   if (S.transport) await S.transport.disconnect().catch(() => {});
   Object.assign(S, { elm: null, transport: null, supported: [], vin: null, vinInfo: null, ecuName: null, calIds: [],
     protocol: null, protocolNum: null, voltage: null, adapter: null, dtcs: null, readiness: null, freeze: null,
-    modules: null, history: {}, values: {} });
+    modules: null, modulesPartial: false, trip: null, history: {}, values: {} });
   if (!silent) toast("Disconnected");
   show("home");
 }
@@ -129,9 +129,29 @@ function onDisconnected(msg) {
   toast(msg, "bad");
 }
 
+// Every command outside the system scan goes through here. While a scan (or a module clear)
+// has the adapter pointed at another module, commands wait until it is restored.
+async function send(cmd, ms) {
+  while (S.scanning) await S.scanning;
+  if (!S.elm) throw new Error("Adapter disconnected");
+  return S.elm.send(cmd, ms);
+}
+
+// Runs fn with the adapter to itself; restores normal OBD addressing afterwards.
+async function exclusive(fn) {
+  while (S.scanning) await S.scanning;
+  const run = (async () => {
+    try { return await fn(); } finally {
+      if (S.elm) for (const c of ["ATSH7DF", "ATCRA", "ATST32"]) await S.elm.send(c).catch(() => {});
+    }
+  })();
+  S.scanning = run.catch(() => {});
+  try { return await run; } finally { S.scanning = null; }
+}
+
 // Optional reads: a car that doesn't answer one still gets a working session.
 async function optional(cmd, ms = 6000) {
-  try { return await S.elm.send(cmd, ms); } catch (e) { if (!S.elm) throw e; return ""; }
+  try { return await send(cmd, ms); } catch (e) { if (!S.elm) throw e; return ""; }
 }
 
 async function readVoltage() {
@@ -147,7 +167,7 @@ async function readVehicleInfo() {
 }
 
 async function readReadiness() {
-  S.readiness = decodeReadiness(responseBytes(await S.elm.send("0101"), 1, 0x01));
+  S.readiness = decodeReadiness(responseBytes(await send("0101"), 1, 0x01));
 }
 
 // ---------- scan history (per vehicle, newest first) ----------
@@ -161,14 +181,16 @@ function saveHistory(kind) {
     report: buildReport({ ...S, modules: kind === "system" ? S.modules : null, time: new Date() }),
   });
   // shortcut: keeps the newest 50 scans in localStorage; move to a database if people want more.
-  store.set("history", list.slice(0, 50));
+  const keep = list.slice(0, 50);
+  while (keep.length > 1 && !store.set("history", keep)) keep.pop();
+  if (keep.length === 1 && !store.set("history", keep)) toast("Storage is full, so this scan wasn't saved to history", "bad");
 }
 
 async function scanCodes() {
   const dtcs = {};
-  dtcs.stored = parseDtcs(await S.elm.send("03", 8000), 3);
-  dtcs.pending = parseDtcs(await S.elm.send("07", 8000), 7);
-  dtcs.permanent = parseDtcs(await S.elm.send("0A", 8000), 0x0a);
+  dtcs.stored = parseDtcs(await send("03", 8000), 3);
+  dtcs.pending = parseDtcs(await send("07", 8000), 7);
+  dtcs.permanent = parseDtcs(await send("0A", 8000), 0x0a);
   S.dtcs = dtcs;
   await readReadiness();
   saveHistory("codes");
@@ -182,7 +204,7 @@ async function clearCodes() {
   );
   if (!ok) return;
   let r;
-  try { r = cleanResponse(await S.elm.send("04", 10000)); } catch (e) {
+  try { r = cleanResponse(await send("04", 10000)); } catch (e) {
     if (!S.elm) return;
     toast("No answer from the car, so the result is unknown. Scanning again.", "bad");
     await scanCodes().catch(() => {});
@@ -196,12 +218,12 @@ async function clearCodes() {
 const FREEZE_PIDS = [0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x0e, 0x0f, 0x10, 0x11, 0x42];
 
 async function readFreeze() {
-  const cause = responseBytes(await S.elm.send("020200"), 2, 0x02);
+  const cause = responseBytes(await send("020200"), 2, 0x02);
   const code = cause && (cause[0] || cause[1]) ? dtcCode(cause[0], cause[1]) : null;
   const rows = [];
   if (code) {
     for (const pid of FREEZE_PIDS.filter((p) => S.supported.includes(p))) {
-      const b = responseBytes(await S.elm.send(`02${hex(pid)}00`), 2, pid);
+      const b = responseBytes(await send(`02${hex(pid)}00`), 2, pid);
       const v = b && decodePid(pid, b);
       if (v != null) rows.push({ pid, value: v });
     }
@@ -216,8 +238,7 @@ async function systemScan(onProgress) {
   const found = [];
   const targets = udsTargets(S.vin);
   S.scanStop = false;
-  try {
-    await S.elm.send("ATST19"); // ~100 ms reply window, so absent modules are skipped quickly
+  await exclusive(async () => {
     for (let i = 0; i < targets.length && !S.scanStop; i++) {
       const { tx, rx } = targets[i];
       onProgress(i + 1, targets.length, found.length);
@@ -229,12 +250,10 @@ async function systemScan(onProgress) {
       const known = moduleName(tx, S.vinInfo ? S.vinInfo.maker : "");
       found.push({ tx, rx, name: known.startsWith("Module") && sysName ? sysName : known, sysName, dtcs: r.dtcs, nrc: r.nrc });
     }
-  } finally {
-    // Back to normal OBD requests whatever happened.
-    if (S.elm) for (const c of ["ATSH7DF", "ATCRA", "ATST32"]) await S.elm.send(c).catch(() => {});
-  }
+  });
   S.modules = found;
-  saveHistory("system");
+  S.modulesPartial = S.scanStop;
+  if (!S.scanStop) saveHistory("system"); // a stopped scan isn't a full picture
   return found;
 }
 
@@ -242,15 +261,15 @@ async function clearModule(m) {
   if (!confirm(`Clear codes in ${m.name}?\n\nEngine off, ignition on. Some warning lights only go out after a short drive.`)) return;
   let ok = false;
   try {
-    await S.elm.send(`ATSH${hex3(m.tx)}`);
-    await S.elm.send(`ATCRA${hex3(m.rx)}`);
-    ok = cleanResponse(await S.elm.send("14FFFFFF", 8000)).some((l) => l.startsWith("54"));
-    const again = parseUdsDtcs(await S.elm.send("1902FF", 3000));
-    if (again.present) m.dtcs = again.dtcs;
+    await exclusive(async () => {
+      await S.elm.send(`ATSH${hex3(m.tx)}`);
+      await S.elm.send(`ATCRA${hex3(m.rx)}`);
+      ok = cleanResponse(await S.elm.send("14FFFFFF", 8000)).some((l) => l.startsWith("54"));
+      const again = parseUdsDtcs(await S.elm.send("1902FF", 3000));
+      if (again.present) m.dtcs = again.dtcs;
+    });
   } catch (e) {
     if (!S.elm) return;
-  } finally {
-    if (S.elm) for (const c of ["ATSH7DF", "ATCRA"]) await S.elm.send(c).catch(() => {});
   }
   toast(ok ? `${m.name} codes cleared` : `${m.name} didn't clear its codes`, ok ? "good" : "bad");
 }
@@ -266,7 +285,7 @@ async function poll(pidsFn, onSample, ms = 120) {
     for (const pid of pidsFn()) {
       if (gen !== S.pollGen) break;
       try {
-        const v = decodePid(pid, responseBytes(await S.elm.send(`01${hex(pid)}`, 3000), 1, pid));
+        const v = decodePid(pid, responseBytes(await send(`01${hex(pid)}`, 3000), 1, pid));
         if (v == null) continue;
         sample[pid] = v;
         S.values[pid] = v;
@@ -349,6 +368,7 @@ function renderStatus(text) {
 
 function show(view) {
   if (view !== S.view) stopPolling();
+  if (S.recording && view !== "live") stopRecording(); // samples only come from the Live data screen
   if (view !== "system") S.scanStop = true;
   S.view = view;
   renderStatus();
@@ -432,7 +452,7 @@ function system(main) {
   }
   const results = h("div", {});
   const progress = h("progress", { max: 1, value: 0, hidden: true });
-  const note = h("p", { class: "muted" }, "Checks every module address for trouble codes. Takes about a minute with the engine off and ignition on. Beta: some makes use addresses or sessions this scan can't reach.");
+  const note = h("p", { class: "muted" }, "Checks every module address for trouble codes. Takes about two minutes with the engine off and ignition on. Beta: some makes use addresses or sessions this scan can't reach.");
   const start = h("button", { class: "primary", onclick: run }, S.modules ? "Scan again" : "Start full scan");
   const stop = h("button", { class: "ghost", hidden: true, onclick: () => { S.scanStop = true; } }, "Stop");
   main.append(note, h("div", { class: "actions" }, start, stop), progress, results);
@@ -454,6 +474,7 @@ function system(main) {
 function renderModules(box) {
   const mods = S.modules;
   const total = mods.reduce((n, m) => n + m.dtcs.length, 0);
+  if (S.modulesPartial) box.append(h("div", { class: "banner warn" }, "Scan stopped early. Some modules weren't checked."));
   box.append(h("div", { class: `banner ${total ? "bad" : "good"}` },
     h("strong", {}, `${mods.length} module${mods.length === 1 ? "" : "s"} found`),
     h("span", {}, total ? `${total} trouble code${total > 1 ? "s" : ""}` : "No trouble codes")));
@@ -523,10 +544,11 @@ function stopRecording() {
   const rec = S.recording;
   S.recording = null;
   if (!rec || !rec.rows.length) return;
-  const list = [rec, ...store.get("recordings", [])];
+  const list = [rec, ...store.get("recordings", [])].slice(0, 10);
   // shortcut: newest 10 recordings in localStorage (about 5 MB limit); export CSV to keep more.
-  while (list.length && !store.set("recordings", list.slice(0, 10))) list.pop();
-  toast("Recording saved", "good");
+  while (list.length > 1 && !store.set("recordings", list)) list.pop();
+  if (list.length === 1 && !store.set("recordings", list)) toast("Recording too large to save on this device", "bad");
+  else toast("Recording saved", "good");
 }
 
 function togglePin(pid) {
@@ -651,13 +673,13 @@ const O2_PIDS = [0x14, 0x15, 0x16, 0x17, 0x18, 0x19, 0x1a, 0x1b, 0x24, 0x25, 0x2
 async function readMode06() {
   const mids = [];
   for (let base = 0; base < 0x100; base += 0x20) {
-    const sup = parseMode06(await S.elm.send(`06${hex(base)}`, 5000)).supported;
+    const sup = parseMode06(await send(`06${hex(base)}`, 5000)).supported;
     mids.push(...sup.filter((m) => m % 0x20 !== 0));
     if (!sup.includes(base + 0x20)) break;
   }
   const out = [];
   for (const mid of mids) {
-    const { tests } = parseMode06(await S.elm.send(`06${hex(mid)}`, 5000));
+    const { tests } = parseMode06(await send(`06${hex(mid)}`, 5000));
     if (tests.length) out.push({ mid, tests });
   }
   return out;
@@ -696,7 +718,7 @@ async function tests(main) {
 // ---------- battery and cranking test ----------
 function battery(main) {
   const readV = async () => {
-    const m = /(\d+(?:\.\d+)?)\s*V/i.exec(cleanText(await S.elm.send("ATRV", 2000)));
+    const m = /(\d+(?:\.\d+)?)\s*V/i.exec(cleanText(await send("ATRV", 2000)));
     return m ? Number(m[1]) : null;
   };
   const big = h("div", { class: "bignum" }, h("b", {}, "–"), h("small", {}, "V"));
@@ -723,7 +745,12 @@ function battery(main) {
       if (v != null) { samples.push(v); big.querySelector("b").textContent = v.toFixed(1); }
     }
     readBtn.disabled = false;
-    if (S.view !== "battery" || samples.length < 3) return;
+    if (S.view !== "battery") return;
+    if (samples.length < 3) {
+      crankBtn.disabled = false;
+      step.textContent = "The adapter didn't send enough voltage readings. Try again.";
+      return;
+    }
     const r = analyzeBattery(resting, samples);
     const GRADE = { good: ["ready", "Good"], low: ["incomplete", "Low"], weak: ["fail", "Weak"], high: ["fail", "Too high"], none: ["na", "No crank seen"] };
     const row = (label, x, hint) => h("div", { class: "row static" }, h("span", {}, label, h("small", { class: "muted" }, ` ${hint}`)),
@@ -788,20 +815,20 @@ function trip(main) {
   const us = S.units === "us";
   const big = h("div", { class: "bignum" }, h("b", {}, "–"), h("small", {}, us ? "mpg" : "L/100 km"));
   const rows = h("section", { class: "panel" });
-  let t = null;
   const econText = (e) => (e ? (us ? e.mpg.toFixed(1) : e.l100.toFixed(1)) : "–");
   const dist = (km) => (us ? `${(km * 0.621371).toFixed(2)} mi` : `${km.toFixed(2)} km`);
   const vol = (l) => (us ? `${(l * 0.264172).toFixed(2)} gal` : `${l.toFixed(2)} L`);
   const time = (s) => `${Math.floor(s / 60)} min ${Math.round(s % 60)} s`;
   const row = (a, b) => h("div", { class: "row static" }, h("span", {}, a), h("span", { class: "val" }, b));
   main.append(big, h("p", { class: "muted center" }, "Right now"), rows,
-    h("div", { class: "actions" }, h("button", { class: "ghost", onclick: () => { t = null; } }, "Reset trip")));
-  if (!rate && !maf) main.append(h("p", { class: "muted" }, "The car reports neither fuel rate nor air flow, so only distance and time are shown."));
+    h("div", { class: "actions" }, h("button", { class: "ghost", onclick: () => { S.trip = null; } }, "Reset trip")));
+  if (!rate && (!maf || diesel)) main.append(h("p", { class: "muted" }, "The car doesn't report a fuel rate that CarScan can use, so only distance and time are shown."));
   else main.append(h("p", { class: "muted" }, `Fuel use is estimated from ${rate ? "the fuel rate sensor" : "air flow"}. Expect it to be within about 10% of the pump.`));
-  poll(() => [0x0d, rate || maf].filter(Boolean), (sample, now) => {
+  poll(() => [0x0d, rate || maf].filter(Boolean), (sample) => {
     if (sample[0x0d] == null) return;
     const lph = fuelFlowLph({ rate: rate ? sample[0x5e] : undefined, maf: maf ? sample[0x10] : undefined, diesel });
-    t = tripStep(t, { t: now, speed: sample[0x0d], lph });
+    // poll() restarts its clock per visit, so carry the trip on a wall clock.
+    const t = S.trip = tripStep(S.trip, { t: Date.now() / 1000, speed: sample[0x0d], lph });
     big.querySelector("b").textContent = econText(economy(sample[0x0d], lph));
     const avg = t.km > 0.05 && t.fuelL > 0 ? { l100: (t.fuelL / t.km) * 100, mpg: 235.215 / ((t.fuelL / t.km) * 100) } : null;
     rows.replaceChildren(
@@ -835,7 +862,10 @@ function recordings(main) {
 function playback(main, rec) {
   main.replaceChildren();
   const span = rec.rows.length;
-  const series = Object.fromEntries(rec.pids.map((p) => [p, rec.rows.map((r) => r.v[p]).map((v, i, a) => v ?? a[i - 1] ?? 0)]));
+  const series = Object.fromEntries(rec.pids.map((p) => {
+    let last = rec.rows.find((r) => r.v[p] != null)?.v[p] ?? 0;
+    return [p, rec.rows.map((r) => (last = r.v[p] ?? last))];
+  }));
   const graphs = h("section", { class: "graphs" }, rec.pids.map(gauge));
   const clock = h("p", { class: "muted center" }, "");
   const slider = h("input", { type: "range", min: 0, max: span - 1, value: 0, "aria-label": "Playback position", oninput: () => draw(Number(slider.value)) });
