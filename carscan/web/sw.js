@@ -1,6 +1,6 @@
 // Caches the app shell so it opens instantly and offline. All car data comes over Bluetooth.
-const CACHE = "carscan-v2";
-const SHELL = ["./", "index.html", "app.js", "logic.js", "demo.js", "elm.js", "manifest.webmanifest", "icon.svg", "icon-180.png", "icon-192.png"];
+const CACHE = "carscan-v3";
+const SHELL = ["./", "index.html", "app.js", "logic.js", "demo.js", "elm.js", "mode06.js", "uds.js", "drive.js", "transports.js", "manifest.webmanifest", "icon.svg", "icon-180.png", "icon-192.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));

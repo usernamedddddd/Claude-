@@ -19,12 +19,19 @@ export function demoTransport() {
   const t0 = Date.now();
   let codes = true;
   const wave = (period, lo, hi) => lo + ((hi - lo) * (1 + Math.sin(((Date.now() - t0) / period) * 2 * Math.PI))) / 2;
+  // 30 s cycle: stopped 3 s, full throttle to 180 km/h over 15 s, then brake to a stop.
+  const speedCycle = () => {
+    const s = ((Date.now() - t0) / 1000) % 30;
+    return s < 3 ? 0 : s < 18 ? (s - 3) * 12 : Math.max(0, 180 - (s - 18) * 15);
+  };
+  let crankAt = 0;
+  let header = 0x7df;
   const live = {
     0x04: () => [Math.round(wave(7000, 40, 160))],
     0x05: () => [Math.round(Math.min(90, 20 + (Date.now() - t0) / 1500)) + 40],
     0x06: () => [Math.round(wave(3000, 120, 140))],
     0x0c: () => { const r = Math.round(wave(6000, 750, 3200) * 4); return [r >> 8, r & 255]; },
-    0x0d: () => [Math.round(wave(12000, 0, 90))],
+    0x0d: () => [Math.round(speedCycle())],
     0x0f: () => [68],
     0x10: () => { const v = Math.round(wave(6000, 250, 1800)); return [v >> 8, v & 255]; },
     0x11: () => [Math.round(wave(7000, 30, 120))],
@@ -50,11 +57,43 @@ export function demoTransport() {
       setTimeout(() => t.onData(`${reply(c)}\r\r>`), 25 + Math.random() * 40);
     },
     async disconnect() {},
+    demoCrank() { crankAt = Date.now(); },
+  };
+  // Modules that answer a full system scan, keyed by request ID.
+  const modules = {
+    0x7e0: { dtcs: () => (codes ? "59 02 FF 01 71 00 08 04 20 00 08" : "59 02 FF"), name: "PGM-FI" },
+    0x7e1: { dtcs: () => "7F 19 11", name: "AT" },
+    0x7b0: { dtcs: () => (codes ? "59 02 FF 40 35 1C 2F" : "59 02 FF"), name: "VSA" },
+    0x780: { dtcs: () => (codes ? "59 02 FF 90 01 13 09" : "59 02 FF"), name: "SRS" },
+    0x7c0: { dtcs: () => "59 02 FF", name: "METER" },
+  };
+  const mode06 = {
+    0x00: "46 00 C0 00 00 01",
+    0x20: "46 20 80 00 00 00",
+    0x01: multiFrame([0x46, 0x01, 0x80, 0x0a, 0x0d, 0x3e, 0x0b, 0xb8, 0x0f, 0xa0, 0x01, 0x81, 0x0a, 0x06, 0x00, 0x00, 0x00, 0x08, 0x00]),
+    0x02: multiFrame([0x46, 0x02, 0x01, 0x0b, 0x01, 0xf4, 0x00, 0x00, 0x03, 0xe8]),
+    0x21: multiFrame([0x46, 0x21, 0x80, 0x01, 0x00, 0xc8, 0x00, 0x00, 0x01, 0x90]),
   };
   function reply(c) {
     if (c === "ATZ" || c === "ATI") return "ELM327 v1.5 (demo)";
     if (c === "ATDP") return "AUTO, ISO 15765-4 (CAN 11/500)";
-    if (c === "ATRV") return `${(12.4 + Math.random() * 0.2).toFixed(1)}V`;
+    if (c === "ATRV") {
+      const dt = (Date.now() - crankAt) / 1000;
+      if (crankAt && dt > 1 && dt < 2.5) return `${(9.8 + Math.random() * 0.4).toFixed(1)}V`;
+      if (crankAt && dt >= 2.5) return `${(14.0 + Math.random() * 0.2).toFixed(1)}V`;
+      return `${(12.5 + Math.random() * 0.1).toFixed(1)}V`;
+    }
+    if (c === "ATDPN") return "A6";
+    if (c.startsWith("ATSH")) { header = parseInt(c.slice(4), 16); return "OK"; }
+    if (header !== 0x7df && !c.startsWith("AT")) {
+      const m = modules[header];
+      if (!m) return "NO DATA";
+      if (c === "1902FF") return m.dtcs();
+      if (c === "22F197") return line([0x62, 0xf1, 0x97, ...ascii(m.name)]);
+      if (c === "14FFFFFF") { codes = false; return "54"; }
+      return "7F 00 11";
+    }
+    if (c.startsWith("06")) return mode06[parseInt(c.slice(2), 16)] || "NO DATA";
     if (c.startsWith("AT")) return "OK";
     if (c === "0100") return "41 00 BE 3F A8 13";
     if (c === "0120") return "41 20 80 05 B0 15";

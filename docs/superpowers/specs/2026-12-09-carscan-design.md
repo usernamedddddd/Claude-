@@ -47,3 +47,16 @@ live data, readiness. Original look, no copied branding.
 
 ## Left to the builder
 Exact visuals, DTC description list size, poll interval (~1 s budget split across PIDs).
+
+## v2 (user decisions, 2026-12-09)
+- **Native app**: Capacitor 8 wraps `carscan/web` into iOS and Android apps. Built on GitHub
+  Actions (Android APK artifact; iOS simulator build, TestFlight when Apple secrets exist).
+  The web build stays on GitHub Pages.
+- **Transports**: Web Bluetooth (browser), `@capacitor-community/bluetooth-le` (native),
+  Wi-Fi ELM327 over TCP via `capacitor-tcp-socket` (native only; default 192.168.0.10:35000).
+- **New features**: full system scan (UDS 0x19 over CAN 11-bit, beta), Mode 06 test results,
+  O2 sensor graphs, battery and cranking test, live data recording with playback and CSV export,
+  scan history per vehicle, 0-60 / 0-100 / quarter-mile timing, live fuel economy and trip stats.
+- **Still out**: service resets, bidirectional tests, coding (make-specific, risky).
+- Calls made: UDS sweep covers request IDs 0x700-0x7F7 with reply = request + 8 (VW group
+  + 0x6A); 29-bit CAN cars get the OBD scan only. Storage is localStorage.

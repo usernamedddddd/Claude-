@@ -151,4 +151,11 @@ test("buildReport summarizes a scan", () => {
   assert.match(text, /MIL.*ON/i);
   assert.ok(!text.includes("undefined"));
   assert.ok(buildReport({}).length > 0);
+  const sys = buildReport({ modules: [
+    { name: "ABS / brakes", tx: 0x7b0, dtcs: [{ code: "C0035", text: "C0035-1C" }], nrc: null },
+    { name: "Transmission", tx: 0x7e1, dtcs: [], nrc: 0x11 },
+  ] });
+  assert.match(sys, /ABS \/ brakes \(7B0\): 1 code/);
+  assert.match(sys, /C0035-1C/);
+  assert.match(sys, /Transmission \(7E1\): codes not readable/);
 });

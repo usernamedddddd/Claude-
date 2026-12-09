@@ -49,6 +49,10 @@ export function responseBytes(raw, mode, pid) {
 const pct = (a) => (a * 100) / 255;
 const trim = (a) => ((a - 128) * 100) / 128;
 const word = (a, b) => a * 256 + b;
+// Wide-band O2 sensors (PIDs 24-2B and 34-3B): first two bytes are the lambda value.
+const wideband = (base, kind) => Object.fromEntries(["B1S1", "B1S2", "B1S3", "B1S4", "B2S1", "B2S2", "B2S3", "B2S4"].map((n, i) => [
+  base + i, { name: `O2 ${n} lambda (${kind})`, unit: "λ", bytes: 2, decode: (a, b) => (2 * (a * 256 + b)) / 65536 },
+]));
 const o2 = (name) => ({ name, unit: "V", bytes: 1, decode: (a) => a / 200 });
 
 // Mode 01 PIDs with standard SAE J1979 formulas.
@@ -69,6 +73,7 @@ export const PIDS = {
   0x11: { name: "Throttle position", unit: "%", bytes: 1, decode: pct },
   0x14: o2("O2 sensor B1S1"), 0x15: o2("O2 sensor B1S2"), 0x16: o2("O2 sensor B1S3"), 0x17: o2("O2 sensor B1S4"),
   0x18: o2("O2 sensor B2S1"), 0x19: o2("O2 sensor B2S2"), 0x1a: o2("O2 sensor B2S3"), 0x1b: o2("O2 sensor B2S4"),
+  ...wideband(0x24, "voltage"), ...wideband(0x34, "current"),
   0x1f: { name: "Run time since start", unit: "s", bytes: 2, decode: word },
   0x21: { name: "Distance with MIL on", unit: "km", bytes: 2, decode: word },
   0x2c: { name: "Commanded EGR", unit: "%", bytes: 1, decode: pct },
@@ -326,5 +331,14 @@ export function buildReport(s) {
     for (const c of list) lines.push(`  ${c}  ${describeDtc(c)}`);
   }
   if (!dtcs.stored) lines.push("Codes: not scanned");
+  if (s.modules && s.modules.length) {
+    lines.push("", "Full system scan:");
+    for (const m of s.modules) {
+      const id = m.tx.toString(16).toUpperCase();
+      if (m.nrc != null) { lines.push(`  ${m.name} (${id}): codes not readable`); continue; }
+      lines.push(`  ${m.name} (${id}): ${m.dtcs.length ? `${m.dtcs.length} code${m.dtcs.length > 1 ? "s" : ""}` : "no codes"}`);
+      for (const d of m.dtcs) lines.push(`    ${d.text}  ${describeDtc(d.code)}`);
+    }
+  }
   return lines.join("\n");
 }
