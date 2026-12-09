@@ -192,11 +192,18 @@ export function parseMode09Strings(raw, pid) {
     .filter(Boolean);
 }
 
+// CAN cars answer in one message per ECU; legacy cars split one VIN over numbered lines.
 export function parseVin(raw) {
-  const bytes = parseMode09(raw, 0x02);
-  if (!bytes) return null;
-  const text = String.fromCharCode(...bytes).replace(/[^A-Z0-9]/gi, "").toUpperCase();
-  return text.length >= 17 ? text.slice(-17) : null;
+  const fs = frames(raw).filter((f) => f[0] === 0x49 && f[1] === 0x02);
+  const vinOf = (bytes) => {
+    const text = String.fromCharCode(...bytes).replace(/[^A-Z0-9]/gi, "").toUpperCase();
+    return text.length >= 17 ? text.slice(-17) : null;
+  };
+  for (const f of fs) {
+    const v = vinOf(f.slice(3));
+    if (v) return v;
+  }
+  return fs.length ? vinOf(fs.flatMap((f) => f.slice(3))) : null;
 }
 
 const YEAR_CODES = "ABCDEFGHJKLMNPRSTVWXY123456789";
@@ -216,21 +223,26 @@ const WMI = {
   "5YJ": "Tesla", "7SA": "Tesla", "LRW": "Tesla", "1V": "Volkswagen", "3KP": "Kia", "KL": "Daewoo / GM Korea",
 };
 
-// Model year from the 10th character. A letter in the 7th position means the 2010+ cycle
-// (North American rule); a result in the future falls back one 30-year cycle.
+// Model year from the 10th character, which repeats every 30 years. A letter in the 7th
+// position means the 2010+ cycle (North American rule). OBD2 starts with 1996, so earlier
+// years move up a cycle; when both cycles are still possible, altYear holds the other one.
 export function decodeVin(vin, now = new Date()) {
   if (!/^[A-HJ-NPR-Z0-9]{17}$/.test(vin || "")) return null;
   const idx = YEAR_CODES.indexOf(vin[9]);
-  let year = null;
+  let year = null, altYear = null;
   if (idx >= 0) {
+    const latest = now.getFullYear() + 1;
     year = 1980 + idx + (/[A-Z]/.test(vin[6]) ? 30 : 0);
-    if (year > now.getFullYear() + 1) year -= 30;
+    if (year > latest) year -= 30;
+    if (year < 1996) year += 30;
+    const other = year < 2010 ? year + 30 : year - 30;
+    if (other >= 1996 && other <= latest) altYear = other;
   }
   let maker = "Unknown";
   for (const len of [3, 2]) {
     if (WMI[vin.slice(0, len)]) { maker = WMI[vin.slice(0, len)]; break; }
   }
-  return { year, maker };
+  return altYear ? { year, maker, altYear } : { year, maker };
 }
 
 const DTC_TEXT = {
@@ -286,12 +298,14 @@ export function describeDtc(code) {
   return `${area}: generic code`;
 }
 
+export const yearText = (v) => (v && v.year ? (v.altYear ? `${v.year} or ${v.altYear}` : String(v.year)) : "?");
+
 const fmtStatus = { ready: "Ready", incomplete: "NOT READY", na: "n/a" };
 
 export function buildReport(s) {
   const lines = ["CarScan health report", `Date: ${(s.time || new Date()).toISOString().slice(0, 16).replace("T", " ")} UTC`, ""];
   lines.push(`VIN: ${s.vin || "not read"}`);
-  if (s.vinInfo) lines.push(`Vehicle: ${s.vinInfo.year || "?"} ${s.vinInfo.maker}`);
+  if (s.vinInfo) lines.push(`Vehicle: ${yearText(s.vinInfo)} ${s.vinInfo.maker}`);
   if (s.ecuName) lines.push(`ECU: ${s.ecuName}`);
   if (s.calIds && s.calIds.length) lines.push(`Calibration IDs: ${s.calIds.join(", ")}`);
   if (s.protocol) lines.push(`Protocol: ${s.protocol}`);

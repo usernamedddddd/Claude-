@@ -1,8 +1,9 @@
 import {
   PIDS, buildReport, cleanResponse, convert, decodePid, decodeReadiness, decodeVin, describeDtc, dtcCode,
-  parseDtcs, parseMode09Strings, parseSupported, parseVin, readinessVerdict, responseBytes,
+  parseDtcs, parseMode09Strings, parseSupported, parseVin, readinessVerdict, responseBytes, yearText,
 } from "./logic.js";
 import { demoTransport } from "./demo.js";
+import { Elm } from "./elm.js";
 
 // ---------- Bluetooth LE transport ----------
 // Veepeak BLE adapters use service FFF0 (notify FFF1, write FFF2); many ELM327 clones use FFE0/FFE1.
@@ -39,45 +40,9 @@ async function bleTransport() {
   };
   const decoder = new TextDecoder();
   notify.addEventListener("characteristicvaluechanged", (e) => t.onData(decoder.decode(e.target.value)));
-  await notify.startNotifications();
+  try { await notify.startNotifications(); } catch (e) { server.disconnect(); throw e; }
   device.addEventListener("gattserverdisconnected", () => t.onClose());
   return t;
-}
-
-// ---------- ELM327 command queue: one command at a time, reply ends at the ">" prompt ----------
-class Elm {
-  constructor(transport) {
-    this.t = transport;
-    this.buf = "";
-    this.pending = null;
-    this.chain = Promise.resolve();
-    transport.onData = (s) => {
-      this.buf += s;
-      if (this.pending && this.buf.includes(">")) {
-        const p = this.pending, out = this.buf;
-        this.pending = null;
-        this.buf = "";
-        clearTimeout(p.timer);
-        p.resolve(out);
-      }
-    };
-  }
-  send(cmd, ms = 4000) {
-    const run = () => new Promise((resolve, reject) => {
-      if (this.closed) return reject(new Error("Adapter disconnected"));
-      this.buf = "";
-      const timer = setTimeout(() => { this.pending = null; reject(new Error(`No reply to ${cmd}`)); }, ms);
-      this.pending = { resolve, reject, timer };
-      this.t.write(`${cmd}\r`).catch((e) => { clearTimeout(timer); this.pending = null; reject(e); });
-    });
-    const p = this.chain.then(run, run);
-    this.chain = p.catch(() => {});
-    return p;
-  }
-  close() {
-    this.closed = true;
-    if (this.pending) { clearTimeout(this.pending.timer); this.pending.reject(new Error("Adapter disconnected")); this.pending = null; }
-  }
 }
 
 // ---------- state ----------
@@ -87,7 +52,7 @@ const S = {
   supported: [], vin: null, vinInfo: null, ecuName: null, calIds: [], protocol: null, voltage: null, adapter: null,
   dtcs: null, readiness: null, freeze: null,
   pinned: JSON.parse(localStorage.getItem("carscan-pinned") || "[12,13,5,66]"),
-  history: {}, values: {}, view: "home", polling: false,
+  history: {}, values: {}, view: "home", pollGen: 0,
 };
 
 const $ = (sel) => document.querySelector(sel);
@@ -139,10 +104,10 @@ async function connect(demo = false) {
       if (!b) break;
       S.supported.push(...parseSupported(base, b));
     }
-    S.protocol = cleanText(await S.elm.send("ATDP")).replace(/^AUTO,\s*/, "");
+    S.protocol = cleanText(await optional("ATDP")).replace(/^AUTO,\s*/, "") || null;
     await readVoltage();
     await readVehicleInfo();
-    await readReadiness();
+    S.readiness = decodeReadiness(responseBytes(await optional("0101"), 1, 0x01));
     S.busy = false;
     show("home");
   } catch (e) {
@@ -173,16 +138,20 @@ const hex = (n) => n.toString(16).toUpperCase().padStart(2, "0");
 const cleanText = (raw) => String(raw).replace(/>/g, "").split(/[\r\n]+/).map((s) => s.trim()).filter(Boolean).join(" ");
 
 async function readVoltage() {
-  const v = cleanText(await S.elm.send("ATRV"));
+  const v = cleanText(await optional("ATRV"));
   S.voltage = /\d/.test(v) ? v : null;
 }
 
+// Optional reads: a car that doesn't answer one still gets a working session.
+async function optional(cmd, ms = 6000) {
+  try { return await S.elm.send(cmd, ms); } catch (e) { if (!S.elm) throw e; return ""; }
+}
+
 async function readVehicleInfo() {
-  const vinRaw = await S.elm.send("0902", 6000);
-  S.vin = parseVin(vinRaw);
+  S.vin = parseVin(await optional("0902"));
   S.vinInfo = S.vin ? decodeVin(S.vin) : null;
-  S.calIds = parseMode09Strings(await S.elm.send("0904", 6000), 0x04);
-  S.ecuName = parseMode09Strings(await S.elm.send("090A", 6000), 0x0a).join(" ") || null;
+  S.calIds = parseMode09Strings(await optional("0904"), 0x04);
+  S.ecuName = parseMode09Strings(await optional("090A"), 0x0a).join(" ") || null;
 }
 
 async function readReadiness() {
@@ -205,7 +174,13 @@ async function clearCodes() {
     + "Engine off, ignition on.",
   );
   if (!ok) return;
-  const r = cleanResponse(await S.elm.send("04", 10000));
+  let r;
+  try { r = cleanResponse(await S.elm.send("04", 10000)); } catch (e) {
+    if (!S.elm) return;
+    toast("No answer from the car, so the result is unknown. Scanning again.", "bad");
+    await scanCodes().catch(() => {});
+    return;
+  }
   if (!r.some((l) => l.startsWith("44"))) { toast("The car refused to clear codes. Turn the engine off, ignition on.", "bad"); return; }
   toast("Codes cleared", "good");
   await scanCodes();
@@ -229,15 +204,14 @@ async function readFreeze() {
 
 // ---------- live data polling ----------
 async function startPolling() {
-  if (S.polling) return;
-  S.polling = true;
+  const gen = ++S.pollGen;
   const others = livePids().filter((p) => !S.pinned.includes(p));
   let rr = 0;
-  while (S.polling && S.elm && S.view === "live") {
+  while (gen === S.pollGen && S.elm && S.view === "live") {
     const batch = S.pinned.filter((p) => S.supported.includes(p));
     for (let i = 0; i < 3 && others.length; i++) batch.push(others[rr++ % others.length]);
     for (const pid of batch) {
-      if (!S.polling) break;
+      if (gen !== S.pollGen) break;
       try {
         const v = decodePid(pid, responseBytes(await S.elm.send(`01${hex(pid)}`, 3000), 1, pid));
         if (v == null) continue;
@@ -249,12 +223,11 @@ async function startPolling() {
         if (!S.elm) break;
       }
     }
-    updateLive();
+    if (gen === S.pollGen) updateLive();
     await new Promise((r) => setTimeout(r, 150));
   }
-  S.polling = false;
 }
-function stopPolling() { S.polling = false; }
+function stopPolling() { S.pollGen++; }
 const livePids = () => S.supported.filter((p) => PIDS[p]);
 
 function fmt(pid, raw) {
@@ -295,7 +268,7 @@ function renderStatus(text) {
   const lamp = h("span", { class: `lamp ${mil ? "on" : mil === false ? "off" : ""}`, title: "Check-engine light" });
   lamp.innerHTML = '<svg viewBox="0 0 32 24" aria-hidden="true"><path d="M5 9h3V6h6V4h6v2h3l3 4h3v7h-3v3H11l-3-3H5v-3H2V9h3z" fill="currentColor"/></svg>';
   const v = S.vinInfo;
-  const title = text || (S.elm ? (v ? `${v.year || ""} ${v.maker}`.trim() : S.transport.name) : "Not connected");
+  const title = text || (S.elm ? (v ? `${v.year ? yearText(v) : ""} ${v.maker}`.trim() : S.transport.name) : "Not connected");
   const sub = S.elm
     ? [mil == null ? "Check-engine light unknown" : mil ? "Check-engine light ON" : "Check-engine light off", S.voltage && `Battery ${S.voltage}`].filter(Boolean).join(", ")
     : text ? "" : "Plug the adapter in, turn the ignition on, then connect";
@@ -359,7 +332,10 @@ async function diagnose(main) {
     h("p", { class: "muted" }, "Only engine and emissions modules are read. ABS, airbag and body modules need a manufacturer tool."),
     h("div", { class: "actions" },
       h("button", { class: "ghost", onclick: async () => { S.dtcs = null; show("diagnose"); } }, "Scan again"),
-      h("button", { class: "danger", disabled: !total, onclick: async () => { await clearCodes(); show("diagnose"); } }, "Clear codes")),
+      h("button", { class: "danger", disabled: !total, onclick: async () => {
+        try { await clearCodes(); } catch (e) { toast(e.message, "bad"); }
+        if (S.elm && S.view === "diagnose") show("diagnose");
+      } }, "Clear codes")),
   );
 }
 
@@ -492,7 +468,7 @@ async function info(main) {
   if (S.view !== "info") return;
   main.append(h("section", { class: "panel" },
     kv("VIN", S.vin),
-    kv("Model year", S.vinInfo && S.vinInfo.year ? String(S.vinInfo.year) : null),
+    kv("Model year", S.vinInfo && S.vinInfo.year ? yearText(S.vinInfo) : null),
     kv("Make", S.vinInfo && S.vinInfo.maker),
     kv("ECU", S.ecuName),
     kv("Calibration ID", S.calIds.join(", ")),

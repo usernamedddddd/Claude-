@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   buildReport, cleanResponse, convert, decodePid, decodeReadiness, decodeVin, describeDtc, frames,
-  parseDtcs, parseMode09, parseMode09Strings, parseSupported, parseVin, readinessVerdict, responseBytes,
+  parseDtcs, parseMode09, parseMode09Strings, parseSupported, parseVin, readinessVerdict, responseBytes, yearText,
 } from "../logic.js";
 
 test("cleanResponse drops prompts, echoes and status words", () => {
@@ -104,6 +104,8 @@ test("parseVin reads CAN and legacy replies", () => {
   const legacy = "49 02 01 00 00 00 31\r49 02 02 47 31 4A 43\r49 02 03 35 34 34 34\r49 02 04 52 37 32 35\r49 02 05 32 33 36 37\r>";
   assert.equal(parseVin(legacy), "1G1JC5444R7252367");
   assert.equal(parseVin("NO DATA\r>"), null);
+  // engine and transmission both answer; the transmission's reply is short
+  assert.equal(parseVin(`${can}\r49 02 01 00 00 41 42`), "1G1JC5444R7252367");
 });
 
 test("parseMode09 and strings give ECU name and calibration IDs", () => {
@@ -114,7 +116,14 @@ test("parseMode09 and strings give ECU name and calibration IDs", () => {
 });
 
 test("decodeVin finds year and maker", () => {
-  assert.deepEqual(decodeVin("1G1JC5444R7252367"), { year: 1994, maker: "Chevrolet" });
+  // OBD2 cars are 1996+, so "R" with a digit in position 7 means 2024, not 1994
+  assert.deepEqual(decodeVin("1G1JC5444R7252367"), { year: 2024, maker: "Chevrolet" });
+  assert.equal(decodeVin("WVWZZZ1KZFW000000").year, 2015);
+  const both = decodeVin("1G1JC5444W7252367"); // W = 1998 or 2028; 2028 is in the future
+  assert.equal(both.year, 1998);
+  assert.equal(both.altYear, undefined);
+  const amb = decodeVin("1G1JC5444V7252367", new Date(2026, 5, 1)); // V = 1997 or 2027
+  assert.equal(yearText(amb), "1997 or 2027");
   assert.equal(decodeVin("5YJ3E1EA7KF317000").year, 2019);
   assert.equal(decodeVin("5YJ3E1EA7KF317000").maker, "Tesla");
   assert.equal(decodeVin("JTDKBRFU0P3000000").year, 2023);
@@ -133,7 +142,7 @@ test("describeDtc gives specific or system descriptions", () => {
 
 test("buildReport summarizes a scan", () => {
   const text = buildReport({
-    vin: "1G1JC5444R7252367", vinInfo: { year: 1994, maker: "Chevrolet" },
+    vin: "1G1JC5444R7252367", vinInfo: { year: 2024, maker: "Chevrolet" },
     dtcs: { stored: ["P0420"], pending: [], permanent: [] },
     readiness: decodeReadiness([0x81, 0x07, 0x65, 0x00]), time: new Date(Date.UTC(2026, 11, 9)),
   });
