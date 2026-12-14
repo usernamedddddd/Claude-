@@ -136,12 +136,17 @@ class CharacterSpec(BaseModel):
     accent: str = "#FFD166"
     eye: str = "#1D1D2B"
     body: Literal["round", "tall", "small"] = "round"
-    accessory: Literal["none", "glasses", "cap", "headphones", "crown", "bow", "shako"] = "none"
+    accessory: Literal["none", "glasses", "cap", "headphones", "crown", "bow", "shako", "lab_coat", "hard_hat", "backpack"] = "none"
     species: Literal["human", "robot", "blob", "cat"] = "human"
     face: Literal["classic", "dots"] = "classic"  # "dots": storybook look, black dot eyes
     outfit_type: OutfitType = "tee"
     role: str = ""
     personality: str = ""
+    # Blocky film rig (studio.film); empty colour = derive from outfit/accent.
+    shirt: str = ""
+    pants: str = ""
+    shoes: str = ""
+    head: Literal["block", "round"] = "block"
 
     @field_validator("outfit_type", mode="before")
     @classmethod
