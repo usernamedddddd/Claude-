@@ -1,0 +1,13 @@
+external_id,variant_id,title,category,cost,shipping_cost,shipping_days,stock,demand_signal,competitor_count,competitor_price,weight_g,description
+EX-001,EX-001-A,Slow Feeder Dog Bowl,pet,3.10,2.40,7,850,620,240,24.99,350,Maze pattern slows fast eaters. BPA-free plastic per supplier listing.
+EX-002,EX-002-A,Self-Cleaning Cat Brush,pet,2.20,1.90,8,1200,940,1600,19.99,120,Push-button bristle retract for easy hair removal.
+EX-003,EX-003-A,Dog Seat Belt Harness Tether,pet,1.80,1.60,9,500,310,420,16.99,90,Adjustable tether clips into standard car seat buckles.
+EX-004,EX-004-A,Lick Mat for Dogs and Cats,pet,1.40,1.50,7,2000,780,900,14.99,110,Textured silicone mat for spreads. Dishwasher safe per supplier.
+EX-005,EX-005-A,Collapsible Travel Water Bottle for Dogs,pet,3.60,2.10,8,640,410,310,22.99,210,Fold-out trough bottle for walks.
+EX-006,EX-006-A,Interactive Cat Feather Wand,pet,1.10,1.40,10,3000,1500,2600,12.99,60,Telescoping wand with replaceable feather.
+EX-007,EX-007-A,Orthopedic Memory Foam Dog Bed Medium,pet,14.50,11.80,12,120,280,380,69.99,2100,Egg-crate foam with removable cover.
+EX-008,EX-008-A,Christmas Dog Bandana Set,pet,1.60,1.30,8,900,150,700,14.99,50,Set of 2 holiday bandanas.
+EX-009,EX-009-A,Silicone Stove Gap Cover,kitchen,1.90,1.70,9,1500,520,850,15.99,140,Heat-resistant strip seals gaps between stove and counter.
+EX-010,EX-010-A,Magnetic Car Phone Mount,automotive,2.30,1.60,8,2200,1100,2900,17.99,80,Vent clip mount with magnetic plate.
+EX-011,EX-011-A,LED Motion Sensor Closet Light,home,3.40,2.00,9,700,560,640,21.99,130,Rechargeable stick-on light bar.
+EX-012,EX-012-A,Resistance Band Set 5 Levels,fitness,2.80,2.20,10,1300,880,1900,19.99,260,Five latex bands with carry pouch.
