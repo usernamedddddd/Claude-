@@ -36,3 +36,11 @@ Status of each module. Update this file when one changes; don't redo completed w
 1. First real run with TikTok sandbox credentials. Verify OAuth and Direct Post with SELF_ONLY.
 2. Claude key: tune the script prompt on 5–10 real outputs.
 3. Render speed: parallel frame rendering (multiprocessing) if 2 min per video is too slow.
+
+## Blocky film benchmark (2026-12-14)
+
+Test film `examples/film_smoke.json`: 63.4 s, 28 shots. The machine had 4 CPUs, ran Eevee at 8 samples, and rendered 720x1280 at 15 fps, upscaled to 1080x1920.
+- run2, before the lighting fix: all shots rendered in 1 h 51 min, but QA failed on "black". The silo decks were solid, the walls and ceilings blocked the lights, and golden hour had only a sun.
+- run3, after the fix in 158279c: 27 shots rendered in 112 min (this run shared the CPU with test runs), and 1 shot finished on resume. QA passed with no black stretches.
+- Expect about 2 h for a 60–75 s film. The worker's 110-minute cap per run means a film often finishes on its second run.
+- Known look issues: the silo aerial shows black void below the floor, room wide shots have a dark foreground floor, and the giant fills the frame in close and low_angle shots.
