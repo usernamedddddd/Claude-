@@ -42,6 +42,7 @@ Run the tests: `python -m pytest`.
 | Storefronts | Multiple stores, brand name ideas, palette, SVG logo, SEO titles, JSON-LD, collections, product pages, cart, checkout, order tracking, contact form, mobile layout | `storefront.py`, `store_views.py`, `static/store/` |
 | Orders | Payment, stock check, cost calculation, owner approval, supplier submission (API or manual), tracking sync, delivery, completion; idempotent checkout, duplicate-purchase guard, failure detection, refunds | `orders.py` |
 | Payments | Stripe Checkout + signed webhooks, refunds; clearly labelled test mode | `payments.py` |
+| Shopify | Shopify as storefront and checkout: draft product push, paid-order import (webhook + polling), fulfillment with tracking, refunds, price sync | `shopify.py`, [docs/SHOPIFY.md](docs/SHOPIFY.md) |
 | Marketing | TikTok and Reels scripts, ad copy, emails, SVG promo graphics; campaigns with budget approval, UTM attribution, spend import, ROAS/CPA, budget advice | `marketing.py` |
 | Support | Tickets, automatic order-status answers (only to the matching email), drafted replies, refund intake | `support.py` |
 | Finance | Revenue, gross/net profit, product profitability, ad spend, CAC, AOV, conversion, refund rate, cash flow; daily/weekly/monthly reports | `finance.py` |
@@ -63,6 +64,7 @@ to templates when it isn't.
 
 - [Architecture and decisions](docs/ARCHITECTURE.md): stack choices, safety rules, order lifecycle, scoring
 - [API reference](docs/API.md)
+- [Selling on Shopify](docs/SHOPIFY.md): setup, what syncs where, limits
 - [Deployment](docs/DEPLOYMENT.md): VPS, HTTPS, Stripe, cron, backups, Docker
 - [Environment variables](.env.example)
 

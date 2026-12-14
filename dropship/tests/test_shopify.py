@@ -341,3 +341,119 @@ def test_refund_goes_through_shopify(conn, owner, listed):
     assert t["transactions"] == [{"orderId": o["payment_ref"], "parentId": "gid://shopify/OrderTransaction/6",
                                   "amount": "10.00", "gateway": "shopify_payments", "kind": "REFUND"}]
     assert orders.get(conn, o["id"])["refunded_cents"] == 1000
+
+
+# --- Task 5: webhook, settings, storefront --------------------------------------------------
+
+
+@pytest.fixture
+def api(conn):
+    from fastapi.testclient import TestClient
+    from dropship import app as app_mod
+    security.create_user(conn, "owner@example.com", "correct horse battery", "owner")
+    app_mod.login_limiter._hits.clear()
+    app_mod.public_limiter._hits.clear()
+    c = TestClient(app_mod.create_app())
+    H = {"X-Requested-With": "dropship"}
+    assert c.post("/api/auth/login", json={"email": "owner@example.com", "password": "correct horse battery"},
+                  headers=H).status_code == 200
+    c.headers.update(H)
+    return c
+
+
+def signed(body: bytes, secret="secret"):
+    return base64.b64encode(hmac.new(secret.encode(), body, hashlib.sha256).digest()).decode()
+
+
+def test_webhook_rejects_forged_and_imports_signed(conn, api, listed):
+    body = json.dumps({"id": 1, "admin_graphql_api_id": "gid://shopify/Order/1"}).encode()
+    hdr = {"X-Shopify-Topic": "orders/paid", "X-Shopify-Shop-Domain": SHOP}
+    r = api.post("/webhooks/shopify", content=body, headers={**hdr, "X-Shopify-Hmac-Sha256": signed(body, "wrong")})
+    assert r.status_code == 401
+    assert db.row(conn, "SELECT COUNT(*) n FROM orders")["n"] == 0
+    listed["answers"].append(lambda b: gql({"order": order_node(listed["pids"][0])}))
+    r = api.post("/webhooks/shopify", content=body, headers={**hdr, "X-Shopify-Hmac-Sha256": signed(body)})
+    assert r.status_code == 200
+    assert listed["calls"][-1]["variables"] == {"id": "gid://shopify/Order/1"}
+    assert db.row(conn, "SELECT status FROM orders")["status"] == "awaiting_approval"
+
+
+def test_webhook_ignores_other_topics_and_shops(conn, api, listed):
+    body = b'{"admin_graphql_api_id": "gid://shopify/Order/1"}'
+    for hdr in ({"X-Shopify-Topic": "orders/create", "X-Shopify-Shop-Domain": SHOP},
+                {"X-Shopify-Topic": "orders/paid", "X-Shopify-Shop-Domain": "other.myshopify.com"}):
+        r = api.post("/webhooks/shopify", content=body, headers={**hdr, "X-Shopify-Hmac-Sha256": signed(body)})
+        assert r.status_code == 200
+    assert not listed["calls"][4:]  # only the two listing pushes' calls (2 each)
+
+
+def test_settings_validate_shop_domain(api):
+    assert api.post("/api/settings", json={"shopify_shop": "evil.com/x"}).status_code == 400
+    assert api.post("/api/settings", json={"shopify_shop": SHOP}).status_code == 200
+    s = api.get("/api/settings").json()
+    assert s["settings"]["shopify_shop"] == SHOP
+    assert "SHOPIFY_CLIENT_SECRET" in s["credentials"]
+
+
+def test_shopify_store_has_no_public_storefront(conn, api, shopify_store):
+    slug = shopify_store["store"]["slug"]
+    conn.execute("UPDATE stores SET status='live' WHERE slug=?", (slug,))
+    assert api.get(f"/s/{slug}").status_code == 404
+
+
+def test_store_create_with_platform_and_push_error_is_502(conn, api, shopify_store):
+    r = api.post("/api/stores", json={"name": "Second Shop", "niche": "Pets", "platform": "shopify"})
+    assert r.status_code == 200 and r.json()["platform"] == "shopify"
+    shopify_store["answers"].append(lambda b: httpx.Response(500, text="down"))
+    pid = db.row(conn, "SELECT id FROM products ORDER BY id LIMIT 1")["id"]
+    r = api.post(f"/api/stores/{shopify_store['store']['id']}/listings", json={"product_id": pid})
+    assert r.status_code == 502 and "HTTP 500" in r.json()["detail"]
+
+
+def test_manual_price_edit_reaches_shopify(conn, api, listed):
+    lid = listed["listings"][0]["id"]
+    listed["answers"].append(variants_updated)
+    assert api.patch(f"/api/listings/{lid}", json={"price_cents": 4499}).status_code == 200
+    assert listed["calls"][-1]["variables"]["variants"][0]["price"] == "44.99"
+    listed["answers"].append(lambda b: httpx.Response(500, text="down"))
+    assert api.patch(f"/api/listings/{lid}", json={"price_cents": 3999}).status_code == 502
+    assert db.row(conn, "SELECT price_cents FROM listings WHERE id=?", lid)["price_cents"] == 4499
+
+
+def test_shopify_check_cli(conn, configured, monkeypatch, capsys):
+    from dropship import cli
+    scopes = ["write_products", "read_orders", "write_orders"]
+    resp = lambda req: gql({"shop": {"name": "Kind Paws", "myshopifyDomain": SHOP, "currencyCode": "USD"},
+                            "currentAppInstallation": {"accessScopes": [{"handle": h} for h in scopes]}})
+    monkeypatch.setattr(shopify, "_transport", httpx.MockTransport(resp))
+    with pytest.raises(SystemExit):
+        cli.main(["shopify-check"])
+    assert "Missing scopes: write_merchant_managed_fulfillment_orders" in capsys.readouterr().out
+    scopes.append("write_merchant_managed_fulfillment_orders")
+    cli.main(["shopify-check"])
+    assert "Scopes OK" in capsys.readouterr().out
+
+
+def test_half_pushed_listing_is_kept_and_retry_finishes_it(conn, api, shopify_store):
+    shopify_store["answers"] += [product_created, lambda b: httpx.Response(500, text="down")]
+    pid = db.row(conn, "SELECT id FROM products ORDER BY id LIMIT 1")["id"]
+    r = api.post(f"/api/stores/{shopify_store['store']['id']}/listings", json={"product_id": pid})
+    assert r.status_code == 502
+    l = db.row(conn, "SELECT * FROM listings WHERE product_id=?", pid)
+    assert l["shopify_product_id"] == "gid://shopify/Product/11" and l["shopify_variant_id"] is None
+    shopify_store["answers"] += [
+        lambda b: gql({"product": {"variants": {"nodes": [{"id": "gid://shopify/ProductVariant/22"}]}}}),
+        variants_updated]
+    assert api.post(f"/api/listings/{l['id']}/shopify-push").status_code == 200
+    assert db.row(conn, "SELECT shopify_variant_id FROM listings WHERE id=?", l["id"])["shopify_variant_id"] \
+        == "gid://shopify/ProductVariant/22"
+    assert not [c for c in shopify_store["calls"] if "productCreate" in c["query"]][1:]  # created once
+
+
+def test_sync_orders_follows_pages(conn, listed):
+    page = lambda nodes, nxt: gql({"orders": {"nodes": nodes, "pageInfo": {"hasNextPage": bool(nxt), "endCursor": nxt}}})
+    p = listed["pids"][0]
+    listed["answers"] += [lambda b: page([order_node(p)], "c1"),
+                          lambda b: page([order_node(p, gid="gid://shopify/Order/2", name="#1002")], None)]
+    assert shopify.sync_orders(conn) == ["S1001 imported", "S1002 imported"]
+    assert listed["calls"][-1]["variables"]["after"] == "c1"

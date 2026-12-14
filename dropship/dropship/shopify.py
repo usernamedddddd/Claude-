@@ -55,6 +55,7 @@ class Client:
                  client_secret: str | None, transport: httpx.BaseTransport | None = None):
         self.shop, self.version = shop, version
         self._token, self._cid, self._csec = token, client_id, client_secret
+        # shortcut: one httpx client per Client, closed by GC; share one if sync volume grows.
         self._http = httpx.Client(timeout=30, transport=transport)
 
     def _access_token(self) -> str:
@@ -145,19 +146,39 @@ VARIANTS_UPDATE = """mutation($productId: ID!, $variants: [ProductVariantsBulkIn
 }"""
 
 
+PRODUCT_VARIANT = "query($id: ID!) { product(id: $id) { variants(first: 1) { nodes { id } } } }"
+
+
 def push_listing(conn: sqlite3.Connection, listing_id: int) -> dict:
-    """Create the listing in Shopify as a DRAFT product; the owner publishes it there."""
-    import html
-    import json
+    """Create the listing in Shopify as a DRAFT product; the owner publishes it there.
+
+    Resumable: shopify_product_id is saved once the product exists, shopify_variant_id once price
+    and SKU are set, so calling this again after a failure finishes the job without a duplicate.
+    """
     l = db.row(conn, "SELECT l.*, p.image_url FROM listings l JOIN products p ON p.id=l.product_id WHERE l.id=?",
                listing_id)
-    if l["shopify_product_id"]:
+    if l["shopify_variant_id"]:
         return l
+    c = _client(conn)
+    if l["shopify_product_id"]:
+        pid = l["shopify_product_id"]
+        vid = c.graphql(PRODUCT_VARIANT, {"id": pid})["product"]["variants"]["nodes"][0]["id"]
+    else:
+        pid, vid = _create_product(conn, c, l)
+    c.graphql(VARIANTS_UPDATE, {"productId": pid, "variants": [{
+        "id": vid, "price": money(l["price_cents"]), "compareAtPrice": money(l["compare_at_cents"]),
+        "inventoryItem": {"sku": sku(l["product_id"]), "tracked": False}}]})
+    conn.execute("UPDATE listings SET shopify_variant_id=? WHERE id=?", (vid, listing_id))
+    return db.row(conn, "SELECT * FROM listings WHERE id=?", listing_id)
+
+
+def _create_product(conn: sqlite3.Connection, c: Client, l: dict) -> tuple[str, str]:
+    import html
+    import json
     bullets = json.loads(l["bullets"] or "[]")
     body = "".join(f"<p>{html.escape(par)}</p>" for par in l["description"].split("\n\n") if par.strip())
     if bullets:
         body += "<ul>" + "".join(f"<li>{html.escape(b)}</li>" for b in bullets) + "</ul>"
-    c = _client(conn)
     media = [{"originalSource": l["image_url"], "mediaContentType": "IMAGE", "alt": l["title"]}] \
         if (l["image_url"] or "").startswith("https://") else []
     product = c.graphql(PRODUCT_CREATE, {
@@ -165,13 +186,9 @@ def push_listing(conn: sqlite3.Connection, listing_id: int) -> dict:
                     "productType": l["collection"], "seo": {"title": l["seo_title"], "description": l["seo_description"]}},
         "media": media,
     })["productCreate"]["product"]
-    pid, vid = product["id"], product["variants"]["nodes"][0]["id"]
-    # Save ids before the second call so a failure there can't orphan the Shopify product.
-    conn.execute("UPDATE listings SET shopify_product_id=?, shopify_variant_id=? WHERE id=?", (pid, vid, listing_id))
-    c.graphql(VARIANTS_UPDATE, {"productId": pid, "variants": [{
-        "id": vid, "price": money(l["price_cents"]), "compareAtPrice": money(l["compare_at_cents"]),
-        "inventoryItem": {"sku": sku(l["product_id"]), "tracked": False}}]})
-    return db.row(conn, "SELECT * FROM listings WHERE id=?", listing_id)
+    # Saved before price/SKU are set, so a failure there leaves a retryable listing, not an orphan.
+    conn.execute("UPDATE listings SET shopify_product_id=? WHERE id=?", (product["id"], l["id"]))
+    return product["id"], product["variants"]["nodes"][0]["id"]
 
 
 def update_price(conn: sqlite3.Connection, listing_id: int, price_cents: int) -> None:
@@ -189,8 +206,9 @@ ORDER_FIELDS = """id name email displayFinancialStatus
   lineItems(first: 50) { nodes { sku title quantity originalUnitPriceSet { shopMoney { amount } } } }"""
 
 ORDER_QUERY = f"query($id: ID!) {{ order(id: $id) {{ {ORDER_FIELDS} }} }}"
-ORDERS_QUERY = f"""query($query: String!) {{
-  orders(first: 50, sortKey: UPDATED_AT, query: $query) {{ nodes {{ {ORDER_FIELDS} }} }}
+ORDERS_QUERY = f"""query($query: String!, $after: String) {{
+  orders(first: 50, after: $after, sortKey: UPDATED_AT, query: $query) {{
+    nodes {{ {ORDER_FIELDS} }} pageInfo {{ hasNextPage endCursor }} }}
 }}"""
 
 
@@ -279,7 +297,16 @@ def sync_orders(conn: sqlite3.Connection) -> list[str]:
     started = dt.datetime.now(dt.timezone.utc)
     since = db.get_setting(conn, "shopify_synced_at") or \
         (started - dt.timedelta(days=3)).strftime("%Y-%m-%dT%H:%M:%SZ")
-    nodes = _client(conn).graphql(ORDERS_QUERY, {"query": f"financial_status:paid updated_at:>'{since}'"})["orders"]["nodes"]
+    c, nodes, after = _client(conn), [], None
+    for _ in range(100):  # 5,000 orders per run at most; the rest come next run
+        page = c.graphql(ORDERS_QUERY, {"query": f"financial_status:paid updated_at:>'{since}'", "after": after})["orders"]
+        nodes += page["nodes"]
+        info = page.get("pageInfo") or {}
+        if not info.get("hasNextPage"):
+            break
+        after = info["endCursor"]
+    else:
+        started = None  # stopped early: keep the old window so the rest are fetched next run
     log = []
     for n in nodes:
         known = db.row(conn, "SELECT 1 FROM orders WHERE idempotency_key=?", f"shopify:{n['id']}")
@@ -287,7 +314,8 @@ def sync_orders(conn: sqlite3.Connection) -> list[str]:
         if o and not known:
             log.append(f"{o['number']} imported")
     # Next window starts 5 minutes early: imports are idempotent, so overlap is harmless.
-    db.set_setting(conn, "shopify_synced_at", (started - dt.timedelta(minutes=5)).strftime("%Y-%m-%dT%H:%M:%SZ"))
+    if started:
+        db.set_setting(conn, "shopify_synced_at", (started - dt.timedelta(minutes=5)).strftime("%Y-%m-%dT%H:%M:%SZ"))
     return log
 
 

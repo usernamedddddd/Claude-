@@ -82,6 +82,27 @@ def cmd_cj_check(a):
     print(f"OK: {len(res)} results")
 
 
+def cmd_shopify_check(a):
+    """Read-only: auth, shop identity, required access scopes."""
+    from . import shopify
+    with db.closing(_conn()) as c:
+        try:
+            cl = shopify._client(c)
+            d = cl.graphql("{ shop { name myshopifyDomain currencyCode } "
+                           "currentAppInstallation { accessScopes { handle } } }")
+        except shopify.ShopifyError as e:
+            sys.exit(f"Shopify check failed: {e}")
+        has_secret = bool(security.get_credential(c, "SHOPIFY_CLIENT_SECRET"))
+    scopes = {s["handle"] for s in d["currentAppInstallation"]["accessScopes"]}
+    need = {"write_products", "read_orders", "write_orders", "write_merchant_managed_fulfillment_orders"}
+    print(f"Shop: {d['shop']['name']} ({d['shop']['myshopifyDomain']}), currency {d['shop']['currencyCode']}")
+    print(f"Webhook signing secret: {'set' if has_secret else 'MISSING (webhooks will be rejected; polling still works)'}")
+    missing = sorted(need - scopes)
+    print("Scopes OK" if not missing else f"Missing scopes: {', '.join(missing)}")
+    if missing:
+        sys.exit(1)
+
+
 def cmd_send_outbox(a):
     host = os.environ.get("SMTP_HOST")
     if not host:
@@ -153,6 +174,7 @@ def main(argv=None):
     k = sub.add_parser("cj-check", help="read-only CJ API test: auth + search")
     k.add_argument("keyword", nargs="?", default="dog toy")
     k.set_defaults(fn=cmd_cj_check)
+    sub.add_parser("shopify-check", help="read-only Shopify test: auth, shop, scopes").set_defaults(fn=cmd_shopify_check)
     sub.add_parser("send-outbox").set_defaults(fn=cmd_send_outbox)
     d = sub.add_parser("demo")
     d.add_argument("--store-name", default="Kind Paws")

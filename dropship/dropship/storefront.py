@@ -134,7 +134,9 @@ def list_product(conn: sqlite3.Connection, store_id: int, product_id: int, actor
         try:
             shopify.push_listing(conn, lid)
         except shopify.ShopifyError:
-            conn.execute("DELETE FROM listings WHERE id=?", (lid,))  # nothing half-created; retry lists it again
+            # Nothing in Shopify yet: drop the row so listing again starts clean. Otherwise keep it
+            # so "Retry Shopify" finishes the push without creating a duplicate product.
+            conn.execute("DELETE FROM listings WHERE id=? AND shopify_product_id IS NULL", (lid,))
             raise
     conn.execute("UPDATE products SET status='approved' WHERE id=? AND status='candidate'", (product_id,))
     db.audit(conn, actor, "listing.create", f"store {store_id}", {"product": product_id, "copy": src})

@@ -69,4 +69,4 @@ Admin endpoints need the `ds_session` cookie from `POST /api/auth/login`. Every 
 | GET | `/api/store/{slug}/order` | Order Lookup |
 | POST | `/api/store/{slug}/contact` | Contact |
 
-Not in the schema: `GET /s/{slug}` storefront pages, `GET /logo/{slug}.svg`, `POST /webhooks/stripe` (Stripe-signed).
+Not in the schema: `GET /s/{slug}` storefront pages, `GET /logo/{slug}.svg`, `POST /webhooks/stripe` (Stripe-signed), `POST /webhooks/shopify` (`orders/paid`, HMAC-signed with the Shopify client secret).

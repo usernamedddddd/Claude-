@@ -6,7 +6,7 @@
                ┌──────────── FastAPI app (dropship/app.py) ────────────┐
  Owner/team ──>│ /admin   command center (static HTML/JS, SVG charts)   │
  Customers  ──>│ /s/{slug} storefronts (server-rendered HTML + cart JS) │
- Stripe     ──>│ /webhooks/stripe (signed)                              │
+ Stripe     ──>│ /webhooks/stripe, /webhooks/shopify (signed)           │
                └───────┬──────────────────────────────────┬────────────┘
                        │                                  │
      domain modules: research, scoring, pricing,     agents.py (CEO + 10 agents)
@@ -31,6 +31,7 @@ replaced or called from a script, a cron job or n8n (through the HTTP API).
 | Automation | n8n | HTTP API usable from n8n | n8n can call any endpoint with a session cookie; nothing in the core depends on it. |
 | AI | Claude API | Claude API via the official SDK, optional | Every AI step has a template fallback, so the system runs without a key and never blocks on the model. Model set by `DROPSHIP_CLAUDE_MODEL`. |
 | Payments | region-compatible | Stripe Checkout (hosted) + signed webhooks | Card data never touches this server (PCI scope stays minimal). Swap by writing a module with `create_checkout`, `refund` and a webhook check. |
+| Storefront | Shopify (owner's choice) or built-in | Shopify for storefront, checkout and payments; Dropship OS as back office over the GraphQL Admin API | Trusted checkout and Shopify Payments without hosting a store. Supplier purchases still go through owner approval, so no supplier auto-fulfilment app is used. Built-in storefront kept for stores with `platform='own'`. |
 | Money | — | integer cents everywhere | No float rounding errors. |
 
 ## Safety rules enforced in code
@@ -71,6 +72,8 @@ inputs score 0.5 and are listed in `missing`. Unprofitable products are
 capped at 20.
 
 ## Known limits
+
+- **Shopify** calls were written from the GraphQL Admin API and tested against recorded responses; the build environment could not reach Shopify. Check with `dropship shopify-check` and one real order. See [SHOPIFY.md](SHOPIFY.md).
 
 - **CJ endpoints** were written from CJ's documentation as remembered; the docs site was unreachable during the build. The auth and order endpoints match search results; product/stock/freight/tracking paths should be checked with `dropship cj-check` before relying on them. Paths live in `suppliers/cj.py` `PATHS`.
 - **AliExpress and Alibaba APIs are not implemented**: both need approved apps on their open platforms. Use their CSV exports meanwhile.

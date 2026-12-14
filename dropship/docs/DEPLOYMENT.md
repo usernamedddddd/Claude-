@@ -55,6 +55,8 @@ Set `DROPSHIP_BASE_URL=https://yourstore.com` and `DROPSHIP_COOKIE_SECURE=1`.
 
 ## 4. Payments
 
+Selling on Shopify? Shopify takes the payments: follow [SHOPIFY.md](SHOPIFY.md) and skip the Stripe steps.
+
 1. In Stripe, create a restricted or secret key and add it in Settings (or `STRIPE_SECRET_KEY`).
 2. Add a webhook endpoint `https://yourstore.com/webhooks/stripe` for `checkout.session.completed`; put its signing secret in Settings (`STRIPE_WEBHOOK_SECRET`).
 3. Make sure `DROPSHIP_ALLOW_TEST_PAYMENTS` is **not** set in production.
@@ -81,6 +83,7 @@ docker exec -it dropship dropship create-user you@yourstore.com
 
 ## Going live checklist
 
+- [ ] `dropship shopify-check` reports Scopes OK (if selling on Shopify)
 - [ ] `dropship cj-check "dog bed"` returns products (if using CJ)
 - [ ] A real $1 test purchase goes through Stripe, appears in Orders and Approvals
 - [ ] Refund of that test purchase works from Approvals

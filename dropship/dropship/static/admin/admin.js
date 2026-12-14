@@ -174,13 +174,17 @@ V.stores = async el => {
     ${can('operator') ? `<div class="panel"><h3>New store</h3><form id="new" class="inline">
       <label>Niche <input name="niche" required placeholder="Pet supplies"></label>
       <label>Store name <input name="name" required list="ideas"></label><datalist id="ideas"></datalist>
-      <label>Support email <input name="support_email" type="email"></label><button class="primary">Create store</button></form>
-      <p class="muted">Name ideas appear as you type a niche. Check trademarks and domain availability before launch.</p></div>` : ''}
+      <label>Support email <input name="support_email" type="email"></label>
+      <label>Sells on <select name="platform"><option value="shopify">Shopify</option><option value="own">Built-in storefront</option></select></label>
+      <button class="primary">Create store</button></form>
+      <p class="muted">Name ideas appear as you type a niche. Check trademarks and domain availability before launch.
+      Shopify stores get products as drafts in your Shopify admin; set the shop in Settings first.</p></div>` : ''}
     <h2>Your stores</h2>
     ${table(stores, [{ label: 'Store', html: s => `<strong>${esc(s.name)}</strong><br><span class="muted">${esc(s.tagline || '')}</span>` },
-      { label: 'Niche', key: 'niche' }, { label: 'Status', html: s => status(s.status) },
-      { label: 'Published', num: true, html: s => `${s.published}/${s.listings}` },
-      { label: '', html: s => `<div class="actions"><a href="/s/${esc(s.slug)}" target="_blank" rel="noopener">Open storefront</a>
+      { label: 'Niche', key: 'niche' }, { label: 'Sells on', html: s => s.platform === 'shopify' ? 'Shopify' : 'Built-in storefront' },
+      { label: 'Status', html: s => s.platform === 'shopify' ? '' : status(s.status) },
+      { label: 'Listings', num: true, html: s => s.platform === 'shopify' ? `${s.listings}` : `${s.published}/${s.listings}` },
+      { label: '', html: s => s.platform === 'shopify' ? '<span class="muted">Publish products in Shopify admin</span>' : `<div class="actions"><a href="/s/${esc(s.slug)}" target="_blank" rel="noopener">Open storefront</a>
         ${can('operator') ? `<button data-status="${s.id}" data-to="${s.status === 'live' ? 'paused' : 'live'}">${s.status === 'live' ? 'Pause' : 'Go live'}</button>` : ''}</div>` }],
       { click: true, empty: 'Create your first store above.' })}
     <div id="listings"></div>`;
@@ -196,13 +200,14 @@ async function showListings(store, box) {
   const ls = await get(`/api/stores/${store.id}/listings`);
   box.innerHTML = `<h2>Listings in ${esc(store.name)}</h2>${table(ls, [
     { label: 'Product', html: l => `${esc(l.title)}<br><span class="muted">${esc(l.collection)} · score ${l.score ?? 'n/a'}</span>` },
-    { label: 'Status', html: l => status(l.status) },
+    { label: 'Status', html: l => l.shopify_variant_id ? 'In Shopify' : l.shopify_product_id ? 'Price not set in Shopify' : status(l.status) },
     { label: 'Price', num: true, html: l => can('operator') ? `<input type="number" step="0.01" min="0.5" value="${(l.price_cents / 100).toFixed(2)}" data-price="${l.id}" style="width:90px" aria-label="Price">` : money(l.price_cents) },
     { label: 'Unit cost', num: true, html: l => money(l.cost_cents + l.shipping_cents) },
-    { label: '', html: l => can('operator') ? `<div class="actions"><button data-pub="${l.id}" data-to="${l.status === 'published' ? 'hidden' : 'published'}">${l.status === 'published' ? 'Hide' : 'Publish'}</button>
-        <button data-cre="${l.id}">Make ads</button>${l.status === 'published' ? `<a target="_blank" rel="noopener" href="/s/${esc(store.slug)}/p/${esc(l.slug)}">View</a>` : ''}</div>` : '' }],
+    { label: '', html: l => !can('operator') ? '' : l.shopify_product_id ? `<div class="actions">${l.shopify_variant_id ? '' : `<button data-push="${l.id}">Retry Shopify</button>`}<button data-cre="${l.id}">Make ads</button></div>` : `<div class="actions"><button data-pub="${l.id}" data-to="${l.status === 'published' ? 'hidden' : 'published'}">${l.status === 'published' ? 'Hide' : 'Publish'}</button>
+        <button data-cre="${l.id}">Make ads</button>${l.status === 'published' ? `<a target="_blank" rel="noopener" href="/s/${esc(store.slug)}/p/${esc(l.slug)}">View</a>` : ''}</div>` }],
     { empty: 'No listings. List products from Research.' })}`;
   box.querySelectorAll('[data-pub]').forEach(b => b.onclick = () => act(b, () => api('PATCH', `/api/listings/${b.dataset.pub}`, { status: b.dataset.to }), b.dataset.to === 'published' ? 'Published' : 'Hidden').then(() => showListings(store, box)));
+  box.querySelectorAll('[data-push]').forEach(b => b.onclick = () => act(b, () => post(`/api/listings/${b.dataset.push}/shopify-push`), 'Sent to Shopify').then(() => showListings(store, box)));
   box.querySelectorAll('[data-price]').forEach(i => i.onchange = async () => {
     try { await api('PATCH', `/api/listings/${i.dataset.price}`, { price_cents: Math.round(parseFloat(i.value) * 100) }); toast('Price saved'); } catch (e) { toast(e.message); }
   });
@@ -392,12 +397,15 @@ V.settings = async el => {
   const s = await get('/api/settings');
   const owner = can('owner');
   const [users, audit] = owner ? await Promise.all([get('/api/users'), get('/api/audit')]) : [[], []];
-  const credLabels = { ANTHROPIC_API_KEY: 'Claude API key (writes copy, ads, replies)', CJ_API_KEY: 'CJdropshipping API key', STRIPE_SECRET_KEY: 'Stripe secret key', STRIPE_WEBHOOK_SECRET: 'Stripe webhook signing secret' };
+  const credLabels = { ANTHROPIC_API_KEY: 'Claude API key (writes copy, ads, replies)', CJ_API_KEY: 'CJdropshipping API key', STRIPE_SECRET_KEY: 'Stripe secret key', STRIPE_WEBHOOK_SECRET: 'Stripe webhook signing secret',
+    SHOPIFY_ACCESS_TOKEN: 'Shopify Admin API access token', SHOPIFY_CLIENT_ID: 'Shopify app client ID', SHOPIFY_CLIENT_SECRET: 'Shopify app client secret (also signs webhooks)' };
   el.innerHTML = `<h1>Settings</h1>
     <div class="cols"><div class="panel"><h3>Automation</h3><form id="set">
       <label>Product hunter keywords (comma separated) <input name="hunt_keywords" value="${esc(s.settings.hunt_keywords || '')}" ${owner ? '' : 'disabled'}></label>
       <label>Store builder drafts products scoring at least <input name="auto_list_min_score" type="number" min="0" max="100" value="${esc(s.settings.auto_list_min_score || 60)}" ${owner ? '' : 'disabled'}></label>
       <label>Default store id <input name="default_store_id" type="number" value="${esc(s.settings.default_store_id || '')}" ${owner ? '' : 'disabled'}></label>
+      <label>Shopify shop domain <input name="shopify_shop" value="${esc(s.settings.shopify_shop || '')}" placeholder="your-store.myshopify.com" ${owner ? '' : 'disabled'}></label>
+      <label>Shopify API version <input name="shopify_api_version" value="${esc(s.settings.shopify_api_version || '')}" placeholder="2026-10" ${owner ? '' : 'disabled'}></label>
       <label>Countries you ship to (ISO codes, comma separated) <input name="ship_countries" value="${esc(s.settings.ship_countries || '')}" placeholder="US,CA,GB" ${owner ? '' : 'disabled'}></label>
       ${owner ? '<button class="primary">Save settings</button>' : ''}</form></div>
     <div class="panel"><h3>Connections</h3><p class="muted">Keys are encrypted at rest and never shown again. Payments: <strong>${esc(s.payment_mode)}</strong>. Copywriting model: ${esc(s.model)}.</p>

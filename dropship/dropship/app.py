@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 import sqlite3
 import time
 from pathlib import Path
@@ -13,15 +14,17 @@ from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from . import (agents, config, db, finance, marketing, orders, payments, research, security, store_views,
+from . import (agents, config, db, finance, marketing, orders, payments, research, security, shopify, store_views,
                storefront, support)
 from .suppliers import PLATFORMS, NotConfigured, SupplierError, adapter_for
 from .suppliers.csv_feed import parse as parse_csv
 
 log = logging.getLogger("dropship")
 STATIC = Path(__file__).parent / "static"
-CREDENTIALS = ["ANTHROPIC_API_KEY", "CJ_API_KEY", "STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET"]
-SETTING_KEYS = {"hunt_keywords", "auto_list_min_score", "default_store_id", "ship_countries"}
+CREDENTIALS = ["ANTHROPIC_API_KEY", "CJ_API_KEY", "STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET",
+               "SHOPIFY_ACCESS_TOKEN", "SHOPIFY_CLIENT_ID", "SHOPIFY_CLIENT_SECRET"]
+SETTING_KEYS = {"hunt_keywords", "auto_list_min_score", "default_store_id", "ship_countries",
+                "shopify_shop", "shopify_api_version"}
 
 login_limiter = security.RateLimiter(10, 300)
 public_limiter = security.RateLimiter(30, 60)
@@ -122,6 +125,7 @@ class StoreIn(BaseModel):
     name: str = Field(min_length=2, max_length=60)
     niche: str = Field(min_length=2, max_length=60)
     support_email: str = ""
+    platform: str = "own"
 
 
 class ListingIn(BaseModel):
@@ -383,7 +387,8 @@ def _admin_routes(app: FastAPI) -> None:
     @app.post("/api/stores")
     def store_create(body: StoreIn, user=OPERATE, conn=Depends(get_conn)):
         try:
-            return storefront.create_store(conn, body.name, body.niche, body.support_email, user["email"])
+            return storefront.create_store(conn, body.name, body.niche, body.support_email, user["email"],
+                                           platform=body.platform)
         except ValueError as e:
             _bad(e)
 
@@ -406,6 +411,18 @@ def _admin_routes(app: FastAPI) -> None:
             return storefront.list_product(conn, sid, body.product_id, user["email"], body.collection, body.publish)
         except ValueError as e:
             _bad(e)
+        except shopify.ShopifyError as e:
+            raise HTTPException(502, f"Shopify: {e}")
+
+    @app.post("/api/listings/{lid}/shopify-push")
+    def listing_shopify_push(lid: int, user=OPERATE, conn=Depends(get_conn)):
+        if not db.row(conn, "SELECT 1 FROM listings l JOIN stores s ON s.id=l.store_id "
+                            "WHERE l.id=? AND s.platform='shopify'", lid):
+            raise HTTPException(404, "no Shopify listing")
+        try:
+            return shopify.push_listing(conn, lid)
+        except shopify.ShopifyError as e:
+            raise HTTPException(502, f"Shopify: {e}")
 
     @app.patch("/api/listings/{lid}")
     def listing_patch(lid: int, body: ListingPatch, user=OPERATE, conn=Depends(get_conn)):
@@ -414,6 +431,12 @@ def _admin_routes(app: FastAPI) -> None:
             raise HTTPException(400, "bad status")
         if not fields:
             return {"ok": True}
+        listing = db.row(conn, "SELECT shopify_variant_id FROM listings WHERE id=?", lid)
+        if "price_cents" in fields and listing and listing["shopify_variant_id"]:
+            try:
+                shopify.update_price(conn, lid, int(fields["price_cents"]))
+            except shopify.ShopifyError as e:
+                raise HTTPException(502, f"Shopify: {e}")
         fields["updated_at"] = time.time()
         conn.execute(f"UPDATE listings SET {', '.join(k + '=?' for k in fields)} WHERE id=?", [*fields.values(), lid])
         db.audit(conn, user["email"], "listing.update", str(lid), {k: v for k, v in fields.items() if k != "description"})
@@ -616,6 +639,11 @@ def _admin_routes(app: FastAPI) -> None:
         bad = set(body) - SETTING_KEYS
         if bad:
             raise HTTPException(400, f"unknown settings {sorted(bad)}")
+        if "shopify_shop" in body and body["shopify_shop"] and not shopify.valid_shop(str(body["shopify_shop"])):
+            raise HTTPException(400, "shopify_shop must look like your-store.myshopify.com")
+        if "shopify_api_version" in body and body["shopify_api_version"] and \
+                not re.fullmatch(r"\d{4}-\d{2}", str(body["shopify_api_version"])):
+            raise HTTPException(400, "shopify_api_version must look like 2026-10")
         for k, v in body.items():
             db.set_setting(conn, k, str(v)[:1000])
         db.audit(conn, user["email"], "settings.update", ",".join(body), body)
@@ -654,7 +682,7 @@ def _admin_routes(app: FastAPI) -> None:
 
 def _store(conn: sqlite3.Connection, slug: str, preview: bool = False) -> dict:
     s = db.row(conn, "SELECT * FROM stores WHERE slug=?", slug)
-    if not s or (s["status"] != "live" and not preview):
+    if not s or s["platform"] != "own" or (s["status"] != "live" and not preview):
         raise HTTPException(404, "store not found")
     return s
 
@@ -753,6 +781,28 @@ def _public_routes(app: FastAPI) -> None:
         except ValueError as e:
             raise HTTPException(400, str(e))
         return {"ok": True, "reply": r["auto_reply"] or "Thanks, we received your message and will reply by email."}
+
+    @app.post("/webhooks/shopify", include_in_schema=False)
+    async def shopify_webhook(request: Request):
+        """orders/paid: verify, then fetch the order by id and import it (the payload is not trusted for data)."""
+        body = await request.body()
+        with db.closing(db.connect()) as conn:
+            secret = security.get_credential(conn, "SHOPIFY_CLIENT_SECRET") or ""
+            if not shopify.verify_webhook(body, request.headers.get("x-shopify-hmac-sha256", ""), secret):
+                db.audit(conn, "shopify", "webhook.rejected", request.headers.get("x-shopify-shop-domain", ""))
+                raise HTTPException(401, "invalid signature")
+            if request.headers.get("x-shopify-topic") != "orders/paid" or \
+                    request.headers.get("x-shopify-shop-domain") != db.get_setting(conn, "shopify_shop"):
+                return {"ignored": True}
+            try:
+                gid = json.loads(body).get("admin_graphql_api_id")
+                node = shopify.fetch_order(conn, gid) if gid else None
+                if node:
+                    shopify.import_order(conn, node)
+            except (shopify.ShopifyError, ValueError, KeyError) as e:
+                db.notify(conn, "error", "shopify", f"Shopify webhook import failed: {e}")
+                raise HTTPException(503, "import failed; Shopify will retry")
+        return {"received": True}
 
     @app.post("/webhooks/stripe", include_in_schema=False)
     async def stripe_webhook(request: Request):
