@@ -1,0 +1,905 @@
+{
+ "title": "In This Town, Everybody Sleeps at Nine",
+ "hook": "In this town, everybody is asleep by nine o'clock.",
+ "cast": [
+  {
+   "name": "Remy",
+   "hair": "#3a2416",
+   "hair_style": "spiky",
+   "skin": "#c68a5c",
+   "shirt": "#2f9e6e",
+   "pants": "#2c3e66",
+   "shoes": "#f2f2f2",
+   "accessory": "headphones",
+   "role": "narrator",
+   "personality": "restless night owl"
+  },
+  {
+   "name": "Gran Tilly",
+   "hair": "#d9d9d9",
+   "hair_style": "bun",
+   "skin": "#f0c8a8",
+   "shirt": "#b05fc4",
+   "pants": "#4a3a5a",
+   "shoes": "#5a4a3a",
+   "accessory": "glasses",
+   "body": "small",
+   "role": "neighbour",
+   "personality": "dozy"
+  },
+  {
+   "name": "Mayor Pell",
+   "hair": "#222222",
+   "hair_style": "short",
+   "skin": "#7a4a30",
+   "shirt": "#1f3b73",
+   "pants": "#1c1c24",
+   "shoes": "#111111",
+   "accessory": "crown",
+   "body": "tall",
+   "role": "mayor",
+   "personality": "secretive, kind"
+  }
+ ],
+ "sets": [
+  {
+   "id": "town",
+   "kind": "town_night"
+  },
+  {
+   "id": "street",
+   "kind": "street"
+  },
+  {
+   "id": "home",
+   "kind": "bedroom"
+  },
+  {
+   "id": "ctrl",
+   "kind": "control_room",
+   "props": [
+    "console"
+   ]
+  },
+  {
+   "id": "silo",
+   "kind": "silo"
+  }
+ ],
+ "monsters": [
+  {
+   "id": "dozer",
+   "kind": "giant",
+   "color": "#4a5a3a",
+   "glow": "#9fe8ff",
+   "scale": 1.0
+  }
+ ],
+ "lines": [
+  {
+   "narration": "In this town, everybody is asleep by nine o'clock.",
+   "shots": [
+    {
+     "set": "town",
+     "camera": {
+      "type": "aerial",
+      "move": "push_in",
+      "subject": ""
+     },
+     "lighting": "night_blue",
+     "characters": [],
+     "effects": [],
+     "monster": "",
+     "beat": ""
+    },
+    {
+     "set": "street",
+     "camera": {
+      "type": "medium",
+      "move": "hold",
+      "subject": "Gran Tilly"
+     },
+     "lighting": "golden_hour",
+     "characters": [
+      {
+       "name": "Gran Tilly",
+       "action": "idle",
+       "expression": "sleeping",
+       "look_at": ""
+      }
+     ],
+     "effects": [],
+     "monster": "",
+     "beat": ""
+    }
+   ],
+   "emphasis": [
+    "asleep"
+   ],
+   "sfx": [
+    "ding"
+   ]
+  },
+  {
+   "narration": "Gran Tilly falls asleep at the bus stop, standing up.",
+   "shots": [
+    {
+     "set": "street",
+     "camera": {
+      "type": "wide",
+      "move": "push_in",
+      "subject": "Gran Tilly"
+     },
+     "lighting": "golden_hour",
+     "characters": [
+      {
+       "name": "Gran Tilly",
+       "action": "idle",
+       "expression": "sleeping",
+       "look_at": ""
+      }
+     ],
+     "effects": [],
+     "monster": "",
+     "beat": ""
+    },
+    {
+     "set": "street",
+     "camera": {
+      "type": "close",
+      "move": "crash_zoom",
+      "subject": "Gran Tilly"
+     },
+     "lighting": "golden_hour",
+     "characters": [
+      {
+       "name": "Gran Tilly",
+       "action": "idle",
+       "expression": "sleeping",
+       "look_at": ""
+      }
+     ],
+     "effects": [],
+     "monster": "",
+     "beat": ""
+    }
+   ],
+   "emphasis": [
+    "standing"
+   ],
+   "sfx": [
+    "pop"
+   ]
+  },
+  {
+   "narration": "The mayor nods off halfway through his own speech.",
+   "shots": [
+    {
+     "set": "street",
+     "camera": {
+      "type": "medium",
+      "move": "hold",
+      "subject": "Mayor Pell"
+     },
+     "lighting": "golden_hour",
+     "characters": [
+      {
+       "name": "Mayor Pell",
+       "action": "talk",
+       "expression": "happy",
+       "look_at": ""
+      }
+     ],
+     "effects": [],
+     "monster": "",
+     "beat": ""
+    },
+    {
+     "set": "street",
+     "camera": {
+      "type": "close",
+      "move": "push_in",
+      "subject": "Mayor Pell"
+     },
+     "lighting": "golden_hour",
+     "characters": [
+      {
+       "name": "Mayor Pell",
+       "action": "idle",
+       "expression": "sleeping",
+       "look_at": ""
+      }
+     ],
+     "effects": [],
+     "monster": "",
+     "beat": ""
+    }
+   ],
+   "emphasis": [
+    "speech"
+   ],
+   "sfx": [
+    "pop"
+   ]
+  },
+  {
+   "narration": "Even the streetlights yawn and click off, one by one.",
+   "shots": [
+    {
+     "set": "town",
+     "camera": {
+      "type": "wide",
+      "move": "dolly",
+      "subject": ""
+     },
+     "lighting": "night_blue",
+     "characters": [],
+     "effects": [],
+     "monster": "",
+     "beat": ""
+    },
+    {
+     "set": "town",
+     "camera": {
+      "type": "low_angle",
+      "move": "tilt_reveal",
+      "subject": ""
+     },
+     "lighting": "night_blue",
+     "characters": [],
+     "effects": [],
+     "monster": "",
+     "beat": ""
+    }
+   ],
+   "emphasis": [
+    "streetlights"
+   ],
+   "sfx": [
+    "ding"
+   ]
+  },
+  {
+   "narration": "Everybody sleeps at nine. Except me.",
+   "shots": [
+    {
+     "set": "town",
+     "camera": {
+      "type": "wide",
+      "move": "hold",
+      "subject": "Remy"
+     },
+     "lighting": "night_blue",
+     "characters": [
+      {
+       "name": "Remy",
+       "action": "look_around",
+       "expression": "neutral",
+       "look_at": ""
+      }
+     ],
+     "effects": [],
+     "monster": "",
+     "beat": ""
+    },
+    {
+     "set": "town",
+     "camera": {
+      "type": "close",
+      "move": "crash_zoom",
+      "subject": "Remy"
+     },
+     "lighting": "night_blue",
+     "characters": [
+      {
+       "name": "Remy",
+       "action": "idle",
+       "expression": "happy",
+       "look_at": ""
+      }
+     ],
+     "effects": [],
+     "monster": "",
+     "beat": "hold"
+    }
+   ],
+   "emphasis": [
+    "Except"
+   ],
+   "sfx": [
+    "whoosh"
+   ]
+  },
+  {
+   "narration": "I'm Remy, and I have never been tired at nine in my life.",
+   "shots": [
+    {
+     "set": "home",
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": "Remy"
+     },
+     "lighting": "warm_interior",
+     "characters": [
+      {
+       "name": "Remy",
+       "action": "talk",
+       "expression": "happy",
+       "look_at": ""
+      }
+     ],
+     "effects": [],
+     "monster": "",
+     "beat": ""
+    },
+    {
+     "set": "home",
+     "camera": {
+      "type": "close",
+      "move": "hold",
+      "subject": "Remy"
+     },
+     "lighting": "warm_interior",
+     "characters": [
+      {
+       "name": "Remy",
+       "action": "idle",
+       "expression": "neutral",
+       "look_at": ""
+      }
+     ],
+     "effects": [],
+     "monster": "",
+     "beat": ""
+    }
+   ],
+   "emphasis": [
+    "never"
+   ],
+   "sfx": []
+  },
+  {
+   "narration": "So every night, I sneak outside and watch the empty town from the hill.",
+   "shots": [
+    {
+     "set": "town",
+     "camera": {
+      "type": "wide",
+      "move": "track",
+      "subject": "Remy"
+     },
+     "lighting": "night_blue",
+     "characters": [
+      {
+       "name": "Remy",
+       "action": "walk",
+       "expression": "neutral",
+       "look_at": ""
+      }
+     ],
+     "effects": [],
+     "monster": "",
+     "beat": ""
+    },
+    {
+     "set": "town",
+     "camera": {
+      "type": "over_shoulder",
+      "move": "dolly",
+      "subject": "Remy"
+     },
+     "lighting": "night_blue",
+     "characters": [
+      {
+       "name": "Remy",
+       "action": "idle",
+       "expression": "happy",
+       "look_at": ""
+      }
+     ],
+     "effects": [],
+     "monster": "",
+     "beat": ""
+    }
+   ],
+   "emphasis": [
+    "empty"
+   ],
+   "sfx": [
+    "footsteps"
+   ]
+  },
+  {
+   "narration": "Last Tuesday, at exactly nine, the whole town started to hum.",
+   "shots": [
+    {
+     "set": "town",
+     "camera": {
+      "type": "aerial",
+      "move": "orbit",
+      "subject": ""
+     },
+     "lighting": "night_blue",
+     "characters": [],
+     "effects": [
+      "fog"
+     ],
+     "monster": "",
+     "beat": ""
+    },
+    {
+     "set": "town",
+     "camera": {
+      "type": "close",
+      "move": "push_in",
+      "subject": "Remy"
+     },
+     "lighting": "night_blue",
+     "characters": [
+      {
+       "name": "Remy",
+       "action": "look_around",
+       "expression": "shocked",
+       "look_at": ""
+      }
+     ],
+     "effects": [],
+     "monster": "",
+     "beat": ""
+    }
+   ],
+   "emphasis": [
+    "hum"
+   ],
+   "sfx": []
+  },
+  {
+   "narration": "I followed the sound to the old silo behind the hill.",
+   "shots": [
+    {
+     "set": "town",
+     "camera": {
+      "type": "medium",
+      "move": "track",
+      "subject": "Remy"
+     },
+     "lighting": "night_blue",
+     "characters": [
+      {
+       "name": "Remy",
+       "action": "walk",
+       "expression": "scared",
+       "look_at": ""
+      }
+     ],
+     "effects": [],
+     "monster": "",
+     "beat": ""
+    },
+    {
+     "set": "silo",
+     "camera": {
+      "type": "wide",
+      "move": "tilt_reveal",
+      "subject": "Remy"
+     },
+     "lighting": "night_blue",
+     "characters": [
+      {
+       "name": "Remy",
+       "action": "idle",
+       "expression": "scared",
+       "look_at": ""
+      }
+     ],
+     "effects": [
+      "fog"
+     ],
+     "monster": "",
+     "beat": ""
+    }
+   ],
+   "emphasis": [
+    "silo"
+   ],
+   "sfx": [
+    "footsteps"
+   ]
+  },
+  {
+   "narration": "Inside, the mayor was wide awake, typing at a giant humming machine.",
+   "shots": [
+    {
+     "set": "ctrl",
+     "camera": {
+      "type": "over_shoulder",
+      "move": "push_in",
+      "subject": "Mayor Pell"
+     },
+     "lighting": "warm_interior",
+     "characters": [
+      {
+       "name": "Mayor Pell",
+       "action": "type",
+       "expression": "neutral",
+       "look_at": ""
+      },
+      {
+       "name": "Remy",
+       "action": "idle",
+       "expression": "shocked",
+       "look_at": "Mayor Pell"
+      }
+     ],
+     "effects": [],
+     "monster": "",
+     "beat": ""
+    },
+    {
+     "set": "ctrl",
+     "camera": {
+      "type": "close",
+      "move": "hold",
+      "subject": "Mayor Pell"
+     },
+     "lighting": "warm_interior",
+     "characters": [
+      {
+       "name": "Mayor Pell",
+       "action": "idle",
+       "expression": "shocked",
+       "look_at": "Remy"
+      }
+     ],
+     "effects": [],
+     "monster": "",
+     "beat": ""
+    }
+   ],
+   "emphasis": [
+    "awake"
+   ],
+   "sfx": [
+    "door"
+   ]
+  },
+  {
+   "narration": "He sighed. It plays a lullaby. Nobody can be awake when Old Dozer walks.",
+   "shots": [
+    {
+     "set": "ctrl",
+     "camera": {
+      "type": "medium",
+      "move": "hold",
+      "subject": "Mayor Pell"
+     },
+     "lighting": "warm_interior",
+     "characters": [
+      {
+       "name": "Mayor Pell",
+       "action": "talk",
+       "expression": "sad",
+       "look_at": "Remy"
+      },
+      {
+       "name": "Remy",
+       "action": "idle",
+       "expression": "neutral",
+       "look_at": "Mayor Pell"
+      }
+     ],
+     "effects": [],
+     "monster": "",
+     "beat": ""
+    },
+    {
+     "set": "ctrl",
+     "camera": {
+      "type": "insert",
+      "move": "push_in",
+      "subject": "console"
+     },
+     "lighting": "warm_interior",
+     "characters": [],
+     "effects": [],
+     "monster": "",
+     "beat": ""
+    }
+   ],
+   "emphasis": [
+    "lullaby"
+   ],
+   "sfx": []
+  },
+  {
+   "narration": "Then the floor shook, and something enormous stood up beneath us.",
+   "shots": [
+    {
+     "set": "ctrl",
+     "camera": {
+      "type": "medium",
+      "move": "shake",
+      "subject": "Remy"
+     },
+     "lighting": "alarm_red",
+     "characters": [
+      {
+       "name": "Remy",
+       "action": "recoil",
+       "expression": "shocked",
+       "look_at": ""
+      },
+      {
+       "name": "Mayor Pell",
+       "action": "recoil",
+       "expression": "scared",
+       "look_at": ""
+      }
+     ],
+     "effects": [
+      "shake"
+     ],
+     "monster": "",
+     "beat": ""
+    },
+    {
+     "set": "silo",
+     "camera": {
+      "type": "low_angle",
+      "move": "tilt_reveal",
+      "subject": "dozer"
+     },
+     "lighting": "night_blue",
+     "characters": [],
+     "effects": [
+      "fog",
+      "glowing_eyes"
+     ],
+     "monster": "dozer",
+     "beat": "reveal"
+    }
+   ],
+   "emphasis": [
+    "enormous"
+   ],
+   "sfx": [
+    "impact"
+   ]
+  },
+  {
+   "narration": "Old Dozer was a giant, and he was terrified of stepping on anyone.",
+   "shots": [
+    {
+     "set": "silo",
+     "camera": {
+      "type": "close",
+      "move": "push_in",
+      "subject": "dozer"
+     },
+     "lighting": "night_blue",
+     "characters": [],
+     "effects": [
+      "glowing_eyes"
+     ],
+     "monster": "dozer",
+     "beat": ""
+    },
+    {
+     "set": "silo",
+     "camera": {
+      "type": "medium",
+      "move": "hold",
+      "subject": "Remy"
+     },
+     "lighting": "night_blue",
+     "characters": [
+      {
+       "name": "Remy",
+       "action": "idle",
+       "expression": "sad",
+       "look_at": "dozer"
+      }
+     ],
+     "effects": [],
+     "monster": "dozer",
+     "beat": ""
+    }
+   ],
+   "emphasis": [
+    "terrified"
+   ],
+   "sfx": []
+  },
+  {
+   "narration": "Then the lullaby broke. The town was waking up. Somebody had to guide him.",
+   "shots": [
+    {
+     "set": "ctrl",
+     "camera": {
+      "type": "insert",
+      "move": "crash_zoom",
+      "subject": "console"
+     },
+     "lighting": "alarm_red",
+     "characters": [],
+     "effects": [
+      "sparks",
+      "smoke"
+     ],
+     "monster": "",
+     "beat": ""
+    },
+    {
+     "set": "town",
+     "camera": {
+      "type": "wide",
+      "move": "pull_out",
+      "subject": ""
+     },
+     "lighting": "night_blue",
+     "characters": [],
+     "effects": [],
+     "monster": "",
+     "beat": ""
+    },
+    {
+     "set": "town",
+     "camera": {
+      "type": "close",
+      "move": "push_in",
+      "subject": "Remy"
+     },
+     "lighting": "night_blue",
+     "characters": [
+      {
+       "name": "Remy",
+       "action": "idle",
+       "expression": "angry",
+       "look_at": ""
+      }
+     ],
+     "effects": [],
+     "monster": "",
+     "beat": ""
+    }
+   ],
+   "emphasis": [
+    "guide"
+   ],
+   "sfx": [
+    "impact"
+   ]
+  },
+  {
+   "narration": "So I grabbed a lantern and walked him to the lake, one quiet step at a time.",
+   "shots": [
+    {
+     "set": "town",
+     "camera": {
+      "type": "wide",
+      "move": "track",
+      "subject": "Remy"
+     },
+     "lighting": "night_blue",
+     "characters": [
+      {
+       "name": "Remy",
+       "action": "walk",
+       "expression": "neutral",
+       "look_at": ""
+      }
+     ],
+     "effects": [],
+     "monster": "dozer",
+     "beat": ""
+    },
+    {
+     "set": "town",
+     "camera": {
+      "type": "low_angle",
+      "move": "dolly",
+      "subject": "dozer"
+     },
+     "lighting": "night_blue",
+     "characters": [
+      {
+       "name": "Remy",
+       "action": "point",
+       "expression": "happy",
+       "look_at": "dozer"
+      }
+     ],
+     "effects": [],
+     "monster": "dozer",
+     "beat": ""
+    }
+   ],
+   "emphasis": [
+    "quiet"
+   ],
+   "sfx": [
+    "footsteps"
+   ]
+  },
+  {
+   "narration": "Now I have a job. In this town, everybody sleeps at nine. Except me. Somebody has to walk the giant.",
+   "shots": [
+    {
+     "set": "town",
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": "Remy"
+     },
+     "lighting": "night_blue",
+     "characters": [
+      {
+       "name": "Remy",
+       "action": "idle",
+       "expression": "happy",
+       "look_at": "dozer"
+      }
+     ],
+     "effects": [],
+     "monster": "dozer",
+     "beat": ""
+    },
+    {
+     "set": "street",
+     "camera": {
+      "type": "close",
+      "move": "hold",
+      "subject": "Gran Tilly"
+     },
+     "lighting": "golden_hour",
+     "characters": [
+      {
+       "name": "Gran Tilly",
+       "action": "idle",
+       "expression": "sleeping",
+       "look_at": ""
+      }
+     ],
+     "effects": [],
+     "monster": "",
+     "beat": ""
+    },
+    {
+     "set": "town",
+     "camera": {
+      "type": "aerial",
+      "move": "pull_out",
+      "subject": "dozer"
+     },
+     "lighting": "night_blue",
+     "characters": [
+      {
+       "name": "Remy",
+       "action": "walk",
+       "expression": "happy",
+       "look_at": ""
+      }
+     ],
+     "effects": [],
+     "monster": "dozer",
+     "beat": ""
+    }
+   ],
+   "emphasis": [
+    "Except"
+   ],
+   "sfx": [
+    "ding"
+   ]
+  }
+ ],
+ "caption": "In this town, everybody sleeps at nine. Except me. (fictional story)",
+ "hashtags": [
+  "inthistown",
+  "fiction",
+  "animation",
+  "story"
+ ],
+ "music_mood": "funny"
+}
