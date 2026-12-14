@@ -108,3 +108,10 @@ Content rules (unchanged in spirit):
 - Each worker session reinstalls bpy (~300 MB) and Mesa; adds a few minutes per run.
 - Kokoro voice weights must download in the worker environment, as they do today.
 - faster-whisper's model host is blocked in cloud sessions, so word times use the estimate fallback.
+
+## Owner decision, 2026-12-14
+
+All films use the "In my town" format: a first-person narrator, an invented town, one strange rule, and a
+twist that explains it. The town is never a real place. The daily videos task queues 1 film each morning, and
+only when no film is queued or rendering. The worker prompt carries the format rules and requires the
+#inmytown hashtag.
