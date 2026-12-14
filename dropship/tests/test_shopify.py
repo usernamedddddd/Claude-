@@ -336,6 +336,8 @@ def test_refund_goes_through_shopify(conn, owner, listed):
     ]
     a = orders.decide(conn, aid, True, owner)
     assert a["status"] == "executed" and a["result"] == "gid://shopify/Refund/3"
+    assert "@idempotent(key: $key)" in listed["calls"][-1]["query"]
+    assert listed["calls"][-1]["variables"]["key"] == f"refund-{o['number']}-1000-0"
     t = listed["calls"][-1]["variables"]["input"]
     assert t["orderId"] == o["payment_ref"] and t["notify"] is True
     assert t["transactions"] == [{"orderId": o["payment_ref"], "parentId": "gid://shopify/OrderTransaction/6",

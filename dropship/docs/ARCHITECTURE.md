@@ -73,7 +73,7 @@ capped at 20.
 
 ## Known limits
 
-- **Shopify** calls were written from the GraphQL Admin API and tested against recorded responses; the build environment could not reach Shopify. Check with `dropship shopify-check` and one real order. See [SHOPIFY.md](SHOPIFY.md).
+- **Shopify** queries ran against a live shop's Admin API and mutations were matched to its schema, but no mutation was executed; confirm with `dropship shopify-check` and one real order. See [SHOPIFY.md](SHOPIFY.md).
 
 - **CJ endpoints** were written from CJ's documentation as remembered; the docs site was unreachable during the build. The auth and order endpoints match search results; product/stock/freight/tracking paths should be checked with `dropship cj-check` before relying on them. Paths live in `suppliers/cj.py` `PATHS`.
 - **AliExpress and Alibaba APIs are not implemented**: both need approved apps on their open platforms. Use their CSV exports meanwhile.

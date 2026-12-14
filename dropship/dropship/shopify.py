@@ -8,9 +8,9 @@ Auth: a custom app's Admin API access token (SHOPIFY_ACCESS_TOKEN), or a Dev Das
 client id/secret exchanged with the client-credentials grant. Webhooks are signed with the
 app's client secret (SHOPIFY_CLIENT_SECRET).
 
-Written without network access to Shopify: query shapes follow the GraphQL Admin API docs and
-are checked against recorded responses in tests. Run `dropship shopify-check` against the real
-shop before going live.
+Read queries were run against a live shop and mutations matched to its Admin API schema
+(2026-12); tests use recorded responses. Run `dropship shopify-check` against your shop before
+going live.
 """
 from __future__ import annotations
 
@@ -371,8 +371,9 @@ def retry_tracking(conn: sqlite3.Connection) -> int:
 
 TRANSACTIONS = """query($id: ID!) { order(id: $id) { transactions { id kind status gateway } } }"""
 
-REFUND_CREATE = """mutation($input: RefundInput!) {
-  refundCreate(input: $input) { refund { id } userErrors { field message } }
+# Since API 2026-04 refundCreate requires an idempotency key (checked against the live schema).
+REFUND_CREATE = """mutation($input: RefundInput!, $key: String!) {
+  refundCreate(input: $input) @idempotent(key: $key) { refund { id } userErrors { field message } }
 }"""
 
 
@@ -383,7 +384,9 @@ def refund(conn: sqlite3.Connection, order: dict, amount_cents: int) -> str:
     parent = next((t for t in txs if t["kind"] in ("SALE", "CAPTURE") and t["status"] == "SUCCESS"), None)
     if not parent:
         raise ShopifyError(f"order {order['number']} has no captured payment in Shopify")
-    return c.graphql(REFUND_CREATE, {"input": {
+    # Same order, amount and prior refunds -> same key, so a retried request can't refund twice.
+    key = f"refund-{order['number']}-{amount_cents}-{order['refunded_cents']}"
+    return c.graphql(REFUND_CREATE, {"key": key, "input": {
         "orderId": order["payment_ref"], "notify": True,
         "transactions": [{"orderId": order["payment_ref"], "parentId": parent["id"], "amount": money(amount_cents),
                           "gateway": parent["gateway"], "kind": "REFUND"}],

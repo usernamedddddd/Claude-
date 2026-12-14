@@ -55,9 +55,10 @@ Shopify Payments plan's rates.
 
 ## Limits
 
-- Written and tested against recorded Shopify responses: the build environment could not reach
-  Shopify. Query shapes follow the GraphQL Admin API; `dropship shopify-check` and the test order
-  above are the real check.
+- Checked against a live shop's Admin API schema (2026-12): every read query ran successfully, and
+  every mutation's arguments and input types were matched against the schema (mutations were not
+  run, so no test products or refunds were made). `dropship shopify-check` and the test order above
+  confirm your own app's token, scopes and webhook.
 - Title and description edits in Dropship OS are not sent to Shopify after the first push; edit
   them in Shopify.
 - Cancellations and order edits made in Shopify are not synced back; cancel the order in

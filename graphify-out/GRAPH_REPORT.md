@@ -1,7 +1,7 @@
 # Graph Report - Claude-  (2026-12-14)
 
 ## Corpus Check
-- 93 files · ~57,177 words
+- 93 files · ~57,245 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 7 file(s) not represented in the graph (top: (none) 3, .toml 1, .webmanifest 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `e5377ecd`
+- Built from commit: `ef13d2de`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -83,20 +83,20 @@
 6. `PairSnapshot` - 27 edges
 7. `get()` - 26 edges
 8. `import_order()` - 23 edges
-9. `Portfolio` - 23 edges
-10. `SupplierError` - 23 edges
+9. `Position` - 23 edges
+10. `Portfolio` - 23 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `Task 3: Order import` --references--> `email_customer()`  [INFERRED]
   docs/superpowers/plans/2026-12-14-dropship-shopify.md → dropship/dropship/orders.py
 - `Task 5: Wiring: webhook, agent, settings, CLI, admin, docs` --references--> `sync_orders()`  [INFERRED]
   docs/superpowers/plans/2026-12-14-dropship-shopify.md → dropship/dropship/shopify.py
-- `Task 2: Product push + price sync` --references--> `list_product()`  [INFERRED]
-  docs/superpowers/plans/2026-12-14-dropship-shopify.md → dropship/dropship/storefront.py
 - `Layout` --references--> `JupiterExecutor`  [INFERRED]
   README.md → memebot/executors.py
 - `Task 4: Fulfillment + refunds` --references--> `set_tracking()`  [INFERRED]
   docs/superpowers/plans/2026-12-14-dropship-shopify.md → dropship/dropship/orders.py
+- `Task 1: Schema + Shopify client` --references--> `init()`  [INFERRED]
+  docs/superpowers/plans/2026-12-14-dropship-shopify.md → dropship/dropship/db.py
 
 ## Import Cycles
 - 2-file cycle: `dropship/dropship/orders.py -> dropship/dropship/shopify.py -> dropship/dropship/orders.py`
@@ -296,17 +296,17 @@ Nodes (5): Going live (only after paper results convince you), How it works, Lim
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `_admin_routes()` connect `_admin_routes` to `research.py`, `client`, `security.py`, `json`, `finance.py`, `time`, `orders.py`, `_bad`, `app.py`, `audit`, `marketing.py`, `SupplierError`?**
-  _High betweenness centrality (0.035) - this node is a cross-community bridge._
+- **Why does `decide()` connect `orders.py` to `shopify.py`, `list_product`, `json`, `mark_paid`, `time`, `_bad`, `audit`?**
+  _High betweenness centrality (0.033) - this node is a cross-community bridge._
 - **What connects `dealbot`, `memebot`, `dropship` to the rest of the system?**
   _3 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Deal` be split into smaller, more focused modules?**
   _Cohesion score 0.13118279569892474 - nodes in this community are weakly interconnected._
-- **Why does `market_research()` connect `json` to `research.py`, `Deployment`?**
-  _High betweenness centrality (0.032) - this node is a cross-community bridge._
+- **Why does `_admin_routes()` connect `_admin_routes` to `research.py`, `client`, `security.py`, `json`, `finance.py`, `time`, `orders.py`, `_bad`, `app.py`, `audit`, `marketing.py`, `SupplierError`?**
+  _High betweenness centrality (0.030) - this node is a cross-community bridge._
 - **Should `test_finder_cli.py` be split into smaller, more focused modules?**
   _Cohesion score 0.1425287356321839 - nodes in this community are weakly interconnected._
-- **Why does `What's in it` connect `Deployment` to `json`?**
-  _High betweenness centrality (0.031) - this node is a cross-community bridge._
+- **Why does `Architecture and decisions` connect `Deployment` to `orders.py`?**
+  _High betweenness centrality (0.029) - this node is a cross-community bridge._
 - **Should `app.js` be split into smaller, more focused modules?**
   _Cohesion score 0.06479113384484228 - nodes in this community are weakly interconnected._
