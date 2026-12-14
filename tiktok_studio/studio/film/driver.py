@@ -8,11 +8,18 @@ from pathlib import Path
 
 from studio.film.blender_env import run_shot
 
-LIBRARY_VERSION = "1"  # bump when the Blender kit changes look, so cached clips re-render
+KIT_DIR = Path(__file__).parent / "blender"  # kit source is part of the key, so a look change re-renders
+
+
+def _kit_hash() -> str:
+    h = hashlib.sha1()
+    for p in sorted(KIT_DIR.glob("*.py")):
+        h.update(p.name.encode() + p.read_bytes())
+    return h.hexdigest()
 
 
 def shot_key(job: dict) -> str:
-    blob = json.dumps(job, sort_keys=True, separators=(",", ":")) + LIBRARY_VERSION
+    blob = json.dumps(job, sort_keys=True, separators=(",", ":")) + _kit_hash()
     return hashlib.sha1(blob.encode()).hexdigest()[:20]
 
 
@@ -31,7 +38,7 @@ def render_shots(settings, jobs: list[dict], clips_dir: Path, work_dir: Path, de
     for job in jobs:
         key = shot_key(job)
         clip = clips_dir / f"{key}.mp4"
-        if clip.exists():
+        if clip.exists() and (clips_dir / f"{key}.json").exists():  # meta is written last
             res["done"].append(key)
             continue
         if deadline is not None and time.time() > deadline:
@@ -44,6 +51,7 @@ def render_shots(settings, jobs: list[dict], clips_dir: Path, work_dir: Path, de
         if not r.get("ok") or r.get("frames") != job["frames"] or made != job["frames"]:
             res["failed"][key] = r.get("error") or f"expected {job['frames']} frames, got {made}"
             continue
+        (clips_dir / f"{key}.json").unlink(missing_ok=True)
         try:
             _encode(out, clip)
         except subprocess.CalledProcessError as e:

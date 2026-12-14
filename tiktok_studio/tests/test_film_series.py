@@ -53,3 +53,20 @@ def test_no_series_is_noop(db):
     s = script(1, 1, series="")
     assert lock_series(db, s) is s
     assert db.one("SELECT COUNT(*) n FROM series_casts")["n"] == 0
+
+
+def test_part2_redefining_a_set_rejected(db):
+    lock_series(db, script(1))
+    sets = deep()["sets"]
+    sets[0]["palette"] = ["#123456"]
+    with pytest.raises(ValueError, match=sets[0]["id"]):
+        lock_series(db, script(2, sets=sets))
+
+
+def test_part1_rerun_may_change_its_cast(db):
+    """Part 1 failing validation and being fixed must not lock the series to the broken cast."""
+    lock_series(db, script(1))
+    cast = deep()["cast"]
+    cast[0]["shirt"] = "#ff0000"
+    lock_series(db, script(1, cast=cast))
+    lock_series(db, script(2, cast=cast))

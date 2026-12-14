@@ -15,16 +15,19 @@ class ShotTime:
     frames: int
 
 
-def plan_shots(lines, spans: list[tuple[float, float]], fps: int = 15) -> list[ShotTime]:
+def plan_shots(lines, spans: list[tuple[float, float]], fps: int = 15, total: float | None = None) -> list[ShotTime]:
     """A line runs until the next line starts (silence goes to its last shot). Shots shorter than
-    MIN_S are dropped from the end; a shot longer than MAX_S means the line needs more shots."""
+    MIN_S are dropped from the end; a shot longer than MAX_S means the line needs more shots.
+    With `total` (audio length), the first shot starts at 0 and the last ends at `total`, so the
+    clips, joined from t=0, stay in sync with the audio."""
     if len(lines) != len(spans):
         raise ValueError("one span per line")
     out = []
     lo, hi = round(MIN_S * fps), MAX_S * fps
     for i, (line, (start, end)) in enumerate(zip(lines, spans)):
-        f0 = round(start * fps)
-        f1 = round((spans[i + 1][0] if i + 1 < len(spans) else end) * fps)
+        f0 = 0 if i == 0 and total is not None else round(start * fps)
+        last = total if total is not None else end
+        f1 = round((spans[i + 1][0] if i + 1 < len(spans) else last) * fps)
         if f1 <= f0:
             raise ValueError(f"line {i}: empty span")
         n = max(1, min(len(line.shots), (f1 - f0) // lo))

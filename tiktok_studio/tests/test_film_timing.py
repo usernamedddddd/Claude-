@@ -36,3 +36,11 @@ def test_overrun_rejected():
 def test_gaps_between_lines_go_to_previous_shot():
     times = plan_shots([line(1), line(1)], [(0.0, 2.0), (2.3, 4.0)])
     assert times[0].end == pytest.approx(2.3, abs=1 / 15) and times[1].start == times[0].end
+
+
+def test_total_pins_first_cut_to_zero_and_last_to_audio_end():
+    """Clips are joined from t=0, so picture must start at 0 and run to the end of the audio."""
+    times = plan_shots([line(1), line(1)], [(0.3, 2.0), (2.3, 4.0)], total=4.6)
+    assert times[0].start == 0 and times[-1].end == pytest.approx(4.6)
+    assert times[1].start == pytest.approx(2.3, abs=1 / 15)
+    assert sum(t.frames for t in times) == round(4.6 * 15)

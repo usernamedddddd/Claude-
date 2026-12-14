@@ -94,7 +94,7 @@ def produce_film(ctx, orch, acct: int, script_path: str, clips_dir: Path, max_se
         ctx.db.update("projects", pid, status="failed", error=msg)
         raise ValueError(msg)
 
-    times = plan_shots(script.lines, [tuple(s) for s in v["spans"]])
+    times = plan_shots(script.lines, [tuple(s) for s in v["spans"]], total=v["seconds"])
     faces_dir = clips_dir / "faces"
     for c in script.cast:
         face_set(c, faces_dir / _safe(c.name))

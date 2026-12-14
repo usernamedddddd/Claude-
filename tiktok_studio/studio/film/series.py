@@ -12,8 +12,8 @@ def lock_series(db, script: FilmScript) -> FilmScript:
         return script
     sid = script.series_id
     row = db.one('SELECT "cast", sets FROM series_casts WHERE series_id=?', (sid,))
-    if script.part == 1 and row is None:
-        db.execute('INSERT INTO series_casts (series_id, "cast", sets, created_at) VALUES (?,?,?,?)',
+    if script.part == 1:  # part 1 defines the lock; a re-run after a fix replaces it
+        db.execute('INSERT OR REPLACE INTO series_casts (series_id, "cast", sets, created_at) VALUES (?,?,?,?)',
                    (sid, json.dumps([c.model_dump() for c in script.cast]),
                     json.dumps([s.model_dump() for s in script.sets]), time.time()))
         return script
@@ -23,8 +23,10 @@ def lock_series(db, script: FilmScript) -> FilmScript:
     for c in script.cast:
         if c.name in stored_cast and c.model_dump() != stored_cast[c.name]:
             raise ValueError(f"series {sid}: cast changed: {c.name}")
-    have = {s.id for s in script.sets}
+    have = {s.id: s.model_dump() for s in script.sets}
     for s in json.loads(row["sets"]):
         if s["id"] not in have:
             raise ValueError(f"series {sid}: set missing: {s['id']}")
+        if have[s["id"]] != s:
+            raise ValueError(f"series {sid}: set changed: {s['id']}")
     return script

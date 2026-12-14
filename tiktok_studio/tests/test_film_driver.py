@@ -82,3 +82,24 @@ def test_past_deadline_leaves_all_pending(tmp_path):
 def test_key_changes_with_job(tmp_path):
     a, b = jobs(2)
     assert shot_key(a) != shot_key(b) and shot_key(a) == shot_key(dict(reversed(list(a.items()))))
+
+
+def test_clip_without_meta_is_rerendered(tmp_path):
+    """Crash between clip rename and meta write must not leave a shot that counts as done forever."""
+    run(tmp_path, jobs(1), FakeRunner())
+    k = shot_key(jobs(1)[0])
+    (tmp_path / "clips" / f"{k}.json").unlink()
+    r = FakeRunner()
+    res = run(tmp_path, jobs(1), r)
+    assert r.calls == [0] and (tmp_path / "clips" / f"{k}.json").exists() and res["done"] == [k]
+
+
+def test_key_changes_with_blender_kit_source(tmp_path, monkeypatch):
+    import studio.film.driver as drv
+    kit = tmp_path / "kit"
+    kit.mkdir()
+    (kit / "a.py").write_text("x = 1\n")
+    monkeypatch.setattr(drv, "KIT_DIR", kit)
+    before = shot_key(jobs(1)[0])
+    (kit / "a.py").write_text("x = 2\n")
+    assert shot_key(jobs(1)[0]) != before
