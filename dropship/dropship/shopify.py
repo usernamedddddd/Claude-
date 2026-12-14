@@ -105,3 +105,76 @@ def client(conn: sqlite3.Connection, transport: httpx.BaseTransport | None = Non
         raise ShopifyError("set SHOPIFY_ACCESS_TOKEN, or SHOPIFY_CLIENT_ID and SHOPIFY_CLIENT_SECRET")
     version = db.get_setting(conn, "shopify_api_version") or DEFAULT_API_VERSION
     return Client(shop, version, token, cid, csec, transport)
+
+
+# --- products ------------------------------------------------------------------------------
+
+_transport: httpx.BaseTransport | None = None  # tests swap in a MockTransport
+
+
+def _client(conn: sqlite3.Connection) -> Client:
+    return client(conn, _transport)
+
+
+def money(cents: int | None) -> str | None:
+    return None if cents is None else f"{cents // 100}.{cents % 100:02d}"
+
+
+def cents(amount: str | None) -> int:
+    """Shopify money string -> integer cents, without float rounding."""
+    from decimal import Decimal
+    return int((Decimal(amount or "0") * 100).to_integral_value())
+
+
+def sku(product_id: int) -> str:
+    return f"DS-{product_id}"
+
+
+PRODUCT_CREATE = """mutation($product: ProductCreateInput!, $media: [CreateMediaInput!]) {
+  productCreate(product: $product, media: $media) {
+    product { id variants(first: 1) { nodes { id } } }
+    userErrors { field message }
+  }
+}"""
+
+VARIANTS_UPDATE = """mutation($productId: ID!, $variants: [ProductVariantsBulkInput!]!) {
+  productVariantsBulkUpdate(productId: $productId, variants: $variants) {
+    productVariants { id }
+    userErrors { field message }
+  }
+}"""
+
+
+def push_listing(conn: sqlite3.Connection, listing_id: int) -> dict:
+    """Create the listing in Shopify as a DRAFT product; the owner publishes it there."""
+    import html
+    import json
+    l = db.row(conn, "SELECT l.*, p.image_url FROM listings l JOIN products p ON p.id=l.product_id WHERE l.id=?",
+               listing_id)
+    if l["shopify_product_id"]:
+        return l
+    bullets = json.loads(l["bullets"] or "[]")
+    body = "".join(f"<p>{html.escape(par)}</p>" for par in l["description"].split("\n\n") if par.strip())
+    if bullets:
+        body += "<ul>" + "".join(f"<li>{html.escape(b)}</li>" for b in bullets) + "</ul>"
+    c = _client(conn)
+    media = [{"originalSource": l["image_url"], "mediaContentType": "IMAGE", "alt": l["title"]}] \
+        if (l["image_url"] or "").startswith("https://") else []
+    product = c.graphql(PRODUCT_CREATE, {
+        "product": {"title": l["title"], "descriptionHtml": body, "status": "DRAFT",
+                    "productType": l["collection"], "seo": {"title": l["seo_title"], "description": l["seo_description"]}},
+        "media": media,
+    })["productCreate"]["product"]
+    pid, vid = product["id"], product["variants"]["nodes"][0]["id"]
+    # Save ids before the second call so a failure there can't orphan the Shopify product.
+    conn.execute("UPDATE listings SET shopify_product_id=?, shopify_variant_id=? WHERE id=?", (pid, vid, listing_id))
+    c.graphql(VARIANTS_UPDATE, {"productId": pid, "variants": [{
+        "id": vid, "price": money(l["price_cents"]), "compareAtPrice": money(l["compare_at_cents"]),
+        "inventoryItem": {"sku": sku(l["product_id"]), "tracked": False}}]})
+    return db.row(conn, "SELECT * FROM listings WHERE id=?", listing_id)
+
+
+def update_price(conn: sqlite3.Connection, listing_id: int, price_cents: int) -> None:
+    l = db.row(conn, "SELECT shopify_product_id, shopify_variant_id FROM listings WHERE id=?", listing_id)
+    _client(conn).graphql(VARIANTS_UPDATE, {"productId": l["shopify_product_id"],
+                                            "variants": [{"id": l["shopify_variant_id"], "price": money(price_cents)}]})

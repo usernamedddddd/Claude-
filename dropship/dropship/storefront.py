@@ -8,7 +8,7 @@ import re
 import sqlite3
 import time
 
-from . import db, llm, pricing
+from . import db, llm, pricing, shopify
 
 PALETTES = [
     {"primary": "#1f6f5c", "accent": "#f2a541", "bg": "#fbfaf7", "ink": "#1d1d1b"},
@@ -50,7 +50,9 @@ def logo_svg(name: str, palette: dict) -> str:
 
 
 def create_store(conn: sqlite3.Connection, name: str, niche: str, support_email: str, actor: str,
-                 currency: str = "usd") -> dict:
+                 currency: str = "usd", platform: str = "own") -> dict:
+    if platform not in ("own", "shopify"):
+        raise ValueError("platform must be own or shopify")
     slug = slugify(name)
     if db.row(conn, "SELECT 1 FROM stores WHERE slug=?", slug):
         raise ValueError(f"store slug {slug} already exists")
@@ -61,10 +63,10 @@ def create_store(conn: sqlite3.Connection, name: str, niche: str, support_email:
                                  tagline_fb, 100)
     tagline = tagline.strip().strip('"')[:120]
     sid = conn.execute(
-        "INSERT INTO stores(slug, name, niche, tagline, palette, seo_title, seo_description, currency, support_email, created_at) "
-        "VALUES (?,?,?,?,?,?,?,?,?,?)",
+        "INSERT INTO stores(slug, name, niche, tagline, palette, seo_title, seo_description, currency, support_email, "
+        "platform, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
         (slug, name, niche, tagline, json.dumps(palette), f"{name} | {niche}", f"{name}: {tagline}"[:160],
-         currency, support_email, time.time()),
+         currency, support_email, platform, time.time()),
     ).lastrowid
     db.audit(conn, actor, "store.create", slug)
     return db.row(conn, "SELECT * FROM stores WHERE id=?", sid)
@@ -127,6 +129,13 @@ def list_product(conn: sqlite3.Connection, store_id: int, product_id: int, actor
          copy["seo_title"], copy["seo_description"], collection or p["category"].title(), q.price_cents,
          q.compare_at_cents, "published" if publish else "draft", time.time()),
     ).lastrowid
+    store = db.row(conn, "SELECT platform FROM stores WHERE id=?", store_id)
+    if store and store["platform"] == "shopify":
+        try:
+            shopify.push_listing(conn, lid)
+        except shopify.ShopifyError:
+            conn.execute("DELETE FROM listings WHERE id=?", (lid,))  # nothing half-created; retry lists it again
+            raise
     conn.execute("UPDATE products SET status='approved' WHERE id=? AND status='candidate'", (product_id,))
     db.audit(conn, actor, "listing.create", f"store {store_id}", {"product": product_id, "copy": src})
     return db.row(conn, "SELECT * FROM listings WHERE id=?", lid)

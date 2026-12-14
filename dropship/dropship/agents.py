@@ -106,7 +106,8 @@ def store_builder(conn: sqlite3.Connection) -> dict:
 def pricing_agent(conn: sqlite3.Connection) -> dict:
     proposals = []
     for l in db.rows(conn, "SELECT l.*, p.cost_cents, p.shipping_cents, p.competitor_price_cents FROM listings l "
-                           "JOIN products p ON p.id=l.product_id WHERE l.status='published'"):
+                           "JOIN products p ON p.id=l.product_id "
+                           "WHERE l.status='published' OR l.shopify_product_id IS NOT NULL"):
         q = pricing.quote(l["cost_cents"], l["shipping_cents"], l["competitor_price_cents"])
         fee = pricing.payment_fee(l["price_cents"])
         cur_profit = l["price_cents"] - l["cost_cents"] - l["shipping_cents"] - fee - q.ad_cost_cents
@@ -142,7 +143,8 @@ def customer_service(conn: sqlite3.Connection) -> dict:
 
 def marketing_agent(conn: sqlite3.Connection) -> dict:
     made = []
-    for l in db.rows(conn, "SELECT l.id, l.title FROM listings l WHERE l.status='published' AND NOT EXISTS "
+    for l in db.rows(conn, "SELECT l.id, l.title FROM listings l WHERE (l.status='published' OR l.shopify_product_id IS NOT NULL) "
+                           "AND NOT EXISTS "
                            "(SELECT 1 FROM creatives c WHERE c.listing_id=l.id) LIMIT 3"):
         marketing.generate_creatives(conn, l["id"])
         made.append(l["title"])

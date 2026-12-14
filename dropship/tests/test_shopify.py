@@ -112,3 +112,85 @@ def test_schema_columns_added_to_existing_db(conn):
     assert {"shopify_product_id", "shopify_variant_id"} <= cols("listings")
     assert {"tax_cents", "shopify_fulfillment_id"} <= cols("orders")
     db.init()  # running init again must not fail on existing columns
+
+
+# --- Task 2: product push + price sync --------------------------------------------------
+
+
+@pytest.fixture
+def shopify_store(configured, monkeypatch):
+    """A Shopify-platform store plus a recorder that answers GraphQL calls from `answers`."""
+    from dropship import research, storefront
+    from conftest import SAMPLE
+    from dropship.suppliers.csv_feed import CsvFeedAdapter
+
+    sid = research.ensure_supplier(configured, "Sample", "csv", 0.8)
+    research.rescore(configured, research.upsert_products(configured, sid, CsvFeedAdapter(SAMPLE).search("")))
+    s = storefront.create_store(configured, "Kind Paws", "Pet supplies", "help@example.com", "test", platform="shopify")
+    calls, answers = [], []
+
+    def handler(req):
+        if req.url.path.endswith("/graphql.json"):
+            body = json.loads(req.content)
+            calls.append(body)
+            return answers.pop(0)(body) if answers else gql({})
+        raise AssertionError(req.url)
+
+    monkeypatch.setattr(shopify, "_transport", httpx.MockTransport(handler))
+    return {"store": s, "calls": calls, "answers": answers}
+
+
+def product_created(body):
+    return gql({"productCreate": {"product": {"id": "gid://shopify/Product/11",
+                                              "variants": {"nodes": [{"id": "gid://shopify/ProductVariant/22"}]}},
+                                  "userErrors": []}})
+
+
+def variants_updated(body):
+    return gql({"productVariantsBulkUpdate": {"productVariants": [{"id": "gid://shopify/ProductVariant/22"}],
+                                              "userErrors": []}})
+
+
+def test_list_product_pushes_draft_to_shopify(conn, shopify_store):
+    from dropship import storefront
+    shopify_store["answers"] += [product_created, variants_updated]
+    pid = db.row(conn, "SELECT id FROM products ORDER BY id LIMIT 1")["id"]
+    l = storefront.list_product(conn, shopify_store["store"]["id"], pid, "test")
+    assert l["shopify_product_id"] == "gid://shopify/Product/11"
+    assert l["shopify_variant_id"] == "gid://shopify/ProductVariant/22"
+    create, update = shopify_store["calls"]
+    assert create["variables"]["product"]["status"] == "DRAFT"
+    assert create["variables"]["product"]["title"] == l["title"]
+    v = update["variables"]
+    assert v["productId"] == "gid://shopify/Product/11"
+    assert v["variants"][0]["price"] == f"{l['price_cents'] / 100:.2f}"
+    assert v["variants"][0]["inventoryItem"] == {"sku": f"DS-{pid}", "tracked": False}
+
+
+def test_list_product_shopify_failure_leaves_no_listing(conn, shopify_store):
+    from dropship import storefront
+    shopify_store["answers"].append(lambda b: gql({"productCreate": {"product": None,
+                                                                    "userErrors": [{"field": ["title"], "message": "bad"}]}}))
+    pid = db.row(conn, "SELECT id FROM products ORDER BY id LIMIT 1")["id"]
+    with pytest.raises(shopify.ShopifyError, match="bad"):
+        storefront.list_product(conn, shopify_store["store"]["id"], pid, "test")
+    assert not db.row(conn, "SELECT 1 FROM listings WHERE product_id=?", pid)
+
+
+def test_price_change_approval_updates_shopify_first(conn, owner, shopify_store):
+    from dropship import orders, storefront
+    shopify_store["answers"] += [product_created, variants_updated]
+    pid = db.row(conn, "SELECT id FROM products ORDER BY id LIMIT 1")["id"]
+    l = storefront.list_product(conn, shopify_store["store"]["id"], pid, "test")
+    aid = orders.request_approval(conn, "price_change", "listing", l["id"], 5999, "reprice", "test", {"price_cents": 5999})
+    shopify_store["answers"].append(variants_updated)
+    a = orders.decide(conn, aid, True, owner)
+    assert a["status"] == "executed"
+    assert shopify_store["calls"][-1]["variables"]["variants"] == [{"id": "gid://shopify/ProductVariant/22", "price": "59.99"}]
+    assert db.row(conn, "SELECT price_cents FROM listings WHERE id=?", l["id"])["price_cents"] == 5999
+
+    aid = orders.request_approval(conn, "price_change", "listing", l["id"], 6999, "reprice", "test", {"price_cents": 6999})
+    shopify_store["answers"].append(lambda b: httpx.Response(500, text="down"))
+    a = orders.decide(conn, aid, True, owner)
+    assert a["status"] == "failed" and "HTTP 500" in a["result"]
+    assert db.row(conn, "SELECT price_cents FROM listings WHERE id=?", l["id"])["price_cents"] == 5999

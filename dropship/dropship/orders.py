@@ -13,7 +13,7 @@ import secrets
 import sqlite3
 import time
 
-from . import config, db, payments, pricing
+from . import config, db, payments, pricing, shopify
 from .suppliers import NotConfigured, SupplierError, adapter_for
 from .suppliers.base import OrderLine, SupplierOrderRequest
 
@@ -446,12 +446,15 @@ def decide(conn: sqlite3.Connection, approval_id: int, approve: bool, user: dict
             result = execute_refund(conn, a["ref_id"], a["amount_cents"])
         elif a["kind"] == "price_change":
             p = json.loads(a["payload"] or "{}")
+            listing = db.row(conn, "SELECT shopify_variant_id FROM listings WHERE id=?", a["ref_id"])
+            if listing and listing["shopify_variant_id"]:
+                shopify.update_price(conn, a["ref_id"], int(p["price_cents"]))  # Shopify first: no local-only price
             conn.execute("UPDATE listings SET price_cents=?, updated_at=? WHERE id=?",
                          (int(p["price_cents"]), time.time(), a["ref_id"]))
             result = f"listing {a['ref_id']} price -> {p['price_cents']}"
         elif a["kind"] == "ad_budget":
             result = "campaign approved; launch it in the ad platform"
-    except (OrderError, payments.PaymentError, SupplierError) as e:
+    except (OrderError, payments.PaymentError, SupplierError, shopify.ShopifyError) as e:
         result, final = str(e), "failed"
         db.notify(conn, "error", "approvals", f"Approval #{approval_id} failed: {e}")
     conn.execute("UPDATE approvals SET status=?, result=? WHERE id=?", (final, result[:500], approval_id))
