@@ -15,7 +15,8 @@ def env(tmp_path, monkeypatch):
     monkeypatch.setenv("DROPSHIP_DB", str(tmp_path / "t.db"))
     monkeypatch.setenv("DROPSHIP_SECRET_KEY", Fernet.generate_key().decode())
     monkeypatch.setenv("DROPSHIP_ALLOW_TEST_PAYMENTS", "1")
-    for k in ("ANTHROPIC_API_KEY", "CJ_API_KEY", "STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET"):
+    for k in ("ANTHROPIC_API_KEY", "CJ_API_KEY", "STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET",
+              "SHOPIFY_ACCESS_TOKEN", "SHOPIFY_CLIENT_ID", "SHOPIFY_CLIENT_SECRET"):
         monkeypatch.delenv(k, raising=False)
     config.reload()
     db.init()

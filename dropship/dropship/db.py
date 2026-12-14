@@ -98,6 +98,7 @@ CREATE TABLE IF NOT EXISTS stores (
   currency TEXT NOT NULL DEFAULT 'usd',
   support_email TEXT,
   status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','live','paused')),
+  platform TEXT NOT NULL DEFAULT 'own' CHECK (platform IN ('own','shopify')),
   created_at REAL NOT NULL
 );
 CREATE TABLE IF NOT EXISTS listings (
@@ -114,6 +115,8 @@ CREATE TABLE IF NOT EXISTS listings (
   price_cents INTEGER NOT NULL,
   compare_at_cents INTEGER,
   status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','published','hidden')),
+  shopify_product_id TEXT,
+  shopify_variant_id TEXT,
   updated_at REAL NOT NULL,
   UNIQUE(store_id, slug),
   UNIQUE(store_id, product_id)
@@ -149,6 +152,8 @@ CREATE TABLE IF NOT EXISTS orders (
   tracking_number TEXT,
   carrier TEXT,
   failure_reason TEXT,
+  tax_cents INTEGER NOT NULL DEFAULT 0,
+  shopify_fulfillment_id TEXT,
   created_at REAL NOT NULL,
   paid_at REAL,
   submitted_at REAL,
@@ -294,9 +299,23 @@ def connect(path: Path | str | None = None) -> sqlite3.Connection:
     return conn
 
 
+# Columns added after the first release: (table, column, definition). CREATE TABLE IF NOT EXISTS
+# leaves existing tables alone, so init() adds any that an older database lacks.
+MIGRATIONS = [
+    ("stores", "platform", "TEXT NOT NULL DEFAULT 'own' CHECK (platform IN ('own','shopify'))"),
+    ("listings", "shopify_product_id", "TEXT"),
+    ("listings", "shopify_variant_id", "TEXT"),
+    ("orders", "tax_cents", "INTEGER NOT NULL DEFAULT 0"),
+    ("orders", "shopify_fulfillment_id", "TEXT"),
+]
+
+
 def init(path: Path | str | None = None) -> None:
     with closing(connect(path)) as conn:
         conn.executescript(SCHEMA)
+        for table, col, ddl in MIGRATIONS:
+            if col not in {r[1] for r in conn.execute(f"PRAGMA table_info({table})")}:
+                conn.execute(f"ALTER TABLE {table} ADD COLUMN {col} {ddl}")
 
 
 @contextmanager
