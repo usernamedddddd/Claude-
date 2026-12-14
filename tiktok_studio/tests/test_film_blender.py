@@ -54,3 +54,30 @@ def test_bad_set_kind_reports_error(settings, tmp_path):
 def test_timeout_reported(settings, tmp_path):
     res = run_shot(settings, job(), tmp_path / "s", timeout=0.01)
     assert not res["ok"] and "timeout" in res["error"]
+
+
+MAX = {"name": "Max", "shirt": "#2a5bd7", "hair_style": "spiky", "accessory": "glasses"}
+
+
+def char_job(tmp_path, action="idle", frames=2, **kw):
+    from studio.film.faces import face_set
+    from studio.models import CharacterSpec
+    faces = tmp_path / "faces"
+    face_set(CharacterSpec(**MAX), faces / "Max")
+    shot = job()["shot"] | {"characters": [{"name": "Max", "action": action, "expression": "scared", "look_at": ""}],
+                            "camera": {"type": "medium", "move": "hold", "subject": "Max"}}
+    return job(shot=shot, cast=[MAX], faces_dir=str(faces), frames=frames, **kw)
+
+
+def test_character_signature_stable_across_runs(settings, tmp_path):
+    a = run_shot(settings, char_job(tmp_path), tmp_path / "a")
+    b = run_shot(settings, char_job(tmp_path), tmp_path / "b")
+    assert a["ok"] and b["ok"], a["error"] or b["error"]
+    assert a["signatures"]["Max"] and a["signatures"] == b["signatures"]
+
+
+def test_walk_moves_between_frames(settings, tmp_path):
+    res = run_shot(settings, char_job(tmp_path, "walk", 4), tmp_path / "w")
+    assert res["ok"], res["error"]
+    f1, f4 = (np.asarray(Image.open(tmp_path / "w" / f"f_000{i}.png").convert("L"), dtype=float) for i in (1, 4))
+    assert np.abs(f1 - f4).mean() > 0.5
