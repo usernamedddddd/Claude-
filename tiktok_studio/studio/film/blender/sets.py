@@ -16,14 +16,20 @@ def _pal(film_set, i, default):
     return pal[i] if i < len(pal) else default
 
 
+def _shell(ob):
+    """Walls and ceilings cast no shadow: subject-aimed lights often sit outside them and would be blocked."""
+    ob.visible_shadow = False
+    return ob
+
+
 def _room(name, w, d, h, floor_mat, wall_mat, ceiling=False, ceil_mat=None):
     box(f"{name}.floor", (w, d + 8, 0.2), (0, 0, 0), (0, 2, -0.1), floor_mat, bevel=0)
-    box(f"{name}.back", (w, 0.3, h), (0, 0, 0), (0, d / 2, h / 2), wall_mat, bevel=0)
-    box(f"{name}.left", (0.3, d, h), (0, 0, 0), (-w / 2, 0, h / 2), wall_mat, bevel=0)
-    box(f"{name}.right", (0.3, d, h), (0, 0, 0), (w / 2, 0, h / 2), wall_mat, bevel=0)
+    _shell(box(f"{name}.back", (w, 0.3, h), (0, 0, 0), (0, d / 2, h / 2), wall_mat, bevel=0))
+    _shell(box(f"{name}.left", (0.3, d, h), (0, 0, 0), (-w / 2, 0, h / 2), wall_mat, bevel=0))
+    _shell(box(f"{name}.right", (0.3, d, h), (0, 0, 0), (w / 2, 0, h / 2), wall_mat, bevel=0))
     box(f"{name}.skirting", (w, 0.1, 0.25), (0, 0, 0), (0, d / 2 - 0.2, 0.12), solid("skirt", "#e6dfd2"), bevel=0)
     if ceiling:
-        box(f"{name}.ceiling", (w, d, 0.2), (0, 0, 0), (0, 0, h + 0.1), ceil_mat or wall_mat, bevel=0)
+        _shell(box(f"{name}.ceiling", (w, d, 0.2), (0, 0, 0), (0, 0, h + 0.1), ceil_mat or wall_mat, bevel=0))
 
 
 def _ceiling_lights(name, xs, ys, z, color="#f4f7ff"):
@@ -60,9 +66,9 @@ def corridor(fs, rnd):
     m = material("concrete", _pal(fs, 0, "#8a8f94"))
     box("cor.floor", (w, d + 10, 0.2), (0, 0, 0), (0, d / 2 - 4, -0.1), material("tile", _pal(fs, 1, "#6b6f73")), bevel=0)
     for x, n in ((-w / 2, "l"), (w / 2, "r")):
-        box(f"cor.wall{n}", (0.3, d, h), (0, 0, 0), (x, d / 2 - 4, h / 2), m, bevel=0)
-    box("cor.end", (w, 0.3, h), (0, 0, 0), (0, d - 4, h / 2), m, bevel=0)
-    box("cor.ceiling", (w, d, 0.2), (0, 0, 0), (0, d / 2 - 4, h + 0.1), m, bevel=0)
+        _shell(box(f"cor.wall{n}", (0.3, d, h), (0, 0, 0), (x, d / 2 - 4, h / 2), m, bevel=0))
+    _shell(box("cor.end", (w, 0.3, h), (0, 0, 0), (0, d - 4, h / 2), m, bevel=0))
+    _shell(box("cor.ceiling", (w, d, 0.2), (0, 0, 0), (0, d / 2 - 4, h + 0.1), m, bevel=0))
     _ceiling_lights("cor", [0], [y for y in range(0, int(d) - 4, 4)], h - 0.02)
     P.pipes("cor.pipesL", (-w / 2 + 0.3, d / 2 - 4, -0.4), 0, length=d)
     P.pipes("cor.pipesR", (w / 2 - 0.3, d / 2 - 4, -0.4), 0, length=d)
@@ -97,6 +103,7 @@ def silo(fs, rnd):
     bpy.ops.mesh.primitive_cylinder_add(radius=r + 0.6, depth=40, location=(0, 0, 14), vertices=48)
     wall = bpy.context.object
     wall.name = "silo.wall"
+    _shell(wall)
     wm = material("concrete", _pal(fs, 0, "#7d7a74")).copy()
     wm.use_backface_culling = True  # normals point inward: a camera outside sees through the near wall
     wall.data.materials.append(wm)

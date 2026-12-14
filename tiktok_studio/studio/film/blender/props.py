@@ -161,8 +161,10 @@ def silo_ring(name, loc, rot=0.0, radius=7.0):
     t = bpy.context.object
     t.name, t.parent = f"{name}.rail", r
     t.data.materials.append(material("metal", "#9aa0a6"))
-    bpy.ops.mesh.primitive_cylinder_add(radius=radius, depth=0.3, location=(0, 0, -1.0))
+    # walkway round the wall, not a solid disk: a full deck hides the floor and blocks lights above the actors
+    bpy.ops.mesh.primitive_torus_add(major_radius=radius - 0.6, minor_radius=0.6, location=(0, 0, -1.0))
     deck = bpy.context.object
+    deck.scale.z = 0.25
     deck.name, deck.parent = f"{name}.deck", r
     deck.data.materials.append(material("metal", "#6f6a62"))
     for i in range(8):

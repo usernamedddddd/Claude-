@@ -155,3 +155,48 @@ def test_every_monster_glows(settings, tmp_path, kind):
     a = np.asarray(Image.open(tmp_path / kind / "f_0001.png").convert("RGB"), dtype=float)
     glowing = (a[..., 0] > 200) & (a[..., 0] > a[..., 2])  # AgX turns emissive cores near-white; warm fringe stays
     assert glowing.sum() > 20, glowing.sum()
+
+
+def dark_fraction(p: Path) -> float:
+    """Share of pixels below ffmpeg blackdetect's pix_th=0.05 luma (QA flags a frame at >= 0.98)."""
+    luma = np.asarray(Image.open(p).convert("L"), dtype=float) / 255
+    return float((luma < 0.05).mean())
+
+
+@pytest.mark.parametrize("kind", ["bedroom", "silo", "corridor", "lab"])
+@pytest.mark.parametrize("preset", ["night_blue", "warm_interior", "lab_white", "alarm_red", "golden_hour",
+                                    "horror_dark", "portal_glow"])
+def test_every_preset_reads_in_enclosed_sets(settings, tmp_path, preset, kind):
+    j = char_job(tmp_path, frames=1, sets=[{"id": "room", "kind": kind}])
+    j["shot"]["lighting"] = preset
+    res = run_shot(settings, j, tmp_path / "p")
+    assert res["ok"], res["error"]
+    assert dark_fraction(next((tmp_path / "p").glob("f_*.png"))) < 0.9
+
+
+@pytest.mark.parametrize("cam", ["aerial", "wide"])
+def test_silo_floor_visible_from_above(settings, tmp_path, cam):
+    """Silo ring decks are walkways round the wall, not solid floors that hide the hatch and block the key light."""
+    j = char_job(tmp_path, frames=1, sets=[{"id": "room", "kind": "silo"}])
+    j["shot"] |= {"lighting": "night_blue", "camera": {"type": cam, "move": "hold", "subject": "Max"}}
+    res = run_shot(settings, j, tmp_path / "a")
+    assert res["ok"], res["error"]
+    assert dark_fraction(next((tmp_path / "a").glob("f_*.png"))) < 0.9
+
+
+@pytest.mark.parametrize("cam", ["over_shoulder", "close", "wide"])
+def test_horror_dark_corridor_reads(settings, tmp_path, cam):
+    j = char_job(tmp_path, frames=1, sets=[{"id": "room", "kind": "corridor"}])
+    j["shot"] |= {"lighting": "horror_dark", "camera": {"type": cam, "move": "hold", "subject": "Max"}}
+    res = run_shot(settings, j, tmp_path / "c")
+    assert res["ok"], res["error"]
+    assert dark_fraction(next((tmp_path / "c").glob("f_*.png"))) < 0.9
+
+
+def test_lights_reach_inside_corridor_ceiling(settings, tmp_path):
+    """Subject-aimed lights sit above a 3.2 m ceiling and outside 4.5 m walls; set shells must not block them."""
+    j = char_job(tmp_path, frames=3, sets=[{"id": "room", "kind": "corridor", "props": ["door"]}])
+    j["shot"] |= {"lighting": "horror_dark", "camera": {"type": "over_shoulder", "move": "push_in", "subject": "door"}}
+    res = run_shot(settings, j, tmp_path / "d")
+    assert res["ok"], res["error"]
+    assert dark_fraction(sorted((tmp_path / "d").glob("f_*.png"))[-1]) < 0.8
