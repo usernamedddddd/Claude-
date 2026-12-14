@@ -287,6 +287,25 @@
      "monster": ""
     },
     {
+     "set": "street",
+     "characters": [
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "sleeping",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "orbit",
+      "subject": "You"
+     },
+     "lighting": "golden_hour",
+     "effects": [],
+     "monster": ""
+    },
+    {
      "set": "void",
      "characters": [
       {
