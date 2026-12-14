@@ -94,7 +94,7 @@ def render(sc, job, out: Path) -> None:
     r.engine = "BLENDER_EEVEE"
     r.resolution_x, r.resolution_y, r.resolution_percentage = job["width"], job["height"], 100
     r.fps = 15
-    sc.eevee.taa_render_samples = job.get("samples", 16)
+    sc.eevee.taa_render_samples = job.get("samples", 8)
     sc.frame_start, sc.frame_end = 1, job["frames"]
     r.image_settings.file_format = "PNG"
     r.filepath = str(out / "f_####")

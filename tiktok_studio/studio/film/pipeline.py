@@ -60,7 +60,7 @@ def _jobs(script: FilmScript, times, faces_dir: Path) -> list[dict]:
         seed = int(hashlib.sha1(f"{script.title}:{i}".encode()).hexdigest()[:6], 16)
         jobs.append({"shot": shot.model_dump(), "cast": [cast[n] for n in names], "sets": [sets[shot.set]],
                      "monsters": [mons[shot.monster]] if shot.monster else [], "faces_dir": str(faces_dir),
-                     "frames": t.frames, "width": SIZE[0], "height": SIZE[1], "seed": seed, "samples": 16})
+                     "frames": t.frames, "width": SIZE[0], "height": SIZE[1], "seed": seed, "samples": 8})
     return jobs
 
 
