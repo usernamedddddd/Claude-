@@ -2,12 +2,15 @@
 from __future__ import annotations
 
 import json
+import math
 import sys
 from pathlib import Path
 
 import bpy
 
-from . import rig
+from mathutils import Vector
+
+from . import camera, effects, lighting, rig
 
 SET_KINDS = {"bedroom", "apartment", "corridor", "lab", "control_room", "silo", "street", "town_night", "plain"}
 SPACING = 2.2
@@ -26,11 +29,17 @@ def main(job_path: str) -> None:
     build_set(film_set, job["seed"])
     actors = place_characters(job, shot, frames)
     subject = actors.get(shot["camera"].get("subject")) or (next(iter(actors.values())) if actors else None)
-    place_camera(sc, shot["camera"], subject)
-    light(sc, shot["lighting"])
+    others = [a for a in actors.values() if a is not subject]
+    focus = subject.location.copy() if subject is not None else Vector((0, 0, 0))
+    lighting.apply_lighting(sc, shot["lighting"], focus)
+    cam = camera.place_camera(sc, shot["camera"], subject, others, frames, job["seed"])
+    for fx in shot.get("effects", []):
+        effects.add_effect(sc, fx, frames, focus, job["seed"], cam)
+    face_y = camera.face_y(sc, cam, subject)
     render(sc, job, out)
     (out / "result.json").write_text(json.dumps({
         "objects": len(sc.objects),
+        "face_y": face_y,
         "signatures": {name: rig.mesh_signature(root) for name, root in actors.items()},
     }))
 
@@ -60,30 +69,23 @@ def place_characters(job: dict, shot: dict, frames: int) -> dict:
             expr = cs["expression"] if cs["expression"] in face_obj else "neutral"
             rig.set_expression(face_obj, expr, frames, cs["action"] == "talk")
         actors[spec["name"]] = root
+    for cs in shot["characters"]:
+        tgt = cs.get("look_at") or ""
+        if tgt in actors and cs["action"] not in ("walk", "run", "sleep", "fall", "carried"):
+            face_toward(actors[cs["name"]], actors[tgt].location)
+    sub = shot["camera"].get("subject")
+    if shot["camera"].get("type") == "over_shoulder" and sub in actors and len(actors) > 1:
+        other = next(a for n, a in actors.items() if n != sub)
+        face_toward(actors[sub], other.location, 0.5)
+        face_toward(other, actors[sub].location)
     return actors
 
 
-def place_camera(sc, cam_spec: dict, subject) -> None:
-    cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
-    sc.collection.objects.link(cam)
-    target = bpy.data.objects.new("cam_target", None)
-    sc.collection.objects.link(target)
-    sx, sy = (subject.location.x, subject.location.y) if subject else (0, 0)
-    target.location = (sx, sy, 1.6)
-    cam.location = (sx + 1.5, sy - 8, 3.0)
-    tr = cam.constraints.new("TRACK_TO")
-    tr.target = target
-    sc.camera = cam
-
-
-def light(sc, preset: str) -> None:
-    sun = bpy.data.objects.new("key", bpy.data.lights.new("key", "SUN"))
-    sun.data.energy = 3.0
-    sun.rotation_euler = (0.8, 0.2, 0.5)
-    sc.collection.objects.link(sun)
-    world = bpy.data.worlds.new("w")
-    world.color = (0.25, 0.25, 0.3)
-    sc.world = world
+def face_toward(root, point, amount: float = 1.0) -> None:
+    """Characters face -Y at rotation 0; turn toward point (amount < 1 keeps some of the face to camera)."""
+    d = point - root.location
+    if d.xy.length > 0.01:
+        root.rotation_euler.z = math.atan2(d.x, -d.y) * amount
 
 
 def render(sc, job, out: Path) -> None:

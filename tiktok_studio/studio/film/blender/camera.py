@@ -1,0 +1,146 @@
+"""Auto-framed cinematic camera (inside bpy): shot type picks distance/height/lens, move keyframes the rig."""
+from __future__ import annotations
+
+import math
+import random
+
+import bpy
+from bpy_extras.object_utils import world_to_camera_view
+from mathutils import Vector
+
+# type: (distance, camera height as fraction of subject height H or absolute, look height fraction, lens mm)
+FRAMING = {
+    "wide": (11.0, 0.55, 0.45, 24),
+    "medium": (5.5, 0.75, 0.62, 35),
+    "close": (2.7, None, None, 40),
+    "extreme_close": (1.6, None, None, 50),
+    "over_shoulder": (3.2, 0.85, 0.75, 35),
+    "low_angle": (4.5, 0.08, 0.75, 22),
+    "aerial": (7.0, 4.5, 0.0, 28),
+    "pov": (0.0, None, None, 30),
+    "insert": (1.8, 0.5, 0.5, 45),
+}
+
+
+def bounds(root) -> tuple[Vector, Vector]:
+    """World bounding box of every mesh under root (or root itself)."""
+    obs = [root] + [c for c in root.children_recursive]
+    pts = [o.matrix_world @ Vector(c) for o in obs if o.type == "MESH" and ".face." not in o.name for c in o.bound_box]
+    if not pts:
+        p = root.matrix_world.translation
+        return p.copy(), p.copy()
+    lo = Vector((min(p.x for p in pts), min(p.y for p in pts), min(p.z for p in pts)))
+    hi = Vector((max(p.x for p in pts), max(p.y for p in pts), max(p.z for p in pts)))
+    return lo, hi
+
+
+def head_point(root) -> Vector | None:
+    for c in root.children_recursive:
+        if c.name.endswith(".head"):
+            return c.matrix_world @ Vector((0, -0.31, 0.33))
+    return None
+
+
+def place_camera(sc, cam_spec: dict, subject, others: list, frames: int, seed: int = 0):
+    bpy.context.view_layer.update()
+    kind, move = cam_spec.get("type", "medium"), cam_spec.get("move", "hold")
+    if subject is not None:
+        lo, hi = bounds(subject)
+        base = Vector(((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, lo.z))
+        H = max(hi.z - lo.z, 0.5)
+        head = head_point(subject)
+    else:
+        base, H, head = Vector((0, 0, 0)), 2.6, None
+    dist, ch, lh, lens = FRAMING[kind]
+    face_z = head.z if head else base.z + H * 0.85
+    if kind in ("close", "extreme_close"):
+        cam_z, look_z = face_z, face_z - (0.38 if kind == "close" else 0.12)
+    elif kind == "pov":
+        cam_z, look_z = face_z, face_z - 0.2
+    elif kind == "aerial":
+        cam_z, look_z = base.z + ch * max(H, 2.6), base.z + 0.3
+    else:
+        cam_z, look_z = base.z + ch * H, base.z + lh * H
+    direction = Vector((0.25, -1.0, 0)).normalized()  # slightly off-axis reads as cinematic
+    if kind == "pov":
+        direction = Vector((0, -1, 0))
+        dist = -0.5  # just in front of the face, looking ahead
+    if kind == "over_shoulder" and others:
+        o = others[0].matrix_world.translation
+        direction = (Vector((o.x, o.y, 0)) - Vector((base.x, base.y, 0))).normalized() if (o - base).length > 0.1 else direction
+        direction = (direction + Vector((-direction.y, direction.x, 0)) * 0.35).normalized()
+    rig = bpy.data.objects.new("cam_rig", None)
+    sc.collection.objects.link(rig)
+    rig.location = (base.x, base.y, 0)
+    if move == "track" and subject is not None:
+        c = rig.constraints.new("COPY_LOCATION")
+        c.target, c.use_z = subject, False
+    cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
+    target = bpy.data.objects.new("cam_target", None)
+    for o in (cam, target):
+        sc.collection.objects.link(o)
+        o.parent = rig
+    cam.data.lens = lens
+    cam.data.clip_end = 400
+    tr = cam.constraints.new("TRACK_TO")
+    tr.target = target
+    sc.camera = cam
+    off = Vector((direction.x * dist, direction.y * dist, cam_z))
+    look = Vector((0, 0, look_z))
+    if kind == "pov":
+        look = Vector((0, -12, look_z))
+    _move(cam, target, move, off, look, lens, frames, seed)
+    return cam
+
+
+def _key(ob, attr, f, val):
+    setattr(ob, attr, val)
+    ob.keyframe_insert(attr, frame=f)
+
+
+def _move(cam, target, move, off, look, lens, frames, seed):
+    last = max(frames, 2)
+    side = Vector((-off.y, off.x, 0)).normalized() if off.xy.length > 0.01 else Vector((1, 0, 0))
+    if move == "push_in":
+        _key(cam, "location", 1, look + (off - look) * 1.12); _key(cam, "location", last, look + (off - look) * 0.85)
+    elif move == "pull_out":
+        _key(cam, "location", 1, look + (off - look) * 0.85); _key(cam, "location", last, look + (off - look) * 1.15)
+    elif move == "dolly":
+        _key(cam, "location", 1, off - side * 0.9); _key(cam, "location", last, off + side * 0.9)
+    elif move == "orbit":
+        for f, a in ((1, -0.3), (last, 0.3)):
+            ca, sa = math.cos(a), math.sin(a)
+            _key(cam, "location", f, Vector((off.x * ca - off.y * sa, off.x * sa + off.y * ca, off.z)))
+    elif move == "tilt_reveal":
+        cam.location = off
+        _key(target, "location", 1, Vector((look.x, look.y, 0.4))); _key(target, "location", last, look)
+        return
+    elif move == "crash_zoom":
+        cam.location = off
+        k = max(2, round(last * 0.3))
+        _key(cam.data, "lens", 1, lens); _key(cam.data, "lens", k, lens * 1.9)
+    elif move == "shake":
+        rnd = random.Random(seed)
+        for f in range(1, frames + 1):
+            _key(cam, "location", f, off + Vector((rnd.uniform(-1, 1), 0, rnd.uniform(-1, 1))) * 0.06)
+    else:  # hold, track
+        cam.location = off
+    target.location = look
+
+
+def add_shake(cam, frames: int, seed: int, amount: float = 0.08):
+    rnd = random.Random(seed + 7)
+    base = cam.location.copy()
+    for f in range(1, frames + 1):
+        cam.location = base + Vector((rnd.uniform(-1, 1), 0, rnd.uniform(-1, 1))) * amount
+        cam.keyframe_insert("location", frame=f)
+
+
+def face_y(sc, cam, subject) -> float | None:
+    """Face centre height in the frame, 0 = top, 1 = bottom, at frame 1."""
+    if subject is None or head_point(subject) is None:
+        return None
+    sc.frame_set(1)
+    bpy.context.view_layer.update()
+    co = world_to_camera_view(sc, cam, head_point(subject))
+    return round(1 - co.y, 3)

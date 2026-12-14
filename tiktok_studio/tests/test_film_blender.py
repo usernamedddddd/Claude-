@@ -81,3 +81,52 @@ def test_walk_moves_between_frames(settings, tmp_path):
     assert res["ok"], res["error"]
     f1, f4 = (np.asarray(Image.open(tmp_path / "w" / f"f_000{i}.png").convert("L"), dtype=float) for i in (1, 4))
     assert np.abs(f1 - f4).mean() > 0.5
+
+
+SHOT_TYPES = ["wide", "medium", "close", "extreme_close", "over_shoulder", "low_angle", "aerial", "pov", "insert"]
+PRESETS = ["night_blue", "warm_interior", "lab_white", "alarm_red", "golden_hour", "horror_dark", "portal_glow"]
+EFFECTS = ["fog", "light_pillars", "portal", "glowing_eyes", "sparks", "smoke", "explosion", "shake"]
+
+
+def cam_job(tmp_path, **shot):
+    j = char_job(tmp_path, frames=1)
+    j["shot"] = j["shot"] | shot
+    return j
+
+
+@pytest.mark.parametrize("kind", SHOT_TYPES)
+def test_every_shot_type_renders(settings, tmp_path, kind):
+    res = run_shot(settings, cam_job(tmp_path, camera={"type": kind, "move": "hold", "subject": "Max"}), tmp_path / kind)
+    assert res["ok"], res["error"]
+    assert mean(tmp_path / kind / "f_0001.png") > 3
+
+
+def test_close_keeps_face_out_of_subtitle_band(settings, tmp_path):
+    res = run_shot(settings, cam_job(tmp_path, camera={"type": "close", "move": "hold", "subject": "Max"}), tmp_path / "c")
+    assert res["ok"], res["error"]
+    assert not (0.50 <= res["face_y"] <= 0.66), res["face_y"]
+
+
+def test_push_in_moves_camera(settings, tmp_path):
+    j = char_job(tmp_path, frames=4)
+    j["shot"]["camera"] = {"type": "medium", "move": "push_in", "subject": "Max"}
+    res = run_shot(settings, j, tmp_path / "p")
+    assert res["ok"], res["error"]
+    f1, f4 = (np.asarray(Image.open(tmp_path / "p" / f"f_000{i}.png").convert("L"), dtype=float) for i in (1, 4))
+    assert np.abs(f1 - f4).mean() > 0.5
+
+
+def test_lighting_presets_change_the_image(settings, tmp_path):
+    colours = {}
+    for p in PRESETS:
+        res = run_shot(settings, cam_job(tmp_path, lighting=p), tmp_path / p)
+        assert res["ok"], res["error"]
+        colours[p] = np.asarray(Image.open(tmp_path / p / "f_0001.png").convert("RGB"), dtype=float).mean(axis=(0, 1))
+    for p in PRESETS:
+        if p != "lab_white":
+            assert np.abs(colours[p] - colours["lab_white"]).max() > 4, p
+
+
+def test_every_effect_renders(settings, tmp_path):
+    res = run_shot(settings, cam_job(tmp_path, effects=EFFECTS), tmp_path / "fx")
+    assert res["ok"], res["error"]
