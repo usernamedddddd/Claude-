@@ -1,4 +1,5 @@
 """Blender stage tests: run only where the Blender venv exists (STUDIO_BLENDER_PY or <data_dir>/blender-venv)."""
+import json
 import os
 from pathlib import Path
 
@@ -200,3 +201,20 @@ def test_lights_reach_inside_corridor_ceiling(settings, tmp_path):
     res = run_shot(settings, j, tmp_path / "d")
     assert res["ok"], res["error"]
     assert dark_fraction(sorted((tmp_path / "d").glob("f_*.png"))[-1]) < 0.8
+
+
+GIANT = {"id": "dozer", "kind": "giant", "color": "#4a5a3a", "glow": "#9fe8ff", "scale": 1.0}
+
+
+@pytest.mark.parametrize("cam", ["close", "medium"])
+def test_giant_framed_like_a_character(settings, tmp_path, cam):
+    """Shot distances scale with subject size: a giant close-up shows its head, not a wall of body."""
+    c = char_job(tmp_path, frames=1)
+    c["shot"]["camera"] = {"type": cam, "move": "hold", "subject": "Max"}
+    g = job(frames=1, monsters=[GIANT])
+    g["shot"] |= {"monster": "dozer", "camera": {"type": cam, "move": "hold", "subject": "dozer"}}
+    rc, rg = run_shot(settings, c, tmp_path / "c"), run_shot(settings, g, tmp_path / "g")
+    assert rc["ok"] and rg["ok"], rc["error"] or rg["error"]
+    rc, rg = (json.loads((tmp_path / d / "result.json").read_text()) for d in ("c", "g"))
+    assert 0.5 < rg["head_h"] / rc["head_h"] < 2.0, (rc, rg)
+    assert 0.1 < rg["head_y"] < 0.9, rg  # head is in frame, not just the right size

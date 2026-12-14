@@ -46,6 +46,7 @@ def main(job_path: str) -> None:
     (out / "result.json").write_text(json.dumps({
         "objects": len(sc.objects),
         "face_y": face_y,
+        **dict(zip(("head_h", "head_y"), camera.head_frame(sc, cam, subject))),
         "signatures": {name: rig.mesh_signature(root) for name, root in actors.items()},
     }))
 

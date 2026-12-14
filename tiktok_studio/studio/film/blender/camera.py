@@ -36,8 +36,11 @@ def bounds(root) -> tuple[Vector, Vector]:
 
 def head_point(root) -> Vector | None:
     for c in root.children_recursive:
-        if c.name.endswith(".head"):
-            return c.matrix_world @ Vector((0, -0.31, 0.33))
+        if c.name.endswith(".head"):  # front face of the head mesh; a monster's head pivot is at its feet
+            bb = [Vector(v) for v in c.bound_box]
+            x = (min(v.x for v in bb) + max(v.x for v in bb)) / 2
+            z = (min(v.z for v in bb) + max(v.z for v in bb)) / 2
+            return c.matrix_world @ Vector((x, min(v.y for v in bb), z))
     return None
 
 
@@ -52,7 +55,8 @@ def place_camera(sc, cam_spec: dict, subject, others: list, frames: int, seed: i
     else:
         base, H, head = Vector((0, 0, 0)), 2.6, None
     dist, ch, lh, lens = FRAMING[kind]
-    face_z = head.z if head else base.z + H * 0.85
+    dist *= max(1.0, H / 2.6)  # distances are set for a character; a giant needs the same framing from further back
+    face_z =head.z if head else base.z + H * 0.85
     if kind in ("close", "extreme_close"):
         cam_z, look_z = face_z, face_z - (0.38 if kind == "close" else 0.12)
     elif kind == "pov":
@@ -134,6 +138,17 @@ def add_shake(cam, frames: int, seed: int, amount: float = 0.08):
     for f in range(1, frames + 1):
         cam.location = base + Vector((rnd.uniform(-1, 1), 0, rnd.uniform(-1, 1))) * amount
         cam.keyframe_insert("location", frame=f)
+
+
+def head_frame(sc, cam, subject) -> tuple[float, float] | tuple[None, None]:
+    """Head height in the frame (1 = full height) and head centre (0 = top, 1 = bottom), at frame 1."""
+    head = next((c for c in subject.children_recursive if c.name.endswith(".head")), None) if subject else None
+    if head is None:
+        return None, None
+    sc.frame_set(1)
+    bpy.context.view_layer.update()
+    ys = [world_to_camera_view(sc, cam, head.matrix_world @ Vector(c)).y for c in head.bound_box]
+    return round(max(ys) - min(ys), 3), round(1 - (max(ys) + min(ys)) / 2, 3)
 
 
 def face_y(sc, cam, subject) -> float | None:
