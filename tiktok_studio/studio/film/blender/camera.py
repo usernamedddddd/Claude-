@@ -56,13 +56,18 @@ def place_camera(sc, cam_spec: dict, subject, others: list, frames: int, seed: i
         base, H, head = Vector((0, 0, 0)), 2.6, None
     dist, ch, lh, lens = FRAMING[kind]
     dist *= max(1.0, H / 2.6)  # distances are set for a character; a giant needs the same framing from further back
+    look_y = 0.0
     face_z =head.z if head else base.z + H * 0.85
     if kind in ("close", "extreme_close"):
         cam_z, look_z = face_z, face_z - (0.38 if kind == "close" else 0.12)
     elif kind == "pov":
         cam_z, look_z = face_z, face_z - 0.2
-    elif kind == "aerial":
-        cam_z, look_z = base.z + ch * max(H, 2.6), base.z + 0.3
+    elif kind == "aerial":  # fixed lift above the subject's top: 4.5x a giant's height loses it in a dark town
+        extra = max(0.0, H - 2.6)
+        dist = FRAMING[kind][0] + extra * 0.5
+        cam_z, look_z = base.z + max(H, 2.6) + (ch - 1) * 2.6, base.z + 0.3 + extra * 0.5
+        if subject is None:  # establishing shot: look up the street at the town, not down at the road
+            dist, cam_z, look_y = 10.0, 14.0, 25.0
     else:
         cam_z, look_z = base.z + ch * H, base.z + lh * H
     direction = Vector((0.25, -1.0, 0)).normalized()  # slightly off-axis reads as cinematic
@@ -90,7 +95,7 @@ def place_camera(sc, cam_spec: dict, subject, others: list, frames: int, seed: i
     tr.target = target
     sc.camera = cam
     off = Vector((direction.x * dist, direction.y * dist, cam_z))
-    look = Vector((0, 0, look_z))
+    look = Vector((0, look_y, look_z))
     if kind == "pov":
         look = Vector((0, -12, look_z))
     _move(cam, target, move, off, look, lens, frames, seed)

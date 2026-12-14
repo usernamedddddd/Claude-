@@ -218,3 +218,27 @@ def test_giant_framed_like_a_character(settings, tmp_path, cam):
     rc, rg = (json.loads((tmp_path / d / "result.json").read_text()) for d in ("c", "g"))
     assert 0.5 < rg["head_h"] / rc["head_h"] < 2.0, (rc, rg)
     assert 0.1 < rg["head_y"] < 0.9, rg  # head is in frame, not just the right size
+
+
+def test_aerial_giant_reads_at_night(settings, tmp_path):
+    """An aerial pull-out on a giant keeps it a clear figure in the lit street, not a speck in a dark town."""
+    g = job(frames=2, monsters=[GIANT], sets=[{"id": "town", "kind": "town_night"}])
+    g["shot"] |= {"set": "town", "lighting": "night_blue", "monster": "dozer",
+                  "camera": {"type": "aerial", "move": "pull_out", "subject": "dozer"}}
+    r = run_shot(settings, g, tmp_path / "g")
+    assert r["ok"], r["error"]
+    res = json.loads((tmp_path / "g" / "result.json").read_text())
+    assert res["head_h"] > 0.08, res
+    assert dark_fraction(sorted((tmp_path / "g").glob("f_*.png"))[-1]) < 0.6
+
+
+def test_aerial_without_subject_establishes_the_town(settings, tmp_path):
+    """The opening aerial shows the town's lit houses up the street, not just the road under the camera."""
+    j = job(frames=1, sets=[{"id": "town", "kind": "town_night"}])
+    j["shot"] |= {"set": "town", "lighting": "night_blue", "camera": {"type": "aerial", "move": "hold", "subject": ""}}
+    r = run_shot(settings, j, tmp_path / "t")
+    assert r["ok"], r["error"]
+    luma = np.asarray(Image.open(sorted((tmp_path / "t").glob("f_*.png"))[-1]).convert("L"), dtype=float) / 255
+    assert luma[: luma.shape[0] // 5].mean() < 0.2, luma[: luma.shape[0] // 5].mean()  # sky and far houses, not road
+    assert (luma > 0.7).mean() > 0.003  # lit windows and lamps
+    assert dark_fraction(sorted((tmp_path / "t").glob("f_*.png"))[-1]) < 0.6
