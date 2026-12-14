@@ -73,6 +73,11 @@ Reference: a 96.7 s TikTok from @larpniverse (576x1024, 30 fps), analysed on Dec
 
 - Approach A; Blender Eevee on CPU; 720p render + upscale; 15 fps on twos; about 3–4 h per video.
 - Videos are capped at 60–90 s, so renders stay within 3–4 h at full quality (the reference is 97 s).
+- Multi-part stories: a story that needs more than 90 s is split into parts of 60–90 s each
+  (`part`/`parts`, `seriesId` as today). Every part except the last ends on a cliffhanger; the last
+  part resolves the story. All parts share the series cast and sets. Part 2+ opens with a 2–3 s
+  "previously" recap shot reusing part 1's key shot spec, then a fresh hook. The auto-publisher's existing
+  series rules post parts in order.
 - This replaces the horror pipeline: horror renders stop; new videos go to Clip Factory and the same
   channels. Horror videos already scheduled in Buffer still go out. (Stated as the builder's reading of
   "switch"; owner may correct.)
