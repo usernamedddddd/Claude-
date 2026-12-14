@@ -25,6 +25,7 @@ def main(job_path: str) -> None:
         raise ValueError(f"unknown set kind {film_set['kind']}")
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc = bpy.context.scene
+    sc.render.resolution_x, sc.render.resolution_y = job["width"], job["height"]  # the camera frames by aspect
     frames = job["frames"]
     named = sets.build_set(film_set, job["seed"])
     actors = place_characters(job, shot, frames)

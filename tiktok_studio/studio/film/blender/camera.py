@@ -55,6 +55,9 @@ def place_camera(sc, cam_spec: dict, subject, others: list, frames: int, seed: i
     else:
         base, H, head = Vector((0, 0, 0)), 2.6, None
     dist, ch, lh, lens = FRAMING[kind]
+    landscape = sc.render.resolution_x > sc.render.resolution_y
+    if landscape and kind in ("wide", "low_angle"):
+        dist *= 0.65  # 16:9 already shows the room's width; from 11 m the camera would stand outside it
     dist *= max(1.0, H / 2.6)  # distances are set for a character; a giant needs the same framing from further back
     look_y = 0.0
     face_z =head.z if head else base.z + H * 0.85
@@ -92,6 +95,8 @@ def place_camera(sc, cam_spec: dict, subject, others: list, frames: int, seed: i
         sc.collection.objects.link(o)
         o.parent = rig
     cam.data.lens = lens
+    if landscape and kind not in ("wide", "low_angle", "aerial"):  # keep the portrait framing's height
+        cam.data.sensor_fit, cam.data.sensor_height = "VERTICAL", 36.0
     cam.data.clip_end = 400
     tr = cam.constraints.new("TRACK_TO")
     tr.target = target

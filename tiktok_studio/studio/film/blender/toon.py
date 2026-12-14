@@ -72,8 +72,8 @@ def build_character(spec: dict, seed: int = 0):
         _mesh(f"{n}.sleeve{side}", "cyl", (0.095, 0.095, 0.38), (x * 0.03, 0, -0.38), shirt, arm, rot=(0, x * 0.08, 0))
         _mesh(f"{n}.hand{side}", "sphere", (0.12, 0.1, 0.13), (x * 0.06, 0, -0.84), skin, arm)
         parts[f"arm{side}"] = arm
-    head = _pivot(f"{n}.head", (0, 0, 1.06), torso)
-    _mesh(f"{n}.skull", "sphere", (0.34, 0.32, 0.38), (0, 0, 0.36), skin, head)
+    head = _pivot(f"{n}.headpivot", (0, 0, 1.06), torso)
+    _mesh(f"{n}.head", "sphere", (0.34, 0.32, 0.38), (0, 0, 0.36), skin, head)
     parts["head"] = head
     eyes = [_mesh(f"{n}.eye{s}", "sphere", (0.05, 0.04, 0.075), (s * 0.12, -0.3, 0.42), ink, head) for s in (-1, 1)]
     style = spec.get("hair_style", "short")

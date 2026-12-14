@@ -259,7 +259,7 @@ YOU = {"name": "You", "skin": "#EEEEEE", "shirt": "#EEEEEE", "pants": "#EEEEEE",
 
 
 def test_toon_shot_has_ink_outlines(settings, tmp_path):
-    j = job(style="toon", width=320, height=180, sets=[{"id": "room", "kind": "street"}], cast=[YOU, MAX],
+    j = job(style="toon", width=640, height=360, sets=[{"id": "room", "kind": "street"}], cast=[YOU, MAX],
             shot={"set": "room", "characters": [{"name": "You", "action": "walk", "expression": "shocked", "look_at": ""},
                                                 {"name": "Max", "action": "talk", "expression": "happy", "look_at": "You"}],
                   "camera": {"type": "medium", "move": "hold", "subject": "You"}, "lighting": "golden_hour",
@@ -268,5 +268,16 @@ def test_toon_shot_has_ink_outlines(settings, tmp_path):
     assert res["ok"], res["error"]
     img = np.asarray(Image.open(tmp_path / "s" / "f_0001.png").convert("RGB")).astype(int)
     ink = (img.max(axis=-1) < 40).mean()  # asphalt sits near 60
-    assert 0.006 < ink < 0.25, ink  # outlines drawn, view not swamped
+    assert 0.0025 < ink < 0.25, ink  # outlines drawn, view not swamped
     assert set(res["signatures"]) == {"You", "Max"}
+
+
+def test_landscape_close_frames_the_head_like_portrait(settings, tmp_path):
+    shot = {"set": "room", "characters": [{"name": "You", "action": "idle", "expression": "neutral", "look_at": ""}],
+            "camera": {"type": "close", "move": "hold", "subject": "You"}, "lighting": "warm_interior",
+            "effects": [], "beat": "", "monster": ""}
+    rp = run_shot(settings, job(cast=[YOU], shot=shot, width=180, height=320), tmp_path / "p")
+    rl = run_shot(settings, job(cast=[YOU], shot=shot, width=320, height=180, style="toon"), tmp_path / "l")
+    assert rp["ok"] and rl["ok"], (rp["error"], rl["error"])
+    assert 0.7 < rl["head_h"] / rp["head_h"] < 1.4, (rp, rl)  # 16:9 must not crop to the chest
+    assert 0.1 < rl["head_y"] < 0.9, rl

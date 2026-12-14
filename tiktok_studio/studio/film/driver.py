@@ -23,10 +23,10 @@ def shot_key(job: dict) -> str:
     return hashlib.sha1(blob.encode()).hexdigest()[:20]
 
 
-def _encode(frames_dir: Path, out: Path) -> None:
+def _encode(frames_dir: Path, out: Path, w: int, h: int) -> None:
     tmp = out.with_suffix(".part.mp4")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", "15", "-i", str(frames_dir / "f_%04d.png"),
-                    "-vf", "scale=720:1280:flags=lanczos", "-c:v", "libx264", "-crf", "12", "-pix_fmt", "yuv420p",
+                    "-vf", f"scale={w}:{h}:flags=lanczos", "-c:v", "libx264", "-crf", "12", "-pix_fmt", "yuv420p",
                     "-r", "15", str(tmp)], check=True, capture_output=True)
     tmp.replace(out)  # atomic, so a crash never leaves a half clip that looks done
 
@@ -53,7 +53,7 @@ def render_shots(settings, jobs: list[dict], clips_dir: Path, work_dir: Path, de
             continue
         (clips_dir / f"{key}.json").unlink(missing_ok=True)
         try:
-            _encode(out, clip)
+            _encode(out, clip, job["width"], job["height"])
         except subprocess.CalledProcessError as e:
             res["failed"][key] = f"encode: {e.stderr.decode(errors='replace')[-300:]}"
             continue

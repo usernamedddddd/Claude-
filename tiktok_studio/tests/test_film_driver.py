@@ -103,3 +103,12 @@ def test_key_changes_with_blender_kit_source(tmp_path, monkeypatch):
     before = shot_key(jobs(1)[0])
     (kit / "a.py").write_text("x = 2\n")
     assert shot_key(jobs(1)[0]) != before
+
+
+def test_clip_keeps_the_job_frame_size(tmp_path):
+    import subprocess
+    js = [{"shot": {"set": "s"}, "frames": 2, "width": 160, "height": 90, "seed": 0}]
+    k = run(tmp_path, js, FakeRunner())["done"][0]
+    out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=width,height", "-of", "csv=p=0",
+                          str(tmp_path / "clips" / f"{k}.mp4")], capture_output=True, text=True).stdout.strip()
+    assert out == "160,90"  # a 16:9 toon panel must not be stretched to portrait
