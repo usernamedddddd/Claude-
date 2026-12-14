@@ -13,6 +13,7 @@ from studio.film.audio import film_cues, film_mix
 from studio.film.blender_env import run_shot
 from studio.film.driver import render_shots, shot_key
 from studio.film.faces import face_set
+from studio.film.layout import paper_frame
 from studio.film.models import FilmScript
 from studio.film.qa import check_film, narration_length_ok
 from studio.film.series import lock_series
@@ -20,7 +21,7 @@ from studio.film.timing import plan_shots
 from studio.integrations.tts import TTS
 
 LEAD, GAP, TAIL = 0.3, 0.25, 0.6  # seconds of air before, between and after narration lines
-SIZE = (720, 1280)
+SIZE = {"blocky": (720, 1280, 8), "toon": (800, 450, 4)}  # width, height, Eevee samples per style
 
 
 def _safe(name: str) -> str:  # same rule as blender.rig.safe, which cannot be imported without bpy
@@ -54,13 +55,15 @@ def _jobs(script: FilmScript, times, faces_dir: Path) -> list[dict]:
     sets = {s.id: s.model_dump() for s in script.sets}
     mons = {m.id: m.model_dump() for m in script.monsters}
     jobs = []
+    w, h, samples = SIZE[script.style]
     for i, t in enumerate(times):
         shot = script.lines[t.line].shots[t.shot]
         names = [c.name for c in shot.characters]
         seed = int(hashlib.sha1(f"{script.title}:{i}".encode()).hexdigest()[:6], 16)
         jobs.append({"shot": shot.model_dump(), "cast": [cast[n] for n in names], "sets": [sets[shot.set]],
                      "monsters": [mons[shot.monster]] if shot.monster else [], "faces_dir": str(faces_dir),
-                     "frames": t.frames, "width": SIZE[0], "height": SIZE[1], "seed": seed, "samples": 8})
+                     "frames": t.frames, "width": w, "height": h, "seed": seed, "samples": samples,
+                     "style": script.style})
     return jobs
 
 
@@ -79,7 +82,7 @@ def produce_film(ctx, orch, acct: int, script_path: str, clips_dir: Path, max_se
         if not ctx.db.get("projects", pid):
             raise ValueError(f"project {pid} not found")
     else:
-        cid = ctx.db.insert("concepts", account_id=acct, title=script.title, format="blocky_film", niche="",
+        cid = ctx.db.insert("concepts", account_id=acct, title=script.title, format=f"{script.style}_film", niche="",
                             hook=script.hook, angle="", score=0, status="selected", created_at=time.time())
         pid = orch.create_project(cid, enqueue=False)
     ctx.db.update("projects", pid, script=script.model_dump(), caption=script.caption, hashtags=script.hashtags,
@@ -96,7 +99,7 @@ def produce_film(ctx, orch, acct: int, script_path: str, clips_dir: Path, max_se
 
     times = plan_shots(script.lines, [tuple(s) for s in v["spans"]], total=v["seconds"])
     faces_dir = clips_dir / "faces"
-    for c in script.cast:
+    for c in script.cast if script.style == "blocky" else ():  # toon faces are modelled dot eyes
         face_set(c, faces_dir / _safe(c.name))
     jobs = _jobs(script, times, faces_dir)
     ctx.db.update("projects", pid, stage="film_render")
@@ -117,8 +120,11 @@ def produce_film(ctx, orch, acct: int, script_path: str, clips_dir: Path, max_se
     mix = film_mix([(s[0], Path(w)) for s, w in zip(v["spans"], v["wavs"])], film_cues(script.lines, times),
                    script.music_mood, v["seconds"], pid, d / "mix.wav")
     emphasis = {w for ln in script.lines for w in ln.emphasis}
-    ass = subtitles_ass(v["words"], emphasis, d / "subs.ass")
-    video = assemble([clips_dir / f"{k}.mp4" for k in keys], mix, ass, d / "film.mp4")
+    ass = subtitles_ass(v["words"], emphasis, d / "subs.ass", style=script.style)
+    frame = None
+    if script.style == "toon":
+        frame = paper_frame(script.title, f"Part {script.part}" if script.parts > 1 else "", d / "frame.png")
+    video = assemble([clips_dir / f"{k}.mp4" for k in keys], mix, ass, d / "film.mp4", frame=frame)
     sigs = [json.loads((clips_dir / f"{k}.json").read_text()).get("signatures", {}) for k in keys]
     qa = check_film(video, script, v["words"], res | {"signatures": sigs}, v["seconds"])
     hook = times[0]

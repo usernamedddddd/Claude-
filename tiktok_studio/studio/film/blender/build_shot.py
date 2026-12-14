@@ -10,7 +10,7 @@ import bpy
 
 from mathutils import Vector
 
-from . import camera, effects, lighting, monsters, rig, sets
+from . import camera, effects, lighting, monsters, rig, sets, toon
 
 SET_KINDS = {"bedroom", "apartment", "corridor", "lab", "control_room", "silo", "street", "town_night", "plain"}
 SPACING = 2.2
@@ -41,6 +41,8 @@ def main(job_path: str) -> None:
     cam = camera.place_camera(sc, shot["camera"], subject, others, frames, job["seed"])
     for fx in shot.get("effects", []):
         effects.add_effect(sc, fx, frames, focus, job["seed"], cam)
+    if job.get("style") == "toon":
+        toon.toonify(sc, shot["lighting"])
     face_y = camera.face_y(sc, cam, subject)
     render(sc, job, out)
     (out / "result.json").write_text(json.dumps({
@@ -57,9 +59,14 @@ def place_characters(job: dict, shot: dict, frames: int) -> dict:
     n = len(shot["characters"])
     for i, cs in enumerate(shot["characters"]):
         spec = cast[cs["name"]]
-        fdir = Path(job["faces_dir"]) / rig.safe(spec["name"])
-        faces = {p.stem: str(p) for p in sorted(fdir.glob("*.png"))}
-        root, parts, face_obj = rig.build_character(spec, faces, job["seed"])
+        if job.get("style") == "toon":
+            root, parts, eyes = toon.build_character(spec, job["seed"])
+            toon.set_expression(eyes, cs["expression"], frames, i * 17)
+            face_obj = None
+        else:
+            fdir = Path(job["faces_dir"]) / rig.safe(spec["name"])
+            faces = {p.stem: str(p) for p in sorted(fdir.glob("*.png"))}
+            root, parts, face_obj = rig.build_character(spec, faces, job["seed"])
         x = (i - (n - 1) / 2) * SPACING
         root.location = (x, 0, 0)
         path = None

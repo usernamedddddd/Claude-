@@ -1,0 +1,798 @@
+{
+ "title": "What If You Never Slept Again?",
+ "hook": "What if you never slept again?",
+ "style": "toon",
+ "music_mood": "mysterious",
+ "cast": [
+  {
+   "name": "You",
+   "skin": "#EDEDED",
+   "shirt": "#EDEDED",
+   "pants": "#E2E2E2",
+   "shoes": "#D8D8D8",
+   "hair_style": "bald"
+  },
+  {
+   "name": "Sam",
+   "skin": "#C68E62",
+   "shirt": "#2F9E6E",
+   "pants": "#2B3A55",
+   "shoes": "#3B2A20",
+   "hair": "#2A1A12",
+   "hair_style": "curly"
+  },
+  {
+   "name": "Doctor",
+   "skin": "#F0C9A8",
+   "pants": "#3A4A66",
+   "hair": "#5A3A22",
+   "hair_style": "bun",
+   "accessory": "lab_coat",
+   "body": "tall"
+  }
+ ],
+ "sets": [
+  {
+   "id": "bed",
+   "kind": "bedroom"
+  },
+  {
+   "id": "apt",
+   "kind": "apartment"
+  },
+  {
+   "id": "street",
+   "kind": "street"
+  },
+  {
+   "id": "town",
+   "kind": "town_night"
+  },
+  {
+   "id": "hall",
+   "kind": "corridor"
+  },
+  {
+   "id": "hosp",
+   "kind": "lab"
+  },
+  {
+   "id": "void",
+   "kind": "plain"
+  }
+ ],
+ "monsters": [
+  {
+   "id": "shade",
+   "kind": "shadow",
+   "color": "#15121c",
+   "glow": "#d8e0ff"
+  }
+ ],
+ "lines": [
+  {
+   "narration": "What if you never slept again? Not one minute. Starting tonight.",
+   "shots": [
+    {
+     "set": "bed",
+     "characters": [
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "neutral",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "wide",
+      "move": "push_in",
+      "subject": "You"
+     },
+     "lighting": "warm_interior",
+     "effects": [],
+     "monster": ""
+    },
+    {
+     "set": "bed",
+     "characters": [
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "shocked",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "close",
+      "move": "crash_zoom",
+      "subject": "You"
+     },
+     "lighting": "warm_interior",
+     "effects": [],
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "never"
+   ],
+   "sfx": [
+    "riser"
+   ]
+  },
+  {
+   "narration": "At first, it's a superpower. While everyone sleeps, you get eight extra hours every night.",
+   "shots": [
+    {
+     "set": "apt",
+     "characters": [
+      {
+       "name": "You",
+       "action": "type",
+       "expression": "happy",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "orbit",
+      "subject": "You"
+     },
+     "lighting": "warm_interior",
+     "effects": [],
+     "monster": ""
+    },
+    {
+     "set": "town",
+     "characters": [
+      {
+       "name": "You",
+       "action": "walk",
+       "expression": "happy",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "wide",
+      "move": "track",
+      "subject": "You"
+     },
+     "lighting": "night_blue",
+     "effects": [],
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "superpower"
+   ],
+   "sfx": [
+    "whoosh"
+   ]
+  },
+  {
+   "narration": "By day two, your eyes burn and coffee stops working.",
+   "shots": [
+    {
+     "set": "apt",
+     "characters": [
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "sad",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "close",
+      "move": "push_in",
+      "subject": "You"
+     },
+     "lighting": "warm_interior",
+     "effects": [],
+     "monster": ""
+    },
+    {
+     "set": "apt",
+     "characters": [
+      {
+       "name": "You",
+       "action": "type",
+       "expression": "sad",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "hold",
+      "subject": "You"
+     },
+     "lighting": "warm_interior",
+     "effects": [],
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "burn"
+   ],
+   "sfx": []
+  },
+  {
+   "narration": "Your reactions slow like you're drunk. You drop your keys, then your phone.",
+   "shots": [
+    {
+     "set": "street",
+     "characters": [
+      {
+       "name": "You",
+       "action": "walk",
+       "expression": "sad",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "track",
+      "subject": "You"
+     },
+     "lighting": "golden_hour",
+     "effects": [],
+     "monster": ""
+    },
+    {
+     "set": "street",
+     "characters": [
+      {
+       "name": "You",
+       "action": "look_around",
+       "expression": "shocked",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "close",
+      "move": "shake",
+      "subject": "You"
+     },
+     "lighting": "golden_hour",
+     "effects": [],
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "drunk"
+   ],
+   "sfx": [
+    "phone"
+   ]
+  },
+  {
+   "narration": "On day three, your brain steals sleep without asking. Microsleeps. You blink, and you're somewhere else.",
+   "shots": [
+    {
+     "set": "street",
+     "characters": [
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "sleeping",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "close",
+      "move": "push_in",
+      "subject": "You"
+     },
+     "lighting": "golden_hour",
+     "effects": [],
+     "monster": ""
+    },
+    {
+     "set": "void",
+     "characters": [
+      {
+       "name": "You",
+       "action": "look_around",
+       "expression": "scared",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "wide",
+      "move": "pull_out",
+      "subject": "You"
+     },
+     "lighting": "portal_glow",
+     "effects": [
+      "fog"
+     ],
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "Microsleeps"
+   ],
+   "sfx": [
+    "whoosh"
+   ]
+  },
+  {
+   "narration": "Then the walls start to breathe. Shadows move at the edge of your eyes.",
+   "shots": [
+    {
+     "set": "hall",
+     "characters": [
+      {
+       "name": "You",
+       "action": "walk",
+       "expression": "scared",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "wide",
+      "move": "dolly",
+      "subject": "You"
+     },
+     "lighting": "horror_dark",
+     "effects": [
+      "fog"
+     ],
+     "monster": "shade"
+    },
+    {
+     "set": "hall",
+     "characters": [
+      {
+       "name": "You",
+       "action": "recoil",
+       "expression": "scared",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "close",
+      "move": "crash_zoom",
+      "subject": "You"
+     },
+     "lighting": "horror_dark",
+     "effects": [],
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "breathe"
+   ],
+   "sfx": [
+    "drone"
+   ]
+  },
+  {
+   "narration": "Your friend finds you in the street at 3 a.m., talking to someone who isn't there.",
+   "shots": [
+    {
+     "set": "town",
+     "characters": [
+      {
+       "name": "You",
+       "action": "talk",
+       "expression": "shocked",
+       "look_at": ""
+      },
+      {
+       "name": "Sam",
+       "action": "walk",
+       "expression": "scared",
+       "look_at": "You"
+      }
+     ],
+     "camera": {
+      "type": "wide",
+      "move": "track",
+      "subject": "You"
+     },
+     "lighting": "night_blue",
+     "effects": [],
+     "monster": ""
+    },
+    {
+     "set": "town",
+     "characters": [
+      {
+       "name": "Sam",
+       "action": "talk",
+       "expression": "scared",
+       "look_at": "You"
+      },
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "shocked",
+       "look_at": "Sam"
+      }
+     ],
+     "camera": {
+      "type": "over_shoulder",
+      "move": "hold",
+      "subject": "Sam"
+     },
+     "lighting": "night_blue",
+     "effects": [],
+     "monster": ""
+    }
+   ],
+   "emphasis": [],
+   "sfx": [
+    "footsteps"
+   ]
+  },
+  {
+   "narration": "At the hospital, the doctor runs every test. Then she goes quiet.",
+   "shots": [
+    {
+     "set": "hosp",
+     "characters": [
+      {
+       "name": "Doctor",
+       "action": "type",
+       "expression": "neutral",
+       "look_at": ""
+      },
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "sad",
+       "look_at": "Doctor"
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "orbit",
+      "subject": "Doctor"
+     },
+     "lighting": "lab_white",
+     "effects": [],
+     "monster": ""
+    },
+    {
+     "set": "hosp",
+     "characters": [
+      {
+       "name": "Doctor",
+       "action": "idle",
+       "expression": "sad",
+       "look_at": "You"
+      }
+     ],
+     "camera": {
+      "type": "close",
+      "move": "push_in",
+      "subject": "Doctor"
+     },
+     "lighting": "lab_white",
+     "effects": [],
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "quiet"
+   ],
+   "sfx": [
+    "machine_hum"
+   ]
+  },
+  {
+   "narration": "Sleep is when your brain washes away its waste. Yours hasn't been cleaned in a week.",
+   "shots": [
+    {
+     "set": "hosp",
+     "characters": [
+      {
+       "name": "Doctor",
+       "action": "point",
+       "expression": "neutral",
+       "look_at": "You"
+      },
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "scared",
+       "look_at": "Doctor"
+      }
+     ],
+     "camera": {
+      "type": "over_shoulder",
+      "move": "hold",
+      "subject": "You"
+     },
+     "lighting": "lab_white",
+     "effects": [],
+     "monster": ""
+    },
+    {
+     "set": "hosp",
+     "characters": [
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "scared",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "extreme_close",
+      "move": "push_in",
+      "subject": "You"
+     },
+     "lighting": "lab_white",
+     "effects": [],
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "waste"
+   ],
+   "sfx": [
+    "ding"
+   ]
+  },
+  {
+   "narration": "Memories slip. You forget your friend's name. Every sound feels like a scream.",
+   "shots": [
+    {
+     "set": "void",
+     "characters": [
+      {
+       "name": "You",
+       "action": "look_around",
+       "expression": "sad",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "orbit",
+      "subject": "You"
+     },
+     "lighting": "night_blue",
+     "effects": [
+      "fog"
+     ],
+     "monster": ""
+    },
+    {
+     "set": "void",
+     "characters": [
+      {
+       "name": "You",
+       "action": "recoil",
+       "expression": "shocked",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "close",
+      "move": "shake",
+      "subject": "You"
+     },
+     "lighting": "alarm_red",
+     "effects": [
+      "sparks"
+     ],
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "scream"
+   ],
+   "sfx": [
+    "impact"
+   ]
+  },
+  {
+   "narration": "By day ten, your heart is racing and your hands won't stop shaking.",
+   "shots": [
+    {
+     "set": "hosp",
+     "characters": [
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "scared",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "low_angle",
+      "move": "push_in",
+      "subject": "You"
+     },
+     "lighting": "alarm_red",
+     "effects": [],
+     "monster": ""
+    },
+    {
+     "set": "hosp",
+     "characters": [
+      {
+       "name": "You",
+       "action": "recoil",
+       "expression": "scared",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "shake",
+      "subject": "You"
+     },
+     "lighting": "alarm_red",
+     "effects": [],
+     "monster": ""
+    }
+   ],
+   "emphasis": [],
+   "sfx": [
+    "boom"
+   ]
+  },
+  {
+   "narration": "Then, at 3 a.m., the shadows stop moving. Everything goes quiet.",
+   "shots": [
+    {
+     "set": "bed",
+     "characters": [
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "neutral",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "wide",
+      "move": "pull_out",
+      "subject": "You"
+     },
+     "lighting": "night_blue",
+     "effects": [],
+     "monster": ""
+    },
+    {
+     "set": "bed",
+     "characters": [
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "neutral",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "close",
+      "move": "push_in",
+      "subject": "You"
+     },
+     "lighting": "night_blue",
+     "effects": [],
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "quiet"
+   ],
+   "sfx": [
+    "silence"
+   ]
+  },
+  {
+   "narration": "You look at your hands, and for the first time in weeks, you feel calm.",
+   "shots": [
+    {
+     "set": "bed",
+     "characters": [
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "happy",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "orbit",
+      "subject": "You"
+     },
+     "lighting": "portal_glow",
+     "effects": [],
+     "monster": ""
+    },
+    {
+     "set": "bed",
+     "characters": [
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "happy",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "extreme_close",
+      "move": "push_in",
+      "subject": "You"
+     },
+     "lighting": "portal_glow",
+     "effects": [
+      "light_pillars"
+     ],
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "calm"
+   ],
+   "sfx": [
+    "riser"
+   ]
+  },
+  {
+   "narration": "Because your brain finally found a way to sleep. It just didn't need you awake for it.",
+   "shots": [
+    {
+     "set": "bed",
+     "characters": [
+      {
+       "name": "You",
+       "action": "sleep",
+       "expression": "sleeping",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "aerial",
+      "move": "pull_out",
+      "subject": "You"
+     },
+     "lighting": "horror_dark",
+     "effects": [],
+     "monster": ""
+    },
+    {
+     "set": "void",
+     "characters": [
+      {
+       "name": "You",
+       "action": "fall",
+       "expression": "sleeping",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "wide",
+      "move": "pull_out",
+      "subject": "You"
+     },
+     "lighting": "horror_dark",
+     "effects": [
+      "fog"
+     ],
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "sleep"
+   ],
+   "sfx": [
+    "drone"
+   ]
+  }
+ ],
+ "caption": "What if you never slept again? (fictional story) #whatif #animation #fiction",
+ "hashtags": [
+  "#whatif",
+  "#animation",
+  "#fiction",
+  "#sleep",
+  "#storytime"
+ ]
+}

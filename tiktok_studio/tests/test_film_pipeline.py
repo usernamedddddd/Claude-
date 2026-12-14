@@ -106,3 +106,28 @@ def test_cli_film_command(env, monkeypatch, capsys):
     cli.main(["film", "x.json", "--max-seconds", "5", "--resume", "3"])
     assert json.loads(capsys.readouterr().out)["status"] == "partial"
     assert (seen["path"], seen["mx"], seen["resume"], seen["clips"].name) == ("x.json", 5.0, 3, "film_clips")
+
+
+def test_toon_film_renders_panel_jobs_in_paper_frame(env):
+    ctx, orch, acct, tmp = env
+    s = script(12) | {"style": "toon"}
+    r = FakeRunner()
+    jobs = []
+    def runner(settings, job, out_dir, timeout=1800):
+        jobs.append(job)
+        return r(settings, job, out_dir, timeout)
+    out = produce_film(ctx, orch, acct, write(tmp, s), tmp / "clips", None, runner=runner)
+    assert out["status"] == "done", out["failed_checks"]
+    assert {(j["style"], j["width"], j["height"], j["samples"]) for j in jobs} == {("toon", 800, 450, 4)}
+    assert ctx.db.get("projects", out["project_id"])["format"] == "toon_film"
+    assert (tmp / "clips").exists()
+
+
+def test_blocky_jobs_unchanged(env):
+    ctx, orch, acct, tmp = env
+    jobs = []
+    def runner(settings, job, out_dir, timeout=1800):
+        jobs.append(job)
+        return FakeRunner()(settings, job, out_dir, timeout)
+    produce_film(ctx, orch, acct, write(tmp, script(12)), tmp / "clips", None, runner=runner)
+    assert {(j["style"], j["width"], j["height"], j["samples"]) for j in jobs} == {("blocky", 720, 1280, 8)}

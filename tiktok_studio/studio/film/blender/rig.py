@@ -243,6 +243,7 @@ def mesh_signature(root) -> str:
         ob = stack.pop()
         stack.extend(ob.children)
         if ob.type == "MESH" and ".face." not in ob.name:
-            col = [round(x, 4) for m in ob.data.materials for x in m.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value]
+            col = [round(x, 4) for m in ob.data.materials if m.node_tree.nodes.get("Principled BSDF")
+                   for x in m.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value]  # toon hull has none
             items.append((ob.name, len(ob.data.vertices), col))
     return hashlib.sha1(repr(sorted(items)).encode()).hexdigest()

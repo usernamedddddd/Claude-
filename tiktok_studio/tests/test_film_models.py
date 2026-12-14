@@ -91,3 +91,12 @@ def test_parts_bounds():
 def test_old_characterspec_still_valid():
     c = CharacterSpec(name="A", accessory="glasses", hair_style="bun")
     assert c.shirt == "" and c.head == "block"
+
+
+def test_style_defaults_to_blocky_and_accepts_toon():
+    import pytest
+    from pydantic import ValidationError
+    assert FilmScript.model_validate(SAMPLE).style == "blocky"
+    assert FilmScript.model_validate(SAMPLE | {"style": "toon"}).style == "toon"
+    with pytest.raises(ValidationError):
+        FilmScript.model_validate(SAMPLE | {"style": "anime"})

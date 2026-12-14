@@ -253,3 +253,20 @@ def test_insert_shows_the_top_of_a_prop(settings, tmp_path):
     luma = np.asarray(Image.open(sorted((tmp_path / "i").glob("f_*.png"))[-1]).convert("L"), dtype=float) / 255
     low = luma[luma.shape[0] * 2 // 5:]
     assert low.std() > 0.08, low.std()  # a flat front panel fills the frame at ~0.01-0.04
+
+
+YOU = {"name": "You", "skin": "#EEEEEE", "shirt": "#EEEEEE", "pants": "#EEEEEE", "shoes": "#EEEEEE", "hair_style": "bald"}
+
+
+def test_toon_shot_has_ink_outlines(settings, tmp_path):
+    j = job(style="toon", width=320, height=180, sets=[{"id": "room", "kind": "street"}], cast=[YOU, MAX],
+            shot={"set": "room", "characters": [{"name": "You", "action": "walk", "expression": "shocked", "look_at": ""},
+                                                {"name": "Max", "action": "talk", "expression": "happy", "look_at": "You"}],
+                  "camera": {"type": "medium", "move": "hold", "subject": "You"}, "lighting": "golden_hour",
+                  "effects": [], "beat": "", "monster": ""})
+    res = run_shot(settings, j, tmp_path / "s")
+    assert res["ok"], res["error"]
+    img = np.asarray(Image.open(tmp_path / "s" / "f_0001.png").convert("RGB")).astype(int)
+    ink = (img.max(axis=-1) < 40).mean()  # asphalt sits near 60
+    assert 0.006 < ink < 0.25, ink  # outlines drawn, view not swamped
+    assert set(res["signatures"]) == {"You", "Max"}
