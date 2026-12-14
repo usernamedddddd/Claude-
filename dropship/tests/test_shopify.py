@@ -271,3 +271,73 @@ def test_finance_revenue_excludes_tax(conn, listed):
     from dropship import finance
     shopify.import_order(conn, order_node(listed["pids"][0]))
     assert finance.summary(conn, 30)["revenue_cents"] == 4999
+
+
+# --- Task 4: fulfillment + refunds ---------------------------------------------------------
+
+
+def fulfillment_orders(body):
+    li = lambda i, sku, q: {"id": f"gid://shopify/FulfillmentOrderLineItem/{i}", "remainingQuantity": q,
+                            "lineItem": {"sku": sku}}
+    return gql({"order": {"fulfillmentOrders": {"nodes": [
+        {"id": "gid://shopify/FulfillmentOrder/7", "status": "OPEN",
+         "lineItems": {"nodes": [li(1, body["_sku"], 1), li(2, "GIFTCARD", 1)]}},
+        {"id": "gid://shopify/FulfillmentOrder/8", "status": "CLOSED", "lineItems": {"nodes": []}},
+    ]}}})
+
+
+def fulfilled(body):
+    return gql({"fulfillmentCreate": {"fulfillment": {"id": "gid://shopify/Fulfillment/9"}, "userErrors": []}})
+
+
+def submitted(conn, listed):
+    o = shopify.import_order(conn, order_node(listed["pids"][0]))
+    conn.execute("UPDATE orders SET status='submitted' WHERE id=?", (o["id"],))
+    return o
+
+
+def test_tracking_creates_shopify_fulfillment_for_our_lines_only(conn, listed):
+    from dropship import orders
+    o = submitted(conn, listed)
+    sku = f"DS-{listed['pids'][0]}"
+    listed["answers"] += [lambda b: fulfillment_orders({**b, "_sku": sku}), fulfilled]
+    orders.set_tracking(conn, o["id"], "1Z999", "UPS", "test")
+    o = orders.get(conn, o["id"])
+    assert o["status"] == "shipped" and o["shopify_fulfillment_id"] == "gid://shopify/Fulfillment/9"
+    f = listed["calls"][-1]["variables"]["fulfillment"]
+    assert f["lineItemsByFulfillmentOrder"] == [{"fulfillmentOrderId": "gid://shopify/FulfillmentOrder/7",
+        "fulfillmentOrderLineItems": [{"id": "gid://shopify/FulfillmentOrderLineItem/1", "quantity": 1}]}]
+    assert f["trackingInfo"] == {"number": "1Z999", "company": "UPS"} and f["notifyCustomer"] is True
+
+
+def test_failed_fulfillment_push_notifies_and_retries(conn, listed):
+    from dropship import agents, orders
+    o = submitted(conn, listed)
+    listed["answers"].append(lambda b: httpx.Response(503, text="maintenance"))
+    orders.set_tracking(conn, o["id"], "1Z999", None, "test")
+    assert orders.get(conn, o["id"])["status"] == "shipped"
+    assert db.row(conn, "SELECT 1 FROM notifications WHERE source='shopify' AND message LIKE '%1Z999%'")
+    sku = f"DS-{listed['pids'][0]}"
+    listed["answers"] += [lambda b: gql({"orders": {"nodes": []}}),
+                          lambda b: fulfillment_orders({**b, "_sku": sku}), fulfilled]
+    agents.order_agent(conn)
+    assert orders.get(conn, o["id"])["shopify_fulfillment_id"] == "gid://shopify/Fulfillment/9"
+
+
+def test_refund_goes_through_shopify(conn, owner, listed):
+    from dropship import orders
+    o = shopify.import_order(conn, order_node(listed["pids"][0]))
+    aid = orders.request_refund(conn, o["id"], 1000, "damaged", "test")
+    listed["answers"] += [
+        lambda b: gql({"order": {"transactions": [
+            {"id": "gid://shopify/OrderTransaction/5", "kind": "AUTHORIZATION", "status": "SUCCESS", "gateway": "shopify_payments"},
+            {"id": "gid://shopify/OrderTransaction/6", "kind": "CAPTURE", "status": "SUCCESS", "gateway": "shopify_payments"}]}}),
+        lambda b: gql({"refundCreate": {"refund": {"id": "gid://shopify/Refund/3"}, "userErrors": []}}),
+    ]
+    a = orders.decide(conn, aid, True, owner)
+    assert a["status"] == "executed" and a["result"] == "gid://shopify/Refund/3"
+    t = listed["calls"][-1]["variables"]["input"]
+    assert t["orderId"] == o["payment_ref"] and t["notify"] is True
+    assert t["transactions"] == [{"orderId": o["payment_ref"], "parentId": "gid://shopify/OrderTransaction/6",
+                                  "amount": "10.00", "gateway": "shopify_payments", "kind": "REFUND"}]
+    assert orders.get(conn, o["id"])["refunded_cents"] == 1000

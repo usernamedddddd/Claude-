@@ -99,6 +99,12 @@ def refund(conn: sqlite3.Connection, order: dict, amount_cents: int,
     """Issue a refund through the provider. Callers must hold an approved approval."""
     if order["payment_provider"] == "test":
         return f"TEST-REFUND-{order['number']}"
+    if order["payment_provider"] == "shopify":
+        from . import shopify
+        try:
+            return shopify.refund(conn, order, amount_cents)
+        except shopify.ShopifyError as e:
+            raise PaymentError(f"Shopify refund failed: {e}") from e
     if order["payment_provider"] != "stripe":
         raise PaymentError("order has no refundable payment")
     key = security.get_credential(conn, "STRIPE_SECRET_KEY")

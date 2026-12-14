@@ -289,3 +289,74 @@ def sync_orders(conn: sqlite3.Connection) -> list[str]:
     # Next window starts 5 minutes early: imports are idempotent, so overlap is harmless.
     db.set_setting(conn, "shopify_synced_at", (started - dt.timedelta(minutes=5)).strftime("%Y-%m-%dT%H:%M:%SZ"))
     return log
+
+
+# --- fulfillment and refunds -----------------------------------------------------------------
+
+FULFILLMENT_ORDERS = """query($id: ID!) { order(id: $id) { fulfillmentOrders(first: 10) { nodes {
+  id status lineItems(first: 50) { nodes { id remainingQuantity lineItem { sku } } } } } } }"""
+
+FULFILLMENT_CREATE = """mutation($fulfillment: FulfillmentInput!) {
+  fulfillmentCreate(fulfillment: $fulfillment) { fulfillment { id } userErrors { field message } }
+}"""
+
+
+def push_tracking(conn: sqlite3.Connection, order: dict) -> str:
+    """Fulfil our lines of a Shopify order with tracking; Shopify emails the customer."""
+    c = _client(conn)
+    fos = c.graphql(FULFILLMENT_ORDERS, {"id": order["payment_ref"]})["order"]["fulfillmentOrders"]["nodes"]
+    groups = []
+    for fo in fos:
+        if fo["status"] not in ("OPEN", "IN_PROGRESS"):
+            continue
+        lines = [{"id": li["id"], "quantity": li["remainingQuantity"]} for li in fo["lineItems"]["nodes"]
+                 if li["remainingQuantity"] > 0 and re.fullmatch(r"DS-\d+", (li.get("lineItem") or {}).get("sku") or "")]
+        if lines:
+            groups.append({"fulfillmentOrderId": fo["id"], "fulfillmentOrderLineItems": lines})
+    if not groups:
+        raise ShopifyError("no open Shopify fulfillment order lines for our products")
+    tracking = {"number": order["tracking_number"]}
+    if order.get("carrier"):
+        tracking["company"] = order["carrier"]
+    fid = c.graphql(FULFILLMENT_CREATE, {"fulfillment": {
+        "lineItemsByFulfillmentOrder": groups, "trackingInfo": tracking, "notifyCustomer": True,
+    }})["fulfillmentCreate"]["fulfillment"]["id"]
+    conn.execute("UPDATE orders SET shopify_fulfillment_id=? WHERE id=?", (fid, order["id"]))
+    return fid
+
+
+def try_push_tracking(conn: sqlite3.Connection, order: dict) -> bool:
+    try:
+        push_tracking(conn, order)
+        return True
+    except ShopifyError as e:
+        db.notify(conn, "error", "shopify", f"Order {order['number']}: tracking {order['tracking_number']} "
+                                            f"not sent to Shopify ({e}); will retry")
+        return False
+
+
+def retry_tracking(conn: sqlite3.Connection) -> int:
+    pending = db.rows(conn, "SELECT * FROM orders WHERE payment_provider='shopify' AND tracking_number IS NOT NULL "
+                            "AND shopify_fulfillment_id IS NULL AND status IN ('shipped','delivered','completed')")
+    return sum(try_push_tracking(conn, o) for o in pending)
+
+
+TRANSACTIONS = """query($id: ID!) { order(id: $id) { transactions { id kind status gateway } } }"""
+
+REFUND_CREATE = """mutation($input: RefundInput!) {
+  refundCreate(input: $input) { refund { id } userErrors { field message } }
+}"""
+
+
+def refund(conn: sqlite3.Connection, order: dict, amount_cents: int) -> str:
+    """Refund against the order's captured payment. Callers must hold an approved approval."""
+    c = _client(conn)
+    txs = c.graphql(TRANSACTIONS, {"id": order["payment_ref"]})["order"]["transactions"]
+    parent = next((t for t in txs if t["kind"] in ("SALE", "CAPTURE") and t["status"] == "SUCCESS"), None)
+    if not parent:
+        raise ShopifyError(f"order {order['number']} has no captured payment in Shopify")
+    return c.graphql(REFUND_CREATE, {"input": {
+        "orderId": order["payment_ref"], "notify": True,
+        "transactions": [{"orderId": order["payment_ref"], "parentId": parent["id"], "amount": money(amount_cents),
+                          "gateway": parent["gateway"], "kind": "REFUND"}],
+    }})["refundCreate"]["refund"]["id"]

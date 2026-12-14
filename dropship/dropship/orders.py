@@ -319,7 +319,9 @@ def set_tracking(conn: sqlite3.Connection, order_id: int, tracking: str, carrier
         email_customer(conn, o, f"Order {o['number']} shipped",
                        f"Your order is on the way. Tracking: {tracking}" + (f" ({carrier})" if carrier else ""))
         db.audit(conn, actor, "order.tracking", o["number"], {"tracking": tracking})
-    return o
+    if o["payment_provider"] == "shopify":
+        shopify.try_push_tracking(conn, o)
+    return get(conn, order_id)
 
 
 def mark_delivered(conn: sqlite3.Connection, order_id: int, actor: str) -> dict:

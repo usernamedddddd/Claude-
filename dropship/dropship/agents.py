@@ -13,7 +13,7 @@ import time
 import traceback
 from typing import Callable
 
-from . import db, finance, marketing, orders, pricing, research, storefront
+from . import db, finance, marketing, orders, pricing, research, shopify, storefront
 from .suppliers import NotConfigured, SupplierError, adapter_for
 
 
@@ -123,16 +123,24 @@ def pricing_agent(conn: sqlite3.Connection) -> dict:
 
 
 def order_agent(conn: sqlite3.Connection) -> dict:
+    shop_log = []
+    if shopify.configured(conn):
+        try:
+            shop_log = shopify.sync_orders(conn)
+        except shopify.ShopifyError as e:
+            db.notify(conn, "error", "shopify", f"Shopify order sync failed: {e}")
     prepared = [orders.prepare_fulfilment(conn, o["id"])["number"]
                 for o in db.rows(conn, "SELECT id FROM orders WHERE status='paid'")]
     tracking = orders.sync_tracking(conn)
     closed = orders.complete_delivered(conn)
+    pushed = shopify.retry_tracking(conn) if shopify.configured(conn) else 0
     problems = orders.detect_problems(conn)
     for p in problems:
         if p["status"] in ("failed", "submission_failed", "supplier"):
             continue  # already notified when they happened
         db.notify(conn, "warning", "orders", f"{p['order']}: {p['problem']}")
-    return {"summary": f"{len(prepared)} queued for approval, {len(tracking)} tracking updates, "
+    return {"summary": f"{len(shop_log)} Shopify orders imported, {pushed} Shopify tracking retries sent, "
+                       f"{len(prepared)} queued for approval, {len(tracking)} tracking updates, "
                        f"{closed} completed, {len(problems)} problems", "problems": problems, "tracking": tracking}
 
 
