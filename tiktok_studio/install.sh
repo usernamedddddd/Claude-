@@ -12,7 +12,17 @@ fi
 PY=$(command -v python3 || command -v python)
 [ -d .venv ] || "$PY" -m venv .venv
 .venv/bin/pip install -q --upgrade pip
-.venv/bin/pip install -q -e '.[llm,voice]'
+.venv/bin/pip install -q -e '.[llm,voice,film]'
+
+# Blender (bpy) for the blocky film pipeline: needs Python 3.11 and, on Linux, software EGL for Eevee.
+if command -v python3.11 >/dev/null; then
+  BV=studio_data/blender-venv
+  [ -d "$BV" ] || python3.11 -m venv "$BV"
+  "$BV/bin/python" -c 'import bpy' 2>/dev/null || "$BV/bin/pip" install -q bpy==5.0.1
+  if command -v apt-get >/dev/null; then sudo apt-get install -y -q libegl1 libegl-mesa0 libgl1-mesa-dri; fi
+else
+  echo "Python 3.11 not found: skipping Blender setup (needed only for 'studio film')." >&2
+fi
 
 if [ ! -f .env ]; then
   cp .env.example .env
