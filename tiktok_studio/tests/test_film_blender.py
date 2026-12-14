@@ -281,3 +281,102 @@ def test_landscape_close_frames_the_head_like_portrait(settings, tmp_path):
     assert rp["ok"] and rl["ok"], (rp["error"], rl["error"])
     assert 0.7 < rl["head_h"] / rp["head_h"] < 1.4, (rp, rl)  # 16:9 must not crop to the chest
     assert 0.1 < rl["head_y"] < 0.9, rl
+
+
+def _bpy(code: str) -> dict:
+    """Run a snippet in the Blender venv; it prints one JSON line."""
+    import subprocess
+    import sys
+    pre = ("import sys, json; sys.path.insert(0, %r)\nimport bpy\nbpy.ops.wm.read_factory_settings(use_empty=True)\n"
+           % str(Path(__file__).resolve().parents[1]))
+    r = subprocess.run([os.environ["STUDIO_BLENDER_PY"], "-c", pre + code], capture_output=True, text=True, timeout=300)
+    assert r.returncode == 0, r.stderr[-2000:]
+    return json.loads(r.stdout.strip().splitlines()[-1])
+
+
+def test_toon_arms_attach_to_the_body():
+    out = _bpy("""
+from mathutils import Vector
+from studio.film.blender import toon
+root, parts, eyes = toon.build_character({"name": "A"})
+bpy.context.view_layer.update()
+body = bpy.data.objects["A.body"]
+inv, mw = body.matrix_world.inverted(), body.matrix_world
+def gap(name):  # closest vertex of a mesh to the body ellipsoid surface, in metres (negative = inside)
+    ob = bpy.data.objects[name]
+    best = 9.0
+    for v in ob.data.vertices:
+        p = inv @ (ob.matrix_world @ v.co)
+        best = min(best, (p.length - 1.0) * 0.36)
+    return best
+print(json.dumps({s: gap(f"A.shoulder{s}") for s in "LR"}))
+""")
+    assert all(g < 0.0 for g in out.values()), out  # shoulders sink into the torso: no floating arms
+
+
+def test_toon_face_has_mouth_and_brows_that_follow_expression():
+    out = _bpy("""
+from studio.film.blender import toon
+root, parts, face = toon.build_character({"name": "A"})
+toon.set_expression(face, "shocked", 2)
+open_z = bpy.data.objects["A.mouth"].scale.z
+root2, parts2, face2 = toon.build_character({"name": "B"})
+toon.set_expression(face2, "neutral", 2)
+print(json.dumps({"names": sorted(o.name for o in bpy.data.objects if o.name.startswith("A.")),
+                  "open": open_z, "closed": bpy.data.objects["B.mouth"].scale.z}))
+""")
+    assert {"A.mouth", "A.browL", "A.browR", "A.belt"} <= set(out["names"])
+    assert out["open"] > out["closed"] * 1.5  # a shocked mouth drops open
+
+
+def test_rooms_have_ceilings_hidden_only_from_cameras_above():
+    out = _bpy("""
+from studio.film.blender import camera, sets
+sets.build_set({"id": "r", "kind": "bedroom"}, 1)
+sc = bpy.context.scene
+res = {}
+for kind in ("medium", "aerial"):
+    cam = camera.place_camera(sc, {"type": kind, "move": "hold"}, None, [], 2)
+    camera.hide_ceilings_below(sc, cam)
+    res[kind] = bpy.data.objects["bedroom.ceiling"].hide_render
+    bpy.data.objects["bedroom.ceiling"].hide_render = False
+print(json.dumps(res))
+""")
+    assert out == {"medium": False, "aerial": True}
+
+
+def test_outdoor_sets_have_trees_and_clouds_and_night_has_a_moon():
+    out = _bpy("""
+from studio.film.blender import sets
+sets.build_set({"id": "t", "kind": "town_night"}, 1)
+names = [o.name for o in bpy.data.objects]
+print(json.dumps({k: sum(n.startswith(k) for n in names) for k in ("tree", "cloud", "moon")}))
+""")
+    assert out["tree"] >= 4 and out["cloud"] >= 3 and out["moon"] >= 1
+
+
+def test_typing_character_gets_a_desk():
+    out = _bpy("""
+from studio.film.blender import build_shot
+job = {"cast": [{"name": "A"}], "faces_dir": "", "seed": 1, "style": "toon"}
+shot = {"characters": [{"name": "A", "action": "type", "expression": "neutral", "look_at": ""}],
+        "camera": {"type": "medium", "subject": "A"}}
+build_shot.place_characters(job, shot, 2)
+print(json.dumps({"desk": any(o.name.startswith("A.desk") for o in bpy.data.objects)}))
+""")
+    assert out["desk"]
+
+
+def test_sad_brows_raise_their_inner_ends():
+    out = _bpy("""
+from studio.film.blender import toon
+root, parts, face = toon.build_character({"name": "A"})
+toon.set_expression(face, "sad", 2)
+bpy.context.view_layer.update()
+res = {}
+for b in face["brows"]:
+    zs = sorted((b.matrix_world @ v.co for v in b.data.vertices), key=lambda p: abs(p.x))
+    res[b.name] = zs[0].z - zs[-1].z  # inner end height minus outer end height
+print(json.dumps(res))
+""")
+    assert all(v > 0.005 for v in out.values()), out

@@ -171,3 +171,13 @@ def face_y(sc, cam, subject) -> float | None:
     bpy.context.view_layer.update()
     co = world_to_camera_view(sc, cam, head_point(subject))
     return round(1 - co.y, 3)
+
+
+def hide_ceilings_below(sc, cam) -> None:
+    """A camera above a room's ceiling (aerial) would see only the roof slab: drop the ceiling from that shot."""
+    sc.frame_set(1)
+    bpy.context.view_layer.update()
+    z = cam.matrix_world.translation.z
+    for ob in sc.objects:
+        if ob.name.endswith(".ceiling") and z > min((ob.matrix_world @ Vector(c)).z for c in ob.bound_box) - 0.3:
+            ob.hide_render = True

@@ -39,7 +39,8 @@ def _ceiling_lights(name, xs, ys, z, color="#f4f7ff"):
 
 def bedroom(fs, rnd):
     w, d, h = 9, 8, 3.6
-    _room("bedroom", w, d, h, material("wood", _pal(fs, 1, "#8a6242")), material("plain", _pal(fs, 0, "#5f6f86")))
+    _room("bedroom", w, d, h, material("wood", _pal(fs, 1, "#8a6242")), material("plain", _pal(fs, 0, "#5f6f86")), ceiling=True,
+          ceil_mat=material("plain", "#e8e2d6"))
     P.bed("bed", (-2.2, 2.0, 0), 0, color=_pal(fs, 2, "#3d5a9e"))
     P.lamp("lamp", (-4.0, 3.3, 0))
     P.window("window", (1.8, d / 2 - 0.2, 1.9))
@@ -50,7 +51,8 @@ def bedroom(fs, rnd):
 
 def apartment(fs, rnd):
     w, d, h = 11, 9, 3.4
-    _room("apt", w, d, h, material("wood", _pal(fs, 1, "#9a7652")), material("plain", _pal(fs, 0, "#c8bfae")))
+    _room("apt", w, d, h, material("wood", _pal(fs, 1, "#9a7652")), material("plain", _pal(fs, 0, "#c8bfae")), ceiling=True,
+          ceil_mat=material("plain", "#eee8dc"))
     couch = material("fabric", _pal(fs, 2, "#4f6b5a"))
     box("couch.seat", (3.2, 1.2, 0.6), (-1.5, 3.2, 0.3), (0, 0, 0), couch, bevel=0.1)
     box("couch.back", (3.2, 0.4, 1.0), (-1.5, 3.9, 0.8), (0, 0, 0), couch, bevel=0.1)
@@ -134,6 +136,13 @@ def street(fs, rnd, night=False):
     for i in range(4):
         P.streetlight(f"street.light{i}", (-4.2 if i % 2 else 4.2, -4 + i * 10, 0), math.pi / 2 if i % 2 else -math.pi / 2)
     P.tower_block("street.tower", (-12, 52, 0), 0, floors=7, seed=3, night=night)
+    for i in range(6):
+        for side in (-1, 1):
+            P.tree(f"tree{i}{side}", (side * 7.6, 1 + i * 9, 0), seed=i + (side > 0))
+    for i in range(7):
+        P.cloud(f"cloud{i}", (rnd.uniform(-70, 70), rnd.uniform(90, 170), rnd.uniform(28, 45)), night=night, seed=i)
+    if night:
+        P.moon("moon", (-35, 160, 48))
 
 
 def town_night(fs, rnd):

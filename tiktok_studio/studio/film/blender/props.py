@@ -190,9 +190,46 @@ def tank(name, loc, rot=0.0, color="#3affc0"):
     return r
 
 
+def tree(name, loc, rot=0.0, seed=0):
+    r = _root(name, loc, rot)
+    box(f"{name}.trunk", (0.35, 0.35, 2.4), (0, 0, 0), (0, 0, 1.2), material("wood", "#6b4a32"), r, bevel=0.1)
+    leaf = solid("leaf", ("#5f8f45", "#6e9c4c", "#4f7f3e")[seed % 3])
+    for i, (x, y, z, s) in enumerate(((0, 0, 3.0, 2.2), (0.7, 0.2, 2.6, 1.5), (-0.6, -0.3, 2.7, 1.6), (0.1, -0.1, 3.8, 1.5))):
+        box(f"{name}.leaf{i}", (s, s, s * 0.9), (0, 0, 0), (x, y, z), leaf, r, bevel=s * 0.45)
+    return r
+
+
+def cloud(name, loc, rot=0.0, night=False, seed=0):
+    r = _root(name, loc, rot)
+    m = solid("cloud", "#3b4566" if night else "#fbf4ea")
+    for i, (x, z, s) in enumerate(((0, 0, 7), (-5, -1, 5), (5, -1.2, 5.5), (2, 2, 5))):
+        b = box(f"{name}.puff{i}", (s * 1.3, s * 0.8, s * 0.8), (0, 0, 0), (x, 0, z), m, r, bevel=s * 0.38)
+        b.visible_shadow = False
+    return r
+
+
+def moon(name, loc, rot=0.0):
+    r = _root(name, loc, rot)
+    box(f"{name}.disc", (6, 1, 6), (0, 0, 0), (0, 0, 0), solid("moon", "#f3ecd0", emit=3), r, bevel=2.95)
+    return r
+
+
+def laptop_desk(name, loc, rot=0.0):
+    """Low desk with an open laptop whose screen faces the character behind it (the camera sees the lid)."""
+    r = _root(name, loc, rot)
+    w = material("wood", "#8a6446")
+    box(f"{name}.top", (1.4, 0.7, 0.08), (0, 0, 0), (0, 0, 0.85), w, r, bevel=0.02)
+    for x in (-0.62, 0.62):
+        box(f"{name}.leg{x}", (0.08, 0.6, 0.85), (0, 0, 0), (x, 0, 0.42), w, r, bevel=0.01)
+    box(f"{name}.base", (0.6, 0.4, 0.03), (0, 0, 0), (0, 0.05, 0.905), solid("laptop", "#c9ccd2"), r, bevel=0.01)
+    lid = box(f"{name}.lid", (0.6, 0.03, 0.4), (0, -0.14, 0.92), (0, 0, 0.2), solid("laptop", "#c9ccd2"), r, bevel=0.01)
+    lid.rotation_euler.x = -0.25
+    return r
+
+
 PROPS = {"bed": bed, "lamp": lamp, "desk": desk, "console": console, "pipes": pipes, "lockers": lockers,
          "cabinet": cabinet, "window": window, "door": door, "streetlight": streetlight, "house": house,
-         "tower_block": tower_block, "silo_ring": silo_ring, "crate": crate, "tank": tank}
+         "tower_block": tower_block, "tree": tree, "cloud": cloud, "moon": moon, "laptop_desk": laptop_desk, "silo_ring": silo_ring, "crate": crate, "tank": tank}
 
 
 def build_prop(name: str, loc, rot: float = 0.0, **kw):

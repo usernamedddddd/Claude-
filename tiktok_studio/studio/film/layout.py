@@ -59,5 +59,7 @@ def paper_frame(title: str, part_label: str, out: Path) -> Path:
         pw, top = d.textlength(part_label, font=pf), PANEL_Y + PANEL_H + 30
         d.rounded_rectangle((W / 2 - pw / 2 - 30, top, W / 2 + pw / 2 + 30, top + 68), 34, fill=(8, 8, 10))
         d.text((W / 2, top + 34), part_label, font=pf, fill=(255, 255, 255), anchor="mm")
+    lf = ImageFont.truetype(str(FONTS / "Inter-ExtraBold.otf"), 34)
+    d.text((W / 2, 1740), "FICTIONAL STORY", font=lf, fill=(28, 24, 22), anchor="mm")  # the story is labelled fiction on screen too
     bg.save(out)
     return Path(out)

@@ -10,7 +10,7 @@ import bpy
 
 from mathutils import Vector
 
-from . import camera, effects, lighting, monsters, rig, sets, toon
+from . import camera, effects, lighting, monsters, props, rig, sets, toon
 
 SET_KINDS = {"bedroom", "apartment", "corridor", "lab", "control_room", "silo", "street", "town_night", "plain"}
 SPACING = 2.2
@@ -40,6 +40,7 @@ def main(job_path: str) -> None:
     focus = subject.location.copy() if subject is not None else Vector((0, 0, 0))
     lighting.apply_lighting(sc, shot["lighting"], focus)
     cam = camera.place_camera(sc, shot["camera"], subject, others, frames, job["seed"])
+    camera.hide_ceilings_below(sc, cam)
     for fx in shot.get("effects", []):
         effects.add_effect(sc, fx, frames, focus, job["seed"], cam)
     if job.get("style") == "toon":
@@ -61,8 +62,8 @@ def place_characters(job: dict, shot: dict, frames: int) -> dict:
     for i, cs in enumerate(shot["characters"]):
         spec = cast[cs["name"]]
         if job.get("style") == "toon":
-            root, parts, eyes = toon.build_character(spec, job["seed"])
-            toon.set_expression(eyes, cs["expression"], frames, i * 17)
+            root, parts, face = toon.build_character(spec, job["seed"])
+            toon.set_expression(face, cs["expression"], frames, i * 17)
             face_obj = None
         else:
             fdir = Path(job["faces_dir"]) / rig.safe(spec["name"])
@@ -75,6 +76,8 @@ def place_characters(job: dict, shot: dict, frames: int) -> dict:
             d = 0.9 if cs["action"] == "walk" else 1.8
             path = ((x - d, 0, 0), (x + d, 0, 0))
         rig.animate(root, parts, cs["action"], frames, path)
+        if cs["action"] == "type":  # something to type on, or the hands work at thin air
+            props.laptop_desk(f"{rig.safe(spec['name'])}.desk", (x, -0.75, 0))
         if face_obj:
             expr = cs["expression"] if cs["expression"] in face_obj else "neutral"
             rig.set_expression(face_obj, expr, frames, cs["action"] == "talk")

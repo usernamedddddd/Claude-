@@ -9,7 +9,8 @@ import bpy
 from .rig import safe, solid
 
 OUTLINE = 0.03  # ink line width in metres
-BIG = 6.0  # floors, walls and ground get no outline: from inside a room their hull would paint the view black
+BIG = 6.0  # no outline on floors, walls and ground: from inside a room their hull would paint the view black
+TINY = 0.2  # nor on face dots: the line would swell them into blobs
 
 
 def _mesh(name, kind, scale, center, mat, parent, rot=(0, 0, 0)):
@@ -51,8 +52,9 @@ def build_character(spec: dict, seed: int = 0):
     shoes = solid("shoes", spec.get("shoes") or "#202020")
     hair = solid("hair", spec.get("hair") or "#2B1B17", rough=0.8)
     ink = solid("ink", "#0A0A0E")
+    forearm = skin
     if spec.get("accessory") == "lab_coat":
-        shirt = solid("coat", "#F2F2F2")
+        shirt = forearm = solid("coat", "#F2F2F2")
 
     root = bpy.data.objects.new(n, None)
     bpy.context.scene.collection.objects.link(root)
@@ -62,20 +64,28 @@ def build_character(spec: dict, seed: int = 0):
     _mesh(f"{n}.body", "sphere", (0.36, 0.24, 0.52), (0, 0, 0.5), shirt, torso)
     _mesh(f"{n}.hips", "sphere", (0.32, 0.22, 0.2), (0, 0, 0.06), pants, torso)
     _mesh(f"{n}.neck", "cyl", (0.09, 0.09, 0.12), (0, 0, 1.0), skin, torso)
+    _mesh(f"{n}.belt", "cyl", (0.335, 0.235, 0.035), (0, 0, 0.18), solid("belt", "#%02x%02x%02x" % tuple(int(c * 0.55) for c in bytes.fromhex((spec.get("pants") or "#2F3A4A").lstrip("#")))), torso)
     parts = {"torso": torso}
     for side, x in (("L", 1), ("R", -1)):
         leg = _pivot(f"{n}.leg{side}", (x * 0.16, 0, leg_h), root)
         _mesh(f"{n}.thigh{side}", "cyl", (0.13, 0.13, leg_h / 2 - 0.04), (0, 0, -leg_h / 2 + 0.02), pants, leg)
         _mesh(f"{n}.foot{side}", "sphere", (0.13, 0.2, 0.08), (0, -0.07, -leg_h + 0.07), shoes, leg)
         parts[f"leg{side}"] = leg
-        arm = _pivot(f"{n}.arm{side}", (x * 0.42, 0, 0.86), torso)
-        _mesh(f"{n}.sleeve{side}", "cyl", (0.095, 0.095, 0.38), (x * 0.03, 0, -0.38), shirt, arm, rot=(0, x * 0.08, 0))
-        _mesh(f"{n}.hand{side}", "sphere", (0.12, 0.1, 0.13), (x * 0.06, 0, -0.84), skin, arm)
+        arm = _pivot(f"{n}.arm{side}", (x * 0.3, 0, 0.86), torso)
+        tilt = _pivot(f"{n}.armtilt{side}", (0, 0, 0), arm)
+        tilt.rotation_euler.y = -x * 0.2  # hang slightly out from the body; rig.animate keys only the pivot
+        _mesh(f"{n}.shoulder{side}", "sphere", (0.13, 0.13, 0.13), (0, 0, 0), shirt, arm)
+        _mesh(f"{n}.sleeve{side}", "cyl", (0.105, 0.105, 0.2), (0, 0, -0.2), shirt, tilt)
+        _mesh(f"{n}.forearm{side}", "cyl", (0.085, 0.085, 0.2), (0, 0, -0.56), forearm, tilt)
+        _mesh(f"{n}.hand{side}", "sphere", (0.11, 0.09, 0.12), (0, 0, -0.84), skin, tilt)
         parts[f"arm{side}"] = arm
     head = _pivot(f"{n}.headpivot", (0, 0, 1.06), torso)
     _mesh(f"{n}.head", "sphere", (0.34, 0.32, 0.38), (0, 0, 0.36), skin, head)
     parts["head"] = head
-    eyes = [_mesh(f"{n}.eye{s}", "sphere", (0.05, 0.04, 0.075), (s * 0.12, -0.3, 0.42), ink, head) for s in (-1, 1)]
+    face = {"eyes": [_mesh(f"{n}.eye{s}", "sphere", (0.05, 0.04, 0.075), (s * 0.12, -0.3, 0.42), ink, head) for s in (-1, 1)],
+            "brows": [_mesh(f"{n}.brow{side}", "sphere", (0.065, 0.02, 0.016), (x * 0.12, -0.285, 0.56), ink, head)
+                      for side, x in (("L", 1), ("R", -1))],
+            "mouth": _mesh(f"{n}.mouth", "sphere", (0.07, 0.02, 0.018), (0, -0.305, 0.24), ink, head)}
     style = spec.get("hair_style", "short")
     if style != "bald":
         _mesh(f"{n}.hair", "sphere", (0.36, 0.34, 0.26), (0, 0.04, 0.55), hair, head, rot=(-0.25, 0, 0))
@@ -90,21 +100,32 @@ def build_character(spec: dict, seed: int = 0):
     if spec.get("accessory") in ("cap", "hard_hat"):
         cap = solid("cap", "#F2C230" if spec["accessory"] == "hard_hat" else spec.get("accent") or "#FFD166")
         _mesh(f"{n}.cap", "sphere", (0.37, 0.35, 0.2), (0, 0.02, 0.62), cap, head)
-    return root, parts, eyes
+    return root, parts, face
 
 
 EYE_Z = {"happy": 0.55, "sad": 0.7, "angry": 0.6, "scared": 1.45, "shocked": 1.6, "glowing": 1.3, "sleeping": 0.12}
+MOUTH = {"happy": (1.35, 1.6), "sad": (0.7, 0.8), "angry": (1.0, 0.65), "scared": (0.8, 3.0), "shocked": (0.8, 3.4),
+         "sleeping": (0.55, 0.5)}  # (width, height) multipliers
+BROW = {"angry": (-0.4, -0.02), "sad": (0.3, 0.0), "scared": (0.25, 0.05), "shocked": (0.0, 0.07)}  # (tilt, lift)
 
 
-def set_expression(eyes: list, expr: str, frames: int, seed: int = 0) -> None:
-    """Dot eyes carry the expression by height; open eyes blink every ~3 s."""
+def set_expression(face: dict, expr: str, frames: int, seed: int = 0) -> None:
+    """Dot eyes (with a blink every ~3 s), brows and mouth carry the expression."""
     open_z = EYE_Z.get(expr, 1.0)
-    for e in eyes:
+    for e in face["eyes"]:
         base = tuple(e.scale)
         for f in range(1, frames + 1):
             blink = expr != "sleeping" and (f + seed) % 45 in (30, 31)
             e.scale = (base[0], base[1], base[2] * (0.12 if blink else open_z))
             e.keyframe_insert("scale", frame=f)
+    mw, mh = MOUTH.get(expr, (1.0, 1.0))
+    m = face["mouth"]
+    m.scale = (m.scale[0] * mw, m.scale[1], m.scale[2] * mh)
+    tilt, lift = BROW.get(expr, (0.0, 0.0))
+    for b in face["brows"]:
+        side = 1 if b.location.x > 0 else -1
+        b.rotation_euler.y = side * tilt  # positive tilt raises the inner ends (sad), negative drops them (angry)
+        b.location.z += lift
 
 
 DIM = {"night_blue": 0.6, "horror_dark": 0.45, "alarm_red": 0.75, "portal_glow": 0.7}  # bands lose absolute light
@@ -181,7 +202,7 @@ def toonify(sc, lighting: str = "") -> None:
     hull = _hull()
     bpy.context.view_layer.update()  # world matrices of parented parts
     for ob in list(sc.objects):
-        if ob.type != "MESH" or not ob.data.materials or max(ob.dimensions) > BIG or hull.name in ob.data.materials:
+        if ob.type != "MESH" or not ob.data.materials or not TINY < max(ob.dimensions) <= BIG or hull.name in ob.data.materials:
             continue
         ob.data.materials.append(hull)
         s = max(ob.matrix_world.to_scale())

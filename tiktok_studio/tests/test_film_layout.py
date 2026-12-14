@@ -20,3 +20,9 @@ def test_part_pill_only_when_given(tmp_path):
     a = np.asarray(Image.open(paper_frame("T", "", tmp_path / "a.png")).convert("L"))[below, 480:600]
     b = np.asarray(Image.open(paper_frame("T", "Part 2", tmp_path / "b.png")).convert("L"))[below, 480:600]
     assert (a < 30).mean() < 0.05 and (b < 30).mean() > 0.3
+
+
+def test_frame_labels_the_story_as_fiction(tmp_path):
+    img = np.asarray(Image.open(paper_frame("T", "", tmp_path / "f.png")).convert("L")).astype(int)
+    band = img[1690:1790, 240:840]
+    assert (band < 40).mean() > 0.02  # dark "FICTIONAL STORY" label on the paper
