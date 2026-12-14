@@ -1,4 +1,4 @@
-"""Command line: ``studio serve | produce | plan | worker | research | keygen``."""
+"""Command line: ``studio serve | produce | film | plan | worker | research | keygen``."""
 from __future__ import annotations
 
 import argparse
@@ -20,6 +20,11 @@ def main(argv=None):
     p.add_argument("--style", choices=["cinematic", "world3d", "flat"], help="Art style preset for this video")
     p.add_argument("--tone", choices=["energetic", "calm", "dramatic", "funny"], help="Voice delivery preset")
     p.add_argument("--voices", help="Comma-separated Kokoro voices: host[,sidekick], e.g. am_michael,af_heart")
+    f = sub.add_parser("film", help="Render a blocky 3D film from a FilmScript JSON (resumable)")
+    f.add_argument("script", help="FilmScript JSON written by Claude")
+    f.add_argument("--clips-dir", help="Where finished shot clips are cached (default: <data>/film_clips)")
+    f.add_argument("--max-seconds", type=float, help="Stop starting new shots after this many seconds")
+    f.add_argument("--resume", type=int, help="Project id of an earlier partial run")
     sub.add_parser("plan", help="Fill today's/tomorrow's slots with projects")
     sub.add_parser("research", help="Refresh trends and generate concepts")
     sub.add_parser("worker", help="Run only the background worker (no web UI)")
@@ -51,6 +56,13 @@ def main(argv=None):
             v = dict(ctx.ops("voice", {}) or {})
             v.update({k: val for k, val in (("style", a.tone), ("voices", a.voices and a.voices.split(","))) if val})
             ctx.db.set_setting("voice", v)
+    if a.cmd == "film":
+        from pathlib import Path
+
+        from .film.pipeline import produce_film
+        clips = Path(a.clips_dir) if a.clips_dir else ctx.settings.data_dir / "film_clips"
+        print(json.dumps(produce_film(ctx, orch, acct, a.script, clips, a.max_seconds, a.resume)))
+        return
     if a.cmd == "produce" and a.script:
         print(json.dumps(produce_script(ctx, orch, acct, a.script)))
         return

@@ -1,0 +1,130 @@
+"""`studio film`: a FilmScript JSON to a finished, QA-checked vertical film, resumable across runs."""
+import hashlib
+import json
+import re
+import subprocess
+import time
+from pathlib import Path
+
+from studio.agents.base import project_dir
+from studio.film.align import align_words
+from studio.film.assemble import assemble, subtitles_ass
+from studio.film.audio import film_cues, film_mix
+from studio.film.blender_env import run_shot
+from studio.film.driver import render_shots, shot_key
+from studio.film.faces import face_set
+from studio.film.models import FilmScript
+from studio.film.qa import check_film, narration_length_ok
+from studio.film.series import lock_series
+from studio.film.timing import plan_shots
+from studio.integrations.tts import TTS
+
+LEAD, GAP, TAIL = 0.3, 0.25, 0.6  # seconds of air before, between and after narration lines
+SIZE = (720, 1280)
+
+
+def _safe(name: str) -> str:  # same rule as blender.rig.safe, which cannot be imported without bpy
+    return re.sub(r"[^A-Za-z0-9_-]", "_", name)
+
+
+def _voice(ctx, script: FilmScript, d: Path) -> dict:
+    """Stage 3: one wav per line plus absolute word times; reused on resume when the narration is unchanged."""
+    ck = d / "voice.json"
+    narr = [ln.narration for ln in script.lines]
+    if ck.exists():
+        v = json.loads(ck.read_text())
+        if v["narration"] == narr:
+            return v
+    tts = TTS(ctx.settings, ctx.db, project_id=None)
+    voice_name = ((ctx.ops("voice", {}) or {}).get("voices") or [None])[0]
+    t, spans, words, wavs = LEAD, [], [], []
+    for i, text in enumerate(narr):
+        r = tts.synth(text, d / f"line_{i:02d}.wav", style="dramatic", voice_name=voice_name)
+        spans.append((t, t + r.duration))
+        words += [w | {"start": w["start"] + t, "end": w["end"] + t} for w in align_words(r.path, text)]
+        wavs.append(str(r.path))
+        t += r.duration + GAP
+    v = {"narration": narr, "spans": spans, "words": words, "wavs": wavs, "seconds": spans[-1][1] + TAIL}
+    ck.write_text(json.dumps(v))
+    return v
+
+
+def _jobs(script: FilmScript, times, faces_dir: Path) -> list[dict]:
+    cast = {c.name: c.model_dump() for c in script.cast}
+    sets = {s.id: s.model_dump() for s in script.sets}
+    mons = {m.id: m.model_dump() for m in script.monsters}
+    jobs = []
+    for i, t in enumerate(times):
+        shot = script.lines[t.line].shots[t.shot]
+        names = [c.name for c in shot.characters]
+        seed = int(hashlib.sha1(f"{script.title}:{i}".encode()).hexdigest()[:6], 16)
+        jobs.append({"shot": shot.model_dump(), "cast": [cast[n] for n in names], "sets": [sets[shot.set]],
+                     "monsters": [mons[shot.monster]] if shot.monster else [], "faces_dir": str(faces_dir),
+                     "frames": t.frames, "width": SIZE[0], "height": SIZE[1], "seed": seed, "samples": 16})
+    return jobs
+
+
+def _thumb(video: Path, at: float, out: Path) -> Path:
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", f"{at:.2f}", "-i", str(video), "-frames:v", "1", str(out)],
+                   check=True, capture_output=True)
+    return out
+
+
+def produce_film(ctx, orch, acct: int, script_path: str, clips_dir: Path, max_seconds: float | None,
+                 resume: int | None = None, runner=run_shot) -> dict:
+    script = FilmScript.model_validate_json(Path(script_path).read_text())  # trust boundary
+    script = lock_series(ctx.db, script)
+    if resume:
+        pid = resume
+        if not ctx.db.get("projects", pid):
+            raise ValueError(f"project {pid} not found")
+    else:
+        cid = ctx.db.insert("concepts", account_id=acct, title=script.title, format="blocky_film", niche="",
+                            hook=script.hook, angle="", score=0, status="selected", created_at=time.time())
+        pid = orch.create_project(cid, enqueue=False)
+    ctx.db.update("projects", pid, script=script.model_dump(), caption=script.caption, hashtags=script.hashtags,
+                  stage="film_voice", status="producing")
+    d = project_dir(ctx, pid) / "film"
+    d.mkdir(parents=True, exist_ok=True)
+    clips_dir = Path(clips_dir)
+
+    v = _voice(ctx, script, d)
+    if not narration_length_ok(v["seconds"]):
+        msg = f"narration {v['seconds']:.1f} s outside 60–90 s"
+        ctx.db.update("projects", pid, status="failed", error=msg)
+        raise ValueError(msg)
+
+    times = plan_shots(script.lines, [tuple(s) for s in v["spans"]])
+    faces_dir = clips_dir / "faces"
+    for c in script.cast:
+        face_set(c, faces_dir / _safe(c.name))
+    jobs = _jobs(script, times, faces_dir)
+    ctx.db.update("projects", pid, stage="film_render")
+    deadline = time.time() + max_seconds if max_seconds is not None else None
+    res = render_shots(ctx.settings, jobs, clips_dir, d / "work", deadline, runner=runner)
+    base = {"project_id": pid, "new_clips": [str(p) for p in res["new_clips"]], "part": script.part,
+            "parts": script.parts, "series_id": script.series_id, "duration": round(v["seconds"], 2),
+            "video": None, "thumb": None, "qa_passed": False, "failed_checks": [], "cast_sheet": None, "stories": []}
+    if res["failed"]:
+        err = "; ".join(f"{k}: {e}" for k, e in res["failed"].items())[:2000]
+        ctx.db.update("projects", pid, status="failed", error=f"shots failed: {err}")
+        return base | {"status": "failed", "failed_shots": res["failed"]}
+    if res["pending"]:
+        ctx.db.update("projects", pid, stage="film_render", status="partial")
+        return base | {"status": "partial", "pending": len(res["pending"])}
+
+    keys = [shot_key(j) for j in jobs]
+    mix = film_mix([(s[0], Path(w)) for s, w in zip(v["spans"], v["wavs"])], film_cues(script.lines, times),
+                   script.music_mood, v["seconds"], pid, d / "mix.wav")
+    emphasis = {w for ln in script.lines for w in ln.emphasis}
+    ass = subtitles_ass(v["words"], emphasis, d / "subs.ass")
+    video = assemble([clips_dir / f"{k}.mp4" for k in keys], mix, ass, d / "film.mp4")
+    sigs = [json.loads((clips_dir / f"{k}.json").read_text()).get("signatures", {}) for k in keys]
+    qa = check_film(video, script, v["words"], res | {"signatures": sigs}, v["seconds"])
+    hook = times[0]
+    thumb = _thumb(video, (hook.start + hook.end) / 2, d / "thumb.jpg")
+    status = "done" if qa["passed"] else "qa_failed"
+    ctx.db.update("projects", pid, video_path=str(video), thumb_path=str(thumb), qa=qa, stage="done", status=status,
+                  timeline={"duration": v["seconds"]})
+    return base | {"status": status, "video": str(video), "thumb": str(thumb), "qa_passed": qa["passed"],
+                   "failed_checks": [c["name"] for c in qa["checks"] if not c["ok"]]}
