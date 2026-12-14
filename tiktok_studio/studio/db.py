@@ -93,6 +93,7 @@ CREATE TABLE IF NOT EXISTS usage (
   project_id INTEGER, tokens_in INTEGER DEFAULT 0, tokens_out INTEGER DEFAULT 0
 );
 CREATE TABLE IF NOT EXISTS oauth_states (state TEXT PRIMARY KEY, account_id INTEGER, created_at REAL NOT NULL);
+CREATE TABLE IF NOT EXISTS series_casts (series_id TEXT PRIMARY KEY, "cast" TEXT NOT NULL, sets TEXT NOT NULL, created_at REAL NOT NULL);
 CREATE INDEX IF NOT EXISTS idx_jobs_due ON jobs(status, run_after);
 CREATE INDEX IF NOT EXISTS idx_projects_status ON projects(status);
 """
