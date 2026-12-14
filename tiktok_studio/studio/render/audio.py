@@ -243,6 +243,30 @@ def sfx(kind: str, seed: int = 0) -> np.ndarray:
         t = np.arange(n) / SR
         f = 80 * np.exp(-t * 4) + 30
         return (np.sin(2 * np.pi * np.cumsum(f) / SR) * 0.7 + rng.standard_normal(n) * 0.05) * np.exp(-t * 5)
+    if kind == "machine_hum":  # mains hum with harmonics and a slow wobble
+        n = int(2.0 * SR)
+        t = np.arange(n) / SR
+        x = sum(np.sin(2 * np.pi * 60 * k * t) / k for k in (1, 2, 3, 5)) * (0.8 + 0.2 * np.sin(2 * np.pi * 0.7 * t))
+        return x * np.clip(t / 0.2, 0, 1) * np.clip((2.0 - t) / 0.3, 0, 1) * 0.18
+    if kind == "explosion":  # sub drop plus a long noise roar
+        n = int(2.2 * SR)
+        t = np.arange(n) / SR
+        f = 60 * np.exp(-t * 3) + 25
+        sub = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 2.5) * 0.8
+        roar = _lowpass(rng.standard_normal(n), 1200) * np.exp(-t * 1.6) * 1.2
+        return np.tanh((sub + roar) * 1.5) * 0.8
+    if kind == "growl":  # rough low voice: amplitude-modulated buzz
+        n = int(1.4 * SR)
+        t = np.arange(n) / SR
+        f = 70 + 15 * np.sin(2 * np.pi * 1.3 * t)
+        buzz = np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) * (0.6 + 0.4 * np.abs(np.sin(2 * np.pi * 9 * t)))
+        x = _lowpass(buzz + rng.standard_normal(n) * 0.3, 900)
+        return x * np.sin(np.linspace(0, np.pi, n)) * 0.7
+    if kind == "drone":  # dark detuned pad for tension
+        n = int(3.0 * SR)
+        t = np.arange(n) / SR
+        x = np.sin(2 * np.pi * 55 * t) + np.sin(2 * np.pi * 55.7 * t) + 0.5 * np.sin(2 * np.pi * 82.6 * t)
+        return x * np.sin(np.linspace(0, np.pi, n)) * 0.2
     return np.zeros(1)
 
 
