@@ -8,7 +8,7 @@ from studio.film.models import Line
 from studio.film.timing import ShotTime
 from studio.render.audio import generate_music, mix_track, read_wav, write_wav
 
-LOUDNORM = "loudnorm=I=-14:TP=-1.5:LRA=11"
+LOUDNORM = "loudnorm=I=-14:TP=-2.0:LRA=11"  # AAC encoding overshoots the target by ~0.6 dB
 
 
 def film_cues(lines: list[Line], times: list[ShotTime]) -> list[tuple[float, str]]:
