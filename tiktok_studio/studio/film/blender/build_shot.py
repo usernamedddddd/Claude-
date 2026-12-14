@@ -10,7 +10,7 @@ import bpy
 
 from mathutils import Vector
 
-from . import camera, effects, lighting, rig
+from . import camera, effects, lighting, monsters, rig, sets
 
 SET_KINDS = {"bedroom", "apartment", "corridor", "lab", "control_room", "silo", "street", "town_night", "plain"}
 SPACING = 2.2
@@ -26,9 +26,15 @@ def main(job_path: str) -> None:
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc = bpy.context.scene
     frames = job["frames"]
-    build_set(film_set, job["seed"])
+    named = sets.build_set(film_set, job["seed"])
     actors = place_characters(job, shot, frames)
-    subject = actors.get(shot["camera"].get("subject")) or (next(iter(actors.values())) if actors else None)
+    if shot.get("monster"):
+        spec = next(m for m in job["monsters"] if m["id"] == shot["monster"])
+        mon = monsters.build_monster(spec, job["seed"])
+        mon.location = (0, 7, 0) if actors else (0, 0, 0)
+        named[spec["id"]] = mon
+    things = {**named, **actors}
+    subject = things.get(shot["camera"].get("subject")) or (next(iter(actors.values())) if actors else None)
     others = [a for a in actors.values() if a is not subject]
     focus = subject.location.copy() if subject is not None else Vector((0, 0, 0))
     lighting.apply_lighting(sc, shot["lighting"], focus)
@@ -42,11 +48,6 @@ def main(job_path: str) -> None:
         "face_y": face_y,
         "signatures": {name: rig.mesh_signature(root) for name, root in actors.items()},
     }))
-
-
-def build_set(film_set: dict, seed: int) -> None:
-    bpy.ops.mesh.primitive_plane_add(size=30)
-    bpy.context.object.data.materials.append(rig.solid("floor", "#6b5a4a"))
 
 
 def place_characters(job: dict, shot: dict, frames: int) -> dict:

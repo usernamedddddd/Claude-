@@ -130,3 +130,28 @@ def test_lighting_presets_change_the_image(settings, tmp_path):
 def test_every_effect_renders(settings, tmp_path):
     res = run_shot(settings, cam_job(tmp_path, effects=EFFECTS), tmp_path / "fx")
     assert res["ok"], res["error"]
+
+
+SET_KINDS = ["bedroom", "apartment", "corridor", "lab", "control_room", "silo", "street", "town_night", "plain"]
+
+
+@pytest.mark.parametrize("kind", SET_KINDS)
+def test_every_set_kind_builds(settings, tmp_path, kind):
+    j = job(sets=[{"id": "room", "kind": kind, "props": []}], frames=1)
+    j["shot"]["camera"] = {"type": "wide", "move": "hold", "subject": ""}
+    res = run_shot(settings, j, tmp_path / kind)
+    assert res["ok"], res["error"]
+    assert res["objects"] >= 10, res["objects"]
+    assert mean(tmp_path / kind / "f_0001.png") > 3
+
+
+@pytest.mark.parametrize("kind", ["giant", "crawler", "shadow", "eyes"])
+def test_every_monster_glows(settings, tmp_path, kind):
+    j = job(sets=[{"id": "room", "kind": "plain"}], monsters=[{"id": "m", "kind": kind, "color": "#2a2420", "glow": "#ffb020", "scale": 1.0}],
+            frames=1)
+    j["shot"] |= {"monster": "m", "camera": {"type": "low_angle", "move": "hold", "subject": "m"}, "lighting": "horror_dark"}
+    res = run_shot(settings, j, tmp_path / kind)
+    assert res["ok"], res["error"]
+    a = np.asarray(Image.open(tmp_path / kind / "f_0001.png").convert("RGB"), dtype=float)
+    glowing = (a[..., 0] > 200) & (a[..., 0] > a[..., 2])  # AgX turns emissive cores near-white; warm fringe stays
+    assert glowing.sum() > 20, glowing.sum()
