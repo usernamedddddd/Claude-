@@ -178,3 +178,114 @@ def update_price(conn: sqlite3.Connection, listing_id: int, price_cents: int) ->
     l = db.row(conn, "SELECT shopify_product_id, shopify_variant_id FROM listings WHERE id=?", listing_id)
     _client(conn).graphql(VARIANTS_UPDATE, {"productId": l["shopify_product_id"],
                                             "variants": [{"id": l["shopify_variant_id"], "price": money(price_cents)}]})
+
+
+# --- orders --------------------------------------------------------------------------------
+
+ORDER_FIELDS = """id name email displayFinancialStatus
+  subtotalPriceSet { shopMoney { amount } } totalShippingPriceSet { shopMoney { amount } }
+  totalTaxSet { shopMoney { amount } } totalPriceSet { shopMoney { amount } }
+  shippingAddress { name address1 address2 city provinceCode zip countryCodeV2 phone }
+  lineItems(first: 50) { nodes { sku title quantity originalUnitPriceSet { shopMoney { amount } } } }"""
+
+ORDER_QUERY = f"query($id: ID!) {{ order(id: $id) {{ {ORDER_FIELDS} }} }}"
+ORDERS_QUERY = f"""query($query: String!) {{
+  orders(first: 50, sortKey: UPDATED_AT, query: $query) {{ nodes {{ {ORDER_FIELDS} }} }}
+}}"""
+
+
+def _amount(node: dict, key: str) -> int:
+    return cents(((node.get(key) or {}).get("shopMoney") or {}).get("amount"))
+
+
+def import_order(conn: sqlite3.Connection, node: dict) -> dict | None:
+    """Bring one paid Shopify order into the approval workflow. Idempotent per Shopify order id.
+
+    Returns the local order, or None when the order is unpaid or has none of our products.
+    """
+    from . import orders
+    gid, name = node["id"], node.get("name") or node["id"]
+    if node.get("displayFinancialStatus") != "PAID":
+        return None
+    key = f"shopify:{gid}"
+    existing = db.row(conn, "SELECT * FROM orders WHERE idempotency_key=?", key)
+    if existing:
+        return existing
+    store = db.row(conn, "SELECT * FROM stores WHERE platform='shopify' ORDER BY id LIMIT 1")
+    if not store:
+        raise ShopifyError("no Shopify store set up in Dropship OS")
+    matched, unmatched = [], []
+    for li in node["lineItems"]["nodes"]:
+        m = re.fullmatch(r"DS-(\d+)", li.get("sku") or "")
+        l = m and db.row(conn, "SELECT l.*, p.cost_cents, p.shipping_cents AS p_ship FROM listings l "
+                               "JOIN products p ON p.id=l.product_id WHERE l.store_id=? AND l.product_id=?",
+                          store["id"], int(m.group(1)))
+        if l:
+            matched.append((l, li))
+        else:
+            unmatched.append(f"{li.get('title')} x{li.get('quantity')}")
+    if not matched:
+        flag = f"shopify_skip:{gid}"
+        if not db.get_setting(conn, flag):
+            db.set_setting(conn, flag, "1")
+            db.notify(conn, "info", "shopify", f"Shopify order {name} has no Dropship OS products; fulfil it in Shopify")
+        return None
+    a = node.get("shippingAddress") or {}
+    email = (node.get("email") or "").strip().lower() or f"no-email+{gid.rsplit('/', 1)[-1]}@shopify.invalid"
+    now = time.time()
+    with db.tx(conn):
+        if db.row(conn, "SELECT 1 FROM orders WHERE idempotency_key=?", key):  # webhook and poll raced
+            return db.row(conn, "SELECT * FROM orders WHERE idempotency_key=?", key)
+        cust = db.row(conn, "SELECT id FROM customers WHERE email=?", email)
+        cid = cust["id"] if cust else conn.execute(
+            "INSERT INTO customers(email, name, created_at) VALUES (?,?,?)",
+            (email, (a.get("name") or "")[:100], now)).lastrowid
+        number = "S" + re.sub(r"[^A-Za-z0-9-]", "", name)[:20]
+        if db.row(conn, "SELECT 1 FROM orders WHERE number=?", number):
+            number = f"{number}-{gid.rsplit('/', 1)[-1]}"
+        oid = conn.execute(
+            "INSERT INTO orders(number, store_id, customer_id, idempotency_key, status, subtotal_cents, shipping_cents, "
+            "tax_cents, total_cents, ship_name, ship_line1, ship_line2, ship_city, ship_region, ship_postal, ship_country, "
+            "ship_phone, fraud_score, fraud_reasons, created_at, updated_at) "
+            "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            (number, store["id"], cid, key, "pending_payment", _amount(node, "subtotalPriceSet"),
+             _amount(node, "totalShippingPriceSet"), _amount(node, "totalTaxSet"), _amount(node, "totalPriceSet"),
+             (a.get("name") or "")[:100], (a.get("address1") or "")[:200], (a.get("address2") or "")[:200],
+             (a.get("city") or "")[:100], (a.get("provinceCode") or "")[:100], (a.get("zip") or "")[:20],
+             (a.get("countryCodeV2") or "")[:2], (a.get("phone") or "")[:30], 0, "[]", now, now),
+        ).lastrowid
+        for l, li in matched:
+            conn.execute(
+                "INSERT INTO order_items(order_id, listing_id, product_id, title, quantity, unit_price_cents, "
+                "unit_cost_cents, unit_shipping_cents) VALUES (?,?,?,?,?,?,?,?)",
+                (oid, l["id"], l["product_id"], l["title"], int(li["quantity"]),
+                 cents(li["originalUnitPriceSet"]["shopMoney"]["amount"]), l["cost_cents"], l["p_ship"] or 0))
+        note = f"imported from Shopify {name}" + (f"; not ours: {', '.join(unmatched)}" if unmatched else "")
+        conn.execute("INSERT INTO order_events(order_id, at, status, note) VALUES (?,?,?,?)",
+                     (oid, now, "pending_payment", note))
+        if unmatched:
+            db.notify(conn, "warning", "shopify",
+                      f"Order {number}: fulfil these lines in Shopify yourself: {', '.join(unmatched)}")
+    return orders.mark_paid(conn, number, "shopify", gid)
+
+
+def fetch_order(conn: sqlite3.Connection, gid: str) -> dict | None:
+    return _client(conn).graphql(ORDER_QUERY, {"id": gid}).get("order")
+
+
+def sync_orders(conn: sqlite3.Connection) -> list[str]:
+    """Safety net for missed webhooks: import paid orders updated since the last run (first run: 3 days)."""
+    import datetime as dt
+    started = dt.datetime.now(dt.timezone.utc)
+    since = db.get_setting(conn, "shopify_synced_at") or \
+        (started - dt.timedelta(days=3)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    nodes = _client(conn).graphql(ORDERS_QUERY, {"query": f"financial_status:paid updated_at:>'{since}'"})["orders"]["nodes"]
+    log = []
+    for n in nodes:
+        known = db.row(conn, "SELECT 1 FROM orders WHERE idempotency_key=?", f"shopify:{n['id']}")
+        o = import_order(conn, n)
+        if o and not known:
+            log.append(f"{o['number']} imported")
+    # Next window starts 5 minutes early: imports are idempotent, so overlap is harmless.
+    db.set_setting(conn, "shopify_synced_at", (started - dt.timedelta(minutes=5)).strftime("%Y-%m-%dT%H:%M:%SZ"))
+    return log

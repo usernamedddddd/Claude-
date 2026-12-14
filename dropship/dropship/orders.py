@@ -64,6 +64,8 @@ def items(conn: sqlite3.Connection, order_id: int) -> list[dict]:
 
 
 def email_customer(conn: sqlite3.Connection, order: dict, subject: str, body: str) -> None:
+    if order.get("payment_provider") == "shopify":
+        return  # Shopify sends its own order, shipping and refund emails
     email = db.row(conn, "SELECT email FROM customers WHERE id=?", order["customer_id"])["email"]
     conn.execute("INSERT INTO outbox(at, to_email, subject, body) VALUES (?,?,?,?)",
                  (time.time(), email, subject, body))

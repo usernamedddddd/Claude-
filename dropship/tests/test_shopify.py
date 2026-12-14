@@ -194,3 +194,80 @@ def test_price_change_approval_updates_shopify_first(conn, owner, shopify_store)
     a = orders.decide(conn, aid, True, owner)
     assert a["status"] == "failed" and "HTTP 500" in a["result"]
     assert db.row(conn, "SELECT price_cents FROM listings WHERE id=?", l["id"])["price_cents"] == 5999
+
+
+# --- Task 3: order import ------------------------------------------------------------------
+
+
+@pytest.fixture
+def listed(conn, shopify_store):
+    from dropship import storefront
+    pids = [r["id"] for r in db.rows(conn, "SELECT id FROM products ORDER BY id LIMIT 2")]
+    for _ in pids:
+        shopify_store["answers"] += [product_created, variants_updated]
+    shopify_store["listings"] = [storefront.list_product(conn, shopify_store["store"]["id"], p, "test") for p in pids]
+    shopify_store["pids"] = pids
+    return shopify_store
+
+
+def order_node(pid, gid="gid://shopify/Order/1", name="#1001", extra_lines=(), status="PAID"):
+    m = lambda a: {"shopMoney": {"amount": a}}
+    return {
+        "id": gid, "name": name, "email": "Ana@Example.com", "displayFinancialStatus": status,
+        "subtotalPriceSet": m("49.99"), "totalShippingPriceSet": m("0.0"), "totalTaxSet": m("4.12"),
+        "totalPriceSet": m("54.11"),
+        "shippingAddress": {"name": "Ana Lee", "address1": "1 Main St", "address2": None, "city": "Austin",
+                            "provinceCode": "TX", "zip": "78701", "countryCodeV2": "US", "phone": None},
+        "lineItems": {"nodes": [{"sku": f"DS-{pid}", "title": "Calming bed", "quantity": 1,
+                                 "originalUnitPriceSet": m("49.99")}, *extra_lines]},
+    }
+
+
+def test_import_paid_order_queues_approval_once(conn, listed):
+    from dropship import orders
+    o = shopify.import_order(conn, order_node(listed["pids"][0]))
+    assert o["number"] == "S1001" and o["status"] == "awaiting_approval"
+    assert (o["total_cents"], o["tax_cents"], o["subtotal_cents"]) == (5411, 412, 4999)
+    assert o["payment_provider"] == "shopify" and o["payment_ref"] == "gid://shopify/Order/1"
+    assert orders.items(conn, o["id"])[0]["product_id"] == listed["pids"][0]
+    assert db.row(conn, "SELECT COUNT(*) n FROM approvals WHERE kind='supplier_purchase'")["n"] == 1
+    assert db.row(conn, "SELECT COUNT(*) n FROM outbox")["n"] == 0  # Shopify emails the customer itself
+    again = shopify.import_order(conn, order_node(listed["pids"][0]))
+    assert again["id"] == o["id"]
+    assert db.row(conn, "SELECT COUNT(*) n FROM orders")["n"] == 1
+
+
+def test_import_reports_unmatched_lines(conn, listed):
+    gift = {"sku": "GIFTCARD", "title": "Gift card", "quantity": 1, "originalUnitPriceSet": {"shopMoney": {"amount": "10.00"}}}
+    o = shopify.import_order(conn, order_node(listed["pids"][0], extra_lines=[gift]))
+    assert len(db.rows(conn, "SELECT * FROM order_items WHERE order_id=?", o["id"])) == 1
+    assert db.row(conn, "SELECT 1 FROM notifications WHERE message LIKE '%Gift card%'")
+
+
+def test_import_skips_orders_without_our_products(conn, listed):
+    gift = {"sku": None, "title": "Gift card", "quantity": 1, "originalUnitPriceSet": {"shopMoney": {"amount": "10.00"}}}
+    node = order_node(listed["pids"][0])
+    node["lineItems"]["nodes"] = [gift]
+    assert shopify.import_order(conn, node) is None
+    assert shopify.import_order(conn, node) is None
+    assert db.row(conn, "SELECT COUNT(*) n FROM orders")["n"] == 0
+    assert db.row(conn, "SELECT COUNT(*) n FROM notifications WHERE message LIKE '%#1001%'")["n"] == 1
+
+
+def test_import_ignores_unpaid(conn, listed):
+    assert shopify.import_order(conn, order_node(listed["pids"][0], status="PENDING")) is None
+
+
+def test_sync_orders_polls_since_last_run(conn, listed):
+    listed["answers"].append(lambda b: gql({"orders": {"nodes": [order_node(listed["pids"][0])]}}))
+    log = shopify.sync_orders(conn)
+    assert log == ["S1001 imported"]
+    q = listed["calls"][-1]["variables"]["query"]
+    assert "financial_status:paid" in q and "updated_at:>" in q
+    assert db.get_setting(conn, "shopify_synced_at")
+
+
+def test_finance_revenue_excludes_tax(conn, listed):
+    from dropship import finance
+    shopify.import_order(conn, order_node(listed["pids"][0]))
+    assert finance.summary(conn, 30)["revenue_cents"] == 4999

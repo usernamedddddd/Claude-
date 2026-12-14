@@ -21,7 +21,7 @@ def summary(conn: sqlite3.Connection, days: int = 30, store_id: int | None = Non
     s, e, ds, de = _range(days, end)
     sf = " AND o.store_id=?" if store_id else ""
     args = [s, e] + ([store_id] if store_id else [])
-    o = db.row(conn, f"""SELECT COUNT(*) AS orders, COALESCE(SUM(total_cents),0) AS revenue,
+    o = db.row(conn, f"""SELECT COUNT(*) AS orders, COALESCE(SUM(total_cents - tax_cents),0) AS revenue,
         COALESCE(SUM(cogs_cents),0) AS cogs, COALESCE(SUM(fee_cents),0) AS fees,
         COALESCE(SUM(refunded_cents),0) AS refunds, COUNT(DISTINCT customer_id) AS customers,
         SUM(refunded_cents > 0) AS refunded_orders
@@ -63,7 +63,7 @@ def summary(conn: sqlite3.Connection, days: int = 30, store_id: int | None = Non
 def daily_series(conn: sqlite3.Connection, days: int = 30) -> list[dict]:
     s, e, ds, de = _range(days)
     rev = {r["d"]: r for r in db.rows(conn, f"""SELECT date(paid_at,'unixepoch','localtime') AS d,
-        SUM(total_cents) AS revenue, SUM(COALESCE(cogs_cents,0)+COALESCE(fee_cents,0)+refunded_cents) AS costs, COUNT(*) AS orders
+        SUM(total_cents - tax_cents) AS revenue, SUM(COALESCE(cogs_cents,0)+COALESCE(fee_cents,0)+refunded_cents) AS costs, COUNT(*) AS orders
         FROM orders o WHERE {PAID} AND paid_at >= ? AND paid_at < ? GROUP BY d""", s, e)}
     ads = {r["day"]: r["spend"] for r in db.rows(conn, "SELECT day, SUM(spend_cents) AS spend FROM ad_spend "
                                                        "WHERE day BETWEEN ? AND ? GROUP BY day", ds, de)}
@@ -98,9 +98,9 @@ def campaign_performance(conn: sqlite3.Connection, days: int = 30) -> list[dict]
         (SELECT COALESCE(SUM(spend_cents),0) FROM ad_spend a WHERE a.campaign_id=c.id AND a.day BETWEEN ? AND ?) AS spend_cents,
         (SELECT COALESCE(SUM(clicks),0) FROM ad_spend a WHERE a.campaign_id=c.id AND a.day BETWEEN ? AND ?) AS clicks,
         (SELECT COUNT(*) FROM orders o WHERE o.utm_campaign=c.utm AND {PAID} AND o.paid_at >= ? AND o.paid_at < ?) AS orders,
-        (SELECT COALESCE(SUM(total_cents - COALESCE(cogs_cents,0) - COALESCE(fee_cents,0)),0) FROM orders o
+        (SELECT COALESCE(SUM(total_cents - tax_cents - COALESCE(cogs_cents,0) - COALESCE(fee_cents,0)),0) FROM orders o
            WHERE o.utm_campaign=c.utm AND {PAID} AND o.paid_at >= ? AND o.paid_at < ?) AS contribution_cents,
-        (SELECT COALESCE(SUM(total_cents),0) FROM orders o WHERE o.utm_campaign=c.utm AND {PAID}
+        (SELECT COALESCE(SUM(total_cents - tax_cents),0) FROM orders o WHERE o.utm_campaign=c.utm AND {PAID}
            AND o.paid_at >= ? AND o.paid_at < ?) AS revenue_cents
         FROM campaigns c ORDER BY c.id DESC""", ds, de, ds, de, s, e, s, e, s, e)
     for c in out:
