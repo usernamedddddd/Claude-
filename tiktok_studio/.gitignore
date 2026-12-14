@@ -2,3 +2,4 @@ studio_data/
 .env
 *.mp4
 *.wav
+out_films/

@@ -68,6 +68,8 @@ def place_camera(sc, cam_spec: dict, subject, others: list, frames: int, seed: i
         cam_z, look_z = base.z + max(H, 2.6) + (ch - 1) * 2.6, base.z + 0.3 + extra * 0.5
         if subject is None:  # establishing shot: look up the street at the town, not down at the road
             dist, cam_z, look_y = 10.0, 14.0, 25.0
+    elif kind == "insert":  # look down at the object's top (buttons, screen, paper), not its blank front
+        cam_z, look_z = base.z + H + 0.9, base.z + H * 0.9
     else:
         cam_z, look_z = base.z + ch * H, base.z + lh * H
     direction = Vector((0.25, -1.0, 0)).normalized()  # slightly off-axis reads as cinematic

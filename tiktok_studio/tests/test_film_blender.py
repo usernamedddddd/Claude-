@@ -242,3 +242,14 @@ def test_aerial_without_subject_establishes_the_town(settings, tmp_path):
     assert luma[: luma.shape[0] // 5].mean() < 0.2, luma[: luma.shape[0] // 5].mean()  # sky and far houses, not road
     assert (luma > 0.7).mean() > 0.003  # lit windows and lamps
     assert dark_fraction(sorted((tmp_path / "t").glob("f_*.png"))[-1]) < 0.6
+
+
+def test_insert_shows_the_top_of_a_prop(settings, tmp_path):
+    """An insert on a console looks down at its lit buttons, not at its blank front panel."""
+    j = job(frames=1, sets=[{"id": "ctrl", "kind": "control_room", "props": ["console"]}])
+    j["shot"] |= {"set": "ctrl", "lighting": "alarm_red", "camera": {"type": "insert", "move": "push_in", "subject": "console"}}
+    r = run_shot(settings, j, tmp_path / "i")
+    assert r["ok"], r["error"]
+    luma = np.asarray(Image.open(sorted((tmp_path / "i").glob("f_*.png"))[-1]).convert("L"), dtype=float) / 255
+    low = luma[luma.shape[0] * 2 // 5:]
+    assert low.std() > 0.08, low.std()  # a flat front panel fills the frame at ~0.01-0.04
