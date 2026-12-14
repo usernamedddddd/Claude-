@@ -1,7 +1,9 @@
 # Draft: Clip Factory render worker prompt for blocky 3D films
 
-Status: **draft, not applied.** The scheduled "Clip Factory render worker" (trig_01HZtvuyxF4hZATzsmEy3Tk1)
-still runs the horror slideshow pipeline. Nothing changes until the owner approves.
+Status: **applied 2026-12-14** after owner approval (decision 1). The live prompt differs from the draft below:
+no `--resume` (each worker run is a fresh machine, so restored clips are reused by shot key; Kokoro output is
+deterministic, checked), clip meta stored in the doc's `filmClips` entries instead of uploaded .json assets,
+and the stale-render cutoff is 40 min (above the 30 min shot timeout). Decision 2 (daily videos) is not applied.
 
 What changes compared with today's worker:
 
