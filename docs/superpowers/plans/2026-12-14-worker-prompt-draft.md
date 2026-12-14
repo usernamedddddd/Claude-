@@ -115,3 +115,8 @@ All films use the "In my town" format: a first-person narrator, an invented town
 twist that explains it. The town is never a real place. The daily videos task queues 1 film each morning, and
 only when no film is queued or rendering. The worker prompt carries the format rules and requires the
 #inmytown hashtag.
+
+Update the same day: the owner confirmed the format follows the TikTok trend, so it is now "In this town,
+everybody ... except me". Beat 1 states the town rule, beat 2 escalates it with quick cuts, beat 3 reveals
+"except me". A full story follows with a payoff ending. The tone is mostly funny, relatable or motivational.
+The hashtag is #inthistown. The trend's audio is never used.
