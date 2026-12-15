@@ -405,3 +405,25 @@ for b in face["brows"]:
 print(json.dumps(res))
 """)
     assert all(v > 0.005 for v in out.values()), out
+
+
+def test_every_film_set_has_background_detail():
+    out = _bpy("""
+import random
+from studio.film.blender import sets
+found = {}
+for kind in ("bedroom", "apartment", "corridor", "lab", "street", "town_night", "plain"):
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    sets.SETS[kind]({"id": kind}, random.Random(1))
+    found[kind] = sorted(o.name for o in bpy.data.objects if o.parent is None)
+print(json.dumps(found))
+""")
+    want = {"bedroom": ["bedroom.shelf", "bedroom.frame0", "bedroom.clock", "bedroom.plant"],
+            "apartment": ["apt.shelf", "apt.fridge", "apt.table", "apt.plant", "apt.frame0", "apt.clock"],
+            "corridor": ["cor.exit", "cor.extinguisher0", "cor.bench", "cor.board0"],
+            "lab": ["lab.board", "lab.clock", "lab.cot", "lab.iv", "lab.shelf"],
+            "street": ["street.car0", "street.hydrant", "street.bench", "street.mailbox0", "street.fence0", "street.bush0"],
+            "town_night": ["street.car0", "street.hydrant"],
+            "plain": ["plain.mountain0", "plain.bush0"]}
+    for kind, names in want.items():
+        assert set(names) <= set(out[kind]), (kind, set(names) - set(out[kind]))

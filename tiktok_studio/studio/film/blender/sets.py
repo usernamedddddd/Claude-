@@ -47,6 +47,11 @@ def bedroom(fs, rnd):
     P.door("door", (w / 2 - 0.15, 0.5, 0), math.pi / 2)
     P.cabinet("cabinet", (3.4, 3.4, 0))
     box("rug", (3.0, 2.2, 0.03), (0.6, -0.6, 0.01), (0, 0, 0), material("fabric", "#7a3b3b"), bevel=0)
+    P.shelf("bedroom.shelf", (-4.25, -0.5, 0), math.pi / 2, seed=rnd.randrange(99))
+    P.frame("bedroom.frame0", (-2.2, d / 2 - 0.2, 2.6), seed=rnd.randrange(99), size=(1.3, 0.8))
+    P.frame("bedroom.frame1", (0.0, d / 2 - 0.2, 2.3), seed=rnd.randrange(99), size=(0.6, 0.8))
+    P.clock("bedroom.clock", (3.4, d / 2 - 0.2, 2.8))
+    P.plant("bedroom.plant", (-0.5, 3.3, 0), seed=rnd.randrange(9))
 
 
 def apartment(fs, rnd):
@@ -61,6 +66,13 @@ def apartment(fs, rnd):
     P.window("window", (-3.5, d / 2 - 0.2, 1.9))
     P.door("door", (-w / 2 + 0.15, -1.0, 0), -math.pi / 2)
     P.lamp("lamp", (-3.8, 3.6, 0))
+    P.fridge("apt.fridge", (4.9, 3.0, 0), -math.pi / 2)
+    P.shelf("apt.shelf", (-5.15, 1.5, 0), math.pi / 2, seed=rnd.randrange(99))
+    P.coffee_table("apt.table", (-1.5, 1.6, 0))
+    P.plant("apt.plant", (0.8, 3.9, 0), seed=rnd.randrange(9))
+    P.frame("apt.frame0", (-1.5, d / 2 - 0.2, 2.4), seed=rnd.randrange(99), size=(1.4, 0.9))
+    P.frame("apt.frame1", (1.2, d / 2 - 0.2, 2.2), seed=rnd.randrange(99), size=(0.6, 0.8))
+    P.clock("apt.clock", (-3.5, d / 2 - 0.2, 3.0))
 
 
 def corridor(fs, rnd):
@@ -76,6 +88,12 @@ def corridor(fs, rnd):
     P.pipes("cor.pipesR", (w / 2 - 0.3, d / 2 - 4, -0.4), 0, length=d)
     for i, y in enumerate(range(4, int(d) - 6, 7)):
         P.door(f"cor.door{i}", ((-1) ** i * (w / 2 - 0.15), y, 0), (-1) ** i * -math.pi / 2)
+    P.exit_sign("cor.exit", (0, d - 4.2, 2.75))
+    for i, (x, y) in enumerate(((w / 2 - 0.2, 1.0), (-w / 2 + 0.2, 14.0))):
+        P.extinguisher(f"cor.extinguisher{i}", (x, y, 0.9))
+    P.bench("cor.bench", (-w / 2 + 0.45, 2.5, 0), math.pi / 2)
+    for i, (x, y, rot) in enumerate(((-w / 2 + 0.2, 6.5, math.pi / 2), (w / 2 - 0.2, 8.0, -math.pi / 2))):
+        P.frame(f"cor.board{i}", (x, y, 1.7), rot, seed=rnd.randrange(99), size=(1.2, 0.9))
 
 
 def lab(fs, rnd):
@@ -87,6 +105,11 @@ def lab(fs, rnd):
     P.tank("lab.tank2", (5.4, 0.0, 0), 0, color="#5ab4ff")
     P.pipes("lab.pipes", (0, d / 2 - 0.4, 0), math.pi / 2, length=w)
     _ceiling_lights("lab", [-3, 0, 3], [-2, 2], h)
+    P.bed("lab.cot", (0.3, 3.4, 0), 0, color="#bcd7e8")
+    P.iv_stand("lab.iv", (1.9, 3.9, 0))
+    P.whiteboard("lab.board", (-3.4, d / 2 - 0.2, 1.75))  # below the pipe run
+    P.clock("lab.clock", (0.3, d / 2 - 0.2, 2.0))
+    P.shelf("lab.shelf", (-w / 2 + 0.25, -2.0, 0), math.pi / 2, seed=rnd.randrange(99))
 
 
 def control_room(fs, rnd):
@@ -143,6 +166,17 @@ def street(fs, rnd, night=False):
         P.cloud(f"cloud{i}", (rnd.uniform(-70, 70), rnd.uniform(90, 170), rnd.uniform(28, 45)), night=night, seed=i)
     if night:
         P.moon("moon", (-35, 160, 48))
+    for i, (x, y, rot) in enumerate(((-2.6, 6, 0), (2.6, 20, math.pi), (-2.6, 31, 0))):
+        P.car(f"street.car{i}", (x, y, 0), rot, seed=i + rnd.randrange(9))
+    P.hydrant("street.hydrant", (5.0, 3.5, 0.18))
+    P.bench("street.bench", (6.6, 14.0, 0.18), -math.pi / 2)
+    for i in range(4):
+        for side in (-1, 1):
+            k = i * 2 + (side > 0)
+            hy = -6 + i * 9
+            P.fence(f"street.fence{k}", (side * 9.0, hy, 0), math.pi / 2, length=6.0)
+            P.mailbox(f"street.mailbox{k}", (side * 8.9, hy - 3.7, 0), math.pi / 2 * side)
+            P.bush(f"street.bush{k}", (side * 10.6, hy + 4.5, 0), seed=k)
 
 
 def town_night(fs, rnd):
@@ -156,6 +190,11 @@ def town_night(fs, rnd):
 
 def plain(fs, rnd):
     _ground("plain.ground", _pal(fs, 1, "#c9a878"), "plain", size=600)
+    for i in range(5):
+        P.mountain(f"plain.mountain{i}", (-160 + i * 80 + rnd.uniform(-20, 20), rnd.uniform(220, 280), 0), seed=i)
+    for i in range(10):
+        a, dist = rnd.uniform(0.5, 2.6), rnd.uniform(7, 30)
+        P.bush(f"plain.bush{i}", (math.cos(a) * dist, math.sin(a) * dist, 0), seed=i)
     for i in range(14):
         a, dist = rnd.uniform(0.4, 2.7), rnd.uniform(25, 120)
         s = rnd.uniform(1.5, 6)

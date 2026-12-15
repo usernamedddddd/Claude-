@@ -227,9 +227,190 @@ def laptop_desk(name, loc, rot=0.0):
     return r
 
 
+BOOKS = ("#c0392b", "#2e86c1", "#f1c40f", "#27ae60", "#8e44ad", "#e67e22", "#ecf0f1")
+
+
+def shelf(name, loc, rot=0.0, seed=0):
+    """Bookcase against a wall, books in mixed colours and heights."""
+    rnd = random.Random(seed)
+    r = _root(name, loc, rot)
+    w = material("wood", "#7b5638")
+    box(f"{name}.body", (1.6, 0.4, 2.2), (0, 0, 0), (0, 0, 1.1), w, r, bevel=0.02)
+    for k, z in enumerate((0.25, 0.95, 1.65)):
+        x = -0.68
+        while x < 0.62:
+            bw, bh = rnd.uniform(0.07, 0.14), rnd.uniform(0.38, 0.55)
+            box(f"{name}.book{k}_{x:.2f}", (bw, 0.3, bh), (0, 0, 0), (x + bw / 2, -0.07, z + bh / 2),
+                solid("book", rnd.choice(BOOKS)), r, bevel=0.01)
+            x += bw + 0.015
+    return r
+
+
+def frame(name, loc, rot=0.0, seed=0, size=(1.0, 0.8)):
+    """Picture on a wall: a light frame around a two-tone 'painting'."""
+    rnd = random.Random(seed)
+    r = _root(name, loc, rot)
+    box(f"{name}.border", (size[0], 0.06, size[1]), (0, 0, 0), (0, 0, 0), solid("pframe", "#3a2a1e"), r, bevel=0.01)
+    box(f"{name}.art", (size[0] - 0.14, 0.07, size[1] - 0.14), (0, 0, 0), (0, -0.01, 0), solid("art", rnd.choice(BOOKS)), r, bevel=0)
+    box(f"{name}.sun", (0.22, 0.08, 0.22), (0, 0, 0), (size[0] * 0.18, -0.02, size[1] * 0.12), solid("artsun", "#fdf3c4"), r, bevel=0.1)
+    return r
+
+
+def clock(name, loc, rot=0.0):
+    r = _root(name, loc, rot)
+    box(f"{name}.face", (0.6, 0.06, 0.6), (0, 0, 0), (0, 0, 0), solid("clockface", "#f7f3ea"), r, bevel=0.29)
+    ink = solid("clockhand", "#1e1e1e")
+    box(f"{name}.hour", (0.04, 0.08, 0.17), (0, 0, 0), (0, -0.01, 0.07), ink, r, bevel=0)
+    h = box(f"{name}.minute", (0.03, 0.08, 0.24), (0, 0, 0), (0, -0.015, 0.1), ink, r, bevel=0)
+    h.rotation_euler.y = 2.1
+    return r
+
+
+def plant(name, loc, rot=0.0, seed=0):
+    r = _root(name, loc, rot)
+    box(f"{name}.pot", (0.5, 0.5, 0.5), (0, 0, 0), (0, 0, 0.25), solid("pot", "#c0663a"), r, bevel=0.08)
+    leaf = solid("leaf", ("#4f8f45", "#3f7f3e")[seed % 2])
+    for i, (x, y, z, s) in enumerate(((0, 0, 0.85, 0.7), (0.22, 0.1, 0.7, 0.45), (-0.2, -0.1, 0.75, 0.5))):
+        box(f"{name}.leaf{i}", (s, s, s * 1.1), (0, 0, 0), (x, y, z), leaf, r, bevel=s * 0.45)
+    return r
+
+
+def fridge(name, loc, rot=0.0):
+    r = _root(name, loc, rot)
+    m = solid("fridge", "#e9edf0")
+    box(f"{name}.body", (0.9, 0.8, 2.0), (0, 0, 0), (0, 0, 1.0), m, r, bevel=0.05)
+    box(f"{name}.split", (0.92, 0.82, 0.03), (0, 0, 0), (0, 0, 1.35), solid("fridgeline", "#9aa3aa"), r, bevel=0)
+    box(f"{name}.handle", (0.05, 0.08, 0.5), (0, 0, 0), (0.35, -0.43, 1.0), solid("handle", "#9aa3aa"), r, bevel=0.02)
+    box(f"{name}.note", (0.22, 0.02, 0.26), (0, 0, 0), (-0.15, -0.41, 1.6), solid("note", "#ffe46b"), r, bevel=0)
+    return r
+
+
+def coffee_table(name, loc, rot=0.0):
+    r = _root(name, loc, rot)
+    w = material("wood", "#6e4b33")
+    box(f"{name}.top", (1.6, 0.8, 0.08), (0, 0, 0), (0, 0, 0.45), w, r, bevel=0.02)
+    for x in (-0.7, 0.7):
+        box(f"{name}.leg{x}", (0.08, 0.7, 0.45), (0, 0, 0), (x, 0, 0.22), w, r, bevel=0)
+    box(f"{name}.mug", (0.14, 0.14, 0.16), (0, 0, 0), (0.3, 0, 0.57), solid("mug", "#d94f3d"), r, bevel=0.05)
+    box(f"{name}.book", (0.4, 0.3, 0.06), (0, 0, 0), (-0.3, 0.05, 0.52), solid("book", "#2e86c1"), r, bevel=0.01)
+    return r
+
+
+def whiteboard(name, loc, rot=0.0):
+    r = _root(name, loc, rot)
+    box(f"{name}.board", (2.4, 0.06, 1.3), (0, 0, 0), (0, 0, 0), solid("wboard", "#fbfbf8"), r, bevel=0.01)
+    for i, (x, z, w, c) in enumerate(((-0.6, 0.3, 0.9, "#2e5fd1"), (-0.45, 0.05, 1.2, "#2e5fd1"), (0.55, -0.2, 0.7, "#d1352e"))):
+        box(f"{name}.ink{i}", (w, 0.07, 0.05), (0, 0, 0), (x, -0.01, z), solid("marker", c), r, bevel=0)
+    return r
+
+
+def iv_stand(name, loc, rot=0.0):
+    r = _root(name, loc, rot)
+    m = solid("chrome", "#c4c9cf")
+    box(f"{name}.pole", (0.06, 0.06, 2.0), (0, 0, 0), (0, 0, 1.0), m, r, bevel=0)
+    box(f"{name}.foot", (0.6, 0.6, 0.05), (0, 0, 0), (0, 0, 0.03), m, r, bevel=0.02)
+    box(f"{name}.bag", (0.25, 0.08, 0.35), (0, 0, 0), (0.12, 0, 1.75), solid("ivbag", "#cfe8ff"), r, bevel=0.04)
+    return r
+
+
+def exit_sign(name, loc, rot=0.0):
+    r = _root(name, loc, rot)
+    box(f"{name}.sign", (0.8, 0.1, 0.3), (0, 0, 0), (0, 0, 0), solid("exit", "#21c25a", emit=5), r, bevel=0.01)
+    return r
+
+
+def extinguisher(name, loc, rot=0.0):
+    r = _root(name, loc, rot)
+    box(f"{name}.can", (0.22, 0.22, 0.6), (0, 0, 0), (0, 0, 0.3), solid("ext", "#d42a1e"), r, bevel=0.1)
+    box(f"{name}.top", (0.1, 0.1, 0.12), (0, 0, 0), (0, 0, 0.66), solid("extcap", "#222222"), r, bevel=0.02)
+    return r
+
+
+def bench(name, loc, rot=0.0):
+    r = _root(name, loc, rot)
+    w, m = material("wood", "#8b5e3c"), solid("benchleg", "#2b2f35")
+    box(f"{name}.seat", (2.0, 0.6, 0.08), (0, 0, 0), (0, 0, 0.5), w, r, bevel=0.02)
+    box(f"{name}.back", (2.0, 0.08, 0.45), (0, 0, 0), (0, 0.28, 0.85), w, r, bevel=0.02)
+    for x in (-0.85, 0.85):
+        box(f"{name}.leg{x}", (0.08, 0.55, 0.5), (0, 0, 0), (x, 0, 0.25), m, r, bevel=0)
+    return r
+
+
+def car(name, loc, rot=0.0, seed=0):
+    rnd = random.Random(seed)
+    r = _root(name, loc, rot)
+    paint = solid("car", rnd.choice(("#c0392b", "#2e86c1", "#f4d03f", "#ecf0f1", "#27ae60")))
+    box(f"{name}.body", (1.8, 4.2, 0.8), (0, 0, 0), (0, 0, 0.75), paint, r, bevel=0.2)
+    box(f"{name}.cabin", (1.6, 2.2, 0.7), (0, 0, 0), (0, 0.2, 1.45), paint, r, bevel=0.2)
+    box(f"{name}.glass", (1.65, 2.0, 0.45), (0, 0, 0), (0, 0.2, 1.5), solid("carglass", "#2c3e50"), r, bevel=0.1)
+    for i, (x, y) in enumerate(((-0.85, 1.3), (0.85, 1.3), (-0.85, -1.3), (0.85, -1.3))):
+        box(f"{name}.wheel{i}", (0.3, 0.7, 0.7), (0, 0, 0), (x, y, 0.35), solid("tyre", "#1b1b1b"), r, bevel=0.3)
+    for x in (-0.55, 0.55):
+        box(f"{name}.headlight{x}", (0.35, 0.05, 0.15), (0, 0, 0), (x, -2.1, 0.85), solid("headlight", "#fff6d0", emit=2), r, bevel=0.03)
+    return r
+
+
+def hydrant(name, loc, rot=0.0):
+    r = _root(name, loc, rot)
+    m = solid("hydrant", "#d42a1e")
+    box(f"{name}.body", (0.35, 0.35, 0.7), (0, 0, 0), (0, 0, 0.35), m, r, bevel=0.12)
+    box(f"{name}.cap", (0.42, 0.42, 0.15), (0, 0, 0), (0, 0, 0.75), m, r, bevel=0.07)
+    box(f"{name}.nozzle", (0.6, 0.14, 0.14), (0, 0, 0), (0, 0, 0.45), m, r, bevel=0.05)
+    return r
+
+
+def mailbox(name, loc, rot=0.0):
+    r = _root(name, loc, rot)
+    box(f"{name}.post", (0.12, 0.12, 1.0), (0, 0, 0), (0, 0, 0.5), material("wood", "#6b4a32"), r, bevel=0)
+    box(f"{name}.box", (0.4, 0.7, 0.4), (0, 0, 0), (0, 0, 1.15), solid("mailbox", "#34495e"), r, bevel=0.15)
+    box(f"{name}.flag", (0.04, 0.1, 0.3), (0, 0, 0), (0.22, 0.1, 1.35), solid("mailflag", "#d42a1e"), r, bevel=0)
+    return r
+
+
+def fence(name, loc, rot=0.0, length=6.0):
+    r = _root(name, loc, rot)
+    m = solid("picket", "#f2efe6")
+    n = int(length / 0.4)
+    for i in range(n):
+        box(f"{name}.p{i}", (0.15, 0.06, 1.0), (0, 0, 0), (-length / 2 + i * 0.4, 0, 0.5), m, r, bevel=0.02)
+    box(f"{name}.rail", (length, 0.05, 0.1), (0, 0, 0), (-0.2, 0.05, 0.65), m, r, bevel=0)
+    return r
+
+
+def bush(name, loc, rot=0.0, seed=0):
+    rnd = random.Random(seed)
+    r = _root(name, loc, rot)
+    leaf = solid("leaf", ("#5f8f45", "#4f7f3e", "#6e9c4c")[seed % 3])
+    for i in range(3):
+        s = rnd.uniform(0.7, 1.1)
+        box(f"{name}.b{i}", (s, s, s * 0.8), (0, 0, 0), ((i - 1) * 0.55, rnd.uniform(-0.2, 0.2), s * 0.4), leaf, r, bevel=s * 0.4)
+    return r
+
+
+def mountain(name, loc, rot=0.0, seed=0, night=False):
+    """Distant flat-shaded peak with a snow cap, a backdrop for open ground."""
+    rnd = random.Random(seed)
+    r = _root(name, loc, rot)
+    h, w = rnd.uniform(25, 45), rnd.uniform(40, 70)
+    bpy.ops.mesh.primitive_cone_add(vertices=7, radius1=w / 2, radius2=0, depth=h, location=(0, 0, h / 2))
+    m = bpy.context.object
+    m.name, m.parent = f"{name}.peak", r
+    m.data.materials.append(solid("mountain", "#4a4f6a" if night else "#8d8fa8"))
+    bpy.ops.mesh.primitive_cone_add(vertices=7, radius1=w / 2 * 0.3, radius2=0, depth=h * 0.3, location=(0, 0, h * 0.85 + 0.2))
+    c = bpy.context.object
+    c.name, c.parent = f"{name}.snow", r
+    c.data.materials.append(solid("snow", "#f4f6fb"))
+    for o in (m, c):
+        o.visible_shadow = False
+    return r
+
+
 PROPS = {"bed": bed, "lamp": lamp, "desk": desk, "console": console, "pipes": pipes, "lockers": lockers,
          "cabinet": cabinet, "window": window, "door": door, "streetlight": streetlight, "house": house,
-         "tower_block": tower_block, "tree": tree, "cloud": cloud, "moon": moon, "laptop_desk": laptop_desk, "silo_ring": silo_ring, "crate": crate, "tank": tank}
+         "tower_block": tower_block, "tree": tree, "cloud": cloud, "moon": moon, "laptop_desk": laptop_desk, "silo_ring": silo_ring, "crate": crate, "tank": tank,
+         "shelf": shelf, "frame": frame, "clock": clock, "plant": plant, "fridge": fridge, "coffee_table": coffee_table,
+         "whiteboard": whiteboard, "iv_stand": iv_stand, "exit_sign": exit_sign, "extinguisher": extinguisher, "bench": bench,
+         "car": car, "hydrant": hydrant, "mailbox": mailbox, "fence": fence, "bush": bush, "mountain": mountain}
 
 
 def build_prop(name: str, loc, rot: float = 0.0, **kw):
