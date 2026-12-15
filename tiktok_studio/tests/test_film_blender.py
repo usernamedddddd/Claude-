@@ -294,24 +294,49 @@ def _bpy(code: str) -> dict:
     return json.loads(r.stdout.strip().splitlines()[-1])
 
 
-def test_toon_arms_attach_to_the_body():
+def test_toon_body_is_one_skinned_mesh_that_bends_with_the_rig():
     out = _bpy("""
 from mathutils import Vector
 from studio.film.blender import toon
-root, parts, eyes = toon.build_character({"name": "A"})
-bpy.context.view_layer.update()
+root, parts, face = toon.build_character({"name": "A"})
+dg = bpy.context.evaluated_depsgraph_get()
 body = bpy.data.objects["A.body"]
-inv, mw = body.matrix_world.inverted(), body.matrix_world
-def gap(name):  # closest vertex of a mesh to the body ellipsoid surface, in metres (negative = inside)
-    ob = bpy.data.objects[name]
-    best = 9.0
-    for v in ob.data.vertices:
-        p = inv @ (ob.matrix_world @ v.co)
-        best = min(best, (p.length - 1.0) * 0.36)
-    return best
-print(json.dumps({s: gap(f"A.shoulder{s}") for s in "LR"}))
+def reach():
+    bpy.context.view_layer.update()
+    me = body.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
+    x = max((body.matrix_world @ v.co).x for v in me.vertices)
+    body.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh_clear()
+    return x
+rest = reach()
+parts["armL"].rotation_euler.y = -1.4  # raise the left (+x) arm out sideways
+raised = reach()
+meshes = [o.name for o in root.children_recursive if o.type == "MESH" and any(k in o.name for k in ("leg", "arm", "sleeve", "thigh", "hand", "shoulder", "hips"))]
+print(json.dumps({"groups": sorted(g.name for g in body.vertex_groups), "rest": rest, "raised": raised, "loose": meshes}))
 """)
-    assert all(g < 0.0 for g in out.values()), out  # shoulders sink into the torso: no floating arms
+    assert {"torso", "armL", "foreL", "armR", "foreR", "legL", "shinL", "legR", "shinR"} <= set(out["groups"])
+    assert out["loose"] == []  # limbs are part of the one body mesh, not separate pieces
+    assert out["raised"] > out["rest"] + 0.3, out  # the skin follows the arm pivot out to the side
+
+
+def test_toon_animation_bends_knees_breathes_and_talks():
+    out = _bpy("""
+from studio.film.blender import toon
+res = {}
+for action in ("walk", "idle", "talk"):
+    root, parts, face = toon.build_character({"name": action})
+    toon.animate(root, parts, action, 12)
+    toon.set_expression(face, "neutral", 12, talking=action == "talk")
+    sc = bpy.context.scene
+    vals = []
+    for f in range(1, 13):
+        sc.frame_set(f)
+        vals.append((parts["shinL"].rotation_euler.x, parts["torso"].scale.z, face["mouth"].scale.z))
+    res[action] = [max(v[i] for v in vals) - min(v[i] for v in vals) for i in range(3)]
+print(json.dumps(res))
+""")
+    assert out["walk"][0] > 0.3  # knees bend through the stride
+    assert out["idle"][1] > 0.01  # breathing
+    assert out["talk"][2] > 0.005  # mouth flaps
 
 
 def test_toon_face_has_mouth_and_brows_that_follow_expression():
@@ -325,7 +350,7 @@ toon.set_expression(face2, "neutral", 2)
 print(json.dumps({"names": sorted(o.name for o in bpy.data.objects if o.name.startswith("A.")),
                   "open": open_z, "closed": bpy.data.objects["B.mouth"].scale.z}))
 """)
-    assert {"A.mouth", "A.browL", "A.browR", "A.belt"} <= set(out["names"])
+    assert {"A.mouth", "A.browL", "A.browR"} <= set(out["names"])
     assert out["open"] > out["closed"] * 1.5  # a shocked mouth drops open
 
 

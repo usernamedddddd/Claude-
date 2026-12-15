@@ -41,17 +41,123 @@ def _pivot(name, loc, parent):
     return ob
 
 
+def _skinned_body(n: str, root, T: float, mats: dict, pivots: dict):
+    """One seamless body: a skin-modifier skeleton made into a mesh, weighted to bones that copy the rig pivots."""
+    from mathutils import Vector
+    V = {"pelvis": (0, 0, T + 0.08), "waist": (0, 0, T + 0.45), "chest": (0, 0, T + 0.76), "neck": (0, 0, T + 1.02),
+         "necktop": (0, 0, T + 1.2)}
+    R = {"pelvis": 0.3, "waist": 0.31, "chest": 0.29, "neck": 0.09, "necktop": 0.09}
+    E = [("pelvis", "waist"), ("waist", "chest"), ("chest", "neck"), ("neck", "necktop")]
+    bones = {"torso": ("pelvis", "necktop")}
+    for side, x in (("L", 1), ("R", -1)):
+        for key, co, r in ((f"sh{side}", (x * 0.27, 0, T + 0.86), 0.11), (f"el{side}", (x * 0.4, 0, T + 0.47), 0.088),
+                           (f"wr{side}", (x * 0.5, 0, T + 0.14), 0.072), (f"hd{side}", (x * 0.54, -0.01, T), 0.1),
+                           (f"hp{side}", (x * 0.16, 0, T), 0.15), (f"kn{side}", (x * 0.16, 0, T / 2), 0.12),
+                           (f"an{side}", (x * 0.16, 0, 0.1), 0.1), (f"to{side}", (x * 0.16, -0.17, 0.07), 0.085)):
+            V[key], R[key] = co, r
+        E += [("chest", f"sh{side}"), (f"sh{side}", f"el{side}"), (f"el{side}", f"wr{side}"), (f"wr{side}", f"hd{side}"),
+              ("pelvis", f"hp{side}"), (f"hp{side}", f"kn{side}"), (f"kn{side}", f"an{side}"), (f"an{side}", f"to{side}")]
+        bones |= {f"arm{side}": (f"sh{side}", f"el{side}"), f"fore{side}": (f"el{side}", f"hd{side}"),
+                  f"leg{side}": (f"hp{side}", f"kn{side}"), f"shin{side}": (f"kn{side}", f"to{side}")}
+    keys = list(V)
+    me = bpy.data.meshes.new(f"{n}.skeleton")
+    me.from_pydata([V[k] for k in keys], [(keys.index(a), keys.index(b)) for a, b in E], [])
+    sk = bpy.data.objects.new(f"{n}.skeleton", me)
+    bpy.context.scene.collection.objects.link(sk)
+    mod = sk.modifiers.new("skin", "SKIN")
+    mod.use_smooth_shade = True
+    for i, k in enumerate(keys):
+        r = R[k]
+        me.skin_vertices[0].data[i].radius = (r, r * (0.75 if k in ("pelvis", "waist", "chest") else 1.0))
+    me.skin_vertices[0].data[keys.index("pelvis")].use_root = True
+    sub = sk.modifiers.new("sub", "SUBSURF")
+    sub.levels = 2  # dense enough that the shirt/pants seam reads as a clean line
+    dg = bpy.context.evaluated_depsgraph_get()
+    body_me = bpy.data.meshes.new_from_object(sk.evaluated_get(dg))
+    bpy.data.objects.remove(sk)
+    bpy.data.meshes.remove(me)
+    body_me.name = f"{n}.body"
+    body = bpy.data.objects.new(f"{n}.body", body_me)
+    bpy.context.scene.collection.objects.link(body)
+    body.parent = root
+    owner = {}  # skeleton edge -> the bone that moves it
+    for e in E:
+        tip = e[1]
+        owner[e] = ("torso" if tip in ("waist", "chest", "neck", "necktop") or tip[:2] in ("sh", "hp") else
+                    f"arm{tip[-1]}" if tip.startswith("el") else f"fore{tip[-1]}" if tip[:2] in ("wr", "hd") else
+                    f"leg{tip[-1]}" if tip.startswith("kn") else f"shin{tip[-1]}")
+
+    def nearest(p):  # bones ranked by distance to their skin surface, not their axis: a fat torso beats a thin arm
+        best = {}
+        for (a, c), bone in owner.items():
+            pa, pc = Vector(V[a]), Vector(V[c])
+            ab = pc - pa
+            t = max(0.0, min(1.0, (p - pa).dot(ab) / ab.length_squared))
+            sd = (p - (pa + ab * t)).length - (R[a] + (R[c] - R[a]) * t)
+            best[bone] = min(best.get(bone, 9.0), sd)
+        return sorted((d, b) for b, d in best.items())
+
+    groups = {b: body.vertex_groups.new(name=b) for b in bones}
+    linked = {frozenset(p) for s in "LR" for p in (("torso", f"arm{s}"), (f"arm{s}", f"fore{s}"), ("torso", f"leg{s}"),
+                                                     (f"leg{s}", f"shin{s}"))}
+    for v in body_me.vertices:  # blend only across real joints, so a hand resting by the hip never drags the hip
+        d = nearest(v.co)
+        d = [d[0]] + [x for x in d[1:2] if frozenset((d[0][1], x[1])) in linked]
+        w = [math.exp(-(dist - d[0][0]) / 0.04) for dist, _ in d]
+        for (dist, bone), wi in zip(d, w):
+            groups[bone].add([v.index], wi / sum(w), "REPLACE")
+    for m in mats.values():
+        body_me.materials.append(m)
+    slot = {k: i for i, k in enumerate(mats)}
+    for poly in body_me.polygons:  # colour each face by the body region it sits in
+        c = poly.center
+        bone = nearest(c)[0][1]
+        if bone == "torso":
+            region = "skin" if c.z > T + 0.98 else "pants" if c.z <= T + 0.19 else "shirt"  # seam hides under the belt
+        elif bone.startswith("arm"):
+            region = "shirt"
+        elif bone.startswith("fore"):
+            region = "skin" if c.z < T + 0.11 else "forearm"  # hand below the wrist
+        else:
+            region = "shoes" if c.z < 0.17 else "pants"
+        poly.material_index = slot[region]
+        poly.use_smooth = True
+    arm_data = bpy.data.armatures.new(f"{n}.rig")
+    arm_ob = bpy.data.objects.new(f"{n}.rig", arm_data)
+    bpy.context.scene.collection.objects.link(arm_ob)
+    arm_ob.parent = root
+    bpy.context.view_layer.update()
+    inv = root.matrix_world.inverted()
+    bpy.context.view_layer.objects.active = arm_ob
+    bpy.ops.object.mode_set(mode="EDIT")
+    for b in bones:
+        eb = arm_data.edit_bones.new(b)
+        eb.head = (inv @ pivots[b].matrix_world).translation
+        eb.tail = eb.head + Vector((0, 0.1, 0))  # along +Y with no roll: the bone's rest frame matches its pivot's
+        eb.roll = 0.0
+    bpy.ops.object.mode_set(mode="OBJECT")
+    for b in bones:
+        c = arm_ob.pose.bones[b].constraints.new("COPY_TRANSFORMS")
+        c.target = pivots[b]
+    am = body.modifiers.new("rig", "ARMATURE")
+    am.object = arm_ob
+    return body
+
+
 def build_character(spec: dict, seed: int = 0):
-    """Same part names and pivots as rig.build_character, so rig.animate drives it. Returns (root, parts, eyes)."""
+    """Same part names and pivots as rig.build_character (plus fore/shin), so rig.animate drives it.
+
+    Returns (root, parts, face)."""
     n = safe(spec["name"])
     k = 0.8 if spec.get("body") == "small" else 1.0
-    leg_h = 1.2 if spec.get("body") == "tall" else 1.0
+    T = leg_h = 1.2 if spec.get("body") == "tall" else 1.0
     skin = solid("skin", spec.get("skin") or "#F2C7A5")
     shirt = solid("shirt", spec.get("shirt") or spec.get("outfit") or "#5B5BF7")
     pants = solid("pants", spec.get("pants") or "#2F3A4A")
     shoes = solid("shoes", spec.get("shoes") or "#202020")
     hair = solid("hair", spec.get("hair") or "#2B1B17", rough=0.8)
     ink = solid("ink", "#0A0A0E")
+    belt = solid("belt", "#%02x%02x%02x" % tuple(int(c * 0.55) for c in bytes.fromhex((spec.get("pants") or "#2F3A4A").lstrip("#"))))
     forearm = skin
     if spec.get("accessory") == "lab_coat":
         shirt = forearm = solid("coat", "#F2F2F2")
@@ -60,25 +166,18 @@ def build_character(spec: dict, seed: int = 0):
     bpy.context.scene.collection.objects.link(root)
     root.scale = (k, k, k)
     root["kind"] = "character"
-    torso = _pivot(f"{n}.torso", (0, 0, leg_h), root)
-    _mesh(f"{n}.body", "sphere", (0.36, 0.24, 0.52), (0, 0, 0.5), shirt, torso)
-    _mesh(f"{n}.hips", "sphere", (0.32, 0.22, 0.2), (0, 0, 0.06), pants, torso)
-    _mesh(f"{n}.neck", "cyl", (0.09, 0.09, 0.12), (0, 0, 1.0), skin, torso)
-    _mesh(f"{n}.belt", "cyl", (0.335, 0.235, 0.035), (0, 0, 0.18), solid("belt", "#%02x%02x%02x" % tuple(int(c * 0.55) for c in bytes.fromhex((spec.get("pants") or "#2F3A4A").lstrip("#")))), torso)
+    torso = _pivot(f"{n}.torso", (0, 0, T), root)
     parts = {"torso": torso}
     for side, x in (("L", 1), ("R", -1)):
-        leg = _pivot(f"{n}.leg{side}", (x * 0.16, 0, leg_h), root)
-        _mesh(f"{n}.thigh{side}", "cyl", (0.13, 0.13, leg_h / 2 - 0.04), (0, 0, -leg_h / 2 + 0.02), pants, leg)
-        _mesh(f"{n}.foot{side}", "sphere", (0.13, 0.2, 0.08), (0, -0.07, -leg_h + 0.07), shoes, leg)
-        parts[f"leg{side}"] = leg
-        arm = _pivot(f"{n}.arm{side}", (x * 0.3, 0, 0.86), torso)
-        tilt = _pivot(f"{n}.armtilt{side}", (0, 0, 0), arm)
-        tilt.rotation_euler.y = -x * 0.2  # hang slightly out from the body; rig.animate keys only the pivot
-        _mesh(f"{n}.shoulder{side}", "sphere", (0.13, 0.13, 0.13), (0, 0, 0), shirt, arm)
-        _mesh(f"{n}.sleeve{side}", "cyl", (0.105, 0.105, 0.2), (0, 0, -0.2), shirt, tilt)
-        _mesh(f"{n}.forearm{side}", "cyl", (0.085, 0.085, 0.2), (0, 0, -0.56), forearm, tilt)
-        _mesh(f"{n}.hand{side}", "sphere", (0.11, 0.09, 0.12), (0, 0, -0.84), skin, tilt)
-        parts[f"arm{side}"] = arm
+        parts[f"leg{side}"] = leg = _pivot(f"{n}.leg{side}", (x * 0.16, 0, T), root)
+        parts[f"shin{side}"] = _pivot(f"{n}.shin{side}", (0, 0, -T / 2), leg)
+        parts[f"arm{side}"] = arm = _pivot(f"{n}.arm{side}", (x * 0.27, 0, 0.86), torso)
+        parts[f"fore{side}"] = _pivot(f"{n}.fore{side}", (x * 0.13, 0, -0.39), arm)
+    bpy.context.view_layer.update()
+    body = _skinned_body(n, root, T, {"shirt": shirt, "pants": pants, "skin": skin, "forearm": forearm, "shoes": shoes}, parts)
+    ring = [v.co for v in body.data.vertices if abs(v.co.z - T - 0.19) < 0.05 and abs(v.co.x) < 0.33]  # torso, not the arms
+    _mesh(f"{n}.belt", "cyl", (max(abs(c.x) for c in ring) + 0.03, max(abs(c.y) for c in ring) + 0.03, 0.085),
+          (0, 0, 0.19), belt, torso)
     head = _pivot(f"{n}.headpivot", (0, 0, 1.06), torso)
     _mesh(f"{n}.head", "sphere", (0.34, 0.32, 0.38), (0, 0, 0.36), skin, head)
     parts["head"] = head
@@ -109,7 +208,29 @@ MOUTH = {"happy": (1.35, 1.6), "sad": (0.7, 0.8), "angry": (1.0, 0.65), "scared"
 BROW = {"angry": (-0.4, -0.02), "sad": (0.3, 0.0), "scared": (0.25, 0.05), "shocked": (0.0, 0.07)}  # (tilt, lift)
 
 
-def set_expression(face: dict, expr: str, frames: int, seed: int = 0) -> None:
+def animate(root, parts, action: str, frames: int, path=None) -> None:
+    """rig.animate's poses plus the secondary motion that makes the toon cast feel alive."""
+    from .rig import WALK_CYCLE, _key, animate as base
+    base(root, parts, action, frames, path)
+    torso = parts["torso"]
+    z0 = torso.location.z
+    cycle = 6 if action == "run" else WALK_CYCLE
+    elbow = {"talk": -0.7, "run": -1.3, "walk": -0.35, "recoil": -1.1, "type": -0.6, "point": 0.0}.get(action, -0.15)
+    for f in range(1, frames + 1):
+        ph = 2 * math.pi * (f - 1) / cycle
+        if action in ("walk", "run"):
+            for side, off in (("L", 0.0), ("R", math.pi)):  # knee folds as the foot swings through
+                _key(parts[f"shin{side}"], "rotation_euler", f, (0.1 + 0.75 * max(0.0, math.sin(ph + off - 0.9)), 0, 0))
+            _key(torso, "location", f, (0, 0, z0 + (0.06 if action == "run" else 0.035) * abs(math.sin(ph))))
+        elif action == "idle":
+            _key(torso, "scale", f, (1, 1, 1 + 0.02 * math.sin(2 * math.pi * f / 30)))  # breathing
+            _key(parts["head"], "rotation_euler", f, (0, 0.06 * math.sin(2 * math.pi * f / 50), 0.1 * math.sin(2 * math.pi * f / 70)))
+        sway = 0.08 * math.sin(ph) if action == "talk" else 0.0
+        for side in "LR":
+            _key(parts[f"fore{side}"], "rotation_euler", f, (elbow + (sway if side == "R" else 0.0), 0, 0))
+
+
+def set_expression(face: dict, expr: str, frames: int, seed: int = 0, talking: bool = False) -> None:
     """Dot eyes (with a blink every ~3 s), brows and mouth carry the expression."""
     open_z = EYE_Z.get(expr, 1.0)
     for e in face["eyes"]:
@@ -121,6 +242,11 @@ def set_expression(face: dict, expr: str, frames: int, seed: int = 0) -> None:
     mw, mh = MOUTH.get(expr, (1.0, 1.0))
     m = face["mouth"]
     m.scale = (m.scale[0] * mw, m.scale[1], m.scale[2] * mh)
+    if talking:  # the mouth opens and closes every couple of frames
+        z = m.scale.z
+        for f in range(1, frames + 1):
+            m.scale.z = z * (2.4 if (f // 2 + seed) % 2 else 1.0)
+            m.keyframe_insert("scale", index=2, frame=f)
     tilt, lift = BROW.get(expr, (0.0, 0.0))
     for b in face["brows"]:
         side = 1 if b.location.x > 0 else -1

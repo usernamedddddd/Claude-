@@ -63,7 +63,7 @@ def place_characters(job: dict, shot: dict, frames: int) -> dict:
         spec = cast[cs["name"]]
         if job.get("style") == "toon":
             root, parts, face = toon.build_character(spec, job["seed"])
-            toon.set_expression(face, cs["expression"], frames, i * 17)
+            toon.set_expression(face, cs["expression"], frames, i * 17, talking=cs["action"] == "talk")
             face_obj = None
         else:
             fdir = Path(job["faces_dir"]) / rig.safe(spec["name"])
@@ -75,7 +75,7 @@ def place_characters(job: dict, shot: dict, frames: int) -> dict:
         if cs["action"] in ("walk", "run"):
             d = 0.9 if cs["action"] == "walk" else 1.8
             path = ((x - d, 0, 0), (x + d, 0, 0))
-        rig.animate(root, parts, cs["action"], frames, path)
+        (toon.animate if job.get("style") == "toon" else rig.animate)(root, parts, cs["action"], frames, path)
         if cs["action"] == "type":  # something to type on, or the hands work at thin air
             props.laptop_desk(f"{rig.safe(spec['name'])}.desk", (x, -0.75, 0))
         if face_obj:
