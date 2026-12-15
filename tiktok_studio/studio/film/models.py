@@ -10,8 +10,8 @@ from ..models import CharacterSpec
 ShotType = Literal["wide", "medium", "close", "extreme_close", "over_shoulder", "low_angle", "aerial", "pov", "insert"]
 CameraMove = Literal["hold", "push_in", "pull_out", "dolly", "orbit", "track", "tilt_reveal", "crash_zoom", "shake"]
 LightingPreset = Literal["night_blue", "warm_interior", "lab_white", "alarm_red", "golden_hour", "horror_dark", "portal_glow"]
-Effect = Literal["fog", "light_pillars", "portal", "glowing_eyes", "sparks", "smoke", "explosion", "shake"]
-FilmAction = Literal["idle", "walk", "run", "talk", "point", "look_around", "recoil", "fall", "sleep", "type", "carried"]
+Effect = Literal["fog", "light_pillars", "portal", "glowing_eyes", "sparks", "smoke", "explosion", "shake", "aura", "energy_beam"]
+FilmAction = Literal["idle", "walk", "run", "talk", "point", "look_around", "recoil", "fall", "sleep", "type", "carried", "fly", "power"]
 FilmExpression = Literal["neutral", "happy", "scared", "shocked", "angry", "sad", "sleeping", "glowing"]
 SetKind = Literal["bedroom", "apartment", "corridor", "lab", "control_room", "silo", "street", "town_night", "plain"]
 

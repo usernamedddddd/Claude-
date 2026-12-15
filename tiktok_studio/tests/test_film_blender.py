@@ -86,7 +86,7 @@ def test_walk_moves_between_frames(settings, tmp_path):
 
 SHOT_TYPES = ["wide", "medium", "close", "extreme_close", "over_shoulder", "low_angle", "aerial", "pov", "insert"]
 PRESETS = ["night_blue", "warm_interior", "lab_white", "alarm_red", "golden_hour", "horror_dark", "portal_glow"]
-EFFECTS = ["fog", "light_pillars", "portal", "glowing_eyes", "sparks", "smoke", "explosion", "shake"]
+EFFECTS = ["fog", "light_pillars", "portal", "glowing_eyes", "sparks", "smoke", "explosion", "shake", "aura", "energy_beam"]
 
 
 def cam_job(tmp_path, **shot):
@@ -427,3 +427,68 @@ print(json.dumps(found))
             "plain": ["plain.mountain0", "plain.bush0"]}
     for kind, names in want.items():
         assert set(names) <= set(out[kind]), (kind, set(names) - set(out[kind]))
+
+
+def test_toon_body_has_no_ink_shards_inside_its_silhouette(settings, tmp_path):
+    """Outline slivers must not show through creases: a plain-coloured body is clean inside its outline."""
+    from PIL import ImageFilter
+    pink = {"name": "Pink", "skin": "#DD33DD", "shirt": "#DD33DD", "pants": "#DD33DD", "shoes": "#DD33DD",
+            "hair_style": "bald"}
+    shot = {"set": "room", "characters": [{"name": "Pink", "action": "idle", "expression": "neutral", "look_at": ""}],
+            "camera": {"type": "medium", "move": "hold", "subject": "Pink"}, "lighting": "lab_white",
+            "effects": [], "beat": "", "monster": ""}
+    res = run_shot(settings, job(cast=[pink], shot=shot, sets=[{"id": "room", "kind": "plain"}], width=640, height=360,
+                                 style="toon"), tmp_path / "s")
+    assert res["ok"], res["error"]
+    img = np.asarray(Image.open(tmp_path / "s" / "f_0002.png").convert("RGB")).astype(int)
+    r, g, b = img[..., 0], img[..., 1], img[..., 2]
+    body = Image.fromarray((((r > g + 60) & (b > g + 60)) * 255).astype(np.uint8))  # the magenta character
+    body = body.filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.MinFilter(5))  # close over thin dark slivers
+    inner = np.asarray(body.filter(ImageFilter.MinFilter(7))) > 0  # skip the outline itself
+    rows = np.where(inner.any(axis=1))[0]
+    h = rows[-1] - rows[0]
+    inner[: rows[0] + int(h * 0.25)] = False  # skip the face
+    inner[rows[0] + int(h * 0.6):] = False  # and the legs, whose gap is a real outline
+    dark = (img.max(axis=-1) < 150) & inner  # ink slivers and a dark belt band both count
+    assert dark.sum() < 60, dark.sum()
+
+
+def test_toon_busy_sets_get_background_extras(settings, tmp_path):
+    shot = {"set": "st", "characters": [{"name": "You", "action": "idle", "expression": "neutral", "look_at": ""}],
+            "camera": {"type": "wide", "move": "hold", "subject": "You"}, "lighting": "golden_hour",
+            "effects": [], "beat": "", "monster": ""}
+    res = run_shot(settings, job(cast=[YOU], shot=shot, sets=[{"id": "st", "kind": "street"}], width=320, height=180,
+                                 style="toon"), tmp_path / "s")
+    assert res["ok"], res["error"]
+    assert res["extras"] >= 2  # people on the pavement, not a ghost town
+    assert set(res["signatures"]) == {"You"}  # extras are scenery, not cast
+
+
+def test_toon_superpower_actions_fly_and_power():
+    out = _bpy("""
+from studio.film.blender import toon
+sc = bpy.context.scene
+res = {}
+for action in ("fly", "power"):
+    root, parts, face = toon.build_character({"name": action})
+    toon.animate(root, parts, action, 12)
+    sc.frame_set(6)
+    res[action] = {"z": root.matrix_world.translation.z, "armL": parts["armL"].rotation_euler.x,
+                   "armR": parts["armR"].rotation_euler.x}
+print(json.dumps(res))
+""")
+    assert out["fly"]["z"] > 0.8  # off the ground
+    assert out["fly"]["armR"] < -2.5  # one fist up, hero style
+    assert out["power"]["armL"] < -1.2 and out["power"]["armR"] < -1.2  # both hands thrust forward
+
+
+def test_superpower_effects_add_glow_objects():
+    out = _bpy("""
+from mathutils import Vector
+from studio.film.blender import effects
+sc = bpy.context.scene
+for fx in ("aura", "energy_beam"):
+    effects.add_effect(sc, fx, 8, Vector((0, 0, 0)))
+print(json.dumps(sorted(o.name.split(".")[0].rstrip("0123456789") for o in bpy.data.objects)))
+""")
+    assert "aura" in out and "beam" in out

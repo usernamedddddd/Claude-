@@ -1,0 +1,835 @@
+{
+ "title": "What If You Could Fly?",
+ "hook": "What If You Could Fly?",
+ "style": "toon",
+ "music_mood": "epic",
+ "cast": [
+  {
+   "name": "You",
+   "skin": "#EDEDED",
+   "shirt": "#EDEDED",
+   "pants": "#E2E2E2",
+   "shoes": "#D8D8D8",
+   "hair_style": "bald"
+  },
+  {
+   "name": "Sam",
+   "skin": "#C68E62",
+   "shirt": "#2F9E6E",
+   "pants": "#2B3A55",
+   "shoes": "#3B2A20",
+   "hair": "#2A1A12",
+   "hair_style": "curly"
+  },
+  {
+   "name": "Doctor",
+   "skin": "#F0C9A8",
+   "pants": "#3A4A66",
+   "hair": "#5A3A22",
+   "hair_style": "bun",
+   "accessory": "lab_coat",
+   "body": "tall"
+  },
+  {
+   "name": "Agent",
+   "skin": "#8D5A3B",
+   "shirt": "#23232B",
+   "pants": "#23232B",
+   "shoes": "#111111",
+   "hair": "#111111",
+   "hair_style": "short",
+   "body": "tall"
+  }
+ ],
+ "sets": [
+  {
+   "id": "bed",
+   "kind": "bedroom"
+  },
+  {
+   "id": "apt",
+   "kind": "apartment"
+  },
+  {
+   "id": "street",
+   "kind": "street"
+  },
+  {
+   "id": "town",
+   "kind": "town_night"
+  },
+  {
+   "id": "sky",
+   "kind": "plain"
+  },
+  {
+   "id": "lab",
+   "kind": "lab"
+  },
+  {
+   "id": "base",
+   "kind": "control_room"
+  },
+  {
+   "id": "hall",
+   "kind": "corridor"
+  }
+ ],
+ "monsters": [],
+ "lines": [
+  {
+   "narration": "What if you woke up tomorrow and could fly? No wings. No suit. You just think up, and you rise.",
+   "shots": [
+    {
+     "set": "bed",
+     "characters": [
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "neutral",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "wide",
+      "move": "push_in",
+      "subject": "You"
+     },
+     "lighting": "warm_interior",
+     "effects": [],
+     "monster": ""
+    },
+    {
+     "set": "bed",
+     "characters": [
+      {
+       "name": "You",
+       "action": "fly",
+       "expression": "shocked",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "low_angle",
+      "move": "tilt_reveal",
+      "subject": "You"
+     },
+     "lighting": "warm_interior",
+     "effects": [
+      "aura"
+     ],
+     "monster": ""
+    },
+    {
+     "set": "bed",
+     "characters": [
+      {
+       "name": "You",
+       "action": "fly",
+       "expression": "shocked",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "close",
+      "move": "crash_zoom",
+      "subject": "You"
+     },
+     "lighting": "warm_interior",
+     "effects": [],
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "fly"
+   ],
+   "sfx": [
+    "riser"
+   ]
+  },
+  {
+   "narration": "The first problem is your ceiling. You hit it. Hard.",
+   "shots": [
+    {
+     "set": "bed",
+     "characters": [
+      {
+       "name": "You",
+       "action": "fly",
+       "expression": "scared",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "shake",
+      "subject": "You"
+     },
+     "lighting": "warm_interior",
+     "effects": [
+      "shake"
+     ],
+     "monster": ""
+    },
+    {
+     "set": "bed",
+     "characters": [
+      {
+       "name": "You",
+       "action": "recoil",
+       "expression": "shocked",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "close",
+      "move": "hold",
+      "subject": "You"
+     },
+     "lighting": "warm_interior",
+     "effects": [],
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "Hard"
+   ],
+   "sfx": [
+    "impact"
+   ]
+  },
+  {
+   "narration": "So you go outside. Your neighbors stop mid-sentence, phones up, recording everything.",
+   "shots": [
+    {
+     "set": "street",
+     "characters": [
+      {
+       "name": "You",
+       "action": "fly",
+       "expression": "happy",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "wide",
+      "move": "tilt_reveal",
+      "subject": "You"
+     },
+     "lighting": "golden_hour",
+     "effects": [
+      "aura"
+     ],
+     "monster": ""
+    },
+    {
+     "set": "street",
+     "characters": [
+      {
+       "name": "Sam",
+       "action": "point",
+       "expression": "shocked",
+       "look_at": "You"
+      },
+      {
+       "name": "You",
+       "action": "fly",
+       "expression": "happy",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": "Sam"
+     },
+     "lighting": "golden_hour",
+     "effects": [],
+     "monster": ""
+    }
+   ],
+   "emphasis": [],
+   "sfx": [
+    "whoosh"
+   ]
+  },
+  {
+   "narration": "Within an hour, you are the most watched video on the planet.",
+   "shots": [
+    {
+     "set": "apt",
+     "characters": [
+      {
+       "name": "Sam",
+       "action": "type",
+       "expression": "shocked",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": "Sam"
+     },
+     "lighting": "warm_interior",
+     "effects": [],
+     "monster": ""
+    },
+    {
+     "set": "town",
+     "characters": [
+      {
+       "name": "You",
+       "action": "fly",
+       "expression": "happy",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "wide",
+      "move": "orbit",
+      "subject": "You"
+     },
+     "lighting": "night_blue",
+     "effects": [
+      "aura"
+     ],
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "planet"
+   ],
+   "sfx": [
+    "ding"
+   ]
+  },
+  {
+   "narration": "But the sky is cold. Three kilometers up, the air is below freezing, and every breath holds a third less oxygen.",
+   "shots": [
+    {
+     "set": "sky",
+     "characters": [
+      {
+       "name": "You",
+       "action": "fly",
+       "expression": "neutral",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "wide",
+      "move": "pull_out",
+      "subject": "You"
+     },
+     "lighting": "golden_hour",
+     "effects": [],
+     "monster": ""
+    },
+    {
+     "set": "sky",
+     "characters": [
+      {
+       "name": "You",
+       "action": "fly",
+       "expression": "scared",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "close",
+      "move": "push_in",
+      "subject": "You"
+     },
+     "lighting": "golden_hour",
+     "effects": [],
+     "monster": ""
+    },
+    {
+     "set": "sky",
+     "characters": [
+      {
+       "name": "You",
+       "action": "fly",
+       "expression": "sad",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "orbit",
+      "subject": "You"
+     },
+     "lighting": "golden_hour",
+     "effects": [],
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "freezing"
+   ],
+   "sfx": [
+    "drone"
+   ]
+  },
+  {
+   "narration": "Your lips turn blue. Your fingers go numb. You learn to stay low.",
+   "shots": [
+    {
+     "set": "sky",
+     "characters": [
+      {
+       "name": "You",
+       "action": "fly",
+       "expression": "scared",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "close",
+      "move": "push_in",
+      "subject": "You"
+     },
+     "lighting": "golden_hour",
+     "effects": [],
+     "monster": ""
+    },
+    {
+     "set": "street",
+     "characters": [
+      {
+       "name": "You",
+       "action": "fly",
+       "expression": "neutral",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "wide",
+      "move": "track",
+      "subject": "You"
+     },
+     "lighting": "golden_hour",
+     "effects": [],
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "low"
+   ],
+   "sfx": []
+  },
+  {
+   "narration": "Then there is speed. Wind at a hundred kilometers an hour feels like a hurricane in your face.",
+   "shots": [
+    {
+     "set": "street",
+     "characters": [
+      {
+       "name": "You",
+       "action": "fly",
+       "expression": "shocked",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "crash_zoom",
+      "subject": "You"
+     },
+     "lighting": "golden_hour",
+     "effects": [],
+     "monster": ""
+    },
+    {
+     "set": "town",
+     "characters": [
+      {
+       "name": "You",
+       "action": "fly",
+       "expression": "angry",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "wide",
+      "move": "track",
+      "subject": "You"
+     },
+     "lighting": "night_blue",
+     "effects": [
+      "aura"
+     ],
+     "monster": ""
+    },
+    {
+     "set": "town",
+     "characters": [
+      {
+       "name": "You",
+       "action": "fly",
+       "expression": "angry",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "close",
+      "move": "shake",
+      "subject": "You"
+     },
+     "lighting": "night_blue",
+     "effects": [],
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "hurricane"
+   ],
+   "sfx": [
+    "whoosh"
+   ]
+  },
+  {
+   "narration": "Birds become a real danger. So do power lines, drones, and one very confused pilot.",
+   "shots": [
+    {
+     "set": "sky",
+     "characters": [
+      {
+       "name": "You",
+       "action": "fly",
+       "expression": "scared",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "wide",
+      "move": "orbit",
+      "subject": "You"
+     },
+     "lighting": "golden_hour",
+     "effects": [],
+     "monster": ""
+    },
+    {
+     "set": "street",
+     "characters": [
+      {
+       "name": "You",
+       "action": "fly",
+       "expression": "shocked",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "shake",
+      "subject": "You"
+     },
+     "lighting": "golden_hour",
+     "effects": [],
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "pilot"
+   ],
+   "sfx": []
+  },
+  {
+   "narration": "Scientists want to study you. The government wants to know who you work for.",
+   "shots": [
+    {
+     "set": "lab",
+     "characters": [
+      {
+       "name": "Doctor",
+       "action": "talk",
+       "expression": "happy",
+       "look_at": "You"
+      },
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "neutral",
+       "look_at": "Doctor"
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": "Doctor"
+     },
+     "lighting": "lab_white",
+     "effects": [],
+     "monster": ""
+    },
+    {
+     "set": "base",
+     "characters": [
+      {
+       "name": "Agent",
+       "action": "talk",
+       "expression": "angry",
+       "look_at": "You"
+      },
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "scared",
+       "look_at": "Agent"
+      }
+     ],
+     "camera": {
+      "type": "over_shoulder",
+      "move": "push_in",
+      "subject": "Agent"
+     },
+     "lighting": "alarm_red",
+     "effects": [],
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "government"
+   ],
+   "sfx": [
+    "machine_hum"
+   ]
+  },
+  {
+   "narration": "And everyone wants a ride.",
+   "shots": [
+    {
+     "set": "street",
+     "characters": [
+      {
+       "name": "Sam",
+       "action": "point",
+       "expression": "happy",
+       "look_at": "You"
+      },
+      {
+       "name": "You",
+       "action": "fly",
+       "expression": "happy",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": "Sam"
+     },
+     "lighting": "golden_hour",
+     "effects": [],
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "ride"
+   ],
+   "sfx": [
+    "pop"
+   ]
+  },
+  {
+   "narration": "You figure out the rules. Flying burns energy like sprinting. You eat six thousand calories a day just to stay airborne.",
+   "shots": [
+    {
+     "set": "apt",
+     "characters": [
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "happy",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": "You"
+     },
+     "lighting": "warm_interior",
+     "effects": [],
+     "monster": ""
+    },
+    {
+     "set": "apt",
+     "characters": [
+      {
+       "name": "You",
+       "action": "talk",
+       "expression": "happy",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "close",
+      "move": "push_in",
+      "subject": "You"
+     },
+     "lighting": "warm_interior",
+     "effects": [],
+     "monster": ""
+    },
+    {
+     "set": "street",
+     "characters": [
+      {
+       "name": "You",
+       "action": "fly",
+       "expression": "happy",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "wide",
+      "move": "track",
+      "subject": "You"
+     },
+     "lighting": "golden_hour",
+     "effects": [
+      "aura"
+     ],
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "six thousand"
+   ],
+   "sfx": []
+  },
+  {
+   "narration": "And one night, alone above the city lights, you realize the sky is the only place nobody can reach you.",
+   "shots": [
+    {
+     "set": "town",
+     "characters": [
+      {
+       "name": "You",
+       "action": "fly",
+       "expression": "neutral",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "wide",
+      "move": "pull_out",
+      "subject": "You"
+     },
+     "lighting": "night_blue",
+     "effects": [
+      "aura"
+     ],
+     "monster": ""
+    },
+    {
+     "set": "town",
+     "characters": [
+      {
+       "name": "You",
+       "action": "fly",
+       "expression": "happy",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "orbit",
+      "subject": "You"
+     },
+     "lighting": "night_blue",
+     "effects": [],
+     "monster": ""
+    },
+    {
+     "set": "town",
+     "characters": [
+      {
+       "name": "You",
+       "action": "fly",
+       "expression": "sad",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "close",
+      "move": "push_in",
+      "subject": "You"
+     },
+     "lighting": "night_blue",
+     "effects": [],
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "nobody"
+   ],
+   "sfx": [
+    "riser"
+   ]
+  },
+  {
+   "narration": "So, would you take the power? Or keep your feet on the ground?",
+   "shots": [
+    {
+     "set": "sky",
+     "characters": [
+      {
+       "name": "You",
+       "action": "fly",
+       "expression": "happy",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "wide",
+      "move": "pull_out",
+      "subject": "You"
+     },
+     "lighting": "golden_hour",
+     "effects": [
+      "aura"
+     ],
+     "monster": ""
+    },
+    {
+     "set": "bed",
+     "characters": [
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "happy",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "hold",
+      "subject": "You"
+     },
+     "lighting": "warm_interior",
+     "effects": [],
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "power"
+   ],
+   "sfx": [
+    "boom"
+   ]
+  }
+ ],
+ "caption": "What If You Could Fly? (fictional story) #whatif #superpowers #fiction",
+ "hashtags": [
+  "#whatif",
+  "#superpowers",
+  "#fiction",
+  "#animation",
+  "#flying",
+  "#storytime"
+ ]
+}

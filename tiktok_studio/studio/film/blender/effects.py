@@ -70,6 +70,38 @@ def add_effect(sc, name: str, frames: int, anchor: Vector, seed: int = 0, cam=No
             puff.keyframe_insert("location", frame=1)
             puff.location.z += 1.2
             puff.keyframe_insert("location", frame=last)
+    elif name == "aura":  # pulsing energy rings round the subject, sparks rising off them
+        for i, (z, r) in enumerate(((0.1, 0.95), (1.1, 0.8))):
+            bpy.ops.mesh.primitive_torus_add(major_radius=r, minor_radius=0.06, location=anchor + Vector((0, 0, z)))
+            ring = bpy.context.object
+            ring.name = f"aura.ring{i}"
+            ring.data.materials.append(solid("aura", "#38c8ff", emit=2.5))
+            for f in range(1, last + 1, 4):
+                k = 1 + 0.12 * math.sin(f * 0.8 + i)
+                ring.scale = (k, k, 1)
+                ring.keyframe_insert("scale", frame=f)
+        for i in range(16):
+            a = rnd.uniform(0, 2 * math.pi)
+            s = box(f"aura.p{i}", (0.04, 0.04, 0.12), anchor + Vector((math.cos(a) * 0.8, math.sin(a) * 0.8, rnd.uniform(0, 1))),
+                    (0, 0, 0), solid("aurap", "#8fe3ff", emit=3), bevel=0)
+            s.keyframe_insert("location", frame=1)
+            s.location.z += rnd.uniform(1.5, 2.5)
+            s.keyframe_insert("location", frame=last)
+    elif name == "energy_beam":  # a beam from the hands, out to the side of frame, growing in fast
+        d = Vector((1, 0.15, 0)).normalized()  # across frame, never at the lens
+        start = anchor + Vector((0.2, -0.65, 1.35))
+        for part, r, col, em in (("core", 0.05, "#e8fbff", 4), ("glow", 0.14, "#38c8ff", 2.5)):
+            bpy.ops.mesh.primitive_cylinder_add(radius=r, depth=1.0, location=(0, 0, 0))
+            beam = bpy.context.object
+            beam.name = f"beam.{part}"
+            beam.data.materials.append(solid(f"beam{part}", col, emit=em))
+            beam.data.transform(__import__("mathutils").Matrix.Translation((0, 0, 0.5)))  # grow from the base
+            beam.location = start
+            beam.rotation_euler = d.to_track_quat("Z", "Y").to_euler()
+            for f, ln in ((1, 0.1), (max(2, last // 3), 12.0), (last, 12.0)):
+                beam.scale = (1, 1, ln)
+                beam.keyframe_insert("scale", frame=f)
+        _glow_sphere("beam.flare", start, 0.18, "#bff0ff", 4)
     elif name == "explosion":
         core = _glow_sphere("blast", behind, 0.4, "#ff8a2a", 25)
         for f, s in ((1, 0.4), (max(2, last // 2), 3.0), (last, 3.6)):

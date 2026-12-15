@@ -50,7 +50,7 @@ def _skinned_body(n: str, root, T: float, mats: dict, pivots: dict):
     E = [("pelvis", "waist"), ("waist", "chest"), ("chest", "neck"), ("neck", "necktop")]
     bones = {"torso": ("pelvis", "necktop")}
     for side, x in (("L", 1), ("R", -1)):
-        for key, co, r in ((f"sh{side}", (x * 0.27, 0, T + 0.86), 0.11), (f"el{side}", (x * 0.4, 0, T + 0.47), 0.088),
+        for key, co, r in ((f"sh{side}", (x * 0.25, 0, T + 0.8), 0.105), (f"el{side}", (x * 0.4, 0, T + 0.47), 0.088),
                            (f"wr{side}", (x * 0.5, 0, T + 0.14), 0.072), (f"hd{side}", (x * 0.54, -0.01, T), 0.1),
                            (f"hp{side}", (x * 0.16, 0, T), 0.15), (f"kn{side}", (x * 0.16, 0, T / 2), 0.12),
                            (f"an{side}", (x * 0.16, 0, 0.1), 0.1), (f"to{side}", (x * 0.16, -0.17, 0.07), 0.085)):
@@ -70,6 +70,7 @@ def _skinned_body(n: str, root, T: float, mats: dict, pivots: dict):
         r = R[k]
         me.skin_vertices[0].data[i].radius = (r, r * (0.75 if k in ("pelvis", "waist", "chest") else 1.0))
     me.skin_vertices[0].data[keys.index("pelvis")].use_root = True
+    mod.branch_smoothing = 1.0  # rounder chest/hip junctions, fewer folded faces for the outline to poke through
     sub = sk.modifiers.new("sub", "SUBSURF")
     sub.levels = 2  # dense enough that the shirt/pants seam reads as a clean line
     dg = bpy.context.evaluated_depsgraph_get()
@@ -100,8 +101,13 @@ def _skinned_body(n: str, root, T: float, mats: dict, pivots: dict):
     groups = {b: body.vertex_groups.new(name=b) for b in bones}
     linked = {frozenset(p) for s in "LR" for p in (("torso", f"arm{s}"), (f"arm{s}", f"fore{s}"), ("torso", f"leg{s}"),
                                                      (f"leg{s}", f"shin{s}"))}
+    joint = {frozenset(("torso", f"arm{s}")): Vector(V[f"sh{s}"]) for s in "LR"}  # the armpit is where slivers showed
+    ink = body.vertex_groups.new(name="ink")  # outline thickness: thin where two limbs meet, so no crease slivers
     for v in body_me.vertices:  # blend only across real joints, so a hand resting by the hip never drags the hip
         d = nearest(v.co)
+        j = joint.get(frozenset((d[0][1], d[1][1])))
+        crease = j is not None and (v.co - j).length < 0.16
+        ink.add([v.index], min(1.0, max(0.0, (d[1][0] - d[0][0]) / 0.1)) if crease else 1.0, "REPLACE")
         d = [d[0]] + [x for x in d[1:2] if frozenset((d[0][1], x[1])) in linked]
         w = [math.exp(-(dist - d[0][0]) / 0.04) for dist, _ in d]
         for (dist, bone), wi in zip(d, w):
@@ -171,13 +177,14 @@ def build_character(spec: dict, seed: int = 0):
     for side, x in (("L", 1), ("R", -1)):
         parts[f"leg{side}"] = leg = _pivot(f"{n}.leg{side}", (x * 0.16, 0, T), root)
         parts[f"shin{side}"] = _pivot(f"{n}.shin{side}", (0, 0, -T / 2), leg)
-        parts[f"arm{side}"] = arm = _pivot(f"{n}.arm{side}", (x * 0.27, 0, 0.86), torso)
-        parts[f"fore{side}"] = _pivot(f"{n}.fore{side}", (x * 0.13, 0, -0.39), arm)
+        parts[f"arm{side}"] = arm = _pivot(f"{n}.arm{side}", (x * 0.25, 0, 0.8), torso)
+        parts[f"fore{side}"] = _pivot(f"{n}.fore{side}", (x * 0.15, 0, -0.33), arm)
     bpy.context.view_layer.update()
     body = _skinned_body(n, root, T, {"shirt": shirt, "pants": pants, "skin": skin, "forearm": forearm, "shoes": shoes}, parts)
     ring = [v.co for v in body.data.vertices if abs(v.co.z - T - 0.19) < 0.05 and abs(v.co.x) < 0.33]  # torso, not the arms
-    _mesh(f"{n}.belt", "cyl", (max(abs(c.x) for c in ring) + 0.03, max(abs(c.y) for c in ring) + 0.03, 0.085),
-          (0, 0, 0.19), belt, torso)
+    if shirt.name.split(":")[1].lower() != pants.name.split(":")[1].lower():  # a belt only where it hides a colour change
+        _mesh(f"{n}.belt", "cyl", (max(abs(c.x) for c in ring) + 0.03, max(abs(c.y) for c in ring) + 0.03, 0.085),
+              (0, 0, 0.19), belt, torso)
     head = _pivot(f"{n}.headpivot", (0, 0, 1.06), torso)
     _mesh(f"{n}.head", "sphere", (0.34, 0.32, 0.38), (0, 0, 0.36), skin, head)
     parts["head"] = head
@@ -215,9 +222,25 @@ def animate(root, parts, action: str, frames: int, path=None) -> None:
     torso = parts["torso"]
     z0 = torso.location.z
     cycle = 6 if action == "run" else WALK_CYCLE
-    elbow = {"talk": -0.7, "run": -1.3, "walk": -0.35, "recoil": -1.1, "type": -0.6, "point": 0.0}.get(action, -0.15)
+    elbow = {"talk": -0.7, "run": -1.3, "walk": -0.35, "recoil": -1.1, "type": -0.6, "point": 0.0, "fly": 0.0,
+             "power": 0.0}.get(action, -0.15)
+    (x0, y0, _), (x1, y1, _) = path or (tuple(root.location), tuple(root.location))
     for f in range(1, frames + 1):
         ph = 2 * math.pi * (f - 1) / cycle
+        t = (f - 1) / max(1, frames - 1)
+        if action == "fly":  # hovering hero pose: one fist up, legs trailing, gentle bob
+            _key(root, "location", f, (x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, 1.3 + 0.08 * math.sin(2 * math.pi * f / 20)))
+            _key(parts["armR"], "rotation_euler", f, (-2.9, 0, 0))
+            _key(parts["armL"], "rotation_euler", f, (0.15, 0, 0.12))
+            _key(parts["legL"], "rotation_euler", f, (0.25, 0, 0))
+            _key(parts["legR"], "rotation_euler", f, (0.45, 0, 0))
+            for side in "LR":
+                _key(parts[f"shin{side}"], "rotation_euler", f, (0.35, 0, 0))
+        elif action == "power":  # both hands thrust forward as the power fires
+            e = min(1.0, t * 3)
+            _key(parts["armL"], "rotation_euler", f, (-1.45 * e, 0, 0.15 * e))
+            _key(parts["armR"], "rotation_euler", f, (-1.45 * e, 0, -0.15 * e))
+            _key(parts["head"], "rotation_euler", f, (0, 0, 0.03 * math.sin(f * 2.1)))  # the strain shows
         if action in ("walk", "run"):
             for side, off in (("L", 0.0), ("R", math.pi)):  # knee folds as the foot swings through
                 _key(parts[f"shin{side}"], "rotation_euler", f, (0.1 + 0.75 * max(0.0, math.sin(ph + off - 0.9)), 0, 0))
@@ -335,6 +358,8 @@ def toonify(sc, lighting: str = "") -> None:
         mod = ob.modifiers.new("ink", "SOLIDIFY")
         mod.thickness, mod.use_flip_normals, mod.use_rim = -OUTLINE / max(s, 1e-3), True, False
         mod.material_offset = len(ob.data.materials) - 1
+        if "ink" in ob.vertex_groups:
+            mod.vertex_group, mod.thickness_vertex_group = "ink", 0.35
     sc.view_settings.view_transform = "Standard"
     sc.view_settings.look = "None"
     if sc.world:  # haze greys the flat colours; the fog effect adds its own when a shot asks for it

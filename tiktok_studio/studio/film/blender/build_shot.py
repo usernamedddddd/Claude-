@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import math
+import random
 import sys
 from pathlib import Path
 
@@ -29,6 +30,7 @@ def main(job_path: str) -> None:
     frames = job["frames"]
     named = sets.build_set(film_set, job["seed"])
     actors = place_characters(job, shot, frames)
+    extras = add_extras(film_set["kind"], job, frames) if job.get("style") == "toon" else 0
     if shot.get("monster"):
         spec = next(m for m in job["monsters"] if m["id"] == shot["monster"])
         mon = monsters.build_monster(spec, job["seed"])
@@ -52,6 +54,7 @@ def main(job_path: str) -> None:
         "face_y": face_y,
         **dict(zip(("head_h", "head_y"), camera.head_frame(sc, cam, subject))),
         "signatures": {name: rig.mesh_signature(root) for name, root in actors.items()},
+        "extras": extras,
     }))
 
 
@@ -92,6 +95,36 @@ def place_characters(job: dict, shot: dict, frames: int) -> dict:
         face_toward(actors[sub], other.location, 0.5)
         face_toward(other, actors[sub].location)
     return actors
+
+
+# Background people per set kind: (x, y, action, travel along y). They stay behind the cast at y >= 2.
+EXTRAS = {
+    "street": [(5.6, 5.0, "walk", 3.0), (-5.6, 16.0, "walk", -3.0), (-6.3, 10.0, "idle", 0.0)],
+    "town_night": [(5.6, 6.0, "walk", 3.0), (-6.0, 12.0, "idle", 0.0)],
+    "lab": [(2.7, 2.2, "idle", 0.0), (-1.6, 4.4, "walk", -2.0)],
+}
+SKINS = ("#F2C7A5", "#D9A27E", "#A86F4C", "#7A4A2E", "#F5D6C0")
+SHIRTS = ("#D9534F", "#5BC0DE", "#F0AD4E", "#5CB85C", "#9B59B6", "#34495E", "#E67E22", "#1ABC9C")
+HAIR = ("#2B1B17", "#6B4226", "#C9A05A", "#111111", "#8C8C8C")
+
+
+def add_extras(kind: str, job: dict, frames: int) -> int:
+    """Seeded passers-by so busy places don't look empty; returns how many."""
+    rnd = random.Random(f"{job['seed']}:{kind}:extras")
+    lab = kind == "lab"
+    for i, (x, y, action, dy) in enumerate(EXTRAS.get(kind, [])):
+        spec = {"name": f"extra{i}", "skin": rnd.choice(SKINS), "shirt": rnd.choice(SHIRTS),
+                "pants": rnd.choice(("#2F3A4A", "#3B3B3B", "#4A5D7A", "#6B5B45")), "hair": rnd.choice(HAIR),
+                "hair_style": rnd.choice(("short", "long", "bun", "curly", "spiky", "bald")),
+                "accessory": "lab_coat" if lab else ""}
+        root, parts, face = toon.build_character(spec, job["seed"] + i)
+        root.location = (x, y, 0)
+        toon.set_expression(face, "neutral", frames, i * 7)
+        path = ((x, y, 0), (x, y + dy, 0)) if dy else None
+        toon.animate(root, parts, action, frames, path)
+        if not path:
+            root.rotation_euler.z = rnd.uniform(-0.6, 0.6)
+    return len(EXTRAS.get(kind, []))
 
 
 def face_toward(root, point, amount: float = 1.0) -> None:

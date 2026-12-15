@@ -1,0 +1,853 @@
+{
+ "title": "What If You Had Super Strength?",
+ "hook": "What If You Had Super Strength?",
+ "style": "toon",
+ "music_mood": "epic",
+ "cast": [
+  {
+   "name": "You",
+   "skin": "#EDEDED",
+   "shirt": "#EDEDED",
+   "pants": "#E2E2E2",
+   "shoes": "#D8D8D8",
+   "hair_style": "bald"
+  },
+  {
+   "name": "Sam",
+   "skin": "#C68E62",
+   "shirt": "#2F9E6E",
+   "pants": "#2B3A55",
+   "shoes": "#3B2A20",
+   "hair": "#2A1A12",
+   "hair_style": "curly"
+  },
+  {
+   "name": "Doctor",
+   "skin": "#F0C9A8",
+   "pants": "#3A4A66",
+   "hair": "#5A3A22",
+   "hair_style": "bun",
+   "accessory": "lab_coat",
+   "body": "tall"
+  },
+  {
+   "name": "Agent",
+   "skin": "#8D5A3B",
+   "shirt": "#23232B",
+   "pants": "#23232B",
+   "shoes": "#111111",
+   "hair": "#111111",
+   "hair_style": "short",
+   "body": "tall"
+  },
+  {
+   "name": "Mia",
+   "skin": "#F5D6C0",
+   "shirt": "#E8A33D",
+   "pants": "#4A5D7A",
+   "shoes": "#7A3B3B",
+   "hair": "#C9A05A",
+   "hair_style": "long"
+  }
+ ],
+ "sets": [
+  {
+   "id": "bed",
+   "kind": "bedroom"
+  },
+  {
+   "id": "apt",
+   "kind": "apartment"
+  },
+  {
+   "id": "street",
+   "kind": "street"
+  },
+  {
+   "id": "town",
+   "kind": "town_night"
+  },
+  {
+   "id": "sky",
+   "kind": "plain"
+  },
+  {
+   "id": "lab",
+   "kind": "lab"
+  },
+  {
+   "id": "base",
+   "kind": "control_room"
+  },
+  {
+   "id": "hall",
+   "kind": "corridor"
+  }
+ ],
+ "monsters": [],
+ "lines": [
+  {
+   "narration": "What if you woke up a hundred times stronger than everyone else?",
+   "shots": [
+    {
+     "set": "bed",
+     "characters": [
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "neutral",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "wide",
+      "move": "push_in",
+      "subject": "You"
+     },
+     "lighting": "warm_interior",
+     "effects": [],
+     "monster": ""
+    },
+    {
+     "set": "bed",
+     "characters": [
+      {
+       "name": "You",
+       "action": "power",
+       "expression": "glowing",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "close",
+      "move": "crash_zoom",
+      "subject": "You"
+     },
+     "lighting": "warm_interior",
+     "effects": [
+      "aura"
+     ],
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "hundred"
+   ],
+   "sfx": [
+    "riser"
+   ]
+  },
+  {
+   "narration": "Your first morning goes badly. You crush the alarm clock. You rip the door off its hinges.",
+   "shots": [
+    {
+     "set": "bed",
+     "characters": [
+      {
+       "name": "You",
+       "action": "recoil",
+       "expression": "shocked",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "shake",
+      "subject": "You"
+     },
+     "lighting": "warm_interior",
+     "effects": [
+      "sparks"
+     ],
+     "monster": ""
+    },
+    {
+     "set": "bed",
+     "characters": [
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "scared",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "close",
+      "move": "push_in",
+      "subject": "You"
+     },
+     "lighting": "warm_interior",
+     "effects": [],
+     "monster": ""
+    },
+    {
+     "set": "apt",
+     "characters": [
+      {
+       "name": "You",
+       "action": "walk",
+       "expression": "scared",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "wide",
+      "move": "track",
+      "subject": "You"
+     },
+     "lighting": "warm_interior",
+     "effects": [],
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "crush"
+   ],
+   "sfx": [
+    "impact"
+   ]
+  },
+  {
+   "narration": "Everything you own suddenly feels like paper.",
+   "shots": [
+    {
+     "set": "apt",
+     "characters": [
+      {
+       "name": "You",
+       "action": "look_around",
+       "expression": "shocked",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "close",
+      "move": "orbit",
+      "subject": "You"
+     },
+     "lighting": "warm_interior",
+     "effects": [],
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "paper"
+   ],
+   "sfx": []
+  },
+  {
+   "narration": "Strong muscles are not enough. Your bones and tendons would need to be just as tough, or they would snap.",
+   "shots": [
+    {
+     "set": "lab",
+     "characters": [
+      {
+       "name": "Doctor",
+       "action": "talk",
+       "expression": "neutral",
+       "look_at": "You"
+      },
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "scared",
+       "look_at": "Doctor"
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": "Doctor"
+     },
+     "lighting": "lab_white",
+     "effects": [],
+     "monster": ""
+    },
+    {
+     "set": "lab",
+     "characters": [
+      {
+       "name": "Doctor",
+       "action": "point",
+       "expression": "neutral",
+       "look_at": "You"
+      }
+     ],
+     "camera": {
+      "type": "close",
+      "move": "push_in",
+      "subject": "Doctor"
+     },
+     "lighting": "lab_white",
+     "effects": [],
+     "monster": ""
+    },
+    {
+     "set": "lab",
+     "characters": [
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "scared",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "close",
+      "move": "push_in",
+      "subject": "You"
+     },
+     "lighting": "lab_white",
+     "effects": [],
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "snap"
+   ],
+   "sfx": [
+    "machine_hum"
+   ]
+  },
+  {
+   "narration": "So in this world, your whole body changed. Denser bones. Tougher skin.",
+   "shots": [
+    {
+     "set": "lab",
+     "characters": [
+      {
+       "name": "You",
+       "action": "power",
+       "expression": "glowing",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "wide",
+      "move": "orbit",
+      "subject": "You"
+     },
+     "lighting": "lab_white",
+     "effects": [
+      "aura"
+     ],
+     "monster": ""
+    },
+    {
+     "set": "lab",
+     "characters": [
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "happy",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "close",
+      "move": "push_in",
+      "subject": "You"
+     },
+     "lighting": "lab_white",
+     "effects": [],
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "changed"
+   ],
+   "sfx": [
+    "ding"
+   ]
+  },
+  {
+   "narration": "Now the fun starts. You can lift a car with one hand.",
+   "shots": [
+    {
+     "set": "street",
+     "characters": [
+      {
+       "name": "You",
+       "action": "power",
+       "expression": "happy",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "wide",
+      "move": "push_in",
+      "subject": "You"
+     },
+     "lighting": "golden_hour",
+     "effects": [
+      "aura"
+     ],
+     "monster": ""
+    },
+    {
+     "set": "street",
+     "characters": [
+      {
+       "name": "Sam",
+       "action": "point",
+       "expression": "shocked",
+       "look_at": "You"
+      },
+      {
+       "name": "You",
+       "action": "power",
+       "expression": "happy",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": "Sam"
+     },
+     "lighting": "golden_hour",
+     "effects": [],
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "car"
+   ],
+   "sfx": [
+    "boom"
+   ]
+  },
+  {
+   "narration": "You can leap over a house. You can catch a falling beam before it hits the ground.",
+   "shots": [
+    {
+     "set": "street",
+     "characters": [
+      {
+       "name": "You",
+       "action": "fly",
+       "expression": "happy",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "wide",
+      "move": "tilt_reveal",
+      "subject": "You"
+     },
+     "lighting": "golden_hour",
+     "effects": [
+      "aura"
+     ],
+     "monster": ""
+    },
+    {
+     "set": "town",
+     "characters": [
+      {
+       "name": "You",
+       "action": "power",
+       "expression": "angry",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "shake",
+      "subject": "You"
+     },
+     "lighting": "night_blue",
+     "effects": [
+      "sparks"
+     ],
+     "monster": ""
+    },
+    {
+     "set": "town",
+     "characters": [
+      {
+       "name": "You",
+       "action": "power",
+       "expression": "happy",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "close",
+      "move": "push_in",
+      "subject": "You"
+     },
+     "lighting": "night_blue",
+     "effects": [],
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "leap"
+   ],
+   "sfx": [
+    "whoosh"
+   ]
+  },
+  {
+   "narration": "But hugging is terrifying. High fives are dangerous. You learn to move gently.",
+   "shots": [
+    {
+     "set": "apt",
+     "characters": [
+      {
+       "name": "Mia",
+       "action": "talk",
+       "expression": "happy",
+       "look_at": "You"
+      },
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "scared",
+       "look_at": "Mia"
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": "Mia"
+     },
+     "lighting": "warm_interior",
+     "effects": [],
+     "monster": ""
+    },
+    {
+     "set": "apt",
+     "characters": [
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "sad",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "close",
+      "move": "push_in",
+      "subject": "You"
+     },
+     "lighting": "warm_interior",
+     "effects": [],
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "gently"
+   ],
+   "sfx": []
+  },
+  {
+   "narration": "Your appetite explodes. Bigger muscles burn far more energy, even while you sleep.",
+   "shots": [
+    {
+     "set": "apt",
+     "characters": [
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "happy",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": "You"
+     },
+     "lighting": "warm_interior",
+     "effects": [],
+     "monster": ""
+    },
+    {
+     "set": "bed",
+     "characters": [
+      {
+       "name": "You",
+       "action": "sleep",
+       "expression": "sleeping",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "wide",
+      "move": "push_in",
+      "subject": "You"
+     },
+     "lighting": "warm_interior",
+     "effects": [],
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "explodes"
+   ],
+   "sfx": [
+    "pop"
+   ]
+  },
+  {
+   "narration": "Then the offers arrive. Rescue teams, sports leagues, and a very serious person from the military.",
+   "shots": [
+    {
+     "set": "base",
+     "characters": [
+      {
+       "name": "Agent",
+       "action": "talk",
+       "expression": "neutral",
+       "look_at": "You"
+      },
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "neutral",
+       "look_at": "Agent"
+      }
+     ],
+     "camera": {
+      "type": "over_shoulder",
+      "move": "push_in",
+      "subject": "Agent"
+     },
+     "lighting": "alarm_red",
+     "effects": [],
+     "monster": ""
+    },
+    {
+     "set": "base",
+     "characters": [
+      {
+       "name": "Agent",
+       "action": "point",
+       "expression": "angry",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "close",
+      "move": "push_in",
+      "subject": "Agent"
+     },
+     "lighting": "alarm_red",
+     "effects": [],
+     "monster": ""
+    },
+    {
+     "set": "street",
+     "characters": [
+      {
+       "name": "Sam",
+       "action": "talk",
+       "expression": "happy",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": "Sam"
+     },
+     "lighting": "golden_hour",
+     "effects": [],
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "military"
+   ],
+   "sfx": [
+    "machine_hum"
+   ]
+  },
+  {
+   "narration": "One night, a bridge gives way. Cars are falling. And you are the only one close enough.",
+   "shots": [
+    {
+     "set": "town",
+     "characters": [
+      {
+       "name": "You",
+       "action": "run",
+       "expression": "scared",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "wide",
+      "move": "track",
+      "subject": "You"
+     },
+     "lighting": "night_blue",
+     "effects": [
+      "explosion"
+     ],
+     "monster": ""
+    },
+    {
+     "set": "town",
+     "characters": [
+      {
+       "name": "You",
+       "action": "power",
+       "expression": "angry",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "shake",
+      "subject": "You"
+     },
+     "lighting": "night_blue",
+     "effects": [
+      "sparks",
+      "shake"
+     ],
+     "monster": ""
+    },
+    {
+     "set": "town",
+     "characters": [
+      {
+       "name": "You",
+       "action": "power",
+       "expression": "angry",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "close",
+      "move": "crash_zoom",
+      "subject": "You"
+     },
+     "lighting": "night_blue",
+     "effects": [],
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "only"
+   ],
+   "sfx": [
+    "explosion"
+   ]
+  },
+  {
+   "narration": "You hold it up long enough for every last person to get off.",
+   "shots": [
+    {
+     "set": "town",
+     "characters": [
+      {
+       "name": "You",
+       "action": "power",
+       "expression": "glowing",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "wide",
+      "move": "pull_out",
+      "subject": "You"
+     },
+     "lighting": "night_blue",
+     "effects": [
+      "aura"
+     ],
+     "monster": ""
+    },
+    {
+     "set": "town",
+     "characters": [
+      {
+       "name": "You",
+       "action": "power",
+       "expression": "glowing",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "close",
+      "move": "push_in",
+      "subject": "You"
+     },
+     "lighting": "night_blue",
+     "effects": [],
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "every"
+   ],
+   "sfx": [
+    "boom"
+   ]
+  },
+  {
+   "narration": "So would you want this strength? Or is it just too much to carry?",
+   "shots": [
+    {
+     "set": "sky",
+     "characters": [
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "neutral",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "wide",
+      "move": "pull_out",
+      "subject": "You"
+     },
+     "lighting": "golden_hour",
+     "effects": [
+      "aura"
+     ],
+     "monster": ""
+    },
+    {
+     "set": "bed",
+     "characters": [
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "neutral",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "hold",
+      "subject": "You"
+     },
+     "lighting": "warm_interior",
+     "effects": [],
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "carry"
+   ],
+   "sfx": [
+    "riser"
+   ]
+  }
+ ],
+ "caption": "What If You Had Super Strength? (fictional story) #whatif #superpowers #fiction",
+ "hashtags": [
+  "#whatif",
+  "#superpowers",
+  "#fiction",
+  "#animation",
+  "#superstrength",
+  "#storytime"
+ ]
+}
