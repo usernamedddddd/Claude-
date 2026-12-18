@@ -55,9 +55,9 @@
   .stat span { font-size:12px; color:var(--muted); }
   .stat.hl b { color:var(--ok); }
 
-  .toolbar { display:flex; gap:8px; margin-bottom:12px; }
-  .toolbar input { flex:1; background:var(--card); border-color:var(--line); }
-  .toolbar select { width:auto; background:var(--card); border-color:var(--line); }
+  .toolbar { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
+  .toolbar input { flex:1 1 100%; background:var(--card); border-color:var(--line); }
+  .toolbar select { flex:1; background:var(--card); border-color:var(--line); }
 
   .item { border-left:4px solid var(--line); }
   .item[data-status="listed"] { border-left-color:var(--accent); }
@@ -120,6 +120,13 @@
   .list-row .grow { flex:1 1 200px; min-width:0; }
   .list-row .grow b { display:block; font-size:14px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .done { opacity:.55; }
+  .src { padding:10px 0; border-top:1px solid var(--line); }
+  .src:first-child { border-top:0; }
+  .src b a { color:var(--ink); text-decoration:none; border-bottom:1px solid var(--accent); }
+  .badge { font-size:11px; font-weight:700; padding:2px 7px; border-radius:99px; background:var(--accent); color:#fff; }
+  .links { display:flex; gap:4px; flex-wrap:wrap; margin-top:4px; }
+  .links a { font-size:12px; color:var(--muted); text-decoration:none; border:1px solid var(--line); border-radius:7px; padding:2px 7px; }
+  .links a:hover { border-color:var(--accent); color:var(--ink); }
   table { width:100%; border-collapse:collapse; font-size:14px; }
   th, td { text-align:right; padding:7px 4px; border-top:1px solid var(--line); }
   th:first-child, td:first-child { text-align:left; }
@@ -147,10 +154,13 @@
   <section id="tab-stock">
     <div class="card stats" id="stats"></div>
     <div class="card alert hidden" id="low"><h2>Reorder soon <small>selling and almost gone</small></h2><div id="low-list"></div></div>
+    <div class="card alert hidden" id="waiting"><h2>Customers waiting <small>your parts match their requests</small></h2><div id="waiting-list"></div></div>
+    <div class="card alert hidden" id="stale"><h2>Slow to sell <small>no sale or repost lately</small></h2><div id="stale-list"></div></div>
     <div class="card hidden" id="top"><h2>Top sellers <small>by profit made</small></h2><div id="top-list"></div></div>
     <div class="toolbar">
       <input id="search" placeholder="Search part, make, model, part #" aria-label="Search parts">
       <select id="filter" aria-label="Filter by status"><option value="">All</option></select>
+      <select id="sort" aria-label="Sort parts"></select>
     </div>
     <div id="list"></div>
   </section>
@@ -160,7 +170,7 @@
     <form id="quick" class="card" autocomplete="off">
       <h2>USD → best sell price <small>quick check, nothing saved</small></h2>
       <div class="grid">
-        <label>Alibaba price / unit (USD)<input name="unitUsd" type="number" step="0.01" min="0" inputmode="decimal" placeholder="6.00"></label>
+        <label>Supplier price / unit (USD)<input name="unitUsd" type="number" step="0.01" min="0" inputmode="decimal" placeholder="6.00"></label>
         <label>Weight / unit (lb)<input name="weightLb" type="number" step="0.1" min="0" inputmode="decimal" placeholder="2"></label>
         <label>Quantity<input name="qty" type="number" min="1" step="1" value="1" inputmode="numeric"></label>
         <label>Supplier shipping total (USD)<input name="supplierShipUsd" type="number" step="0.01" min="0" value="0" inputmode="decimal"></label>
@@ -188,7 +198,7 @@
         <label>Year to<input name="yearTo" inputmode="numeric" placeholder="2017"></label>
         <label>Part # / OEM #<input name="partNo"></label>
         <label>Condition<select name="condition"><option value="new">Brand new</option><option value="foreign-used">Foreign used</option><option value="used">Used</option></select></label>
-        <label class="span">Alibaba link<input name="url" type="url" placeholder="https://www.alibaba.com/product-detail/..."></label>
+        <label class="span">Supplier link<input name="url" type="url" placeholder="Alibaba, AliExpress, 1688… product page"></label>
         <label>Unit price (USD)<input name="unitUsd" type="number" step="0.01" min="0" required inputmode="decimal"></label>
         <label>Quantity<input name="qty" type="number" min="1" step="1" value="1" required inputmode="numeric"></label>
         <label>Supplier shipping total (USD)<input name="supplierShipUsd" type="number" step="0.01" min="0" value="0" inputmode="decimal"></label>
@@ -243,9 +253,16 @@
         <label class="span">Name<input name="name" required placeholder="Dec air shipment"></label>
         <label>Freight bill (USD)<input name="freightUsd" type="number" step="0.01" min="0" inputmode="decimal" placeholder="blank = estimate"></label>
         <label>Clearing / broker fees (GYD)<input name="otherGyd" type="number" step="1" min="0" inputmode="numeric"></label>
+        <label>Tracking #<input name="tracking"></label>
+        <label>Expected arrival<input name="eta" type="date"></label>
         <div class="span row"><button class="primary" type="submit" id="ship-save">Add shipment</button><button type="button" class="ghost hidden" id="ship-cancel">Cancel</button></div>
       </form>
       <div id="ship-list" style="margin-top:10px"></div>
+    </details>
+    <details class="card" id="sources-card">
+      <summary>Where to buy in China <small>best sites for parts</small></summary>
+      <div id="sources"></div>
+      <p class="muted" style="margin:10px 0 0">Many car-part factories are in Ruian (Zhejiang) and Guangzhou: filter supplier location to find makers, not resellers. Order a sample before bulk, and match the OEM number to the buyer's car.</p>
     </details>
     <details class="card" id="ideas-card" open>
       <summary>Best parts to buy <small>ranked for your rates</small></summary>
@@ -264,6 +281,11 @@
           <label>Target margin %<input name="marginPct" type="number" step="1" min="0" max="95"></label>
           <label>Round price up to (GYD)<input name="roundTo" type="number" step="1" min="1"></label>
           <label>Reorder alert at (units left)<input name="lowStock" type="number" step="1" min="0"></label>
+          <label>Lowest margin when haggling %<input name="minMarginPct" type="number" step="1" min="0" max="90"></label>
+          <label>Flag listings after (days)<input name="staleDays" type="number" step="1" min="1"></label>
+          <label class="check span"><input name="autoRate" type="checkbox"> Update USD rate daily from the internet</label>
+          <label>Add to official rate %<input name="rateAddPct" type="number" step="0.1" min="0" title="Cambios charge more than the official rate"></label>
+          <p class="muted span" id="rate-info" style="margin:0"></p>
           <label>Pickup location<input name="location"></label>
           <label>Phone / WhatsApp<input name="contact" type="tel"></label>
         </div>
@@ -294,6 +316,7 @@
       <label>Buyer WhatsApp<input name="phone" type="tel"></label>
       <label class="check" style="align-self:end"><input name="delivered" type="checkbox"> Delivered</label>
     </div>
+    <p class="muted" id="sale-floor" style="margin:10px 0 0"></p>
     <div class="row" style="margin-top:14px"><button class="primary" value="save">Save sale</button><button class="ghost" value="cancel" formnovalidate>Cancel</button></div>
   </form>
 </dialog>

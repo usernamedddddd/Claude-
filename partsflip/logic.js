@@ -10,6 +10,10 @@ export const DEFAULT_SETTINGS = {
   marginPct: 35,         // target profit as % of selling price
   roundTo: 500,          // round asking price up to this many GYD
   lowStock: 2,           // warn when a part that sells has this many or fewer left
+  minMarginPct: 10,      // lowest profit % you accept when a buyer haggles
+  staleDays: 14,         // flag a listing with no sale or repost for this many days
+  autoRate: true,        // update the USD rate daily from open.er-api.com
+  rateAddPct: 0,         // add this % to the official rate (cambio rates run higher)
   location: "Georgetown",
   contact: "",
 };
@@ -252,3 +256,80 @@ export function topSellers(items, s = DEFAULT_SETTINGS, n = 5) {
     return { item: it, sold: soldQty(it), made, roi: roi(p.cost, p.price) };
   }).filter((r) => r.sold > 0).sort((a, b) => b.made - a.made || b.roi - a.roi).slice(0, n);
 }
+
+// Lowest price to accept when haggling: still makes minMarginPct.
+export const floorPrice = (cost, s = DEFAULT_SETTINGS) => suggestedPrice(cost, { ...s, marginPct: num(s.minMarginPct) });
+
+// Listings with no sale or repost for staleDays: suggest a 10% cut, never under the floor.
+export function staleListings(items, s = DEFAULT_SETTINGS, now = Date.now()) {
+  const out = [];
+  for (const it of items) {
+    if (it.status !== "listed" || leftOf(it) === 0) continue;
+    const lastSale = Math.max(0, ...salesOf(it).filter((x) => x.id !== "legacy").map((x) => num(x.date)));
+    const since = Math.max(num(it.listedAt) || num(it.created), num(it.repostedAt), lastSale);
+    const days = Math.floor((now - since) / DAY);
+    if (!since || days < num(s.staleDays)) continue;
+    const p = profit(it, s);
+    const step = Math.max(1, num(s.roundTo));
+    const asking = num(it.priceGyd) || p.price;
+    const floor = floorPrice(p.cost, s);
+    const newPrice = Math.max(floor, Math.floor(asking * 0.9 / step) * step);
+    out.push({ item: it, days, asking, newPrice: newPrice < asking ? newPrice : null });
+  }
+  return out.sort((a, b) => b.days - a.days);
+}
+
+// Open customer requests that a part answers: most of the request's words appear in the part.
+const STOP = new Set(["the", "and", "for", "with", "set", "pair", "car", "part", "new", "used"]);
+const words = (t) => String(t || "").toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 2 && !STOP.has(w));
+export function matchRequests(item, requests) {
+  const have = new Set(words([item.name, item.make, item.model, item.partNo, item.notes].join(" ")));
+  return requests.filter((r) => {
+    if (r.done) return false;
+    const want = words(r.want);
+    return want.length > 0 && want.filter((w) => have.has(w)).length / want.length >= 0.6;
+  });
+}
+
+// Parse open.er-api.com's answer; null unless it is a believable GYD rate.
+export function parseRate(json) {
+  const r = Number(json?.rates?.GYD);
+  return json?.result === "success" && r > 100 && r < 1000 ? r : null;
+}
+
+export const SORTS = {
+  newest: "Newest",
+  profit: "Most profit each",
+  roi: "Best ROI",
+  left: "Fewest left",
+  slow: "Slowest to sell",
+};
+export function sortItems(items, by = "newest", s = DEFAULT_SETTINGS, now = Date.now()) {
+  const key = {
+    newest: (it) => -num(it.created),
+    profit: (it) => -profit(it, s).each,
+    roi: (it) => { const p = profit(it, s); return -roi(p.cost, p.price); },
+    left: (it) => leftOf(it),
+    slow: (it) => -(now - Math.max(num(it.listedAt) || num(it.created), ...salesOf(it).map((x) => num(x.date)))),
+  }[by] || ((it) => -num(it.created));
+  return [...items].sort((a, b) => key(a) - key(b));
+}
+
+// Chinese sites for sourcing parts. Search links only where the URL format is stable.
+export const SOURCES = [
+  { name: "Alibaba", url: "https://www.alibaba.com", search: "https://www.alibaba.com/trade/search?SearchText=",
+    best: "Wholesale from factories, MOQ 10+", tip: "Use Trade Assurance and Verified Supplier filters. Ask for photos showing the OEM number." },
+  { name: "AliExpress", url: "https://www.aliexpress.com", search: "https://www.aliexpress.com/wholesale?SearchText=",
+    best: "Testing a part, 1–5 units", tip: "Retail prices, no MOQ. Buy one to check fit and quality before a bulk order on Alibaba." },
+  { name: "1688", url: "https://www.1688.com",
+    best: "Cheapest factory prices", tip: "China's domestic site, in Chinese, paid in yuan. Use a buying agent such as Superbuy to order and ship." },
+  { name: "Made-in-China", url: "https://www.made-in-china.com",
+    best: "Comparing more factories", tip: "B2B like Alibaba with fewer resellers. Look for audited suppliers." },
+  { name: "DHgate", url: "https://www.dhgate.com", search: "https://www.dhgate.com/wholesale/search.do?searchkey=",
+    best: "Small wholesale lots", tip: "Lower MOQs than Alibaba with buyer protection. Quality varies by seller: read reviews." },
+  { name: "Global Sources", url: "https://www.globalsources.com",
+    best: "Verified exporters", tip: "Fewer sellers, more checked. Good for bigger orders like shocks and CV axles." },
+  { name: "Superbuy (agent)", url: "https://www.superbuy.com",
+    best: "Buying from 1688 / Taobao", tip: "Agent buys for you, checks items, combines parcels and ships to your forwarder." },
+];
+export const searchLinks = (q) => SOURCES.filter((x) => x.search).map((x) => ({ name: x.name, url: x.search + encodeURIComponent(q) }));

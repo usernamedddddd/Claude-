@@ -155,3 +155,59 @@ test("conditions and WhatsApp links", () => {
   assert.equal(whatsappLink("hi there", "600-1234"), "https://wa.me/5926001234?text=hi%20there");
   assert.equal(whatsappLink("x"), "https://wa.me/?text=x");
 });
+
+import { floorPrice, staleListings, matchRequests, parseRate, sortItems, searchLinks, SOURCES } from "../logic.js";
+
+test("floor price keeps the minimum margin", () => {
+  assert.equal(floorPrice(4884, S), 5500); // 4884/0.9 = 5426.7 -> 5500
+  assert.ok(floorPrice(4884, S) < suggestedPrice(4884, S));
+});
+
+test("stale listings: old, unsold, not reposted; price cut never under floor", () => {
+  const now = D(2026, 3, 1);
+  const old = { ...pads, id: "old", status: "listed", listedAt: D(2026, 2, 1), sales: [] };
+  const fresh = { ...old, id: "fresh", listedAt: D(2026, 2, 25) };
+  const reposted = { ...old, id: "rep", repostedAt: D(2026, 2, 26) };
+  const soldRecently = { ...old, id: "sr", sales: [{ id: "x", date: D(2026, 2, 27), qty: 1, priceGyd: 8000 }] };
+  const r = staleListings([old, fresh, reposted, soldRecently, { ...old, id: "ord", status: "ordered" }], S, now);
+  assert.deepEqual(r.map((x) => x.item.id), ["old"]);
+  assert.equal(r[0].days, 28);
+  assert.equal(r[0].asking, 8000);
+  assert.equal(r[0].newPrice, 7000); // 7200 -> rounded down to 7000, above 5500 floor
+  assert.equal(staleListings([{ ...old, priceGyd: 5600 }], S, now)[0].newPrice, 5500); // cut stops at floor
+  assert.equal(staleListings([{ ...old, priceGyd: 5500 }], S, now)[0].newPrice, null); // already at floor
+});
+
+test("request matching", () => {
+  const reqs = [
+    { id: 1, want: "Side mirror, left", done: false },
+    { id: 2, want: "brake pads", done: true },
+    { id: 3, want: "Headlight right", done: false },
+    { id: 4, want: "the new", done: false },
+  ];
+  assert.deepEqual(matchRequests({ name: "Side Mirror Left", make: "Toyota" }, reqs).map((r) => r.id), [1]);
+  assert.deepEqual(matchRequests({ name: "Front Brake Pads" }, reqs), []); // done ones skipped
+  assert.deepEqual(matchRequests({ name: "Mirror glass" }, reqs), []);     // 1 of 3 words is not enough
+});
+
+test("parseRate rejects junk", () => {
+  assert.equal(parseRate({ result: "success", rates: { GYD: 209.1 } }), 209.1);
+  assert.equal(parseRate({ result: "error" }), null);
+  assert.equal(parseRate({ result: "success", rates: { GYD: 2 } }), null);
+  assert.equal(parseRate(null), null);
+});
+
+test("sorting", () => {
+  const a = { ...pads, id: "a", created: 1, priceGyd: 9000, qty: 10, sales: [] };
+  const b = { ...pads, id: "b", created: 2, priceGyd: 6000, qty: 3, sales: [] };
+  assert.deepEqual(sortItems([a, b], "newest", S).map((x) => x.id), ["b", "a"]);
+  assert.deepEqual(sortItems([b, a], "profit", S).map((x) => x.id), ["a", "b"]);
+  assert.deepEqual(sortItems([a, b], "left", S).map((x) => x.id), ["b", "a"]);
+  assert.deepEqual(sortItems([b, a], "slow", S, 100).map((x) => x.id), ["a", "b"]);
+});
+
+test("sources and search links", () => {
+  assert.ok(SOURCES.length >= 6 && SOURCES.every((x) => x.url.startsWith("https://")));
+  const l = searchLinks("brake pads axio");
+  assert.equal(l[0].url, "https://www.alibaba.com/trade/search?SearchText=brake%20pads%20axio");
+});

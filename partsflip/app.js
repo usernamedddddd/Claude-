@@ -2,6 +2,7 @@ import {
   DEFAULT_SETTINGS, STATUSES, IDEAS, landedCost, suggestedPrice, profit, listingText, fitment, totals, gyd,
   priceTiers, maxBuyUsd, rankIdeas, topSellers, roi, salesOf, soldQty, leftOf, qtyOf, applyShipments,
   shipmentSummary, monthly, fastMovers, lowStock, marketStats, whatsappLink,
+  floorPrice, staleListings, matchRequests, parseRate, SORTS, sortItems, SOURCES, searchLinks,
 } from "./logic.js";
 
 const $ = (s) => document.querySelector(s);
@@ -11,6 +12,7 @@ const usd = (n) => "US$" + Number(n || 0).toFixed(2);
 const uid = () => crypto.randomUUID();
 const day = (t) => new Date(t).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
 const isUrl = (u) => /^https?:\/\//i.test(u || "");
+const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return "Supplier"; } };
 
 let settings = { ...DEFAULT_SETTINGS, ...load("pf.settings", {}) };
 let items = load("pf.items", []);
@@ -75,6 +77,8 @@ function hydrate(root) {
 
 // ---------- Tabs ----------
 for (const st of STATUSES) { $("#form [name=status]").add(new Option(st, st)); $("#filter").add(new Option(st, st)); }
+for (const [k, label] of Object.entries(SORTS)) $("#sort").add(new Option(label, k));
+$("#sort").value = localStorage.getItem("pf.sort") || "newest";
 const TABS = ["stock", "quick", "edit", "sales", "more"];
 function show(tab) {
   for (const b of document.querySelectorAll("nav.tabs button")) b.setAttribute("aria-pressed", b.dataset.tab === tab);
@@ -113,7 +117,21 @@ function render() {
   $("#low").classList.toggle("hidden", !low.length);
   $("#low-list").innerHTML = low.map((it) => `<div class="list-row"><div class="grow"><b>${esc(it.name)}</b>
     <span class="muted">${leftOf(it)} left · ${soldQty(it)} sold</span></div>
-    ${isUrl(it.url) ? `<a class="btn gold" href="${esc(it.url)}" target="_blank" rel="noopener noreferrer">Reorder ↗</a>` : `<span class="muted">no Alibaba link</span>`}</div>`).join("");
+    ${isUrl(it.url) ? `<a class="btn gold" href="${esc(it.url)}" target="_blank" rel="noopener noreferrer">Reorder ↗</a>` : `<span class="muted">no supplier link</span>`}</div>`).join("");
+
+  const waiting = v.filter((it) => leftOf(it) > 0).flatMap((it) => matchRequests(it, requests).map((r) => ({ it, r })));
+  $("#waiting").classList.toggle("hidden", !waiting.length);
+  $("#waiting-list").innerHTML = waiting.map(({ it, r }) => `<div class="list-row"><div class="grow"><b>${esc(r.name || "Someone")} wants ${esc(r.want)}</b>
+    <span class="muted">You have: ${esc(it.name)} · ${gyd(profit(it, settings).price)}</span></div>
+    ${r.phone ? `<a class="btn primary" href="${esc(whatsappLink(`Hi${r.name ? " " + r.name : ""}, I have the ${it.name} you asked about${r.vehicle ? " for your " + r.vehicle : ""}. Price: ${gyd(profit(it, settings).price)}.`, r.phone))}" target="_blank" rel="noopener">WhatsApp</a>` : ""}
+    <button class="ghost" data-req-done="${esc(r.id)}">Done</button></div>`).join("");
+
+  const stale = staleListings(v, settings);
+  $("#stale").classList.toggle("hidden", !stale.length);
+  $("#stale-list").innerHTML = stale.map((x) => `<div class="list-row" data-stale="${esc(x.item.id)}"><div class="grow"><b>${esc(x.item.name)}</b>
+    <span class="muted">${x.days} days · asking ${gyd(x.asking)}${x.newPrice ? ` · try ${gyd(x.newPrice)}` : " · already at your lowest price"}</span></div>
+    ${x.newPrice ? `<button class="gold" data-stale-act="drop" data-price="${x.newPrice}">Drop price</button>` : ""}
+    <button class="primary" data-stale-act="repost">Reposted</button></div>`).join("");
 
   const top = topSellers(v, settings, 3);
   $("#top").classList.toggle("hidden", !top.length);
@@ -124,7 +142,7 @@ function render() {
 
   const q = $("#search").value.trim().toLowerCase();
   const f = $("#filter").value;
-  const shown = v.filter((it) => (!f || it.status === f) && (!q || [it.name, it.make, it.model, it.partNo].join(" ").toLowerCase().includes(q)));
+  const shown = sortItems(v, $("#sort").value, settings).filter((it) => (!f || it.status === f) && (!q || [it.name, it.make, it.model, it.partNo].join(" ").toLowerCase().includes(q)));
   $("#list").innerHTML = shown.length ? shown.map((it) => {
     const p = profit(it, settings);
     const left = leftOf(it);
@@ -133,7 +151,7 @@ function render() {
     return `<div class="card item" data-id="${esc(it.id)}" data-status="${esc(it.status)}">
       <div class="row" style="flex-wrap:nowrap;align-items:flex-start">
         ${it.photos?.length ? `<img class="cover" data-photo="${esc(it.photos[0])}" alt="">` : ""}
-        <div style="flex:1;min-width:0"><div class="row"><h3>${esc(it.name)}</h3><span class="pill ${esc(it.status)}">${esc(it.status)}</span></div>
+        <div style="flex:1;min-width:0"><div class="row"><h3>${esc(it.name)}</h3>${matchRequests(it, requests).length && leftOf(it) ? `<span class="badge">${matchRequests(it, requests).length} waiting</span>` : ""}<span class="pill ${esc(it.status)}">${esc(it.status)}</span></div>
         <div class="muted">${esc(fitment(it) || "No fitment set")}${it.partNo ? " · #" + esc(it.partNo) : ""}${ship ? " · 📦 " + esc(ship.name) : ""}${it.freightMode === "sea" ? " · sea" : ""}</div></div>
       </div>
       <div class="money">
@@ -142,6 +160,7 @@ function render() {
         <div>Profit<b class="${p.each >= 0 ? "pos" : "neg"}">${p.each >= 0 ? "+" : ""}${gyd(p.each)}</b></div>
         <div>ROI<b class="${p.each >= 0 ? "pos" : "neg"}">${roi(p.cost, p.price)}%</b></div>
         <div>Left<b>${left} / ${qtyOf(it)}</b></div>
+        <div>Lowest<b>${gyd(floorPrice(p.cost, settings))}</b></div>
         ${mk ? `<div>FB avg (${mk.n})<b>${gyd(mk.avg)}</b></div>` : ""}
       </div>
       <div class="row">
@@ -153,7 +172,7 @@ function render() {
         <button data-act="wa" class="ghost">WhatsApp</button>
         <button data-act="check" class="ghost">Log FB price</button>
         <button data-act="edit" class="ghost">Edit</button>
-        ${isUrl(it.url) ? `<a class="btn ghost" href="${esc(it.url)}" target="_blank" rel="noopener noreferrer">Alibaba ↗</a>` : ""}
+        ${isUrl(it.url) ? `<a class="btn ghost" href="${esc(it.url)}" target="_blank" rel="noopener noreferrer">${esc(host(it.url))} ↗</a>` : ""}
         <button data-act="del" class="ghost danger">Delete</button>
       </div>
       <pre class="hidden"></pre>
@@ -165,6 +184,21 @@ function render() {
 }
 $("#search").addEventListener("input", render);
 $("#filter").addEventListener("change", render);
+$("#sort").addEventListener("change", () => { localStorage.setItem("pf.sort", $("#sort").value); render(); });
+
+$("#stale-list").addEventListener("click", (e) => {
+  const btn = e.target.closest("button[data-stale-act]");
+  if (!btn) return;
+  const it = items.find((x) => x.id === btn.closest("[data-stale]").dataset.stale);
+  if (!it) return;
+  if (btn.dataset.staleAct === "drop") { it.priceGyd = Number(btn.dataset.price); toast("Price dropped. Update the FB listing and repost."); }
+  it.repostedAt = Date.now(); // a price drop means a fresh listing too
+  save(); render();
+});
+$("#waiting-list").addEventListener("click", (e) => {
+  const r = requests.find((x) => x.id === e.target.closest("[data-req-done]")?.dataset.reqDone);
+  if (r) { r.done = true; save(); render(); }
+});
 
 async function photoFiles(it) {
   const files = [];
@@ -212,7 +246,14 @@ $("#list").addEventListener("click", async (e) => {
 
 // ---------- Record a sale ----------
 const saleDlg = $("#sale-dlg"), saleForm = $("#sale-form");
-let saleItem = null;
+let saleItem = null, saleFloor = 0;
+function updateSaleFloor() {
+  const price = Number(saleForm.elements.priceGyd.value);
+  $("#sale-floor").innerHTML = price && price < saleFloor
+    ? `<span class="neg">Under your lowest price (${gyd(saleFloor)}): below ${settings.minMarginPct}% profit.</span>`
+    : `Lowest you should accept: ${gyd(saleFloor)}`;
+}
+saleForm.addEventListener("input", updateSaleFloor);
 function openSale(it) {
   saleItem = it;
   saleForm.reset();
@@ -220,6 +261,8 @@ function openSale(it) {
   saleForm.elements.qty.max = leftOf(it);
   saleForm.elements.priceGyd.value = Number(it.priceGyd) || profit(viewOf(it), settings).price;
   saleForm.elements.date.value = new Date().toISOString().slice(0, 10);
+  saleFloor = floorPrice(profit(viewOf(it), settings).cost, settings);
+  updateSaleFloor();
   saleDlg.showModal();
 }
 saleDlg.addEventListener("close", () => {
@@ -305,7 +348,9 @@ form.addEventListener("submit", (e) => {
   }
   if (it.status === "listed" && !it.listedAt) it.listedAt = Date.now();
   newPhotos = [];
-  save(); show("stock"); toast("Part saved");
+  save(); show("stock");
+  const m = matchRequests(it, requests);
+  toast(m.length ? `${m.length} customer${m.length > 1 ? "s" : ""} asked for this. See “Customers waiting”.` : "Part saved");
 });
 $("#cancel").addEventListener("click", () => { delPhotos(newPhotos); newPhotos = []; show("stock"); });
 
@@ -411,10 +456,12 @@ function renderMore() {
   $("#ship-list").innerHTML = shipments.map((s) => {
     const sum = shipmentSummary(s, items);
     return `<div class="list-row" data-ship="${esc(s.id)}"><div class="grow"><b>${esc(s.name)}</b>
-      <span class="muted">${sum.parts} parts · ${sum.units} units · ${sum.weight} lb · ${Number(s.freightUsd) > 0 ? usd(s.freightUsd) + (sum.perLb ? ` (${usd(sum.perLb)}/lb)` : "") : "no freight bill yet"}${Number(s.otherGyd) ? " · fees " + gyd(s.otherGyd) : ""}</span></div>
+      <span class="muted">${sum.parts} parts · ${sum.units} units · ${sum.weight} lb · ${Number(s.freightUsd) > 0 ? usd(s.freightUsd) + (sum.perLb ? ` (${usd(sum.perLb)}/lb)` : "") : "no freight bill yet"}${Number(s.otherGyd) ? " · fees " + gyd(s.otherGyd) : ""}${s.tracking ? " · #" + esc(s.tracking) : ""}${!s.arrived && s.eta ? " · due " + day(new Date(s.eta + "T12:00")) : ""}</span></div>
+      ${s.arrived ? `<span class="pill sold">arrived ${day(s.arrived)}</span>` : `<button data-shact="arrive" class="gold">Arrived</button>`}
       <button data-shact="edit" class="ghost">Edit</button><button data-shact="del" class="ghost danger" aria-label="Delete shipment">×</button></div>`;
   }).join("") || `<p class="muted" style="margin:0">No shipments yet.</p>`;
   renderIdeas();
+  renderSources();
 }
 shipForm.addEventListener("submit", (e) => {
   e.preventDefault();
@@ -430,9 +477,14 @@ $("#ship-list").addEventListener("click", (e) => {
   if (!btn) return;
   const s = shipments.find((x) => x.id === btn.closest("[data-ship]").dataset.ship);
   if (!s) return;
-  if (btn.dataset.shact === "edit") {
+  if (btn.dataset.shact === "arrive") {
+    s.arrived = Date.now();
+    let n = 0;
+    for (const it of items) if (it.shipmentId === s.id && (it.status === "sourcing" || it.status === "ordered")) { it.status = "in stock"; n++; }
+    save(); renderMore(); toast(`${n} part${n === 1 ? "" : "s"} moved to in stock`);
+  } else if (btn.dataset.shact === "edit") {
     editingShip = s.id;
-    for (const k of ["name", "freightUsd", "otherGyd"]) shipForm.elements[k].value = s[k] ?? "";
+    for (const k of ["name", "freightUsd", "otherGyd", "tracking", "eta"]) shipForm.elements[k].value = s[k] ?? "";
     $("#ship-save").textContent = "Save shipment"; $("#ship-cancel").classList.remove("hidden");
   } else if (confirm(`Delete shipment “${s.name}”? Its parts go back to per-lb estimates.`)) {
     shipments = shipments.filter((x) => x !== s);
@@ -441,12 +493,17 @@ $("#ship-list").addEventListener("click", (e) => {
   }
 });
 
+function renderSources() {
+  $("#sources").innerHTML = SOURCES.map((x) => `<div class="src"><b><a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.name)} ↗</a></b>
+    <span class="tag" style="margin-left:6px">${esc(x.best)}</span><div class="muted">${esc(x.tip)}</div></div>`).join("");
+}
 function renderIdeas() {
   $("#ideas").innerHTML = rankIdeas(IDEAS, settings).map((r, i) => `<div class="idea">
     <div class="rank">${i + 1}</div>
     <div>
       <h4>${esc(r.name)} <span class="dots" title="Demand">${"●".repeat(r.demand)}${"○".repeat(3 - r.demand)}</span></h4>
       <div class="muted">${esc(r.fits)} · ${usd(r.usdLow)}–${usd(r.usdHigh)} · ${r.weightLb} lb</div>
+      <div class="links">${searchLinks(r.name.replace(/\(.*?\)/g, "") + " " + r.fits.split(",")[0]).map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.name)} ↗</a>`).join("")}</div>
       <div class="row" style="margin-top:4px;gap:6px">
         <span class="tag">cost ${gyd(r.cost)}</span><span class="tag">sell ${gyd(r.price)}</span>
         <span class="tag ${r.freightShare > 40 ? "warn" : ""}">freight ${r.freightShare}% of cost</span>
@@ -464,13 +521,28 @@ $("#ideas").addEventListener("click", (e) => {
 });
 
 const sform = $("#settings");
-const fillSettings = () => { for (const [k, v] of Object.entries(settings)) if (sform.elements[k]) sform.elements[k].value = v; setDutyPlaceholders(); };
+const fillSettings = () => {
+  for (const [k, v] of Object.entries(settings)) {
+    const el = sform.elements[k];
+    if (el) el.type === "checkbox" ? (el.checked = !!v) : (el.value = v);
+  }
+  const meta = load("pf.rateMeta", null);
+  $("#rate-info").textContent = settings.autoRate
+    ? (meta ? `Official rate ${meta.official} on ${day(meta.at)}${settings.rateAddPct ? ` + ${settings.rateAddPct}%` : ""} (open.er-api.com).` : "Rate updates the next time you're online.")
+    : "Rate is set by hand.";
+  setDutyPlaceholders();
+};
 fillSettings();
-sform.addEventListener("submit", (e) => {
+sform.addEventListener("submit", async (e) => {
   e.preventDefault();
   const d = Object.fromEntries(new FormData(sform));
-  for (const k of Object.keys(DEFAULT_SETTINGS)) settings[k] = typeof DEFAULT_SETTINGS[k] === "number" ? Number(d[k]) || 0 : d[k];
-  save(); setDutyPlaceholders(); renderIdeas(); toast("Rates saved");
+  for (const k of Object.keys(DEFAULT_SETTINGS)) {
+    const t = typeof DEFAULT_SETTINGS[k];
+    settings[k] = t === "number" ? Number(d[k]) || 0 : t === "boolean" ? !!d[k] : d[k];
+  }
+  save(); renderIdeas();
+  if (settings.autoRate) await updateRate(true);
+  fillSettings(); toast("Rates saved");
 });
 
 const blobToDataUrl = (b) => new Promise((res) => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(b); });
@@ -503,6 +575,23 @@ $("#import").addEventListener("change", async (e) => {
   } catch (err) { alert("Could not read backup: " + err.message); }
 });
 
+// Daily USD -> GYD from open.er-api.com (free, no key). Offline or bad data: keep the last rate.
+async function updateRate(force = false) {
+  if (!settings.autoRate) return;
+  const meta = load("pf.rateMeta", null);
+  if (!force && meta && Date.now() - meta.at < 864e5) return;
+  try {
+    const res = await fetch("https://open.er-api.com/v6/latest/USD");
+    const official = parseRate(await res.json());
+    if (!official) return;
+    settings.rate = Math.round(official * (1 + Number(settings.rateAddPct || 0) / 100) * 100) / 100;
+    localStorage.setItem("pf.rateMeta", JSON.stringify({ official, at: Date.now() }));
+    save(); fillSettings();
+    if (!$("#tab-stock").classList.contains("hidden")) render();
+  } catch { /* offline: keep the saved rate */ }
+}
+
 setDutyPlaceholders();
 render();
+updateRate();
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("sw.js").catch(() => {});

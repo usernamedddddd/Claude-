@@ -8,7 +8,15 @@ Phone-friendly web app for reselling Alibaba car parts on Facebook Marketplace i
 - Photos per part (stored on the phone in IndexedDB), shared with the listing through the phone's share sheet.
 - Copy listing, Share, or send to WhatsApp. Condition: Brand New, Foreign Used or Used.
 - Log FB prices you see; the card shows the average of the last 5.
-- Reorder alert for parts that sell and have few left, with a link back to Alibaba.
+- Reorder alert for parts that sell and have few left, with a link back to the supplier.
+- Lowest price to accept when haggling (your minimum margin), with a warning in the sale form.
+- Sort by newest, profit, ROI, fewest left or slowest to sell.
+
+**Automatic**
+- USD rate updates daily from open.er-api.com (free, no key), plus an optional % for cambio rates. Turn it off to set the rate by hand. Offline, the last rate is kept.
+- Slow-to-sell alert: a listing with no sale or repost for 14 days gets a suggested 10% price cut (never under your lowest price) and a "Reposted" button.
+- Customers waiting: when a part matches an open request, the app shows it with a ready WhatsApp message.
+- Marking a shipment "Arrived" moves its ordered parts to "in stock".
 
 **Price**: USD to GYD converter. Enter an FB price to get the most you can pay on Alibaba.
 
@@ -18,7 +26,8 @@ Phone-friendly web app for reselling Alibaba car parts on Facebook Marketplace i
 - Customer requests: what people ask for, with a WhatsApp link when you have it.
 
 **More**
-- Shipments: enter the forwarder's real bill and fees; they are split across the shipment's parts by weight.
+- Shipments: enter the forwarder's real bill, fees, tracking # and expected arrival; costs are split across the shipment's parts by weight.
+- Where to buy in China: Alibaba, AliExpress, 1688 (with an agent), Made-in-China, DHgate, Global Sources and Superbuy, with tips. Each buy idea has search links.
 - Best parts to buy: 17 fast-wearing parts for cars common in Guyana, ranked for your rates. Prices are rough estimates; check real quotes.
 - Your rates, and a backup (JSON with photos) to export and import.
 
