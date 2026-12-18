@@ -3,7 +3,7 @@ import {
   priceTiers, maxBuyUsd, rankIdeas, topSellers, roi, salesOf, soldQty, leftOf, qtyOf, applyShipments,
   shipmentSummary, monthly, fastMovers, lowStock, marketStats, whatsappLink,
   floorPrice, staleListings, matchRequests, parseRate, SORTS, sortItems, SOURCES, searchLinks,
-  CHANNELS, byChannel, GLOBAL_IDEAS, IN_STAGES, OUT_STAGES, COUNTRIES, COURIERS, inStage, nextStage, isLate, trackingUrl, shipNet, intlOrders, intlSummary,
+  CHANNELS, byChannel, saleRevenue, orderLines, receiptText, buyers, EXPENSE_CATS, salesCsv, expensesCsv, GLOBAL_IDEAS, IN_STAGES, OUT_STAGES, COUNTRIES, COURIERS, inStage, nextStage, isLate, trackingUrl, shipNet, intlOrders, intlSummary,
 } from "./logic.js";
 
 const $ = (s) => document.querySelector(s);
@@ -19,6 +19,7 @@ let settings = { ...DEFAULT_SETTINGS, ...load("pf.settings", {}) };
 let items = load("pf.items", []);
 let shipments = load("pf.shipments", []);
 let requests = load("pf.requests", []);
+let expenses = load("pf.expenses", []);
 // Old saves kept one soldQty/soldGyd pair per part: turn it into the sales log.
 for (const it of items) if (!Array.isArray(it.sales)) { it.sales = salesOf(it); delete it.soldQty; delete it.soldGyd; }
 
@@ -28,6 +29,7 @@ function save() {
     localStorage.setItem("pf.settings", JSON.stringify(settings));
     localStorage.setItem("pf.shipments", JSON.stringify(shipments));
     localStorage.setItem("pf.requests", JSON.stringify(requests));
+    localStorage.setItem("pf.expenses", JSON.stringify(expenses));
   } catch (err) { alert("Could not save: phone storage is full. Export a backup and delete old parts.\n" + err.message); }
 }
 const view = () => applyShipments(items, shipments);
@@ -111,10 +113,10 @@ const setDutyPlaceholders = () => document.querySelectorAll(".duty-default").for
 // ---------- Parts ----------
 function render() {
   const v = view();
-  const t = totals(v, settings);
+  const t = totals(v, settings, expenses);
   $("#stats").innerHTML = [
     ["Invested", gyd(t.invested)], ["Stock at cost", gyd(t.stockValue)],
-    ["Sales", gyd(t.revenue)], ["Profit made", gyd(t.realized), "hl"],
+    ["Sales", gyd(t.revenue)], [t.expenses ? "Profit after expenses" : "Profit made", gyd(t.net), t.net >= 0 ? "hl" : ""],
   ].map(([k, val, c]) => `<div class="stat ${c || ""}"><b>${esc(val)}</b><span>${k}</span></div>`).join("");
 
   const low = lowStock(v, settings);
@@ -268,9 +270,25 @@ saleForm.addEventListener("input", updateSaleFloor);
 // Remembered fee % per channel: picking a channel fills in its last fee.
 saleForm.elements.channel.addEventListener("change", () => { saleForm.elements.feePct.value = load("pf.channelFees", {})[saleForm.elements.channel.value] ?? ""; updateSaleFloor(); });
 const feeOf = () => Math.round((Number(saleForm.elements.priceGyd.value) || 0) * (Number(saleForm.elements.qty.value) || 1) * (Number(saleForm.elements.feePct.value) || 0) / 100);
+const extraLines = $("#extra-lines");
+$("#add-line").addEventListener("click", () => {
+  const opts = items.filter((x) => x !== saleItem && leftOf(x) > 0);
+  if (!opts.length) return toast("No other parts in stock");
+  const row = Object.assign(document.createElement("div"), { className: "line-row" });
+  row.innerHTML = `<select aria-label="Part">${opts.map((x) => `<option value="${esc(x.id)}">${esc(x.name)} (${leftOf(x)} left)</option>`).join("")}</select>
+    <input type="number" min="1" step="1" value="1" aria-label="Units" inputmode="numeric">
+    <input type="number" min="0" step="1" aria-label="Price each (GYD)" inputmode="numeric">
+    <button type="button" class="ghost danger" aria-label="Remove part">×</button>`;
+  const [sel, , price] = row.children;
+  const fill = () => { const x = items.find((y) => y.id === sel.value); price.value = Number(x.priceGyd) || profit(viewOf(x), settings).price; };
+  sel.addEventListener("change", fill); fill();
+  row.lastElementChild.addEventListener("click", () => row.remove());
+  extraLines.append(row);
+});
 function openSale(it, abroad = false) {
   saleItem = it;
   saleForm.reset();
+  extraLines.replaceChildren();
   saleForm.elements.abroad.checked = abroad;
   const ch = localStorage.getItem("pf.lastChannel") || CHANNELS[0];
   saleForm.elements.channel.value = ch;
@@ -299,9 +317,21 @@ saleDlg.addEventListener("close", () => {
     sale.intl = { country: d.country, courier: d.courier, tracking: d.tracking, paidGyd: Number(d.paidGyd) || 0, chargedGyd: Number(d.chargedGyd) || 0, buyerPaid: !!d.buyerPaid, stage, stageAt: { [stage]: Date.now() } };
     sale.delivered = false;
   }
-  it.sales.push(sale);
-  if (it.status === "sourcing" || it.status === "ordered" || it.status === "in stock") it.status = "listed";
-  if (leftOf(it) === 0) it.status = "sold";
+  // Other parts in the same order: one sale line each, linked by orderId. Shipping stays on the first line.
+  const lines = [[it, sale]];
+  for (const row of extraLines.children) {
+    const [sel, q, p] = row.children, x = items.find((y) => y.id === sel.value);
+    const n = Math.min(x ? leftOf(x) - lines.filter(([y]) => y === x).reduce((s, [, l]) => s + l.qty, 0) : 0, Math.max(1, Math.floor(Number(q.value)) || 1));
+    if (n > 0) lines.push([x, { id: uid(), date: sale.date, qty: n, priceGyd: Number(p.value) || 0, buyer: sale.buyer, phone: sale.phone, delivered: sale.delivered,
+      channel: sale.channel, feeGyd: Math.round((Number(p.value) || 0) * n * feePct / 100) }]);
+  }
+  const orderId = lines.length > 1 ? uid() : null;
+  for (const [x, l] of lines) {
+    if (orderId) l.orderId = orderId;
+    x.sales.push(l);
+    if (x.status === "sourcing" || x.status === "ordered" || x.status === "in stock") x.status = "listed";
+    if (leftOf(x) === 0) x.status = "sold";
+  }
   save();
   if (!$("#tab-ship").classList.contains("hidden")) renderShip(); else render();
   toast(sale.intl ? `Overseas order to ${sale.intl.country || "abroad"} saved` : "Sale recorded");
@@ -414,19 +444,19 @@ $("#quick-add").addEventListener("click", () => {
 // ---------- Sales tab ----------
 function renderSales() {
   const v = view();
-  const months = monthly(v, settings);
+  const months = monthly(v, settings, expenses);
   const now = new Date().toISOString().slice(0, 7);
-  const cur = months.find((m) => m.month === now) || { units: 0, revenue: 0, profit: 0 };
+  const cur = months.find((m) => m.month === now) || { units: 0, revenue: 0, profit: 0, net: 0 };
   const open = requests.filter((r) => !r.done).length;
   $("#month-stats").innerHTML = [
-    ["Sales this month", gyd(cur.revenue)], ["Profit this month", gyd(cur.profit), "hl"],
+    ["Sales this month", gyd(cur.revenue)], ["Profit after expenses", gyd(cur.net), cur.net >= 0 ? "hl" : ""],
     ["Units this month", cur.units], ["Open requests", open],
   ].map(([k, val, c]) => `<div class="stat ${c || ""}"><b>${esc(val)}</b><span>${k}</span></div>`).join("");
 
   const label = (m) => new Date(m + "-15").toLocaleDateString("en-GB", { month: "short", year: "numeric" });
   $("#months").innerHTML = months.length
-    ? `<table><tr><th>Month</th><th>Units</th><th>Sales</th><th>Profit</th></tr>${months.slice(0, 12).map((m) =>
-      `<tr><td>${label(m.month)}</td><td>${m.units}</td><td>${gyd(m.revenue)}</td><td class="${m.profit >= 0 ? "pos" : "neg"}">${gyd(m.profit)}</td></tr>`).join("")}</table>`
+    ? `<table><tr><th>Month</th><th>Sales</th><th>Profit</th><th>Expenses</th><th>Net</th></tr>${months.slice(0, 12).map((m) =>
+      `<tr><td>${label(m.month)}</td><td>${gyd(m.revenue)}</td><td class="${m.profit >= 0 ? "pos" : "neg"}">${gyd(m.profit)}</td><td class="${m.expenses ? "neg" : ""}">${m.expenses ? "−" + gyd(m.expenses) : "—"}</td><td class="${m.net >= 0 ? "pos" : "neg"}">${gyd(m.net)}</td></tr>`).join("")}</table>`
     : `<p class="muted" style="margin:0">No sales yet. Tap <b>Record sale</b> on a part.</p>`;
 
   const ch = byChannel(v);
@@ -440,11 +470,25 @@ function renderSales() {
 
   const log = items.flatMap((it) => salesOf(it).map((s) => ({ it, s }))).sort((a, b) => b.s.date - a.s.date).slice(0, 50);
   $("#sales-log").innerHTML = log.length ? log.map(({ it, s }) => `<div class="list-row" data-item="${esc(it.id)}" data-sale="${esc(s.id)}">
-    <div class="grow"><b>${esc(it.name)}</b><span class="muted">${day(s.date)} · ${s.qty} × ${gyd(s.priceGyd)}${s.buyer ? " · " + esc(s.buyer) : ""}${s.channel ? " · " + esc(s.channel) : ""}${s.intl ? " · ✈ " + esc(s.intl.country || "abroad") : ""}</span></div>
+    <div class="grow"><b>${esc(it.name)}</b><span class="muted">${day(s.date)} · ${s.qty} × ${gyd(s.priceGyd)}${s.buyer ? " · " + esc(s.buyer) : ""}${s.channel ? " · " + esc(s.channel) : ""}${s.intl ? " · ✈ " + esc(s.intl.country || "abroad") : ""}${s.orderId ? " · order" : ""}</span>
+      ${s.returned ? `<span class="tag warn">${s.returned.qty} returned · −${gyd(s.returned.refundGyd)}${s.returned.restock ? " · restocked" : ""}</span>` : ""}</div>
     ${s.phone ? `<a class="btn ghost" href="${esc(whatsappLink(`Hi${s.buyer ? " " + s.buyer : ""}, about the ${it.name} you bought:`, s.phone))}" target="_blank" rel="noopener">WhatsApp</a>` : ""}
     <button data-sact="deliver" class="${s.delivered ? "ghost" : "gold"}">${s.delivered ? "Delivered ✓" : "Mark delivered"}</button>
+    <button data-sact="receipt" class="ghost">Receipt</button>
+    ${s.id === "legacy" ? "" : `<button data-sact="return" class="ghost">${s.returned ? "Edit return" : "Return"}</button>`}
     <button data-sact="del" class="ghost danger" aria-label="Delete sale">×</button></div>`).join("")
     : `<p class="muted" style="margin:0">Sales you record show here.</p>`;
+
+  $("#exp-list").innerHTML = [...expenses].sort((x, y) => y.date - x.date).slice(0, 50).map((e) => `<div class="list-row" data-exp="${esc(e.id)}">
+    <div class="grow"><b>${esc(e.category)} · ${gyd(e.amountGyd)}</b><span class="muted">${day(e.date)}${e.note ? " · " + esc(e.note) : ""}</span></div>
+    <button data-eact="del" class="ghost danger" aria-label="Delete expense">×</button></div>`).join("") || `<p class="muted" style="margin:0">Costs that aren't one part: ads, data, gas, bags. They come off your profit.</p>`;
+
+  const bs = buyers(items);
+  $("#buyers").classList.toggle("hidden", !bs.length);
+  $("#buyer-list").innerHTML = bs.slice(0, 30).map((b) => `<div class="list-row"><div class="grow"><b>${esc(b.name || b.phone)}</b>
+    <span class="muted">${b.orders} order${b.orders === 1 ? "" : "s"} · ${b.units} part${b.units === 1 ? "" : "s"} · ${gyd(b.spent)} · last ${day(b.last)}</span></div>
+    ${b.orders > 1 ? `<span class="pill sold">repeat</span>` : ""}
+    ${b.phone ? `<a class="btn ghost" href="${esc(whatsappLink(`Hi${b.name ? " " + b.name : ""}, thanks for buying from ${settings.business || "us"}! New parts just came in.`, b.phone))}" target="_blank" rel="noopener">WhatsApp</a>` : ""}</div>`).join("");
 
   $("#req-list").innerHTML = [...requests].sort((a, b) => a.done - b.done || b.date - a.date).map((r) => `<div class="list-row ${r.done ? "done" : ""}" data-req="${esc(r.id)}">
     <div class="grow"><b>${esc(r.want)}${r.vehicle ? " · " + esc(r.vehicle) : ""}</b><span class="muted">${day(r.date)}${r.name ? " · " + esc(r.name) : ""}${r.phone ? " · " + esc(r.phone) : ""}</span></div>
@@ -460,6 +504,8 @@ $("#sales-log").addEventListener("click", (e) => {
   const it = items.find((x) => x.id === row.dataset.item);
   const s = it?.sales.find((x) => x.id === row.dataset.sale);
   if (!s) return;
+  if (btn.dataset.sact === "receipt") return openReceipt(s);
+  if (btn.dataset.sact === "return") return openReturn(it, s);
   if (btn.dataset.sact === "deliver") {
     s.delivered = !s.delivered;
     if (s.intl) { s.intl.stage = s.delivered ? "delivered" : "in transit"; (s.intl.stageAt ||= {})[s.intl.stage] = Date.now(); }
@@ -578,14 +624,15 @@ function renderOutgoing() {
   const sel = $("#out-part"), cur = sel.value;
   sel.innerHTML = items.filter((it) => leftOf(it) > 0).map((it) => `<option value="${esc(it.id)}">${esc(it.name)} (${leftOf(it)} left)</option>`).join("") || `<option value="">No parts in stock</option>`;
   if ([...sel.options].some((o) => o.value === cur)) sel.value = cur;
-  $("#out-list").innerHTML = intlOrders(items).map(({ item, sale }) => {
+  $("#out-list").innerHTML = intlOrders(items).map(({ item, sale, lines }) => {
     const x = sale.intl, st = OUT_STAGES.includes(x.stage) ? x.stage : "packed", done = st === "delivered";
-    const total = sale.priceGyd * sale.qty + Number(x.chargedGyd || 0), net = shipNet(sale);
-    const msg = `Hi${sale.buyer ? " " + sale.buyer : ""}, your ${item.name} is ${st}${x.tracking ? `. Tracking: ${x.tracking} (${trackingUrl(x.tracking)})` : ""}.`;
+    const total = lines.reduce((t, l) => t + saleRevenue(l.sale), 0) + Number(x.chargedGyd || 0), net = shipNet(sale);
+    const names = lines.map((l) => l.item.name).join(", ");
+    const msg = `Hi${sale.buyer ? " " + sale.buyer : ""}, your ${names} ${lines.length > 1 ? "are" : "is"} ${st}${x.tracking ? `. Tracking: ${x.tracking} (${trackingUrl(x.tracking)})` : ""}.`;
     return `<div class="card${done ? " done" : ""}" data-item="${esc(item.id)}" data-sale="${esc(sale.id)}">
-      <div class="row"><h3 style="margin:0;font-size:15px;flex:1">✈ ${esc(x.country || "Abroad")} · ${esc(item.name)}</h3>
+      <div class="row"><h3 style="margin:0;font-size:15px;flex:1">✈ ${esc(x.country || "Abroad")} · ${esc(names)}</h3>
         ${x.buyerPaid ? `<span class="pill sold">paid</span>` : `<span class="pill late">unpaid</span>`}<span class="pill ${done ? "sold" : "listed"}">${esc(st)}</span></div>
-      <div class="muted">${day(sale.date)}${sale.buyer ? " · " + esc(sale.buyer) : ""} · ${sale.qty} × ${gyd(sale.priceGyd)} · ${esc(x.courier || "")}${x.tracking ? " #" + esc(x.tracking) : ""}</div>
+      <div class="muted">${day(sale.date)}${sale.buyer ? " · " + esc(sale.buyer) : ""} · ${lines.map((l) => `${l.sale.qty} × ${gyd(l.sale.priceGyd)}`).join(" + ")} · ${esc(x.courier || "")}${x.tracking ? " #" + esc(x.tracking) : ""}</div>
       <div class="money"><div>Buyer pays<b>${gyd(total)}</b></div><div>≈ USD<b>${usdOf(total)}</b></div>
         <div>Shipping +/-<b class="${net >= 0 ? "pos" : "neg"}">${net >= 0 ? "+" : ""}${gyd(net)}</b></div></div>
       ${trackHtml(OUT_STAGES, st)}
@@ -621,6 +668,71 @@ $("#out-list").addEventListener("click", (e) => {
   }
   save(); renderOutgoing();
 });
+
+// ---------- Returns ----------
+const retDlg = $("#ret-dlg"), retForm = $("#ret-form");
+let retSale = null;
+function openReturn(it, s) {
+  retSale = [it, s];
+  retForm.reset();
+  $("#ret-title").textContent = "Return: " + it.name;
+  retForm.elements.qty.max = s.qty;
+  retForm.elements.qty.value = s.returned?.qty || s.qty;
+  retForm.elements.refundGyd.value = s.returned?.refundGyd ?? s.priceGyd * s.qty;
+  retForm.elements.restock.checked = s.returned ? !!s.returned.restock : true;
+  retDlg.showModal();
+}
+retDlg.addEventListener("close", () => {
+  if (retDlg.returnValue !== "save" || !retSale) return;
+  const [it, s] = retSale, d = Object.fromEntries(new FormData(retForm));
+  const qty = Math.min(s.qty, Math.max(1, Math.floor(Number(d.qty)) || 1));
+  s.returned = { qty, refundGyd: Math.max(0, Number(d.refundGyd) || 0), restock: !!d.restock, date: Date.now() };
+  if (it.status === "sold" && leftOf(it) > 0) it.status = "listed";
+  save(); renderSales(); toast("Return saved");
+});
+
+// ---------- Receipts ----------
+const rcptDlg = $("#rcpt-dlg");
+function openReceipt(s) {
+  const text = receiptText(orderLines(items, s), settings);
+  $("#rcpt-text").textContent = text;
+  $("#rcpt-wa").href = whatsappLink(text, s.phone);
+  rcptDlg.showModal();
+}
+$("#rcpt-copy").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText($("#rcpt-text").textContent); toast("Receipt copied"); }
+  catch { toast("Copy blocked: select the text instead"); }
+});
+$("#rcpt-print").addEventListener("click", () => print());
+
+// ---------- Expenses ----------
+const expForm = $("#exp-form");
+$("#exp-cat").innerHTML = EXPENSE_CATS.map((c) => `<option>${esc(c)}</option>`).join("");
+expForm.elements.date.value = new Date().toISOString().slice(0, 10);
+expForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const d = Object.fromEntries(new FormData(expForm));
+  expenses.push({ id: uid(), date: new Date(d.date + "T12:00").getTime() || Date.now(), category: d.category, amountGyd: Math.max(0, Number(d.amountGyd) || 0), note: d.note.trim() });
+  save();
+  expForm.reset(); expForm.elements.date.value = new Date().toISOString().slice(0, 10);
+  renderSales(); toast("Expense added");
+});
+$("#exp-list").addEventListener("click", (e) => {
+  const row = e.target.closest("button[data-eact]")?.closest("[data-exp]");
+  if (!row || !confirm("Delete this expense?")) return;
+  expenses = expenses.filter((x) => x.id !== row.dataset.exp);
+  save(); renderSales();
+});
+
+// ---------- Downloads ----------
+function download(name, text, type) {
+  const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([text], { type })), download: name });
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+const today = () => new Date().toISOString().slice(0, 10);
+// BOM so Excel opens the GYD/× characters correctly.
+$("#csv-sales").addEventListener("click", () => download(`partsflip-sales-${today()}.csv`, "\ufeff" + salesCsv(view(), settings), "text/csv"));
+$("#csv-exp").addEventListener("click", () => download(`partsflip-expenses-${today()}.csv`, "\ufeff" + expensesCsv(expenses), "text/csv"));
 
 // ---------- More: sources, ideas, settings, backup ----------
 function renderMore() {
@@ -693,9 +805,7 @@ const blobToDataUrl = (b) => new Promise((res) => { const r = new FileReader(); 
 $("#export").addEventListener("click", async () => {
   const photos = {};
   for (const id of items.flatMap((it) => it.photos || [])) { const b = await getPhoto(id); if (b) photos[id] = await blobToDataUrl(b); }
-  const blob = new Blob([JSON.stringify({ version: 2, settings, items, shipments, requests, photos })], { type: "application/json" });
-  const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: `partsflip-${new Date().toISOString().slice(0, 10)}.json` });
-  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  download(`partsflip-${today()}.json`, JSON.stringify({ version: 3, settings, items, shipments, requests, expenses, photos }), "application/json");
 });
 $("#import-btn").addEventListener("click", () => $("#import").click());
 $("#import").addEventListener("change", async (e) => {
@@ -710,6 +820,7 @@ $("#import").addEventListener("change", async (e) => {
     items = arr(data.items).map((x) => ({ ...x, id: String(x.id || uid()), sales: salesOf(x), photos: Array.isArray(x.photos) ? x.photos.filter((p) => typeof p === "string") : [] }));
     shipments = arr(data.shipments);
     requests = arr(data.requests);
+    expenses = arr(data.expenses);
     settings = { ...DEFAULT_SETTINGS, ...(data.settings || {}) };
     for (const [id, url] of Object.entries(data.photos || {})) {
       if (typeof url === "string" && url.startsWith("data:image/")) await putPhoto(id, await (await fetch(url)).blob());

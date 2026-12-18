@@ -1,5 +1,5 @@
 // Caches the app so it opens instantly and works offline. All data stays on the phone.
-const CACHE = "partsflip-v5";
+const CACHE = "partsflip-v6";
 const SHELL = ["./", "index.html", "app.js", "logic.js", "manifest.webmanifest", "icon.svg", "icon-180.png", "icon-192.png"];
 
 self.addEventListener("install", (e) => {
@@ -7,7 +7,8 @@ self.addEventListener("install", (e) => {
 });
 
 self.addEventListener("activate", (e) => {
-  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+  // Same site may host other apps: only clear this app's old caches.
+  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k.startsWith("partsflip-")).map((k) => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 

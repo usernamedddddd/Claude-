@@ -274,3 +274,78 @@ test("global ideas rank and listing ship-abroad line", () => {
   assert.match(listingText(pads, { ...S, shipAbroad: true }), /Ships worldwide/);
   assert.doesNotMatch(listingText(pads, S), /Ships worldwide/);
 });
+
+import { keptQty, saleRevenue, saleProfit, orderLines, receiptText, buyers, toCsv, salesCsv, expensesCsv, EXPENSE_CATS } from "../logic.js";
+
+test("returns: restocked refund undoes the sale, write-off loses the part", () => {
+  const sale = (returned) => ({ id: "s", date: D(2026, 7, 1), qty: 1, priceGyd: 8000, returned });
+  assert.equal(saleProfit(sale(), 4884), 3116);
+  assert.equal(saleProfit(sale({ qty: 1, refundGyd: 8000, restock: true }), 4884), 0);
+  assert.equal(saleProfit(sale({ qty: 1, refundGyd: 8000, restock: false }), 4884), -4884);
+  assert.equal(saleProfit(sale({ qty: 0, refundGyd: 2000 }), 4884), 1116); // partial refund, buyer keeps it
+  const it = { ...pads, qty: 10, sales: [{ ...sale({ qty: 1, refundGyd: 8000, restock: true }), qty: 2 }] };
+  assert.equal(soldQty(it), 1);       // one unit back on the shelf
+  assert.equal(leftOf(it), 9);
+  assert.equal(keptQty(it.sales[0]), 1);
+  assert.equal(saleRevenue(it.sales[0]), 8000);
+  assert.equal(totals([it], S).sold, 1);
+  assert.equal(totals([it], S).realized, 8000 - 4884);
+  assert.equal(profit(it, S).price, 8000);
+});
+
+test("expenses come off net profit, by month too", () => {
+  const it = { ...pads, sales: [{ id: "a", date: D(2026, 7, 5), qty: 1, priceGyd: 8000 }] };
+  const ex = [{ date: D(2026, 7, 9), amountGyd: 1000 }, { date: D(2026, 8, 1), amountGyd: 500 }];
+  const t = totals([it], S, ex);
+  assert.equal(t.expenses, 1500);
+  assert.equal(t.net, 3116 - 1500);
+  const m = monthly([it], S, ex);
+  assert.deepEqual(m.map((r) => [r.month, r.profit, r.expenses, r.net]), [["2026-08", 0, 500, -500], ["2026-07", 3116, 1000, 2116]]);
+  assert.ok(EXPENSE_CATS.includes("Ads"));
+});
+
+test("multi-part orders: lines, overseas card, receipt", () => {
+  const a = { ...pads, id: "a", name: "Brake Pads", sales: [{ id: "1", orderId: "o1", date: D(2026, 7, 1), qty: 2, priceGyd: 8000, buyer: "Anil", phone: "+597 812 3456",
+    intl: { country: "Suriname", chargedGyd: 6000, paidGyd: 5000, tracking: "LX1" } }] };
+  const b = { ...pads, id: "b", name: "Oil Filter", sales: [{ id: "2", orderId: "o1", date: D(2026, 7, 1), qty: 3, priceGyd: 2000, buyer: "Anil", phone: "+597 812 3456" }] };
+  const c = { ...pads, id: "c", name: "Mirror", sales: [{ id: "3", date: D(2026, 7, 2), qty: 1, priceGyd: 9000, buyer: "Dev" }] };
+  const lines = orderLines([a, b, c], a.sales[0]);
+  assert.deepEqual(lines.map((l) => l.item.id), ["a", "b"]);
+  assert.deepEqual(orderLines([a, b, c], c.sales[0]).map((l) => l.item.id), ["c"]);
+  const io = intlOrders([a, b, c]);
+  assert.equal(io.length, 1);
+  assert.equal(io[0].lines.length, 2);
+  const r = receiptText(lines, { ...S, business: "PF Auto", contact: "600-0000" });
+  assert.match(r, /^PF Auto · Receipt/);
+  assert.match(r, /2 × Brake Pads @ \$8,000 GYD = \$16,000 GYD/);
+  assert.match(r, /3 × Oil Filter/);
+  assert.match(r, /Shipping to Suriname: \$6,000 GYD/);
+  assert.match(r, /Total: \$28,000 GYD \(≈ US\$133\.33\)/);
+  assert.match(r, /Tracking: LX1/);
+  assert.doesNotMatch(r, /undefined|Refunded/);
+});
+
+test("buyers grouped by phone, else name", () => {
+  const it = { ...pads, sales: [
+    { id: "1", orderId: "o1", date: 1, qty: 1, priceGyd: 8000, buyer: "Anil", phone: "6001234" },
+    { id: "2", orderId: "o1", date: 1, qty: 1, priceGyd: 2000, buyer: "Anil", phone: "600-1234" },
+    { id: "3", date: 5, qty: 1, priceGyd: 3000, buyer: "anil k", phone: "600 1234", intl: { chargedGyd: 1000 } },
+    { id: "4", date: 3, qty: 1, priceGyd: 9000, buyer: "Dev" },
+    { id: "5", date: 3, qty: 1, priceGyd: 9000 },
+  ] };
+  const b = buyers([it]);
+  assert.equal(b.length, 2);
+  assert.deepEqual([b[0].name, b[0].orders, b[0].units, b[0].spent, b[0].last], ["Anil", 2, 3, 14000, 5]);
+  assert.deepEqual([b[1].name, b[1].spent], ["Dev", 9000]);
+});
+
+test("CSV escaping and formula guard", () => {
+  assert.equal(toCsv([["a,b", 'say "hi"', "line\nbreak", 1.25, -5]]), "\"a,b\",\"say \"\"hi\"\"\",\"line\nbreak\",1.25,-5");
+  assert.equal(toCsv([["=SUM(A1)", "+1", "-x", "@cmd", "ok"]]), "'=SUM(A1),'+1,'-x,'@cmd,ok");
+  const it = { ...pads, name: "Pads, front", sales: [{ id: "1", date: D(2026, 7, 1), qty: 2, priceGyd: 8000, channel: "eBay", feeGyd: 2080, returned: { qty: 1, refundGyd: 8000, restock: true } }] };
+  const lines = salesCsv([it], S).split("\r\n");
+  assert.equal(lines.length, 2);
+  assert.match(lines[0], /^Date,Order,Part/);
+  assert.equal(lines[1], '2026-07-01,,"Pads, front",04465-52260,2,8000,1,8000,8000,4884,2080,0,0,1036,eBay,,,');
+  assert.equal(expensesCsv([{ date: D(2026, 7, 9), category: "Ads", amountGyd: 1000, note: "FB boost" }]), "Date,Category,Amount (GYD),Note\r\n2026-07-09,Ads,1000,FB boost");
+});
