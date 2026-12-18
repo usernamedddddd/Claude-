@@ -358,3 +358,42 @@ test("receipt takes shipping from whichever line holds it", () => {
   assert.match(r, /Total: \$17,000 GYD/);
   assert.match(r, /Tracking: T1/);
 });
+
+import { backupDue, batchKey, batchInfo, owing, orderTotal } from "../logic.js";
+
+test("backup reminder: due with data and no backup in 7 days", () => {
+  const now = Date.UTC(2027, 0, 10);
+  assert.equal(backupDue(null, false, now), false, "nothing to back up");
+  assert.equal(backupDue(null, true, now), true, "never backed up");
+  assert.equal(backupDue(now - 3 * 864e5, true, now), false);
+  assert.equal(backupDue(now - 8 * 864e5, true, now), true);
+});
+
+test("batches: reorder at a new price keeps each batch's cost; only the newest batch raises reorder alerts", () => {
+  const old = { id: "a", name: "Pads", unitUsd: 6, qty: 4, weightLb: 2, created: 1, status: "listed", sales: [{ id: "s", date: 1, qty: 3, priceGyd: 8000 }] };
+  const neu = { id: "b", batchOf: "a", name: "Pads", unitUsd: 9, qty: 10, weightLb: 2, created: 2, status: "ordered", sales: [] };
+  assert.equal(batchKey(neu), "a");
+  assert.deepEqual(batchInfo([neu, old], neu), { n: 2, of: 2 });
+  assert.deepEqual(batchInfo([old], old), { n: 1, of: 1 });
+  assert.notEqual(landedCost(old, S).total, landedCost(neu, S).total, "own cost per batch");
+  const before = totals([old], S).realized;
+  assert.equal(totals([neu, old], S).realized, before, "new batch doesn't change profit already made");
+  assert.deepEqual(lowStock([old], S).map((x) => x.id), ["a"]);
+  assert.deepEqual(lowStock([neu, old], S).map((x) => x.id), [], "reordered: no alert for the old batch");
+});
+
+test("deposits: what a buyer still owes, across an order", () => {
+  const a = { id: "a", name: "Mirror", sales: [{ id: "x", orderId: "o", date: 1, qty: 1, priceGyd: 10000, paidGyd: 4000, buyer: "Kim", phone: "6007777", intl: { chargedGyd: 2000 } }] };
+  const b = { id: "b", name: "Bulb", sales: [{ id: "y", orderId: "o", date: 1, qty: 2, priceGyd: 1000 }] };
+  const c = { id: "c", name: "Paid", sales: [{ id: "z", date: 2, qty: 1, priceGyd: 500 }] };
+  assert.equal(orderTotal(orderLines([b, a], a.sales[0])), 14000);
+  const o = owing([b, a, c]);
+  assert.equal(o.length, 1);
+  assert.deepEqual([o[0].total, o[0].paid, o[0].due, o[0].lines.length], [14000, 4000, 10000, 2]);
+  a.sales[0].paidGyd = 14000;
+  assert.equal(owing([b, a]).length, 0, "paid in full");
+  a.sales[0].paidGyd = 4000;
+  const r = receiptText(orderLines([b, a], a.sales[0]), S);
+  assert.match(r, /Paid: \$4,000 GYD/);
+  assert.match(r, /Balance due: \$10,000 GYD/);
+});

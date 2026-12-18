@@ -186,8 +186,19 @@ export const fastMovers = (items, n = 5) => items.map((item) => ({ item, days: d
 
 // Parts that have sold and are nearly gone: time to reorder.
 export const lowStock = (items, s = DEFAULT_SETTINGS) => items
-  .filter((it) => soldQty(it) > 0 && leftOf(it) <= num(s.lowStock))
+  .filter((it) => soldQty(it) > 0 && leftOf(it) <= num(s.lowStock) && !hasNewerBatch(items, it))
   .sort((a, b) => leftOf(a) - leftOf(b));
+
+// ---------- Batches ----------
+// A reorder at a new price is a new part linked by batchOf, so each batch keeps its own cost
+// and profit already made doesn't change.
+export const batchKey = (it) => it.batchOf || it.id;
+const batchOfItems = (items, it) => items.filter((x) => batchKey(x) === batchKey(it)).sort((a, b) => num(a.created) - num(b.created));
+const hasNewerBatch = (items, it) => items.some((x) => x !== it && batchKey(x) === batchKey(it) && num(x.created) > num(it.created));
+export function batchInfo(items, it) {
+  const g = batchOfItems(items, it);
+  return { n: g.indexOf(it) + 1, of: g.length };
+}
 
 // FB prices you logged for a part: the newest 5 count.
 export function marketStats(it) {
@@ -430,6 +441,7 @@ export function receiptText(lines, s = DEFAULT_SETTINGS) {
   // Shipping and tracking live on one line of the order, not always the first.
   const head = lines.find((l) => l.sale.intl)?.sale || lines[0]?.sale || {};
   const ship = num(head.intl?.chargedGyd);
+  const payer = lines.find((l) => l.sale.paidGyd != null)?.sale;
   const refunds = lines.reduce((a, l) => a + num(l.sale.returned?.refundGyd), 0);
   const total = lines.reduce((a, l) => a + num(l.sale.priceGyd) * num(l.sale.qty), 0) + ship - refunds;
   const out = [
@@ -441,6 +453,8 @@ export function receiptText(lines, s = DEFAULT_SETTINGS) {
     ship && `Shipping to ${head.intl.country || "you"}: ${gyd(ship)}`,
     refunds && `Refunded: −${gyd(refunds)}`,
     `Total: ${gyd(total)}${num(s.rate) ? ` (≈ US$${(total / num(s.rate)).toFixed(2)})` : ""}`,
+    payer && `Paid: ${gyd(payer.paidGyd)}`,
+    payer && total - num(payer.paidGyd) > 0 && `Balance due: ${gyd(total - num(payer.paidGyd))}`,
     head.intl?.tracking && `Tracking: ${head.intl.tracking}`,
     "",
     "Thank you for your business!",
@@ -448,6 +462,18 @@ export function receiptText(lines, s = DEFAULT_SETTINGS) {
   ];
   return out.filter((l) => l !== undefined && l !== null && l !== false && l !== 0).join("\n").replace(/\n{3,}/g, "\n\n").trim();
 }
+
+// ---------- Deposits ----------
+// A sale with paidGyd was part-paid; paidGyd covers its whole order. No paidGyd means paid in full.
+export const orderTotal = (lines) => lines.reduce((a, l) => a + saleRevenue(l.sale), 0) + num(lines.find((l) => l.sale.intl)?.sale.intl.chargedGyd);
+export function owing(items) {
+  return items.flatMap((item) => salesOf(item).filter((x) => x.paidGyd != null).map((sale) => {
+    const lines = orderLines(items, sale), total = orderTotal(lines), paid = num(sale.paidGyd);
+    return { item, sale, lines, total, paid, due: total - paid };
+  })).filter((o) => o.due > 0).sort((a, b) => num(a.sale.date) - num(b.sale.date));
+}
+
+export const backupDue = (lastAt, hasData, now = Date.now(), days = 7) => !!hasData && (!lastAt || now - num(lastAt) > days * 864e5);
 
 // ---------- Buyers ----------
 // Grouped by phone number (digits), else by name. Spent includes shipping, less refunds.
