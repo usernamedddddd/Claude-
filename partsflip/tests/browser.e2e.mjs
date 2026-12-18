@@ -336,3 +336,49 @@ test("bug fixes: Escape doesn't save, hostile/broken backups, evening date in Gu
   assert.deepEqual(errs.filter((e) => !/Could not read backup|ERR_|Failed to fetch|net::/.test(e)), []);
   await ctx.close();
 });
+
+test("backup reminder, reorder as a new batch, deposits and payments", async () => {
+  const { p, ctx, errs } = await open({ "pf.items": [pads({ qty: 4, sales: [{ id: "s0", date: Date.now() - 864e5, qty: 3, priceGyd: 9000 }] })] });
+  // Never backed up: reminder shows; backing up clears it.
+  assert.ok((await p.textContent("#backup-due")).includes("Never backed up"));
+  const [dl] = await Promise.all([p.waitForEvent("download"), p.click("#backup-now")]);
+  assert.ok(JSON.parse(fs.readFileSync(await dl.path(), "utf8")).items.length === 1, "backup file");
+  await p.waitForSelector("#backup-due.hidden", { state: "attached" });
+
+  // Reorder at a new price: new batch, old profit unchanged, no reorder alert for the old batch.
+  const profitOf = async () => (await p.textContent("#stats")).match(/(\$[\d,]+ GYD)Profit/)[1];
+  const profitBefore = await profitOf();
+  assert.ok((await p.textContent("#low-list")).includes("Front Brake Pads"));
+  await p.click("#low-list button[data-low-reorder]");
+  assert.equal(await p.inputValue("#form [name=name]"), "Front Brake Pads", "details copied");
+  assert.equal(await p.inputValue("#form [name=partNo]"), "04465-52260");
+  await p.fill("#form [name=unitUsd]", "9"); await p.fill("#form [name=qty]", "10");
+  await p.click("#form button[type=submit]");
+  const saved = await p.evaluate(() => JSON.parse(localStorage.getItem("pf.items")));
+  assert.equal(saved.length, 2);
+  assert.equal(saved[0].batchOf, "pads", "linked batch");
+  assert.equal(saved[0].status, "ordered");
+  assert.equal(await profitOf(), profitBefore, "profit already made is unchanged");
+  assert.ok(await p.isHidden("#low"), "no reorder alert once reordered");
+  assert.ok((await p.textContent(".item[data-id=pads]")).includes("batch 1 of 2"));
+
+  // Part-paid sale: shows as owed; payments settle it.
+  await p.click(".item[data-id=pads] button[data-act=sell]");
+  await p.fill("#sale-form [name=priceGyd]", "10000"); await p.fill("#sale-form [name=buyer]", "Lee"); await p.fill("#sale-form [name=phone]", "6002222");
+  await p.fill("#sale-form [name=deposit]", "4000");
+  await p.click("#sale-form button[value=save]");
+  await p.click("nav button[data-tab=sales]");
+  assert.ok((await p.textContent("#owed-list")).includes("Lee owes $6,000 GYD"));
+  assert.ok((await p.getAttribute("#owed-list a", "href")).startsWith("https://wa.me/5926002222?text="), "reminder link");
+  p.once("dialog", (d) => d.accept("2000"));
+  await p.click("#owed-list button[data-pay]");
+  assert.ok((await p.textContent("#owed-list")).includes("Lee owes $4,000 GYD"));
+  await p.click("#sales-log button[data-sact=receipt] >> nth=0");
+  assert.match(await p.textContent("#rcpt-text"), /Paid: \$6,000 GYD\nBalance due: \$4,000 GYD/);
+  await p.click("#rcpt-dlg button[value=close]");
+  p.once("dialog", (d) => d.accept("4000"));
+  await p.click("#owed-list button[data-pay]");
+  await p.waitForSelector("#owed.hidden", { state: "attached" });
+  assert.deepEqual(errs, []);
+  await ctx.close();
+});

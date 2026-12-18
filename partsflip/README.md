@@ -9,6 +9,7 @@ Phone-friendly web app for reselling car parts bought from China (Alibaba, AliEx
 - Copy listing, Share, or send to WhatsApp. Turn on "I ship abroad" to add a worldwide-shipping line. Condition: Brand New, Foreign Used or Used.
 - Log FB prices you see; the card shows the average of the last 5.
 - Reorder alert for parts that sell and have few left, with a link back to the supplier.
+- Reorder makes a new batch of the part with its own price, quantity and shipment, so stock you already have keeps its cost and past profit doesn't change. Cards show "batch 2 of 2".
 - Lowest price to accept when haggling (your minimum margin), with a warning in the sale form.
 - Sort by newest, profit, ROI, fewest left or slowest to sell.
 
@@ -30,6 +31,7 @@ Phone-friendly web app for reselling car parts bought from China (Alibaba, AliEx
 - Sales by channel: units, sales and fees.
 - Sales and profit by month, and fastest sellers (days from listed to sold).
 - Orders with several parts: add more parts to one sale; they share one receipt and one overseas shipment.
+- Deposits: enter "Paid so far" when a buyer pays part now. "Owed to you" lists what is still due, with a WhatsApp reminder and a Payment button; receipts show paid and balance due.
 - Returns: units back, refund, and whether the part goes back in stock (otherwise it is written off at cost).
 - Receipts: send by WhatsApp, copy, or print / save as PDF. Set your business name under Your rates.
 - Business expenses (ads, data, gas, packaging...): they come off profit, by month and overall.
@@ -40,7 +42,7 @@ Phone-friendly web app for reselling car parts bought from China (Alibaba, AliEx
 **More**
 - Where to buy in China: Alibaba, AliExpress, 1688 (with an agent), Made-in-China, DHgate, Global Sources and Superbuy, with tips. Each buy idea has search links.
 - Most popular parts to resell, with a Guyana / Global switch: 17 parts for cars common in Guyana (FB, WhatsApp) and 16 for online sales worldwide (eBay, Amazon), ranked for your rates. Prices and demand are rough estimates, not live data.
-- Your rates, and a backup (JSON with photos) to export and import. The backup and the CSV files hold buyer names and phone numbers: keep them private.
+- Your rates, and a backup (JSON with photos) to export and import. The Parts tab reminds you when you haven't backed up for 7 days; on phones that allow it, the backup opens the share sheet so you can save it to Google Drive or WhatsApp. The backup and the CSV files hold buyer names and phone numbers: keep them private.
 
 Duty is charged on cost + freight; VAT on cost + freight + duty. Default rates are placeholders: set your real ones. Duty differs by part type, so check the GRA tariff.
 

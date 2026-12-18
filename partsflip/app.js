@@ -3,7 +3,7 @@ import {
   priceTiers, maxBuyUsd, rankIdeas, topSellers, roi, salesOf, soldQty, leftOf, qtyOf, applyShipments,
   shipmentSummary, monthly, fastMovers, lowStock, marketStats, whatsappLink,
   floorPrice, staleListings, matchRequests, parseRate, SORTS, sortItems, SOURCES, searchLinks,
-  CHANNELS, byChannel, saleRevenue, orderLines, receiptText, buyers, EXPENSE_CATS, salesCsv, expensesCsv, GLOBAL_IDEAS, IN_STAGES, OUT_STAGES, COUNTRIES, COURIERS, inStage, nextStage, isLate, trackingUrl, shipNet, intlOrders, intlSummary,
+  CHANNELS, byChannel, backupDue, batchKey, batchInfo, owing, saleRevenue, orderLines, receiptText, buyers, EXPENSE_CATS, salesCsv, expensesCsv, GLOBAL_IDEAS, IN_STAGES, OUT_STAGES, COUNTRIES, COURIERS, inStage, nextStage, isLate, trackingUrl, shipNet, intlOrders, intlSummary,
 } from "./logic.js";
 
 const $ = (s) => document.querySelector(s);
@@ -63,6 +63,8 @@ async function idb(mode, fn) {
 const putPhoto = (id, blob) => idb("readwrite", (s) => s.put(blob, id));
 const getPhoto = (id) => idb("readonly", (s) => s.get(id));
 const delPhotos = (ids) => ids.length ? idb("readwrite", (s) => { ids.forEach((id) => s.delete(id)); }) : null;
+// Batches of one part share photos: delete only those no part uses any more.
+const delUnused = (ids) => delPhotos(ids.filter((id) => !items.some((x) => (x.photos || []).includes(id))));
 const urls = new Map();
 async function photoUrl(id) {
   if (!urls.has(id)) { const b = await getPhoto(id); urls.set(id, b ? URL.createObjectURL(b) : ""); }
@@ -121,11 +123,18 @@ function render() {
     ["Sales", gyd(t.revenue)], [t.expenses ? "Profit after expenses" : "Profit made", gyd(t.net), t.net >= 0 ? "hl" : ""],
   ].map(([k, val, c]) => `<div class="stat ${c || ""}"><b>${esc(val)}</b><span>${k}</span></div>`).join("");
 
+  const last = Number(localStorage.getItem("pf.lastBackup")) || 0, due = backupDue(last, items.length);
+  $("#backup-due").classList.toggle("hidden", !due);
+  $("#backup-due").innerHTML = due ? `<div class="list-row"><div class="grow"><b>Back up your data</b>
+    <span class="muted">${last ? `Last backup ${Math.floor((Date.now() - last) / 864e5)} days ago` : "Never backed up"}. Everything lives only on this phone.</span></div>
+    <button class="primary" id="backup-now">Back up now</button></div>` : "";
+
   const low = lowStock(v, settings);
   $("#low").classList.toggle("hidden", !low.length);
   $("#low-list").innerHTML = low.map((it) => `<div class="list-row"><div class="grow"><b>${esc(it.name)}</b>
     <span class="muted">${leftOf(it)} left · ${soldQty(it)} sold</span></div>
-    ${isUrl(it.url) ? `<a class="btn gold" href="${esc(it.url)}" target="_blank" rel="noopener noreferrer">Reorder ↗</a>` : `<span class="muted">no supplier link</span>`}</div>`).join("");
+    ${isUrl(it.url) ? `<a class="btn ghost" href="${esc(it.url)}" target="_blank" rel="noopener noreferrer">Supplier ↗</a>` : ""}
+    <button class="gold" data-low-reorder="${esc(it.id)}">Reorder</button></div>`).join("");
 
   const waiting = v.filter((it) => leftOf(it) > 0).flatMap((it) => matchRequests(it, requests).map((r) => ({ it, r })));
   $("#waiting").classList.toggle("hidden", !waiting.length);
@@ -156,10 +165,11 @@ function render() {
     const left = leftOf(it);
     const mk = marketStats(it);
     const ship = shipments.find((s) => s.id === it.shipmentId);
+    const bt = batchInfo(v, it);
     return `<div class="card item" data-id="${esc(it.id)}" data-status="${esc(it.status)}">
       <div class="row" style="flex-wrap:nowrap;align-items:flex-start">
         ${it.photos?.length ? `<img class="cover" data-photo="${esc(it.photos[0])}" alt="">` : ""}
-        <div style="flex:1;min-width:0"><div class="row"><h3>${esc(it.name)}</h3>${matchRequests(it, requests).length && leftOf(it) ? `<span class="badge">${matchRequests(it, requests).length} waiting</span>` : ""}<span class="pill ${esc(it.status)}">${esc(it.status)}</span></div>
+        <div style="flex:1;min-width:0"><div class="row"><h3>${esc(it.name)}</h3>${matchRequests(it, requests).length && leftOf(it) ? `<span class="badge">${matchRequests(it, requests).length} waiting</span>` : ""}${bt.of > 1 ? `<span class="tag">batch ${bt.n} of ${bt.of}</span>` : ""}<span class="pill ${esc(it.status)}">${esc(it.status)}</span></div>
         <div class="muted">${esc(fitment(it) || "No fitment set")}${it.partNo ? " · #" + esc(it.partNo) : ""}${ship ? " · 📦 " + esc(ship.name) : ""}${it.freightMode === "sea" ? " · sea" : ""}</div></div>
       </div>
       <div class="money">
@@ -180,6 +190,7 @@ function render() {
         <button data-act="wa" class="ghost">WhatsApp</button>
         <button data-act="check" class="ghost">Log FB price</button>
         <button data-act="edit" class="ghost">Edit</button>
+        <button data-act="reorder" class="ghost">Reorder</button>
         ${isUrl(it.url) ? `<a class="btn ghost" href="${esc(it.url)}" target="_blank" rel="noopener noreferrer">${esc(host(it.url))} ↗</a>` : ""}
         <button data-act="del" class="ghost danger">Delete</button>
       </div>
@@ -193,6 +204,22 @@ function render() {
 $("#search").addEventListener("input", render);
 $("#filter").addEventListener("change", render);
 $("#sort").addEventListener("change", () => { localStorage.setItem("pf.sort", $("#sort").value); render(); });
+
+$("#backup-due").addEventListener("click", (e) => { if (e.target.closest("#backup-now")) backup(); });
+$("#low-list").addEventListener("click", (e) => {
+  const it = items.find((x) => x.id === e.target.closest("[data-low-reorder]")?.dataset.lowReorder);
+  if (it) reorder(it);
+});
+// A reorder is a new batch: same part details, its own price, qty and shipment, so old stock keeps its cost.
+let pendingBatch = null;
+function reorder(it) {
+  const { id, created, sales, listedAt, repostedAt, priceChecks, shipmentId, batchOf, ...rest } = it;
+  openForm(null, { ...rest, status: "ordered" });
+  pendingBatch = batchKey(it);
+  $("#form-title").textContent = "Reorder: new batch";
+  show("edit");
+  toast("Set this batch's price, quantity and shipment");
+}
 
 $("#stale-list").addEventListener("click", (e) => {
   const btn = e.target.closest("button[data-stale-act]");
@@ -247,8 +274,10 @@ $("#list").addEventListener("click", async (e) => {
     save(); render(); toast("FB price logged");
   } else if (act === "edit") {
     openForm(it); show("edit");
+  } else if (act === "reorder") {
+    reorder(it);
   } else if (act === "del" && confirm(`Delete “${it.name}” and its sales history?`)) {
-    items = items.filter((x) => x !== it); save(); delPhotos(it.photos || []); render();
+    items = items.filter((x) => x !== it); save(); delUnused(it.photos || []); render();
   }
 });
 
@@ -313,6 +342,7 @@ saleDlg.addEventListener("close", () => {
   const feePct = Math.max(0, Number(d.feePct) || 0);
   const sale = { id: uid(), date: new Date(d.date + "T12:00").getTime() || Date.now(), qty, priceGyd: Number(d.priceGyd) || 0, buyer: d.buyer, phone: d.phone, delivered: !!d.delivered,
     channel: d.channel, feeGyd: Math.round((Number(d.priceGyd) || 0) * qty * feePct / 100) };
+  if (d.deposit !== "") sale.paidGyd = Math.max(0, Number(d.deposit) || 0);
   localStorage.setItem("pf.lastChannel", d.channel);
   localStorage.setItem("pf.channelFees", JSON.stringify({ ...load("pf.channelFees", {}), [d.channel]: feePct }));
   if (d.abroad) {
@@ -353,11 +383,12 @@ function fillShipmentSelect(sel) {
 function openForm(it, prefill = {}) {
   if (newPhotos.length) delPhotos(newPhotos); // abandoned edit
   editingId = it?.id ?? null;
+  pendingBatch = null;
   form.reset();
   fillShipmentSelect(form.elements.shipmentId);
   $("#form-title").textContent = it ? "Edit part" : "Add part";
   for (const [k, v] of Object.entries(it || prefill)) if (form.elements[k] && typeof v !== "object") form.elements[k].value = v ?? "";
-  formPhotos = [...(it?.photos || [])];
+  formPhotos = [...((it || prefill).photos || [])];
   newPhotos = [];
   renderFormPhotos();
   updatePreview();
@@ -403,12 +434,14 @@ form.addEventListener("submit", (e) => {
   const data = { ...formData(), photos: formPhotos };
   let it = items.find((x) => x.id === editingId);
   if (it) {
-    delPhotos((it.photos || []).filter((id) => !formPhotos.includes(id)));
+    const removed = (it.photos || []).filter((id) => !formPhotos.includes(id));
     Object.assign(it, data);
+    delUnused(removed);
   } else {
-    it = { id: uid(), created: Date.now(), sales: [], ...data };
+    it = { id: uid(), created: Date.now(), sales: [], ...data, ...(pendingBatch ? { batchOf: pendingBatch } : {}) };
     items.unshift(it);
   }
+  pendingBatch = null;
   if (it.status === "listed" && !it.listedAt) it.listedAt = Date.now();
   newPhotos = [];
   save(); show("stock");
@@ -461,6 +494,16 @@ function renderSales() {
     ? `<table><tr><th>Month</th><th>Sales</th><th>Profit</th><th>Expenses</th><th>Net</th></tr>${months.slice(0, 12).map((m) =>
       `<tr><td>${label(m.month)}</td><td>${gyd(m.revenue)}</td><td class="${m.profit >= 0 ? "pos" : "neg"}">${gyd(m.profit)}</td><td class="${m.expenses ? "neg" : ""}">${m.expenses ? "−" + gyd(m.expenses) : "—"}</td><td class="${m.net >= 0 ? "pos" : "neg"}">${gyd(m.net)}</td></tr>`).join("")}</table>`
     : `<p class="muted" style="margin:0">No sales yet. Tap <b>Record sale</b> on a part.</p>`;
+
+  const owed = owing(items);
+  $("#owed").classList.toggle("hidden", !owed.length);
+  $("#owed-list").innerHTML = owed.map((o) => {
+    const names = o.lines.map((l) => l.item.name).join(", ");
+    return `<div class="list-row" data-item="${esc(o.item.id)}" data-sale="${esc(o.sale.id)}"><div class="grow"><b>${esc(o.sale.buyer || "Buyer")} owes ${gyd(o.due)}</b>
+      <span class="muted">${day(o.sale.date)} · ${esc(names)} · paid ${gyd(o.paid)} of ${gyd(o.total)}</span></div>
+      ${o.sale.phone ? `<a class="btn ghost" href="${esc(whatsappLink(`Hi${o.sale.buyer ? " " + o.sale.buyer : ""}, a friendly reminder: ${gyd(o.due)} is still due for the ${names}. Thank you!`, o.sale.phone))}" target="_blank" rel="noopener">Remind</a>` : ""}
+      <button class="primary" data-pay>Payment</button></div>`;
+  }).join("");
 
   const ch = byChannel(v);
   $("#channels").classList.toggle("hidden", !ch.length);
@@ -672,6 +715,19 @@ $("#out-list").addEventListener("click", (e) => {
   save(); renderOutgoing();
 });
 
+$("#owed-list").addEventListener("click", (e) => {
+  const row = e.target.closest("button[data-pay]")?.closest("[data-sale]");
+  const s = items.find((x) => x.id === row?.dataset.item)?.sales.find((x) => x.id === row.dataset.sale);
+  if (!s) return;
+  const v = prompt("Amount received (GYD)");
+  if (v === null) return;
+  if (!(Number(v) > 0)) return toast("Enter an amount in GYD");
+  s.paidGyd = Number(s.paidGyd || 0) + Number(v);
+  save(); renderSales();
+  const left = owing(items).find((o) => o.sale === s);
+  toast(left ? `${gyd(left.due)} still due` : "Paid in full");
+});
+
 // ---------- Returns ----------
 const retDlg = $("#ret-dlg"), retForm = $("#ret-form");
 let retSale = null;
@@ -810,11 +866,21 @@ sform.addEventListener("submit", async (e) => {
 });
 
 const blobToDataUrl = (b) => new Promise((res) => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(b); });
-$("#export").addEventListener("click", async () => {
+async function backup() {
   const photos = {};
-  for (const id of items.flatMap((it) => it.photos || [])) { const b = await getPhoto(id); if (b) photos[id] = await blobToDataUrl(b); }
-  download(`partsflip-${localDay()}.json`, JSON.stringify({ version: 3, settings, items, shipments, requests, expenses, photos }), "application/json");
-});
+  for (const id of new Set(items.flatMap((it) => it.photos || []))) { const b = await getPhoto(id); if (b) photos[id] = await blobToDataUrl(b); }
+  const name = `partsflip-${localDay()}.json`, text = JSON.stringify({ version: 3, settings, items, shipments, requests, expenses, photos });
+  const file = new File([text], name, { type: "application/json" });
+  // The share sheet can save straight to Google Drive, Files or WhatsApp.
+  if (navigator.canShare?.({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: "PartsFlip backup" }); }
+    catch (err) { if (err.name === "AbortError") return; download(name, text, "application/json"); }
+  } else download(name, text, "application/json");
+  localStorage.setItem("pf.lastBackup", String(Date.now()));
+  toast("Backup saved");
+  render();
+}
+$("#export").addEventListener("click", backup);
 $("#import-btn").addEventListener("click", () => $("#import").click());
 $("#import").addEventListener("change", async (e) => {
   const file = e.target.files[0];

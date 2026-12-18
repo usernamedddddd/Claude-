@@ -169,6 +169,7 @@
   <!-- Parts -->
   <section id="tab-stock">
     <div class="card stats" id="stats"></div>
+    <div class="card alert hidden" id="backup-due"></div>
     <div class="card alert hidden" id="low"><h2>Reorder soon <small>selling and almost gone</small></h2><div id="low-list"></div></div>
     <div class="card alert hidden" id="waiting"><h2>Customers waiting <small>your parts match their requests</small></h2><div id="waiting-list"></div></div>
     <div class="card alert hidden" id="stale"><h2>Slow to sell <small>no sale or repost lately</small></h2><div id="stale-list"></div></div>
@@ -282,6 +283,7 @@
     <div class="card stats" id="month-stats"></div>
     <div class="card"><h2>By month</h2><div id="months"></div></div>
     <div class="card hidden" id="fast"><h2>Fastest sellers <small>avg days from listed to sold</small></h2><div id="fast-list"></div></div>
+    <div class="card alert hidden" id="owed"><h2>Owed to you <small>part-paid orders</small></h2><div id="owed-list"></div></div>
     <div class="card hidden" id="channels"><h2>By channel <small>where your parts sell</small></h2><div id="channel-table"></div></div>
     <div class="card"><h2>Sales log <small>newest first</small></h2><div id="sales-log"></div>
       <div class="row" style="margin-top:10px"><button type="button" id="csv-sales" class="ghost">Download sales (CSV)</button></div></div>
@@ -376,6 +378,7 @@
       <label class="check" style="align-self:end"><input name="delivered" type="checkbox"> Delivered</label>
       <label>Sold on<select name="channel"></select></label>
       <label>Platform fee %<input name="feePct" type="number" min="0" max="50" step="0.1" inputmode="decimal" placeholder="0"></label>
+      <label class="span">Paid so far (GYD)<input name="deposit" type="number" min="0" step="1" inputmode="numeric" placeholder="Leave empty if paid in full"></label>
     </div>
     <div id="extra-lines"></div>
     <button type="button" id="add-line" class="ghost" style="margin-top:8px">+ Another part in this order</button>
