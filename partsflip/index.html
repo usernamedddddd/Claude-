@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PartsFlip">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>PartsFlip GY</title>
+<style>
+  :root {
+    color-scheme:dark;
+    --bg:#070707; --card:#121214; --ink:#f2f2f3; --muted:#9a9aa2; --line:#26262b; --soft:#1b1b1f;
+    --accent:#e5091a; --accent-d:#8c0611; --accent-soft:#2a0b0e; --ok:#3ddc84; --bad:#ff6b6b; --bad-soft:#331416;
+    --shadow:0 1px 0 rgba(255,255,255,.03), 0 8px 24px rgba(0,0,0,.45); --r:14px;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--ink); padding-bottom:calc(76px + env(safe-area-inset-bottom)); }
+  header { background:linear-gradient(135deg, #000 30%, #5c0009); color:#fff; padding:16px 16px 54px; }
+  header .wrap { display:flex; align-items:center; gap:10px; }
+  .logo { width:34px; height:34px; border-radius:10px; background:var(--accent); color:#fff; display:grid; place-items:center; font-weight:800; }
+  header h1 { font-size:18px; margin:0; letter-spacing:.2px; }
+  header p { margin:0; font-size:12px; opacity:.8; }
+  main { max-width:780px; margin:-40px auto 0; padding:0 14px; }
+  .wrap { max-width:780px; margin:0 auto; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:16px; margin-bottom:12px; box-shadow:var(--shadow); }
+  h2 { font-size:16px; margin:0 0 12px; }
+  h2 small { font-weight:400; color:var(--muted); font-size:12px; margin-left:6px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px; }
+  .span { grid-column:1/-1; }
+  label { display:flex; flex-direction:column; gap:4px; font-size:12px; font-weight:600; color:var(--muted); }
+  input, select, textarea { font:inherit; font-weight:400; color:var(--ink); background:var(--soft); border:1px solid transparent; border-radius:10px; padding:10px; width:100%; transition:border-color .15s, background .15s; }
+  input:focus, select:focus, textarea:focus { outline:none; border-color:var(--accent); background:var(--card); }
+  textarea { min-height:70px; resize:vertical; }
+  button, .btn { font:inherit; font-weight:600; font-size:14px; padding:9px 14px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--ink); cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; gap:6px; }
+  button:hover, .btn:hover { border-color:var(--accent); }
+  button:focus-visible, .btn:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  .primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .primary:hover { background:#ff1a2b; }
+  .gold { background:transparent; border-color:var(--accent); color:#fff; }
+  .gold:hover { background:var(--accent-soft); }
+  .ghost { border-color:transparent; background:transparent; color:var(--muted); padding:9px 8px; }
+  .danger { color:var(--bad); }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .muted { color:var(--muted); font-size:13px; }
+  .hidden { display:none !important; }
+
+  .stats { display:grid; grid-template-columns:repeat(2,1fr); gap:1px; background:var(--line); border-radius:var(--r); overflow:hidden; padding:0; }
+  @media (min-width:600px) { .stats { grid-template-columns:repeat(4,1fr); } }
+  .stat { background:var(--card); padding:14px; }
+  .stat b { display:block; font-size:18px; }
+  .stat span { font-size:12px; color:var(--muted); }
+  .stat.hl b { color:var(--ok); }
+
+  .toolbar { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
+  .toolbar input { flex:1 1 100%; background:var(--card); border-color:var(--line); }
+  .toolbar select { flex:1; background:var(--card); border-color:var(--line); }
+
+  .item { border-left:4px solid var(--line); }
+  .item[data-status="listed"] { border-left-color:var(--accent); }
+  .item[data-status="in stock"] { border-left-color:#f2f2f3; }
+  .item[data-status="sold"] { border-left-color:#3a3a40; opacity:.7; }
+  .item[data-status="ordered"] { border-left-color:var(--accent-d); }
+  .item h3 { margin:0; font-size:15px; flex:1; }
+  .pill { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.4px; padding:3px 8px; border-radius:99px; background:var(--soft); color:var(--muted); }
+  .pill.listed { background:var(--accent); color:#fff; } .pill.sold { background:#26262b; color:var(--ok); }
+  .pill.in.stock { background:#f2f2f3; color:#000; } .pill.ordered { background:var(--accent-soft); color:#ff8a93; }
+  .money { display:flex; gap:14px; margin:10px 0; flex-wrap:wrap; }
+  .money div { font-size:12px; color:var(--muted); }
+  .money b { display:block; font-size:15px; color:var(--ink); }
+  .pos { color:var(--ok) !important; } .neg { color:var(--bad) !important; }
+  .bar { height:6px; background:var(--soft); border-radius:99px; overflow:hidden; margin-top:6px; }
+  .bar i { display:block; height:100%; background:linear-gradient(90deg, var(--accent-d), var(--accent)); border-radius:99px; }
+
+  .breakdown { display:grid; grid-template-columns:1fr auto; gap:4px 12px; font-size:14px; }
+  .breakdown .sum { font-weight:700; border-top:1px dashed var(--line); padding-top:6px; margin-top:2px; }
+  .tiers { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:12px; }
+  .tier { border:1px solid var(--line); border-radius:12px; padding:10px; text-align:center; }
+  .tier.best { border-color:var(--accent); background:linear-gradient(180deg, rgba(229,9,26,.16), transparent); }
+  .tier span { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.4px; font-weight:700; }
+  .tier b { display:block; font-size:17px; margin:4px 0 2px; }
+  .tier small { color:var(--ok); font-weight:600; }
+  .callout { background:var(--accent-soft); border-left:3px solid var(--accent); border-radius:12px; padding:12px; margin-top:12px; font-size:14px; }
+  .callout b { font-size:18px; }
+
+  .idea { display:grid; grid-template-columns:auto 1fr auto; gap:12px; align-items:center; padding:12px 0; border-top:1px solid var(--line); }
+  .idea:first-of-type { border-top:0; }
+  .rank { width:30px; height:30px; border-radius:50%; background:var(--soft); display:grid; place-items:center; font-weight:800; font-size:13px; color:var(--muted); }
+  .idea:nth-of-type(-n+3) .rank { background:var(--accent); color:#fff; }
+  .idea h4 { margin:0; font-size:14px; }
+  .dots { color:var(--accent); letter-spacing:1px; }
+  .tag { font-size:11px; padding:1px 6px; border-radius:6px; background:var(--soft); color:var(--muted); }
+  .tag.warn { background:var(--bad-soft); color:var(--bad); }
+
+  pre { white-space:pre-wrap; background:var(--soft); border-radius:10px; padding:12px; font:13px/1.45 system-ui, sans-serif; margin:10px 0 0; }
+  .empty { text-align:center; padding:32px 16px; }
+  .empty b { display:block; font-size:16px; margin-bottom:4px; }
+
+  nav.tabs { position:fixed; inset:auto 0 0 0; background:rgba(10,10,11,.96); backdrop-filter:blur(8px); border-top:1px solid var(--line); display:flex; justify-content:space-around; padding:6px 4px calc(6px + env(safe-area-inset-bottom)); z-index:5; }
+  nav.tabs button { flex:1; max-width:140px; flex-direction:column; gap:2px; border:0; background:none; font-size:11px; color:var(--muted); padding:6px 0; }
+  nav.tabs button svg { width:22px; height:22px; }
+  nav.tabs button[aria-pressed=true] { color:var(--accent); }
+  nav.tabs button.add { color:#fff; }
+  nav.tabs button.add svg { background:var(--accent); border-radius:12px; padding:5px; width:34px; height:34px; margin-top:-8px; box-shadow:0 4px 16px rgba(229,9,26,.55); }
+  .toast { position:fixed; left:50%; bottom:90px; transform:translateX(-50%); background:var(--accent); color:#fff; padding:10px 16px; border-radius:99px; font-size:14px; z-index:9; }
+  .thumbs { display:flex; gap:6px; flex-wrap:wrap; }
+  .thumbs img { width:64px; height:64px; object-fit:cover; border-radius:10px; border:1px solid var(--line); }
+  .thumbs .ph { position:relative; }
+  .thumbs .ph button { position:absolute; top:-6px; right:-6px; padding:0; width:22px; height:22px; border-radius:50%; justify-content:center; font-size:12px; background:var(--accent); color:#fff; border:0; }
+  .item .cover { width:56px; height:56px; object-fit:cover; border-radius:10px; flex:none; }
+  .sub { display:flex; gap:2px; flex-wrap:wrap; margin-top:6px; border-top:1px solid var(--line); padding-top:6px; }
+  .sub button, .sub a { font-size:13px; padding:6px 8px; }
+  .alert { border-left:4px solid var(--accent); }
+  .alert h2 { color:#ff4d5a; }
+  .list-row { display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; padding:10px 0; border-top:1px solid var(--line); }
+  .list-row:first-child { border-top:0; }
+  .list-row .grow { flex:1 1 200px; min-width:0; }
+  .list-row .grow b { display:block; font-size:14px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .done { opacity:.55; }
+  .seg { display:grid; grid-template-columns:1fr 1fr; gap:4px; background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:4px; margin-bottom:12px; }
+  .seg button { flex-direction:column; gap:0; border:0; background:none; color:var(--muted); padding:8px; }
+  .seg button small { font-weight:400; font-size:11px; }
+  .seg button[aria-pressed=true] { background:var(--accent); color:#fff; }
+  .track { display:flex; gap:4px; margin:10px 0 4px; }
+  .track i { flex:1; height:6px; border-radius:99px; background:var(--soft); }
+  .track i.on { background:var(--accent); }
+  .track-labels { display:flex; justify-content:space-between; font-size:10px; color:var(--muted); text-transform:uppercase; letter-spacing:.3px; }
+  .late { background:#f5a524; color:#000; }
+  .src { padding:10px 0; border-top:1px solid var(--line); }
+  .src:first-child { border-top:0; }
+  .src b a { color:var(--ink); text-decoration:none; border-bottom:1px solid var(--accent); }
+  .badge { font-size:11px; font-weight:700; padding:2px 7px; border-radius:99px; background:var(--accent); color:#fff; }
+  .links { display:flex; gap:4px; flex-wrap:wrap; margin-top:4px; }
+  .links a { font-size:12px; color:var(--muted); text-decoration:none; border:1px solid var(--line); border-radius:7px; padding:2px 7px; }
+  .links a:hover { border-color:var(--accent); color:var(--ink); }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { text-align:right; padding:7px 4px; border-top:1px solid var(--line); }
+  th:first-child, td:first-child { text-align:left; }
+  th { font-size:12px; color:var(--muted); font-weight:600; border-top:0; }
+  details.card > summary { cursor:pointer; font-weight:700; font-size:16px; list-style:none; display:flex; align-items:center; gap:8px; }
+  details.card > summary::after { content:"›"; margin-left:auto; font-size:22px; color:var(--muted); transition:transform .15s; }
+  details.card[open] > summary::after { transform:rotate(90deg); }
+  details.card > summary small { font-weight:400; color:var(--muted); font-size:12px; }
+  details.card[open] > summary { margin-bottom:12px; }
+  dialog { border:0; border-radius:var(--r); padding:0; width:min(420px, 92vw); background:var(--card); color:var(--ink); box-shadow:0 20px 60px rgba(0,0,0,.3); }
+  dialog::backdrop { background:rgba(0,0,0,.7); }
+  dialog form { padding:18px; }
+  .check { flex-direction:row; align-items:center; gap:8px; font-size:14px; color:var(--ink); }
+  .check input { width:auto; }
+  .receipt { white-space:pre-wrap; font:13px/1.5 ui-monospace, Menlo, monospace; background:var(--soft); padding:12px; border-radius:10px; margin:0; }
+  .line-row { display:grid; grid-template-columns:1fr 64px 96px 32px; gap:6px; margin-top:6px; }
+  @media print {
+    body * { visibility:hidden; }
+    #rcpt-text, #rcpt-text * { visibility:visible; }
+    #rcpt-text { position:absolute; inset:0 auto auto 0; background:#fff; color:#000; }
+  }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="logo">PF</div>
+  <div><h1>PartsFlip GY</h1><p>China → FB & online buyers · Guyana and worldwide</p></div>
+</div></header>
+
+<main>
+  <!-- Parts -->
+  <section id="tab-stock">
+    <div class="card stats" id="stats"></div>
+    <div class="card alert hidden" id="low"><h2>Reorder soon <small>selling and almost gone</small></h2><div id="low-list"></div></div>
+    <div class="card alert hidden" id="waiting"><h2>Customers waiting <small>your parts match their requests</small></h2><div id="waiting-list"></div></div>
+    <div class="card alert hidden" id="stale"><h2>Slow to sell <small>no sale or repost lately</small></h2><div id="stale-list"></div></div>
+    <div class="card hidden" id="top"><h2>Top sellers <small>by profit made</small></h2><div id="top-list"></div></div>
+    <div class="toolbar">
+      <input id="search" placeholder="Search part, make, model, part #" aria-label="Search parts">
+      <select id="filter" aria-label="Filter by status"><option value="">All</option></select>
+      <select id="sort" aria-label="Sort parts"></select>
+    </div>
+    <div id="list"></div>
+  </section>
+
+  <!-- Quick price converter -->
+  <section id="tab-quick" class="hidden">
+    <form id="quick" class="card" autocomplete="off">
+      <h2>USD → best sell price <small>quick check, nothing saved</small></h2>
+      <div class="grid">
+        <label>Supplier price / unit (USD)<input name="unitUsd" type="number" step="0.01" min="0" inputmode="decimal" placeholder="6.00"></label>
+        <label>Weight / unit (lb)<input name="weightLb" type="number" step="0.1" min="0" inputmode="decimal" placeholder="2"></label>
+        <label>Quantity<input name="qty" type="number" min="1" step="1" value="1" inputmode="numeric"></label>
+        <label>Supplier shipping total (USD)<input name="supplierShipUsd" type="number" step="0.01" min="0" value="0" inputmode="decimal"></label>
+        <label>Ship by<select name="freightMode"><option value="air">Air</option><option value="sea">Sea</option></select></label>
+        <label>Duty % for this part<input name="dutyPct" type="number" step="0.1" min="0" inputmode="decimal" class="duty-default"></label>
+      </div>
+      <div class="card" style="margin:14px 0 0;box-shadow:none;background:var(--soft);border:0"><div class="breakdown" id="quick-breakdown"></div></div>
+      <div class="tiers" id="quick-tiers"></div>
+      <h2 style="margin-top:18px">Seen it on FB? <small>work backwards</small></h2>
+      <label>Price others ask on FB (GYD)<input name="marketGyd" type="number" step="1" min="0" inputmode="numeric" placeholder="12000"></label>
+      <div class="callout hidden" id="quick-max"></div>
+      <div class="row" style="margin-top:14px"><button type="button" class="primary" id="quick-add">Save as a part</button></div>
+    </form>
+  </section>
+
+  <!-- Add / edit -->
+  <section id="tab-edit" class="hidden">
+    <form id="form" class="card" autocomplete="off">
+      <h2 id="form-title">Add part</h2>
+      <div class="grid">
+        <label class="span">Part name<input name="name" required placeholder="Front Brake Pads"></label>
+        <label>Make<input name="make" placeholder="Toyota" list="makes"></label>
+        <label>Model<input name="model" placeholder="Axio"></label>
+        <label>Year from<input name="yearFrom" inputmode="numeric" placeholder="2012"></label>
+        <label>Year to<input name="yearTo" inputmode="numeric" placeholder="2017"></label>
+        <label>Part # / OEM #<input name="partNo"></label>
+        <label>Condition<select name="condition"><option value="new">Brand new</option><option value="foreign-used">Foreign used</option><option value="used">Used</option></select></label>
+        <label class="span">Supplier link<input name="url" type="url" placeholder="Alibaba, AliExpress, 1688… product page"></label>
+        <label>Unit price (USD)<input name="unitUsd" type="number" step="0.01" min="0" required inputmode="decimal"></label>
+        <label>Quantity<input name="qty" type="number" min="1" step="1" value="1" required inputmode="numeric"></label>
+        <label>Supplier shipping total (USD)<input name="supplierShipUsd" type="number" step="0.01" min="0" value="0" inputmode="decimal"></label>
+        <label>Weight per unit (lb)<input name="weightLb" type="number" step="0.1" min="0" value="0" inputmode="decimal"></label>
+        <label>Ship by<select name="freightMode"><option value="air">Air</option><option value="sea">Sea</option></select></label>
+        <label>Shipment<select name="shipmentId"><option value="">None (estimate per lb)</option></select></label>
+        <label>Duty % for this part<input name="dutyPct" type="number" step="0.1" min="0" inputmode="decimal" class="duty-default"></label>
+        <label>Other costs total (GYD)<input name="otherGyd" type="number" step="1" min="0" value="0" title="Broker fee, local delivery, etc." inputmode="numeric"></label>
+        <label>Status<select name="status"></select></label>
+        <label>Asking price (GYD)<input name="priceGyd" type="number" step="1" min="0" placeholder="auto" inputmode="numeric"></label>
+        <label class="span">Notes for listing<textarea name="notes" placeholder="Includes hardware. OEM quality."></textarea></label>
+        <div class="span"><label>Photos</label>
+          <div class="thumbs" id="form-photos" style="margin:6px 0"></div>
+          <button type="button" id="add-photo">+ Add photos</button>
+          <input type="file" id="photo-input" accept="image/*" multiple class="hidden">
+        </div>
+      </div>
+      <div class="card" style="margin:14px 0 0;box-shadow:none;background:var(--soft);border:0"><div class="breakdown" id="preview"></div></div>
+      <div class="tiers" id="form-tiers"></div>
+      <div class="row" style="margin-top:14px">
+        <button class="primary" type="submit">Save part</button>
+        <button type="button" class="ghost" id="cancel">Cancel</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- Ship: incoming from suppliers, outgoing to buyers abroad -->
+  <section id="tab-ship" class="hidden">
+    <div class="seg" role="group" aria-label="Direction">
+      <button data-dir="in" aria-pressed="true">Incoming<small>from suppliers</small></button>
+      <button data-dir="out" aria-pressed="false">Outgoing<small>to buyers abroad</small></button>
+    </div>
+    <div id="ship-in">
+      <div class="card stats" id="in-stats"></div>
+      <div id="in-list"></div>
+      <details class="card" id="ship-card">
+        <summary id="ship-summary">New incoming shipment <small>order from China</small></summary>
+        <p class="muted" style="margin-top:0">Track each leg: ordered, paid, shipped from China, at your forwarder, on the way to Guyana, customs, arrived. When the forwarder's bill comes, enter it and pick this shipment on each part: freight and fees are split by weight.</p>
+        <form id="ship-form" class="grid" autocomplete="off">
+          <label class="span">Name<input name="name" required placeholder="Dec brake pads order"></label>
+          <label>Supplier<input name="supplier" placeholder="Ruian XYZ Auto Parts"></label>
+          <label>Order #<input name="orderNo"></label>
+          <label>Forwarder<input name="forwarder" placeholder="Your Miami / China forwarder"></label>
+          <label>Tracking #<input name="tracking"></label>
+          <label>Expected arrival<input name="eta" type="date"></label>
+          <label>Freight bill (USD)<input name="freightUsd" type="number" step="0.01" min="0" inputmode="decimal" placeholder="blank = estimate"></label>
+          <label>Clearing / broker fees (GYD)<input name="otherGyd" type="number" step="1" min="0" inputmode="numeric"></label>
+          <div class="span row"><button class="primary" type="submit" id="ship-save">Add shipment</button><button type="button" class="ghost hidden" id="ship-cancel">Cancel</button></div>
+        </form>
+      </details>
+    </div>
+    <div id="ship-out" class="hidden">
+      <div class="card stats" id="out-stats"></div>
+      <div class="card">
+        <h2>New overseas order</h2>
+        <div class="row"><select id="out-part" aria-label="Part to ship" style="flex:1"></select><button class="primary" id="out-start">Start order</button></div>
+        <p class="muted" style="margin:8px 0 0">Ask the buyer to pay first, including shipping. Declare the true value on the waybill. The buyer's country may charge import duty: say up front who pays it.</p>
+      </div>
+      <div id="out-list"></div>
+    </div>
+  </section>
+
+  <!-- Sales -->
+  <section id="tab-sales" class="hidden">
+    <div class="card stats" id="month-stats"></div>
+    <div class="card"><h2>By month</h2><div id="months"></div></div>
+    <div class="card hidden" id="fast"><h2>Fastest sellers <small>avg days from listed to sold</small></h2><div id="fast-list"></div></div>
+    <div class="card hidden" id="channels"><h2>By channel <small>where your parts sell</small></h2><div id="channel-table"></div></div>
+    <div class="card"><h2>Sales log <small>newest first</small></h2><div id="sales-log"></div>
+      <div class="row" style="margin-top:10px"><button type="button" id="csv-sales" class="ghost">Download sales (CSV)</button></div></div>
+    <div class="card">
+      <h2>Business expenses <small>ads, data, gas, packaging</small></h2>
+      <form id="exp-form" class="grid" autocomplete="off">
+        <label>Category<select name="category" id="exp-cat"></select></label>
+        <label>Amount (GYD)<input name="amountGyd" type="number" min="1" step="1" required inputmode="numeric"></label>
+        <label>Date<input name="date" type="date" required></label>
+        <label>Note<input name="note"></label>
+        <div class="span row"><button class="primary" type="submit">Add expense</button><button type="button" id="csv-exp" class="ghost">Download expenses (CSV)</button></div>
+      </form>
+      <div id="exp-list" style="margin-top:10px"></div>
+    </div>
+    <div class="card hidden" id="buyers"><h2>Buyers <small>repeat customers first</small></h2><div id="buyer-list"></div></div>
+    <div class="card">
+      <h2>Customer requests <small>what people ask for</small></h2>
+      <form id="req-form" class="grid" autocomplete="off">
+        <label>Part wanted<input name="want" required placeholder="Side mirror, left"></label>
+        <label>Vehicle<input name="vehicle" placeholder="Noah 2010"></label>
+        <label>Name<input name="name"></label>
+        <label>WhatsApp<input name="phone" type="tel" placeholder="600-1234"></label>
+        <div class="span"><button class="primary" type="submit">Add request</button></div>
+      </form>
+      <div id="req-list" style="margin-top:10px"></div>
+    </div>
+  </section>
+
+  <!-- More -->
+  <section id="tab-more" class="hidden">
+    <details class="card" id="sources-card">
+      <summary>Where to buy in China <small>best sites for parts</small></summary>
+      <div id="sources"></div>
+      <p class="muted" style="margin:10px 0 0">Many car-part factories are in Ruian (Zhejiang) and Guangzhou: filter supplier location to find makers, not resellers. Order a sample before bulk, and match the OEM number to the buyer's car.</p>
+    </details>
+    <details class="card" id="ideas-card" open>
+      <summary>Most popular parts to resell <small>ranked for your rates</small></summary>
+      <div class="seg" role="group" aria-label="Market" style="margin-bottom:10px">
+        <button data-market="gy" aria-pressed="true">Guyana<small>FB, WhatsApp, local</small></button>
+        <button data-market="global" aria-pressed="false">Global<small>eBay, Amazon, online</small></button>
+      </div>
+      <p class="muted" style="margin:0 0 8px" id="ideas-intro"></p>
+      <div id="ideas"></div>
+    </details>
+    <details class="card">
+      <summary>Your rates</summary>
+      <form id="settings">
+        <div class="grid">
+          <label>USD → GYD rate<input name="rate" type="number" step="0.01" min="1"></label>
+          <label>Air freight (USD per lb)<input name="freightPerLb" type="number" step="0.01" min="0"></label>
+          <label>Sea freight (USD per lb)<input name="seaFreightPerLb" type="number" step="0.01" min="0"></label>
+          <label>Default duty %<input name="dutyPct" type="number" step="0.1" min="0"></label>
+          <label>VAT %<input name="vatPct" type="number" step="0.1" min="0"></label>
+          <label>Target margin %<input name="marginPct" type="number" step="1" min="0" max="95"></label>
+          <label>Round price up to (GYD)<input name="roundTo" type="number" step="1" min="1"></label>
+          <label>Reorder alert at (units left)<input name="lowStock" type="number" step="1" min="0"></label>
+          <label>Lowest margin when haggling %<input name="minMarginPct" type="number" step="1" min="0" max="90"></label>
+          <label>Flag listings after (days)<input name="staleDays" type="number" step="1" min="1"></label>
+          <label class="check span"><input name="autoRate" type="checkbox"> Update USD rate daily from the internet</label>
+          <label class="check span"><input name="shipAbroad" type="checkbox"> I ship abroad (adds a line to listings)</label>
+          <label>Add to official rate %<input name="rateAddPct" type="number" step="0.1" min="0" title="Cambios charge more than the official rate"></label>
+          <p class="muted span" id="rate-info" style="margin:0"></p>
+          <label>Business name<input name="business" placeholder="for receipts"></label>
+          <label>Pickup location<input name="location"></label>
+          <label>Phone / WhatsApp<input name="contact" type="tel"></label>
+        </div>
+        <p class="muted">The defaults are placeholders. Use your bank or cambio rate, your forwarder's prices, and GRA's duty rate for each part type.</p>
+        <button class="primary" type="submit">Save rates</button>
+      </form>
+    </details>
+    <details class="card">
+      <summary>Backup</summary>
+      <p class="muted" style="margin-top:0">Your data and photos live only on this phone. Export a backup now and then, and keep it somewhere safe.</p>
+      <div class="row">
+        <button id="export">Export backup</button>
+        <button type="button" id="import-btn">Import backup</button>
+        <input id="import" type="file" accept="application/json" class="hidden">
+      </div>
+    </details>
+  </section>
+</main>
+
+<dialog id="sale-dlg">
+  <form method="dialog" id="sale-form">
+    <h2 id="sale-title">Record sale</h2>
+    <div class="grid">
+      <label>Units<input name="qty" type="number" min="1" step="1" value="1" required inputmode="numeric"></label>
+      <label>Price each (GYD)<input name="priceGyd" type="number" min="0" step="1" required inputmode="numeric"></label>
+      <label>Date<input name="date" type="date" required></label>
+      <label>Buyer<input name="buyer"></label>
+      <label>Buyer WhatsApp<input name="phone" type="tel"></label>
+      <label class="check" style="align-self:end"><input name="delivered" type="checkbox"> Delivered</label>
+      <label>Sold on<select name="channel"></select></label>
+      <label>Platform fee %<input name="feePct" type="number" min="0" max="50" step="0.1" inputmode="decimal" placeholder="0"></label>
+    </div>
+    <div id="extra-lines"></div>
+    <button type="button" id="add-line" class="ghost" style="margin-top:8px">+ Another part in this order</button>
+    <label class="check" style="margin-top:12px"><input name="abroad" type="checkbox" id="sale-abroad"> Ship to a buyer abroad</label>
+    <div class="grid hidden" id="intl-fields" style="margin-top:10px">
+      <label>Country<input name="country" list="countries" placeholder="Suriname"></label>
+      <label>Courier<select name="courier"></select></label>
+      <label class="span">Tracking #<input name="tracking"></label>
+      <label>Shipping you pay (GYD)<input name="paidGyd" type="number" min="0" step="1" inputmode="numeric"></label>
+      <label>Shipping buyer pays (GYD)<input name="chargedGyd" type="number" min="0" step="1" inputmode="numeric"></label>
+      <label class="check span"><input name="buyerPaid" type="checkbox"> Buyer has paid</label>
+    </div>
+    <p class="muted" id="sale-floor" style="margin:10px 0 0"></p>
+    <div class="row" style="margin-top:14px"><button class="primary" value="save">Save sale</button><button class="ghost" value="cancel" formnovalidate>Cancel</button></div>
+  </form>
+</dialog>
+
+<dialog id="ret-dlg">
+  <form method="dialog" id="ret-form">
+    <h2 id="ret-title">Return</h2>
+    <div class="grid">
+      <label>Units returned<input name="qty" type="number" min="1" step="1" required inputmode="numeric"></label>
+      <label>Refund (GYD)<input name="refundGyd" type="number" min="0" step="1" required inputmode="numeric"></label>
+      <label class="check span"><input name="restock" type="checkbox" checked> Part is fine: put it back in stock</label>
+    </div>
+    <p class="muted" style="margin:10px 0 0">Untick if the part is damaged: it is written off at cost.</p>
+    <div class="row" style="margin-top:14px"><button class="primary" value="save">Save return</button><button class="ghost" value="cancel" formnovalidate>Cancel</button></div>
+  </form>
+</dialog>
+
+<dialog id="rcpt-dlg">
+  <form method="dialog">
+    <h2>Receipt</h2>
+    <pre id="rcpt-text" class="receipt"></pre>
+    <div class="row" style="margin-top:14px">
+      <a id="rcpt-wa" class="btn primary" target="_blank" rel="noopener">WhatsApp</a>
+      <button type="button" id="rcpt-copy" class="ghost">Copy</button>
+      <button type="button" id="rcpt-print" class="ghost">Print / PDF</button>
+      <button class="ghost" value="close">Close</button>
+    </div>
+  </form>
+</dialog>
+
+<nav class="tabs" aria-label="Sections">
+  <button data-tab="stock" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 14h6"/></svg>Parts</button>
+  <button data-tab="quick" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Price</button>
+  <button data-tab="edit" class="add" aria-pressed="false" aria-label="Add part"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add</button>
+  <button data-tab="ship" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg>Ship</button>
+  <button data-tab="sales" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>Sales</button>
+  <button data-tab="more" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>More</button>
+</nav>
+
+<datalist id="countries"></datalist>
+<datalist id="makes"><option>Toyota</option><option>Honda</option><option>Nissan</option><option>Mitsubishi</option><option>Suzuki</option><option>Mazda</option><option>Subaru</option><option>Hyundai</option><option>Kia</option></datalist>
+<script type="module" src="app.js"></script>
+</body>
+</html>
