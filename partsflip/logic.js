@@ -2,32 +2,50 @@
 // Pure functions only, so tests run in Node and the page imports the same code.
 
 export const DEFAULT_SETTINGS = {
-  rate: 210,          // GYD per USD; set to what your bank or cambio charges
-  freightPerLb: 4.5,  // USD per lb charged by your freight forwarder to Guyana
-  dutyPct: 20,        // customs duty %; check GRA's rate for the part's tariff code
-  vatPct: 14,         // Guyana VAT
-  marginPct: 35,      // target profit as % of selling price
-  roundTo: 500,       // round asking price up to this many GYD
+  rate: 210,             // GYD per USD; set to what your bank or cambio charges
+  freightPerLb: 4.5,     // USD per lb by air, from your freight forwarder to Guyana
+  seaFreightPerLb: 1.5,  // USD per lb by sea; ask your forwarder (often quoted per cubic foot)
+  dutyPct: 20,           // default customs duty %; parts can override it
+  vatPct: 14,            // Guyana VAT
+  marginPct: 35,         // target profit as % of selling price
+  roundTo: 500,          // round asking price up to this many GYD
+  lowStock: 2,           // warn when a part that sells has this many or fewer left
   location: "Georgetown",
   contact: "",
 };
 
 export const STATUSES = ["sourcing", "ordered", "in stock", "listed", "sold"];
+export const CONDITIONS = { new: "Brand New", "foreign-used": "Foreign Used", used: "Used" };
+const DAY = 86400000;
 
 const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
+const isSet = (v) => v !== undefined && v !== null && v !== "" && Number.isFinite(Number(v));
+export const qtyOf = (it) => Math.max(1, Math.floor(num(it.qty)) || 1);
+
+// Every sale of a part. Older saves kept one soldQty/soldGyd pair: read that as one sale.
+export function salesOf(it) {
+  if (Array.isArray(it.sales)) return it.sales;
+  const q = num(it.soldQty);
+  return q > 0 ? [{ id: "legacy", date: num(it.created), qty: q, priceGyd: num(it.soldGyd) }] : [];
+}
+export const soldQty = (it) => salesOf(it).reduce((a, x) => a + num(x.qty), 0);
+export const leftOf = (it) => Math.max(0, qtyOf(it) - soldQty(it));
 
 // Landed cost of one unit in GYD. Duty is charged on cost + freight (CIF);
-// VAT on CIF + duty, which is how GRA assesses imports.
+// VAT on CIF + duty, which is how GRA assesses imports. freightUsdUnit and
+// shipOtherGyd come from applyShipments when the part is in a shipment.
 export function landedCost(item, s = DEFAULT_SETTINGS) {
-  const qty = Math.max(1, Math.floor(num(item.qty)) || 1);
+  const qty = qtyOf(item);
   const goodsUsd = num(item.unitUsd) + num(item.supplierShipUsd) / qty;
-  const freightUsd = num(item.weightLb) * num(s.freightPerLb);
+  const perLb = item.freightMode === "sea" ? num(s.seaFreightPerLb) : num(s.freightPerLb);
+  const freightUsd = isSet(item.freightUsdUnit) ? num(item.freightUsdUnit) : num(item.weightLb) * perLb;
+  const dutyPct = isSet(item.dutyPct) ? num(item.dutyPct) : num(s.dutyPct);
   const cif = (goodsUsd + freightUsd) * num(s.rate);
-  const duty = cif * num(s.dutyPct) / 100;
+  const duty = cif * dutyPct / 100;
   const vat = (cif + duty) * num(s.vatPct) / 100;
-  const other = num(item.otherGyd) / qty; // brokerage, local delivery, etc.
+  const other = num(item.otherGyd) / qty + num(item.shipOtherGyd); // brokerage, local delivery, etc.
   const round = (x) => Math.round(x);
-  return { goods: round(goodsUsd * num(s.rate)), freight: round(freightUsd * num(s.rate)), duty: round(duty), vat: round(vat), other: round(other), total: round(cif + duty + vat + other) };
+  return { goods: round(goodsUsd * num(s.rate)), freight: round(freightUsd * num(s.rate)), duty: round(duty), vat: round(vat), other: round(other), total: round(cif + duty + vat + other), dutyPct };
 }
 
 export function suggestedPrice(cost, s = DEFAULT_SETTINGS) {
@@ -36,9 +54,13 @@ export function suggestedPrice(cost, s = DEFAULT_SETTINGS) {
   return Math.ceil(cost / (1 - m) / step) * step;
 }
 
+// Price is the average actually sold at, else your asking price, else the suggested one.
 export function profit(item, s = DEFAULT_SETTINGS) {
   const cost = landedCost(item, s).total;
-  const price = num(item.soldGyd) || num(item.priceGyd) || suggestedPrice(cost, s);
+  const sales = salesOf(item);
+  const units = sales.reduce((a, x) => a + num(x.qty), 0);
+  const avgSold = units ? sales.reduce((a, x) => a + num(x.priceGyd) * num(x.qty), 0) / units : 0;
+  const price = Math.round(avgSold) || num(item.priceGyd) || suggestedPrice(cost, s);
   return { cost, price, each: price - cost, marginPct: price ? Math.round((price - cost) / price * 100) : 0 };
 }
 
@@ -51,7 +73,8 @@ export function fitment(item) {
 
 // FB Marketplace titles are cut at 100 characters.
 export function listingTitle(item) {
-  const t = [fitment(item), item.name, item.condition === "used" ? "" : "- Brand New"].filter(Boolean).join(" ");
+  const cond = item.condition === "used" ? "" : "- " + (CONDITIONS[item.condition] || CONDITIONS.new);
+  const t = [fitment(item), item.name, cond].filter(Boolean).join(" ");
   return t.length > 100 ? t.slice(0, 99).trimEnd() + "…" : t;
 }
 
@@ -63,7 +86,7 @@ export function listingText(item, s = DEFAULT_SETTINGS) {
     `Price: ${gyd(price)}`,
     fitment(item) && `Fits: ${fitment(item)}`,
     item.partNo && `Part #: ${item.partNo}`,
-    `Condition: ${item.condition === "used" ? "Used" : "Brand new"}`,
+    `Condition: ${CONDITIONS[item.condition] || CONDITIONS.new}`,
     item.notes,
     "",
     `Pickup in ${s.location || "Georgetown"}. Delivery available.`,
@@ -73,19 +96,87 @@ export function listingText(item, s = DEFAULT_SETTINGS) {
   return lines.filter((l) => l !== undefined && l !== null && l !== false && l !== 0).join("\n").replace(/\n{3,}/g, "\n\n").trim();
 }
 
+// WhatsApp link. Guyana numbers are 7 digits: add the 592 country code.
+export function whatsappLink(text, phone = "") {
+  let d = String(phone).replace(/\D/g, "");
+  if (d.length === 7) d = "592" + d;
+  return `https://wa.me/${d}?text=${encodeURIComponent(text)}`;
+}
+
 export function totals(items, s = DEFAULT_SETTINGS) {
   let invested = 0, revenue = 0, realized = 0, stockValue = 0, sold = 0;
   for (const it of items) {
-    const qty = Math.max(1, Math.floor(num(it.qty)) || 1);
-    const p = profit(it, s);
-    if (it.status !== "sourcing") invested += p.cost * qty;
-    const soldQty = Math.min(qty, num(it.soldQty));
-    sold += soldQty;
-    revenue += num(it.soldGyd) * soldQty;
-    realized += (num(it.soldGyd) - p.cost) * soldQty;
-    if (it.status !== "sourcing") stockValue += p.cost * (qty - soldQty);
+    const cost = landedCost(it, s).total;
+    if (it.status !== "sourcing") { invested += cost * qtyOf(it); stockValue += cost * leftOf(it); }
+    for (const x of salesOf(it)) {
+      sold += num(x.qty);
+      revenue += num(x.priceGyd) * num(x.qty);
+      realized += (num(x.priceGyd) - cost) * num(x.qty);
+    }
   }
   return { invested, revenue, realized, stockValue, sold };
+}
+
+// Split each shipment's freight bill and fees across its parts by weight (by units if
+// no weights). Returns copies with freightUsdUnit / shipOtherGyd set; save the originals.
+export function applyShipments(items, shipments = []) {
+  const alloc = new Map();
+  for (const sh of shipments) {
+    const members = items.filter((it) => it.shipmentId && it.shipmentId === sh.id);
+    const weight = members.reduce((a, it) => a + num(it.weightLb) * qtyOf(it), 0);
+    const units = members.reduce((a, it) => a + qtyOf(it), 0);
+    for (const it of members) {
+      const share = weight > 0 ? num(it.weightLb) * qtyOf(it) / weight : qtyOf(it) / units;
+      const a = { shipOtherGyd: num(sh.otherGyd) * share / qtyOf(it) };
+      if (num(sh.freightUsd) > 0) a.freightUsdUnit = num(sh.freightUsd) * share / qtyOf(it);
+      alloc.set(it, a);
+    }
+  }
+  return items.map((it) => (alloc.has(it) ? { ...it, ...alloc.get(it) } : it));
+}
+
+export function shipmentSummary(sh, items) {
+  const members = items.filter((it) => it.shipmentId === sh.id);
+  const weight = members.reduce((a, it) => a + num(it.weightLb) * qtyOf(it), 0);
+  return { parts: members.length, units: members.reduce((a, it) => a + qtyOf(it), 0), weight: Math.round(weight * 10) / 10, perLb: weight > 0 ? Math.round(num(sh.freightUsd) / weight * 100) / 100 : 0 };
+}
+
+// Sales and profit per month, newest first. Pass items through applyShipments first.
+export function monthly(items, s = DEFAULT_SETTINGS) {
+  const m = new Map();
+  for (const it of items) {
+    const cost = landedCost(it, s).total;
+    for (const x of salesOf(it)) {
+      const key = new Date(num(x.date)).toISOString().slice(0, 7);
+      const r = m.get(key) || { month: key, units: 0, revenue: 0, profit: 0 };
+      r.units += num(x.qty); r.revenue += num(x.priceGyd) * num(x.qty); r.profit += (num(x.priceGyd) - cost) * num(x.qty);
+      m.set(key, r);
+    }
+  }
+  return [...m.values()].sort((a, b) => b.month.localeCompare(a.month));
+}
+
+// Average days from listing to each sale; null when unknown.
+export function daysToSell(it) {
+  const start = num(it.listedAt) || num(it.created);
+  // Sales carried over from old saves have no real date: skip them.
+  const ds = salesOf(it).filter((x) => x.id !== "legacy" && start && num(x.date) >= start).map((x) => (num(x.date) - start) / DAY);
+  return ds.length ? Math.round(ds.reduce((a, b) => a + b, 0) / ds.length * 10) / 10 : null;
+}
+export const fastMovers = (items, n = 5) => items.map((item) => ({ item, days: daysToSell(item) }))
+  .filter((r) => r.days !== null).sort((a, b) => a.days - b.days).slice(0, n);
+
+// Parts that have sold and are nearly gone: time to reorder.
+export const lowStock = (items, s = DEFAULT_SETTINGS) => items
+  .filter((it) => soldQty(it) > 0 && leftOf(it) <= num(s.lowStock))
+  .sort((a, b) => leftOf(a) - leftOf(b));
+
+// FB prices you logged for a part: the newest 5 count.
+export function marketStats(it) {
+  const checks = (it.priceChecks || []).filter((c) => num(c.gyd) > 0).sort((a, b) => num(b.date) - num(a.date)).slice(0, 5);
+  if (!checks.length) return null;
+  const vals = checks.map((c) => num(c.gyd));
+  return { n: vals.length, avg: Math.round(vals.reduce((a, b) => a + b, 0) / vals.length), min: Math.min(...vals), max: Math.max(...vals), last: num(checks[0].date) };
 }
 
 // Asking prices at a few margins, so you can pick between a fast sale and max profit.
@@ -108,9 +199,11 @@ export function maxBuyUsd(marketGyd, item, s = DEFAULT_SETTINGS) {
   const qty = Math.max(1, Math.floor(num(item.qty)) || 1);
   const m = Math.min(num(s.marginPct), 95) / 100;
   const allowed = num(marketGyd) * (1 - m) - num(item.otherGyd) / qty;
-  const perUsd = num(s.rate) * (1 + num(s.dutyPct) / 100) * (1 + num(s.vatPct) / 100);
+  const dutyPct = isSet(item.dutyPct) ? num(item.dutyPct) : num(s.dutyPct);
+  const perUsd = num(s.rate) * (1 + dutyPct / 100) * (1 + num(s.vatPct) / 100);
   if (perUsd <= 0) return 0;
-  const usd = allowed / perUsd - num(item.supplierShipUsd) / qty - num(item.weightLb) * num(s.freightPerLb);
+  const perLb = item.freightMode === "sea" ? num(s.seaFreightPerLb) : num(s.freightPerLb);
+  const usd = allowed / perUsd - num(item.supplierShipUsd) / qty - num(item.weightLb) * perLb;
   return Math.max(0, Math.floor(usd * 100) / 100);
 }
 
@@ -155,7 +248,7 @@ export function rankIdeas(ideas = IDEAS, s = DEFAULT_SETTINGS) {
 export function topSellers(items, s = DEFAULT_SETTINGS, n = 5) {
   return items.map((it) => {
     const p = profit(it, s);
-    const sold = Math.min(Math.max(1, num(it.qty)), num(it.soldQty));
-    return { item: it, sold, made: (num(it.soldGyd) - p.cost) * sold, roi: roi(p.cost, p.price) };
+    const made = salesOf(it).reduce((a, x) => a + (num(x.priceGyd) - p.cost) * num(x.qty), 0);
+    return { item: it, sold: soldQty(it), made, roi: roi(p.cost, p.price) };
   }).filter((r) => r.sold > 0).sort((a, b) => b.made - a.made || b.roi - a.roi).slice(0, n);
 }

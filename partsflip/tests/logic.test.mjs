@@ -29,7 +29,8 @@ test("suggested price hits margin and rounds up", () => {
 test("profit uses sold price over asking over suggested", () => {
   assert.equal(profit(pads, S).price, 8000);
   assert.equal(profit({ ...pads, priceGyd: 9000 }, S).price, 9000);
-  assert.equal(profit({ ...pads, priceGyd: 9000, soldGyd: 8500 }, S).each, 8500 - 4884);
+  assert.equal(profit({ ...pads, priceGyd: 9000, sales: [{ qty: 1, priceGyd: 8000 }, { qty: 1, priceGyd: 9000 }] }, S).price, 8500);
+  assert.equal(profit({ ...pads, priceGyd: 9000, soldQty: 1, soldGyd: 8500 }, S).each, 8500 - 4884); // old saves
 });
 
 test("listing title and text", () => {
@@ -84,4 +85,73 @@ test("top sellers sorted by profit made, unsold skipped", () => {
   assert.deepEqual(r.map((x) => x.item.id), ["b", "a"]);
   assert.equal(roi(100, 150), 50);
   assert.equal(roi(0, 150), 0);
+});
+
+import { salesOf, soldQty, leftOf, applyShipments, shipmentSummary, monthly, daysToSell, fastMovers, lowStock, marketStats, whatsappLink, CONDITIONS } from "../logic.js";
+const D = (y, m, d) => Date.UTC(y, m - 1, d);
+
+test("legacy soldQty/soldGyd reads as one sale", () => {
+  assert.deepEqual(salesOf({ soldQty: 2, soldGyd: 100, created: 5 }), [{ id: "legacy", date: 5, qty: 2, priceGyd: 100 }]);
+  assert.deepEqual(salesOf({}), []);
+  const it = { qty: 10, sales: [{ qty: 3 }, { qty: 2 }] };
+  assert.equal(soldQty(it), 5);
+  assert.equal(leftOf(it), 5);
+});
+
+test("per-part duty and sea freight change landed cost", () => {
+  assert.equal(landedCost({ ...pads, dutyPct: 0 }, S).duty, 0);
+  assert.equal(landedCost({ ...pads, dutyPct: "" }, S).duty, 714); // blank = default
+  assert.equal(landedCost({ ...pads, freightMode: "sea" }, S).freight, 2 * 1.5 * 210);
+  const usd = maxBuyUsd(8000, { ...pads, freightMode: "sea", dutyPct: 5 }, S);
+  assert.ok(landedCost({ ...pads, unitUsd: usd, freightMode: "sea", dutyPct: 5 }, S).total <= 5201);
+});
+
+test("shipment freight and fees split by weight", () => {
+  const a = { id: "a", shipmentId: "s1", weightLb: 1, qty: 10 };  // 10 lb
+  const b = { id: "b", shipmentId: "s1", weightLb: 3, qty: 10 };  // 30 lb
+  const c = { id: "c", weightLb: 1, qty: 1 };
+  const [va, vb, vc] = applyShipments([a, b, c], [{ id: "s1", freightUsd: 100, otherGyd: 4000 }]);
+  assert.equal(va.freightUsdUnit, 2.5);   // 25% of 100 over 10 units
+  assert.equal(vb.freightUsdUnit, 7.5);
+  assert.equal(va.shipOtherGyd, 100);
+  assert.equal(vc, c);                    // not in a shipment: untouched
+  assert.equal(a.freightUsdUnit, undefined); // originals not mutated
+  assert.equal(landedCost(va, S).freight, Math.round(2.5 * 210));
+  // no freight bill yet: keep per-lb estimate, still split fees
+  const [nf] = applyShipments([a], [{ id: "s1", freightUsd: "", otherGyd: 1000 }]);
+  assert.equal(nf.freightUsdUnit, undefined);
+  assert.deepEqual(shipmentSummary({ id: "s1", freightUsd: 100 }, [a, b, c]), { parts: 2, units: 20, weight: 40, perLb: 2.5 });
+});
+
+test("monthly report, days to sell, fast movers", () => {
+  const it = { ...pads, created: D(2026, 1, 1), listedAt: D(2026, 1, 1), sales: [
+    { date: D(2026, 1, 5), qty: 2, priceGyd: 8000 }, { date: D(2026, 2, 1), qty: 1, priceGyd: 9000 }] };
+  const m = monthly([it], S);
+  assert.deepEqual(m.map((r) => r.month), ["2026-02", "2026-01"]);
+  assert.equal(m[1].revenue, 16000);
+  assert.equal(m[1].profit, 2 * (8000 - 4884));
+  assert.equal(daysToSell(it), 17.5); // (4 + 31) / 2
+  const slow = { ...it, id: "s", sales: [{ date: D(2026, 3, 1), qty: 1, priceGyd: 1 }] };
+  assert.deepEqual(fastMovers([slow, it, pads]).map((r) => r.days), [17.5, 59]);
+  assert.equal(daysToSell({ created: 1, soldQty: 1, soldGyd: 5 }), null); // old save: no real sale date
+});
+
+test("low stock only for parts that sell", () => {
+  const sells = { qty: 5, sales: [{ qty: 3 }] };
+  const gone = { qty: 2, sales: [{ qty: 2 }] };
+  assert.deepEqual(lowStock([{ qty: 1 }, sells, gone, { qty: 10, sales: [{ qty: 1 }] }], S), [gone, sells]);
+});
+
+test("market stats use newest 5 checks", () => {
+  assert.equal(marketStats({}), null);
+  const checks = [1, 2, 3, 4, 5, 6].map((i) => ({ date: i, gyd: i * 1000 }));
+  assert.deepEqual(marketStats({ priceChecks: checks }), { n: 5, avg: 4000, min: 2000, max: 6000, last: 6 });
+});
+
+test("conditions and WhatsApp links", () => {
+  assert.equal(listingTitle({ name: "Mirror", condition: "foreign-used" }), "Mirror - Foreign Used");
+  assert.match(listingText({ name: "Mirror", condition: "foreign-used" }, S), /Condition: Foreign Used/);
+  assert.equal(CONDITIONS.new, "Brand New");
+  assert.equal(whatsappLink("hi there", "600-1234"), "https://wa.me/5926001234?text=hi%20there");
+  assert.equal(whatsappLink("x"), "https://wa.me/?text=x");
 });

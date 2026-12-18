@@ -1,44 +1,93 @@
 import {
   DEFAULT_SETTINGS, STATUSES, IDEAS, landedCost, suggestedPrice, profit, listingText, fitment, totals, gyd,
-  priceTiers, maxBuyUsd, rankIdeas, topSellers, roi,
+  priceTiers, maxBuyUsd, rankIdeas, topSellers, roi, salesOf, soldQty, leftOf, qtyOf, applyShipments,
+  shipmentSummary, monthly, fastMovers, lowStock, marketStats, whatsappLink,
 } from "./logic.js";
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const usd = (n) => "US$" + Number(n || 0).toFixed(2);
+const uid = () => crypto.randomUUID();
+const day = (t) => new Date(t).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+const isUrl = (u) => /^https?:\/\//i.test(u || "");
 
 let settings = { ...DEFAULT_SETTINGS, ...load("pf.settings", {}) };
 let items = load("pf.items", []);
-let editingId = null;
-const save = () => { localStorage.setItem("pf.items", JSON.stringify(items)); localStorage.setItem("pf.settings", JSON.stringify(settings)); };
+let shipments = load("pf.shipments", []);
+let requests = load("pf.requests", []);
+// Old saves kept one soldQty/soldGyd pair per part: turn it into the sales log.
+for (const it of items) if (!Array.isArray(it.sales)) { it.sales = salesOf(it); delete it.soldQty; delete it.soldGyd; }
+
+function save() {
+  try {
+    localStorage.setItem("pf.items", JSON.stringify(items));
+    localStorage.setItem("pf.settings", JSON.stringify(settings));
+    localStorage.setItem("pf.shipments", JSON.stringify(shipments));
+    localStorage.setItem("pf.requests", JSON.stringify(requests));
+  } catch (err) { alert("Could not save: phone storage is full. Export a backup and delete old parts.\n" + err.message); }
+}
+const view = () => applyShipments(items, shipments);
+const viewOf = (it) => view()[items.indexOf(it)] || it;
 
 function toast(msg) {
+  document.querySelectorAll(".toast").forEach((x) => x.remove());
   const t = Object.assign(document.createElement("div"), { className: "toast", textContent: msg });
   document.body.append(t);
   setTimeout(() => t.remove(), 1800);
 }
 
-for (const st of STATUSES) {
-  $("#form [name=status]").add(new Option(st, st));
-  $("#filter").add(new Option(st, st));
+// ---------- Photos: kept in IndexedDB (localStorage is too small for images) ----------
+const dbp = new Promise((res, rej) => {
+  const r = indexedDB.open("partsflip", 1);
+  r.onupgradeneeded = () => r.result.createObjectStore("photos");
+  r.onsuccess = () => res(r.result);
+  r.onerror = () => rej(r.error);
+});
+async function idb(mode, fn) {
+  const db = await dbp;
+  return new Promise((res, rej) => {
+    const tx = db.transaction("photos", mode);
+    const req = fn(tx.objectStore("photos"));
+    tx.oncomplete = () => res(req?.result);
+    tx.onerror = () => rej(tx.error);
+  });
+}
+const putPhoto = (id, blob) => idb("readwrite", (s) => s.put(blob, id));
+const getPhoto = (id) => idb("readonly", (s) => s.get(id));
+const delPhotos = (ids) => ids.length ? idb("readwrite", (s) => { ids.forEach((id) => s.delete(id)); }) : null;
+const urls = new Map();
+async function photoUrl(id) {
+  if (!urls.has(id)) { const b = await getPhoto(id); urls.set(id, b ? URL.createObjectURL(b) : ""); }
+  return urls.get(id);
+}
+async function shrink(file, max = 1280) {
+  const bmp = await createImageBitmap(file);
+  const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+  const c = Object.assign(document.createElement("canvas"), { width: Math.round(bmp.width * k), height: Math.round(bmp.height * k) });
+  c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+  return new Promise((res) => c.toBlob(res, "image/jpeg", 0.82));
+}
+// Fill <img data-photo="id"> once their blobs load.
+function hydrate(root) {
+  root.querySelectorAll("img[data-photo]").forEach(async (img) => { img.src = await photoUrl(img.dataset.photo); });
 }
 
-const TABS = ["stock", "quick", "edit", "ideas", "settings"];
+// ---------- Tabs ----------
+for (const st of STATUSES) { $("#form [name=status]").add(new Option(st, st)); $("#filter").add(new Option(st, st)); }
+const TABS = ["stock", "quick", "edit", "sales", "more"];
 function show(tab) {
   for (const b of document.querySelectorAll("nav.tabs button")) b.setAttribute("aria-pressed", b.dataset.tab === tab);
   for (const t of TABS) $("#tab-" + t).classList.toggle("hidden", t !== tab);
-  if (tab === "stock") render();
-  if (tab === "ideas") renderIdeas();
-  if (tab === "quick") updateQuick();
+  ({ stock: render, sales: renderSales, more: renderMore, quick: updateQuick })[tab]?.();
   scrollTo({ top: 0 });
 }
 document.querySelectorAll("nav.tabs button").forEach((b) => b.addEventListener("click", () => { if (b.dataset.tab === "edit") openForm(null); show(b.dataset.tab); }));
 
-// Shared pieces
+// ---------- Shared pieces ----------
 function breakdownHtml(c, price) {
   return [
-    ["Goods + supplier shipping", c.goods], ["Freight to Guyana", c.freight], [`Duty ${settings.dutyPct}%`, c.duty],
+    ["Goods + supplier shipping", c.goods], ["Freight to Guyana", c.freight], [`Duty ${c.dutyPct}%`, c.duty],
     [`VAT ${settings.vatPct}%`, c.vat], ["Other", c.other],
   ].filter(([k, v]) => v || k !== "Other").map(([k, v]) => `<span>${k}</span><span>${gyd(v)}</span>`).join("")
     + `<span class="sum">Landed cost / unit</span><span class="sum">${gyd(c.total)}</span>`
@@ -49,16 +98,24 @@ function tiersHtml(cost) {
   return priceTiers(cost, settings).map((t, i) => `<div class="tier${i === 1 ? " best" : ""}">
     <span>${t.label}</span><b>${gyd(t.price).replace(" GYD", "")}</b><small>+${gyd(t.profit).replace(" GYD", "")} · ${t.marginPct}%</small></div>`).join("");
 }
+const setDutyPlaceholders = () => document.querySelectorAll(".duty-default").forEach((i) => { i.placeholder = `default ${settings.dutyPct}`; });
 
-// Parts list
+// ---------- Parts ----------
 function render() {
-  const t = totals(items, settings);
+  const v = view();
+  const t = totals(v, settings);
   $("#stats").innerHTML = [
     ["Invested", gyd(t.invested)], ["Stock at cost", gyd(t.stockValue)],
     ["Sales", gyd(t.revenue)], ["Profit made", gyd(t.realized), "hl"],
-  ].map(([k, v, c]) => `<div class="stat ${c || ""}"><b>${esc(v)}</b><span>${k}</span></div>`).join("");
+  ].map(([k, val, c]) => `<div class="stat ${c || ""}"><b>${esc(val)}</b><span>${k}</span></div>`).join("");
 
-  const top = topSellers(items, settings, 3);
+  const low = lowStock(v, settings);
+  $("#low").classList.toggle("hidden", !low.length);
+  $("#low-list").innerHTML = low.map((it) => `<div class="list-row"><div class="grow"><b>${esc(it.name)}</b>
+    <span class="muted">${leftOf(it)} left · ${soldQty(it)} sold</span></div>
+    ${isUrl(it.url) ? `<a class="btn gold" href="${esc(it.url)}" target="_blank" rel="noopener noreferrer">Reorder ↗</a>` : `<span class="muted">no Alibaba link</span>`}</div>`).join("");
+
+  const top = topSellers(v, settings, 3);
   $("#top").classList.toggle("hidden", !top.length);
   const best = Math.max(1, ...top.map((r) => r.made));
   $("#top-list").innerHTML = top.map((r) => `<div style="margin-bottom:10px">
@@ -67,36 +124,56 @@ function render() {
 
   const q = $("#search").value.trim().toLowerCase();
   const f = $("#filter").value;
-  const shown = items.filter((it) => (!f || it.status === f) && (!q || [it.name, it.make, it.model, it.partNo].join(" ").toLowerCase().includes(q)));
+  const shown = v.filter((it) => (!f || it.status === f) && (!q || [it.name, it.make, it.model, it.partNo].join(" ").toLowerCase().includes(q)));
   $("#list").innerHTML = shown.length ? shown.map((it) => {
     const p = profit(it, settings);
-    const qty = Number(it.qty) || 1;
-    const left = Math.max(0, qty - (Number(it.soldQty) || 0));
+    const left = leftOf(it);
+    const mk = marketStats(it);
+    const ship = shipments.find((s) => s.id === it.shipmentId);
     return `<div class="card item" data-id="${esc(it.id)}" data-status="${esc(it.status)}">
-      <div class="row"><h3>${esc(it.name)}</h3><span class="pill ${esc(it.status)}">${esc(it.status)}</span></div>
-      <div class="muted">${esc(fitment(it) || "No fitment set")}${it.partNo ? " · #" + esc(it.partNo) : ""}</div>
+      <div class="row" style="flex-wrap:nowrap;align-items:flex-start">
+        ${it.photos?.length ? `<img class="cover" data-photo="${esc(it.photos[0])}" alt="">` : ""}
+        <div style="flex:1;min-width:0"><div class="row"><h3>${esc(it.name)}</h3><span class="pill ${esc(it.status)}">${esc(it.status)}</span></div>
+        <div class="muted">${esc(fitment(it) || "No fitment set")}${it.partNo ? " · #" + esc(it.partNo) : ""}${ship ? " · 📦 " + esc(ship.name) : ""}${it.freightMode === "sea" ? " · sea" : ""}</div></div>
+      </div>
       <div class="money">
         <div>Cost<b>${gyd(p.cost)}</b></div>
         <div>Sell<b>${gyd(p.price)}</b></div>
         <div>Profit<b class="${p.each >= 0 ? "pos" : "neg"}">${p.each >= 0 ? "+" : ""}${gyd(p.each)}</b></div>
         <div>ROI<b class="${p.each >= 0 ? "pos" : "neg"}">${roi(p.cost, p.price)}%</b></div>
-        <div>Left<b>${left} / ${qty}</b></div>
+        <div>Left<b>${left} / ${qtyOf(it)}</b></div>
+        ${mk ? `<div>FB avg (${mk.n})<b>${gyd(mk.avg)}</b></div>` : ""}
       </div>
       <div class="row">
-        <button data-act="copy" class="primary">Copy FB listing</button>
-        ${left ? `<button data-act="sell" class="gold">Sold 1</button>` : ""}
-        <button data-act="edit">Edit</button>
-        ${/^https?:\/\//i.test(it.url || "") ? `<a class="btn ghost" href="${esc(it.url)}" target="_blank" rel="noopener noreferrer">Alibaba ↗</a>` : ""}
-        <button data-act="del" class="ghost danger" >Delete</button>
+        <button data-act="copy" class="primary">Copy listing</button>
+        <button data-act="share">Share</button>
+        ${left ? `<button data-act="sell" class="gold">Record sale</button>` : ""}
+      </div>
+      <div class="sub">
+        <button data-act="wa" class="ghost">WhatsApp</button>
+        <button data-act="check" class="ghost">Log FB price</button>
+        <button data-act="edit" class="ghost">Edit</button>
+        ${isUrl(it.url) ? `<a class="btn ghost" href="${esc(it.url)}" target="_blank" rel="noopener noreferrer">Alibaba ↗</a>` : ""}
+        <button data-act="del" class="ghost danger">Delete</button>
       </div>
       <pre class="hidden"></pre>
     </div>`;
   }).join("") : items.length
     ? `<div class="card empty muted">No parts match.</div>`
-    : `<div class="card empty"><b>No parts yet</b><span class="muted">Price a part in <b>Price</b>, pick one from <b>Buy ideas</b>, or tap <b>+</b>.</span></div>`;
+    : `<div class="card empty"><b>No parts yet</b><span class="muted">Price a part in <b>Price</b>, pick one from <b>More → Best parts to buy</b>, or tap <b>+</b>.</span></div>`;
+  hydrate($("#list"));
 }
 $("#search").addEventListener("input", render);
 $("#filter").addEventListener("change", render);
+
+async function photoFiles(it) {
+  const files = [];
+  for (const [i, id] of (it.photos || []).entries()) {
+    const b = await getPhoto(id);
+    if (b) files.push(new File([b], `part-${i + 1}.jpg`, { type: "image/jpeg" }));
+  }
+  return files;
+}
 
 $("#list").addEventListener("click", async (e) => {
   const btn = e.target.closest("button[data-act]");
@@ -104,43 +181,106 @@ $("#list").addEventListener("click", async (e) => {
   const card = btn.closest(".item");
   const it = items.find((x) => x.id === card.dataset.id);
   if (!it) return;
+  const text = () => listingText(viewOf(it), settings);
   const act = btn.dataset.act;
   if (act === "copy") {
-    const text = listingText(it, settings);
     const pre = card.querySelector("pre");
-    pre.textContent = text;
+    pre.textContent = text();
     pre.classList.remove("hidden");
-    try { await navigator.clipboard.writeText(text); toast("Listing copied. Paste it into FB Marketplace."); } catch { toast("Copy blocked. Select the text below."); }
+    try { await navigator.clipboard.writeText(text()); toast("Listing copied. Paste it into FB Marketplace."); } catch { toast("Copy blocked. Select the text below."); }
+  } else if (act === "share") {
+    const files = await photoFiles(it);
+    const data = { title: it.name, text: text(), ...(files.length && navigator.canShare?.({ files }) ? { files } : {}) };
+    if (navigator.share) { try { await navigator.share(data); } catch (err) { if (err.name !== "AbortError") toast("Share failed"); } }
+    else open(whatsappLink(text()), "_blank", "noopener");
+  } else if (act === "wa") {
+    open(whatsappLink(text()), "_blank", "noopener");
   } else if (act === "sell") {
-    const price = prompt("Sold for how much (GYD)?", it.soldGyd || profit(it, settings).price);
-    if (price === null || !(Number(price) >= 0) || price.trim() === "") return;
-    // shortcut: one sold price per part (latest sale wins); track per-sale history if prices vary a lot.
-    it.soldGyd = Number(price);
-    it.soldQty = Math.min(Number(it.qty) || 1, (Number(it.soldQty) || 0) + 1);
-    if (it.status === "sourcing" || it.status === "ordered") it.status = "listed";
-    if (it.soldQty >= (Number(it.qty) || 1)) it.status = "sold";
-    save(); render(); toast("Sale recorded");
+    openSale(it);
+  } else if (act === "check") {
+    const v = prompt(`What price is ${it.name} listed for on FB (GYD)?`);
+    if (v === null) return;
+    if (!(Number(v) > 0)) return toast("Enter a price in GYD");
+    (it.priceChecks ||= []).push({ date: Date.now(), gyd: Number(v) });
+    save(); render(); toast("FB price logged");
   } else if (act === "edit") {
     openForm(it); show("edit");
-  } else if (act === "del" && confirm(`Delete “${it.name}”?`)) {
-    items = items.filter((x) => x !== it); save(); render();
+  } else if (act === "del" && confirm(`Delete “${it.name}” and its sales history?`)) {
+    items = items.filter((x) => x !== it); save(); delPhotos(it.photos || []); render();
   }
 });
 
-// Add / edit form
+// ---------- Record a sale ----------
+const saleDlg = $("#sale-dlg"), saleForm = $("#sale-form");
+let saleItem = null;
+function openSale(it) {
+  saleItem = it;
+  saleForm.reset();
+  $("#sale-title").textContent = "Sold: " + it.name;
+  saleForm.elements.qty.max = leftOf(it);
+  saleForm.elements.priceGyd.value = Number(it.priceGyd) || profit(viewOf(it), settings).price;
+  saleForm.elements.date.value = new Date().toISOString().slice(0, 10);
+  saleDlg.showModal();
+}
+saleDlg.addEventListener("close", () => {
+  if (saleDlg.returnValue !== "save" || !saleItem) return;
+  const d = Object.fromEntries(new FormData(saleForm));
+  const it = saleItem;
+  const qty = Math.min(leftOf(it), Math.max(1, Math.floor(Number(d.qty)) || 1));
+  // Date input is local midday so the month never shifts across time zones.
+  it.sales.push({ id: uid(), date: new Date(d.date + "T12:00").getTime() || Date.now(), qty, priceGyd: Number(d.priceGyd) || 0, buyer: d.buyer, phone: d.phone, delivered: !!d.delivered });
+  if (it.status === "sourcing" || it.status === "ordered" || it.status === "in stock") it.status = "listed";
+  if (leftOf(it) === 0) it.status = "sold";
+  save(); render(); toast("Sale recorded");
+});
+
+// ---------- Add / edit form ----------
 const form = $("#form");
 const formData = () => Object.fromEntries(new FormData(form));
+let editingId = null, formPhotos = [], newPhotos = [];
+function fillShipmentSelect(sel) {
+  const cur = sel.value;
+  sel.length = 1;
+  for (const s of shipments) sel.add(new Option(s.name, s.id));
+  sel.value = cur;
+}
 function openForm(it, prefill = {}) {
+  if (newPhotos.length) delPhotos(newPhotos); // abandoned edit
   editingId = it?.id ?? null;
   form.reset();
+  fillShipmentSelect(form.elements.shipmentId);
   $("#form-title").textContent = it ? "Edit part" : "Add part";
-  for (const [k, v] of Object.entries(it || prefill)) if (form.elements[k]) form.elements[k].value = v ?? "";
+  for (const [k, v] of Object.entries(it || prefill)) if (form.elements[k] && typeof v !== "object") form.elements[k].value = v ?? "";
+  formPhotos = [...(it?.photos || [])];
+  newPhotos = [];
+  renderFormPhotos();
   updatePreview();
 }
+function renderFormPhotos() {
+  $("#form-photos").innerHTML = formPhotos.map((id) => `<div class="ph"><img data-photo="${esc(id)}" alt=""><button type="button" data-rm="${esc(id)}" aria-label="Remove photo">×</button></div>`).join("");
+  hydrate($("#form-photos"));
+}
+$("#form-photos").addEventListener("click", (e) => {
+  const id = e.target.closest("[data-rm]")?.dataset.rm;
+  if (id) { formPhotos = formPhotos.filter((x) => x !== id); renderFormPhotos(); }
+});
+$("#add-photo").addEventListener("click", () => $("#photo-input").click());
+$("#photo-input").addEventListener("change", async (e) => {
+  for (const file of e.target.files) {
+    try {
+      const id = uid();
+      await putPhoto(id, await shrink(file));
+      formPhotos.push(id); newPhotos.push(id);
+    } catch (err) { toast("Could not add photo: " + err.message); }
+  }
+  e.target.value = "";
+  renderFormPhotos();
+});
 function updatePreview() {
-  const it = formData();
-  const c = landedCost(it, settings);
-  const price = Number(it.priceGyd) || suggestedPrice(c.total, settings);
+  const d = formData();
+  const probe = applyShipments([...items.filter((x) => x.id !== editingId), d], shipments).at(-1);
+  const c = landedCost(probe, settings);
+  const price = Number(d.priceGyd) || suggestedPrice(c.total, settings);
   form.elements.priceGyd.placeholder = c.total ? "auto: " + price : "auto";
   $("#preview").innerHTML = breakdownHtml(c, c.total ? price : 0);
   $("#form-tiers").innerHTML = tiersHtml(c.total);
@@ -154,14 +294,22 @@ $("#form-tiers").addEventListener("click", (e) => {
 });
 form.addEventListener("submit", (e) => {
   e.preventDefault();
-  const data = formData();
-  if (editingId) Object.assign(items.find((x) => x.id === editingId), data);
-  else items.unshift({ id: crypto.randomUUID(), created: Date.now(), ...data });
+  const data = { ...formData(), photos: formPhotos };
+  let it = items.find((x) => x.id === editingId);
+  if (it) {
+    delPhotos((it.photos || []).filter((id) => !formPhotos.includes(id)));
+    Object.assign(it, data);
+  } else {
+    it = { id: uid(), created: Date.now(), sales: [], ...data };
+    items.unshift(it);
+  }
+  if (it.status === "listed" && !it.listedAt) it.listedAt = Date.now();
+  newPhotos = [];
   save(); show("stock"); toast("Part saved");
 });
-$("#cancel").addEventListener("click", () => show("stock"));
+$("#cancel").addEventListener("click", () => { delPhotos(newPhotos); newPhotos = []; show("stock"); });
 
-// Quick USD -> GYD converter
+// ---------- Quick USD -> GYD converter ----------
 const quick = $("#quick");
 function updateQuick() {
   const d = Object.fromEntries(new FormData(quick));
@@ -184,10 +332,115 @@ $("#quick-add").addEventListener("click", () => {
   const { marketGyd, ...d } = Object.fromEntries(new FormData(quick));
   if (!Number(d.unitUsd)) return toast("Enter a USD price first");
   openForm(null, { ...d, priceGyd: marketGyd || "" }); show("edit");
+  if (Number(marketGyd) > 0) toast("Tip: tap Log FB price on the part to keep tracking it");
   form.elements.name.focus();
 });
 
-// Buy ideas
+// ---------- Sales tab ----------
+function renderSales() {
+  const v = view();
+  const months = monthly(v, settings);
+  const now = new Date().toISOString().slice(0, 7);
+  const cur = months.find((m) => m.month === now) || { units: 0, revenue: 0, profit: 0 };
+  const open = requests.filter((r) => !r.done).length;
+  $("#month-stats").innerHTML = [
+    ["Sales this month", gyd(cur.revenue)], ["Profit this month", gyd(cur.profit), "hl"],
+    ["Units this month", cur.units], ["Open requests", open],
+  ].map(([k, val, c]) => `<div class="stat ${c || ""}"><b>${esc(val)}</b><span>${k}</span></div>`).join("");
+
+  const label = (m) => new Date(m + "-15").toLocaleDateString("en-GB", { month: "short", year: "numeric" });
+  $("#months").innerHTML = months.length
+    ? `<table><tr><th>Month</th><th>Units</th><th>Sales</th><th>Profit</th></tr>${months.slice(0, 12).map((m) =>
+      `<tr><td>${label(m.month)}</td><td>${m.units}</td><td>${gyd(m.revenue)}</td><td class="${m.profit >= 0 ? "pos" : "neg"}">${gyd(m.profit)}</td></tr>`).join("")}</table>`
+    : `<p class="muted" style="margin:0">No sales yet. Tap <b>Record sale</b> on a part.</p>`;
+
+  const fast = fastMovers(v, 5);
+  $("#fast").classList.toggle("hidden", !fast.length);
+  $("#fast-list").innerHTML = fast.map((r) => `<div class="list-row"><div class="grow"><b>${esc(r.item.name)}</b></div><span class="pill">${r.days} days</span></div>`).join("");
+
+  const log = items.flatMap((it) => salesOf(it).map((s) => ({ it, s }))).sort((a, b) => b.s.date - a.s.date).slice(0, 50);
+  $("#sales-log").innerHTML = log.length ? log.map(({ it, s }) => `<div class="list-row" data-item="${esc(it.id)}" data-sale="${esc(s.id)}">
+    <div class="grow"><b>${esc(it.name)}</b><span class="muted">${day(s.date)} · ${s.qty} × ${gyd(s.priceGyd)}${s.buyer ? " · " + esc(s.buyer) : ""}</span></div>
+    ${s.phone ? `<a class="btn ghost" href="${esc(whatsappLink(`Hi${s.buyer ? " " + s.buyer : ""}, about the ${it.name} you bought:`, s.phone))}" target="_blank" rel="noopener">WhatsApp</a>` : ""}
+    <button data-sact="deliver" class="${s.delivered ? "ghost" : "gold"}">${s.delivered ? "Delivered ✓" : "Mark delivered"}</button>
+    <button data-sact="del" class="ghost danger" aria-label="Delete sale">×</button></div>`).join("")
+    : `<p class="muted" style="margin:0">Sales you record show here.</p>`;
+
+  $("#req-list").innerHTML = [...requests].sort((a, b) => a.done - b.done || b.date - a.date).map((r) => `<div class="list-row ${r.done ? "done" : ""}" data-req="${esc(r.id)}">
+    <div class="grow"><b>${esc(r.want)}${r.vehicle ? " · " + esc(r.vehicle) : ""}</b><span class="muted">${day(r.date)}${r.name ? " · " + esc(r.name) : ""}${r.phone ? " · " + esc(r.phone) : ""}</span></div>
+    ${r.phone ? `<a class="btn ghost" href="${esc(whatsappLink(`Hi${r.name ? " " + r.name : ""}, I have the ${r.want}${r.vehicle ? " for your " + r.vehicle : ""}. Still need it?`, r.phone))}" target="_blank" rel="noopener">WhatsApp</a>` : ""}
+    ${r.done ? "" : `<button data-ract="part" class="ghost">Add part</button>`}
+    <button data-ract="done" class="${r.done ? "ghost" : "primary"}">${r.done ? "Reopen" : "Done"}</button>
+    <button data-ract="del" class="ghost danger" aria-label="Delete request">×</button></div>`).join("");
+}
+$("#sales-log").addEventListener("click", (e) => {
+  const btn = e.target.closest("button[data-sact]");
+  if (!btn) return;
+  const row = btn.closest("[data-sale]");
+  const it = items.find((x) => x.id === row.dataset.item);
+  const s = it?.sales.find((x) => x.id === row.dataset.sale);
+  if (!s) return;
+  if (btn.dataset.sact === "deliver") s.delivered = !s.delivered;
+  else if (confirm("Delete this sale?")) {
+    it.sales = it.sales.filter((x) => x !== s);
+    if (it.status === "sold" && leftOf(it) > 0) it.status = "listed";
+  } else return;
+  save(); renderSales();
+});
+$("#req-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  requests.unshift({ id: uid(), date: Date.now(), done: false, ...Object.fromEntries(new FormData(e.target)) });
+  e.target.reset(); save(); renderSales(); toast("Request saved");
+});
+$("#req-list").addEventListener("click", (e) => {
+  const btn = e.target.closest("button[data-ract]");
+  if (!btn) return;
+  const r = requests.find((x) => x.id === btn.closest("[data-req]").dataset.req);
+  if (!r) return;
+  const act = btn.dataset.ract;
+  if (act === "done") r.done = !r.done;
+  else if (act === "del") { if (!confirm("Delete this request?")) return; requests = requests.filter((x) => x !== r); }
+  else if (act === "part") { openForm(null, { name: r.want, notes: r.vehicle ? `Fits ${r.vehicle}.` : "" }); return show("edit"); }
+  save(); renderSales();
+});
+
+// ---------- More: shipments, ideas, settings, backup ----------
+const shipForm = $("#ship-form");
+let editingShip = null;
+function renderMore() {
+  $("#ship-list").innerHTML = shipments.map((s) => {
+    const sum = shipmentSummary(s, items);
+    return `<div class="list-row" data-ship="${esc(s.id)}"><div class="grow"><b>${esc(s.name)}</b>
+      <span class="muted">${sum.parts} parts · ${sum.units} units · ${sum.weight} lb · ${Number(s.freightUsd) > 0 ? usd(s.freightUsd) + (sum.perLb ? ` (${usd(sum.perLb)}/lb)` : "") : "no freight bill yet"}${Number(s.otherGyd) ? " · fees " + gyd(s.otherGyd) : ""}</span></div>
+      <button data-shact="edit" class="ghost">Edit</button><button data-shact="del" class="ghost danger" aria-label="Delete shipment">×</button></div>`;
+  }).join("") || `<p class="muted" style="margin:0">No shipments yet.</p>`;
+  renderIdeas();
+}
+shipForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const d = Object.fromEntries(new FormData(shipForm));
+  const s = shipments.find((x) => x.id === editingShip);
+  if (s) Object.assign(s, d); else shipments.unshift({ id: uid(), date: Date.now(), ...d });
+  resetShipForm(); save(); renderMore(); toast("Shipment saved");
+});
+function resetShipForm() { editingShip = null; shipForm.reset(); $("#ship-save").textContent = "Add shipment"; $("#ship-cancel").classList.add("hidden"); }
+$("#ship-cancel").addEventListener("click", resetShipForm);
+$("#ship-list").addEventListener("click", (e) => {
+  const btn = e.target.closest("button[data-shact]");
+  if (!btn) return;
+  const s = shipments.find((x) => x.id === btn.closest("[data-ship]").dataset.ship);
+  if (!s) return;
+  if (btn.dataset.shact === "edit") {
+    editingShip = s.id;
+    for (const k of ["name", "freightUsd", "otherGyd"]) shipForm.elements[k].value = s[k] ?? "";
+    $("#ship-save").textContent = "Save shipment"; $("#ship-cancel").classList.remove("hidden");
+  } else if (confirm(`Delete shipment “${s.name}”? Its parts go back to per-lb estimates.`)) {
+    shipments = shipments.filter((x) => x !== s);
+    for (const it of items) if (it.shipmentId === s.id) it.shipmentId = "";
+    save(); renderMore();
+  }
+});
+
 function renderIdeas() {
   $("#ideas").innerHTML = rankIdeas(IDEAS, settings).map((r, i) => `<div class="idea">
     <div class="rank">${i + 1}</div>
@@ -210,35 +463,46 @@ $("#ideas").addEventListener("click", (e) => {
   show("edit");
 });
 
-// Settings + backup
 const sform = $("#settings");
-const fillSettings = () => { for (const [k, v] of Object.entries(settings)) if (sform.elements[k]) sform.elements[k].value = v; };
+const fillSettings = () => { for (const [k, v] of Object.entries(settings)) if (sform.elements[k]) sform.elements[k].value = v; setDutyPlaceholders(); };
 fillSettings();
 sform.addEventListener("submit", (e) => {
   e.preventDefault();
   const d = Object.fromEntries(new FormData(sform));
   for (const k of Object.keys(DEFAULT_SETTINGS)) settings[k] = typeof DEFAULT_SETTINGS[k] === "number" ? Number(d[k]) || 0 : d[k];
-  save(); show("stock"); toast("Rates saved");
+  save(); setDutyPlaceholders(); renderIdeas(); toast("Rates saved");
 });
 
-$("#export").addEventListener("click", () => {
-  const blob = new Blob([JSON.stringify({ settings, items }, null, 2)], { type: "application/json" });
+const blobToDataUrl = (b) => new Promise((res) => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(b); });
+$("#export").addEventListener("click", async () => {
+  const photos = {};
+  for (const id of items.flatMap((it) => it.photos || [])) { const b = await getPhoto(id); if (b) photos[id] = await blobToDataUrl(b); }
+  const blob = new Blob([JSON.stringify({ version: 2, settings, items, shipments, requests, photos })], { type: "application/json" });
   const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: `partsflip-${new Date().toISOString().slice(0, 10)}.json` });
-  a.click(); URL.revokeObjectURL(a.href);
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 });
 $("#import-btn").addEventListener("click", () => $("#import").click());
 $("#import").addEventListener("change", async (e) => {
   const file = e.target.files[0];
+  e.target.value = "";
   if (!file) return;
   try {
     const data = JSON.parse(await file.text());
     if (!Array.isArray(data.items)) throw new Error("no items list");
     if (!confirm(`Replace your ${items.length} parts with ${data.items.length} from the backup?`)) return;
-    items = data.items.filter((x) => x && typeof x === "object").map((x) => ({ ...x, id: String(x.id || crypto.randomUUID()) }));
+    const arr = (x) => (Array.isArray(x) ? x.filter((o) => o && typeof o === "object") : []);
+    items = arr(data.items).map((x) => ({ ...x, id: String(x.id || uid()), sales: salesOf(x), photos: Array.isArray(x.photos) ? x.photos.filter((p) => typeof p === "string") : [] }));
+    shipments = arr(data.shipments);
+    requests = arr(data.requests);
     settings = { ...DEFAULT_SETTINGS, ...(data.settings || {}) };
+    for (const [id, url] of Object.entries(data.photos || {})) {
+      if (typeof url === "string" && url.startsWith("data:image/")) await putPhoto(id, await (await fetch(url)).blob());
+    }
+    urls.clear();
     fillSettings(); save(); show("stock"); toast("Backup restored");
   } catch (err) { alert("Could not read backup: " + err.message); }
-  e.target.value = "";
 });
 
+setDutyPlaceholders();
 render();
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("sw.js").catch(() => {});
