@@ -3,7 +3,7 @@ import {
   priceTiers, maxBuyUsd, rankIdeas, topSellers, roi, salesOf, soldQty, leftOf, qtyOf, applyShipments,
   shipmentSummary, monthly, fastMovers, lowStock, marketStats, whatsappLink,
   floorPrice, staleListings, matchRequests, parseRate, SORTS, sortItems, SOURCES, searchLinks,
-  IN_STAGES, OUT_STAGES, COUNTRIES, COURIERS, inStage, nextStage, isLate, trackingUrl, shipNet, intlOrders, intlSummary,
+  CHANNELS, byChannel, GLOBAL_IDEAS, IN_STAGES, OUT_STAGES, COUNTRIES, COURIERS, inStage, nextStage, isLate, trackingUrl, shipNet, intlOrders, intlSummary,
 } from "./logic.js";
 
 const $ = (s) => document.querySelector(s);
@@ -83,6 +83,7 @@ $("#sort").value = localStorage.getItem("pf.sort") || "newest";
 const TABS = ["stock", "quick", "edit", "ship", "sales", "more"];
 for (const c of COUNTRIES) $("#countries").append(new Option(c));
 for (const c of COURIERS) $("#sale-form [name=courier]").add(new Option(c, c));
+for (const c of CHANNELS) $("#sale-form [name=channel]").add(new Option(c, c));
 function show(tab) {
   for (const b of document.querySelectorAll("nav.tabs button")) b.setAttribute("aria-pressed", b.dataset.tab === tab);
   for (const t of TABS) $("#tab-" + t).classList.toggle("hidden", t !== tab);
@@ -257,16 +258,23 @@ function updateSaleFloor() {
   $("#sale-floor").innerHTML = price && price < saleFloor
     ? `<span class="neg">Under your lowest price (${gyd(saleFloor)}): below ${settings.minMarginPct}% profit.</span>`
     : `Lowest you should accept: ${gyd(saleFloor)}`;
+  if (feeOf()) $("#sale-floor").innerHTML += `<br>${esc(saleForm.elements.channel.value)} fee: −${gyd(feeOf())}`;
   if (saleForm.elements.abroad.checked) {
     const qty = Number(saleForm.elements.qty.value) || 1, ship = Number(saleForm.elements.chargedGyd.value) || 0;
     $("#sale-floor").innerHTML += `<br>Buyer pays ${gyd(price * qty + ship)} ≈ <b>${usdOf(price * qty + ship)}</b>`;
   }
 }
 saleForm.addEventListener("input", updateSaleFloor);
+// Remembered fee % per channel: picking a channel fills in its last fee.
+saleForm.elements.channel.addEventListener("change", () => { saleForm.elements.feePct.value = load("pf.channelFees", {})[saleForm.elements.channel.value] ?? ""; updateSaleFloor(); });
+const feeOf = () => Math.round((Number(saleForm.elements.priceGyd.value) || 0) * (Number(saleForm.elements.qty.value) || 1) * (Number(saleForm.elements.feePct.value) || 0) / 100);
 function openSale(it, abroad = false) {
   saleItem = it;
   saleForm.reset();
   saleForm.elements.abroad.checked = abroad;
+  const ch = localStorage.getItem("pf.lastChannel") || CHANNELS[0];
+  saleForm.elements.channel.value = ch;
+  saleForm.elements.feePct.value = load("pf.channelFees", {})[ch] ?? "";
   $("#sale-title").textContent = "Sold: " + it.name;
   saleForm.elements.qty.max = leftOf(it);
   saleForm.elements.priceGyd.value = Number(it.priceGyd) || profit(viewOf(it), settings).price;
@@ -281,7 +289,11 @@ saleDlg.addEventListener("close", () => {
   const it = saleItem;
   const qty = Math.min(leftOf(it), Math.max(1, Math.floor(Number(d.qty)) || 1));
   // Date input is local midday so the month never shifts across time zones.
-  const sale = { id: uid(), date: new Date(d.date + "T12:00").getTime() || Date.now(), qty, priceGyd: Number(d.priceGyd) || 0, buyer: d.buyer, phone: d.phone, delivered: !!d.delivered };
+  const feePct = Math.max(0, Number(d.feePct) || 0);
+  const sale = { id: uid(), date: new Date(d.date + "T12:00").getTime() || Date.now(), qty, priceGyd: Number(d.priceGyd) || 0, buyer: d.buyer, phone: d.phone, delivered: !!d.delivered,
+    channel: d.channel, feeGyd: Math.round((Number(d.priceGyd) || 0) * qty * feePct / 100) };
+  localStorage.setItem("pf.lastChannel", d.channel);
+  localStorage.setItem("pf.channelFees", JSON.stringify({ ...load("pf.channelFees", {}), [d.channel]: feePct }));
   if (d.abroad) {
     const stage = d.tracking ? "shipped" : "packed";
     sale.intl = { country: d.country, courier: d.courier, tracking: d.tracking, paidGyd: Number(d.paidGyd) || 0, chargedGyd: Number(d.chargedGyd) || 0, buyerPaid: !!d.buyerPaid, stage, stageAt: { [stage]: Date.now() } };
@@ -417,13 +429,18 @@ function renderSales() {
       `<tr><td>${label(m.month)}</td><td>${m.units}</td><td>${gyd(m.revenue)}</td><td class="${m.profit >= 0 ? "pos" : "neg"}">${gyd(m.profit)}</td></tr>`).join("")}</table>`
     : `<p class="muted" style="margin:0">No sales yet. Tap <b>Record sale</b> on a part.</p>`;
 
+  const ch = byChannel(v);
+  $("#channels").classList.toggle("hidden", !ch.length);
+  $("#channel-table").innerHTML = `<table><tr><th>Channel</th><th>Units</th><th>Sales</th><th>Fees</th></tr>${ch.map((r) =>
+    `<tr><td>${esc(r.channel)}</td><td>${r.units}</td><td>${gyd(r.revenue)}</td><td class="${r.fees ? "neg" : ""}">${r.fees ? "−" + gyd(r.fees) : "—"}</td></tr>`).join("")}</table>`;
+
   const fast = fastMovers(v, 5);
   $("#fast").classList.toggle("hidden", !fast.length);
   $("#fast-list").innerHTML = fast.map((r) => `<div class="list-row"><div class="grow"><b>${esc(r.item.name)}</b></div><span class="pill">${r.days} days</span></div>`).join("");
 
   const log = items.flatMap((it) => salesOf(it).map((s) => ({ it, s }))).sort((a, b) => b.s.date - a.s.date).slice(0, 50);
   $("#sales-log").innerHTML = log.length ? log.map(({ it, s }) => `<div class="list-row" data-item="${esc(it.id)}" data-sale="${esc(s.id)}">
-    <div class="grow"><b>${esc(it.name)}</b><span class="muted">${day(s.date)} · ${s.qty} × ${gyd(s.priceGyd)}${s.buyer ? " · " + esc(s.buyer) : ""}${s.intl ? " · ✈ " + esc(s.intl.country || "abroad") : ""}</span></div>
+    <div class="grow"><b>${esc(it.name)}</b><span class="muted">${day(s.date)} · ${s.qty} × ${gyd(s.priceGyd)}${s.buyer ? " · " + esc(s.buyer) : ""}${s.channel ? " · " + esc(s.channel) : ""}${s.intl ? " · ✈ " + esc(s.intl.country || "abroad") : ""}</span></div>
     ${s.phone ? `<a class="btn ghost" href="${esc(whatsappLink(`Hi${s.buyer ? " " + s.buyer : ""}, about the ${it.name} you bought:`, s.phone))}" target="_blank" rel="noopener">WhatsApp</a>` : ""}
     <button data-sact="deliver" class="${s.delivered ? "ghost" : "gold"}">${s.delivered ? "Delivered ✓" : "Mark delivered"}</button>
     <button data-sact="del" class="ghost danger" aria-label="Delete sale">×</button></div>`).join("")
@@ -614,13 +631,23 @@ function renderSources() {
   $("#sources").innerHTML = SOURCES.map((x) => `<div class="src"><b><a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.name)} ↗</a></b>
     <span class="tag" style="margin-left:6px">${esc(x.best)}</span><div class="muted">${esc(x.tip)}</div></div>`).join("");
 }
+let market = "gy";
+const INTRO = {
+  gy: "Parts that wear fast on Guyana roads and heat, for cars common there (Axio, Premio, Fielder, Fit, Noah, Hilux). Sell on FB Marketplace and WhatsApp.",
+  global: "Parts that sell well online worldwide (eBay, Amazon, your own site): light, high-margin, universal fit or for the most common cars (Corolla, Civic, Camry, F-150). Light parts win because you pay shipping twice: China to Guyana, then to the buyer.",
+};
+const ideaList = () => rankIdeas(market === "gy" ? IDEAS : GLOBAL_IDEAS, settings);
+document.querySelectorAll("[data-market]").forEach((b) => b.addEventListener("click", (e) => { e.preventDefault(); market = b.dataset.market; renderIdeas(); }));
 function renderIdeas() {
-  $("#ideas").innerHTML = rankIdeas(IDEAS, settings).map((r, i) => `<div class="idea">
+  document.querySelectorAll("[data-market]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.market === market));
+  $("#ideas-intro").innerHTML = esc(INTRO[market]) + " Ranked by demand, then by how little of the cost goes to freight. <b>Prices and demand are rough estimates from general market knowledge, not live data.</b> Check real quotes and listings before you buy.";
+  $("#ideas").innerHTML = ideaList().map((r, i) => `<div class="idea">
     <div class="rank">${i + 1}</div>
     <div>
       <h4>${esc(r.name)} <span class="dots" title="Demand">${"●".repeat(r.demand)}${"○".repeat(3 - r.demand)}</span></h4>
       <div class="muted">${esc(r.fits)} · ${usd(r.usdLow)}–${usd(r.usdHigh)} · ${r.weightLb} lb</div>
-      <div class="links">${searchLinks(r.name.replace(/\(.*?\)/g, "") + " " + r.fits.split(",")[0]).map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.name)} ↗</a>`).join("")}</div>
+      ${r.tip ? `<div class="muted" style="color:var(--ink)">${esc(r.tip)}</div>` : ""}
+      <div class="links">${searchLinks(r.name.replace(/\(.*?\)/g, "").trim() + (market === "gy" ? " " + r.fits.split(",")[0] : "")).map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.name)} ↗</a>`).join("")}</div>
       <div class="row" style="margin-top:4px;gap:6px">
         <span class="tag">cost ${gyd(r.cost)}</span><span class="tag">sell ${gyd(r.price)}</span>
         <span class="tag ${r.freightShare > 40 ? "warn" : ""}">freight ${r.freightShare}% of cost</span>
@@ -632,8 +659,8 @@ function renderIdeas() {
 $("#ideas").addEventListener("click", (e) => {
   const btn = e.target.closest("button[data-idea]");
   if (!btn) return;
-  const r = rankIdeas(IDEAS, settings)[Number(btn.dataset.idea)];
-  openForm(null, { name: r.name, unitUsd: r.unitUsd, weightLb: r.weightLb, qty: 10, notes: `Fits ${r.fits}.` });
+  const r = ideaList()[Number(btn.dataset.idea)];
+  openForm(null, { name: r.name, unitUsd: r.unitUsd, weightLb: r.weightLb, qty: 10, notes: `Fits ${r.fits}.`, status: "sourcing" });
   show("edit");
 });
 

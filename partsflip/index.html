@@ -155,7 +155,7 @@
 <body>
 <header><div class="wrap">
   <div class="logo">PF</div>
-  <div><h1>PartsFlip GY</h1><p>Alibaba → FB Marketplace · Guyana</p></div>
+  <div><h1>PartsFlip GY</h1><p>China → FB & online buyers · Guyana and worldwide</p></div>
 </div></header>
 
 <main>
@@ -275,6 +275,7 @@
     <div class="card stats" id="month-stats"></div>
     <div class="card"><h2>By month</h2><div id="months"></div></div>
     <div class="card hidden" id="fast"><h2>Fastest sellers <small>avg days from listed to sold</small></h2><div id="fast-list"></div></div>
+    <div class="card hidden" id="channels"><h2>By channel <small>where your parts sell</small></h2><div id="channel-table"></div></div>
     <div class="card"><h2>Sales log <small>newest first</small></h2><div id="sales-log"></div></div>
     <div class="card">
       <h2>Customer requests <small>what people ask for</small></h2>
@@ -297,8 +298,12 @@
       <p class="muted" style="margin:10px 0 0">Many car-part factories are in Ruian (Zhejiang) and Guangzhou: filter supplier location to find makers, not resellers. Order a sample before bulk, and match the OEM number to the buyer's car.</p>
     </details>
     <details class="card" id="ideas-card" open>
-      <summary>Best parts to buy <small>ranked for your rates</small></summary>
-      <p class="muted" style="margin:0 0 8px">Parts that wear fast on Guyana roads, for cars common there (Axio, Premio, Fielder, Fit, Noah, Hilux). Ranked by demand, then by how little of the cost goes to freight. <b>Prices are rough Alibaba estimates.</b> Check the real quote and FB prices before you buy.</p>
+      <summary>Most popular parts to resell <small>ranked for your rates</small></summary>
+      <div class="seg" role="group" aria-label="Market" style="margin-bottom:10px">
+        <button data-market="gy" aria-pressed="true">Guyana<small>FB, WhatsApp, local</small></button>
+        <button data-market="global" aria-pressed="false">Global<small>eBay, Amazon, online</small></button>
+      </div>
+      <p class="muted" style="margin:0 0 8px" id="ideas-intro"></p>
       <div id="ideas"></div>
     </details>
     <details class="card">
@@ -316,6 +321,7 @@
           <label>Lowest margin when haggling %<input name="minMarginPct" type="number" step="1" min="0" max="90"></label>
           <label>Flag listings after (days)<input name="staleDays" type="number" step="1" min="1"></label>
           <label class="check span"><input name="autoRate" type="checkbox"> Update USD rate daily from the internet</label>
+          <label class="check span"><input name="shipAbroad" type="checkbox"> I ship abroad (adds a line to listings)</label>
           <label>Add to official rate %<input name="rateAddPct" type="number" step="0.1" min="0" title="Cambios charge more than the official rate"></label>
           <p class="muted span" id="rate-info" style="margin:0"></p>
           <label>Pickup location<input name="location"></label>
@@ -347,6 +353,8 @@
       <label>Buyer<input name="buyer"></label>
       <label>Buyer WhatsApp<input name="phone" type="tel"></label>
       <label class="check" style="align-self:end"><input name="delivered" type="checkbox"> Delivered</label>
+      <label>Sold on<select name="channel"></select></label>
+      <label>Platform fee %<input name="feePct" type="number" min="0" max="50" step="0.1" inputmode="decimal" placeholder="0"></label>
     </div>
     <label class="check" style="margin-top:12px"><input name="abroad" type="checkbox" id="sale-abroad"> Ship to a buyer abroad</label>
     <div class="grid hidden" id="intl-fields" style="margin-top:10px">

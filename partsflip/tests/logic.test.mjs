@@ -245,3 +245,32 @@ test("overseas sales: shipping margin counts in profit", () => {
   assert.deepEqual(intlSummary([it]), { open: 1, unpaid: 1, shipProfit: 1000, countries: 2 });
   assert.equal(trackingUrl(" LX123CN "), "https://t.17track.net/en#nums=LX123CN");
 });
+
+import { CHANNELS, saleExtra, byChannel, GLOBAL_IDEAS } from "../logic.js";
+
+test("platform fees come off profit; sales grouped by channel", () => {
+  const it = { ...pads, sales: [
+    { id: "a", date: D(2026, 6, 1), qty: 2, priceGyd: 8000, channel: "eBay", feeGyd: 2000 },
+    { id: "b", date: D(2026, 6, 2), qty: 1, priceGyd: 9000, channel: "FB Marketplace" },
+    { id: "c", date: D(2026, 6, 3), qty: 1, priceGyd: 8000, channel: "eBay", feeGyd: 1000, intl: { chargedGyd: 3000, paidGyd: 2000 } },
+  ] };
+  assert.equal(saleExtra(it.sales[0]), -2000);
+  assert.equal(saleExtra(it.sales[2]), 0); // +1000 shipping, -1000 fee
+  const raw = 2 * (8000 - 4884) + (9000 - 4884) + (8000 - 4884);
+  assert.equal(totals([it], S).realized, raw - 2000);
+  assert.equal(monthly([it], S)[0].profit, raw - 2000);
+  assert.deepEqual(byChannel([it]), [
+    { channel: "eBay", units: 3, revenue: 24000, fees: 3000 },
+    { channel: "FB Marketplace", units: 1, revenue: 9000, fees: 0 },
+  ]);
+  assert.ok(CHANNELS.includes("FB Marketplace") && CHANNELS.includes("eBay"));
+});
+
+test("global ideas rank and listing ship-abroad line", () => {
+  const r = rankIdeas(GLOBAL_IDEAS, S);
+  assert.equal(r.length, GLOBAL_IDEAS.length);
+  assert.ok(r.findIndex((x) => x.name.startsWith("Remote key")) < r.findIndex((x) => x.name === "CV axle"));
+  assert.ok(GLOBAL_IDEAS.every((x) => x.tip && x.usdLow < x.usdHigh));
+  assert.match(listingText(pads, { ...S, shipAbroad: true }), /Ships worldwide/);
+  assert.doesNotMatch(listingText(pads, S), /Ships worldwide/);
+});

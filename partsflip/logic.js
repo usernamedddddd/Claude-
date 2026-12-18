@@ -14,6 +14,7 @@ export const DEFAULT_SETTINGS = {
   staleDays: 14,         // flag a listing with no sale or repost for this many days
   autoRate: true,        // update the USD rate daily from open.er-api.com
   rateAddPct: 0,         // add this % to the official rate (cambio rates run higher)
+  shipAbroad: false,     // listings say you ship overseas
   location: "Georgetown",
   contact: "",
 };
@@ -94,6 +95,7 @@ export function listingText(item, s = DEFAULT_SETTINGS) {
     item.notes,
     "",
     `Pickup in ${s.location || "Georgetown"}. Delivery available.`,
+    s.shipAbroad && "Ships worldwide by DHL / FedEx: message for a shipping quote.",
     "Send your vehicle year/model or VIN to confirm fit before buying.",
     s.contact && `Call/WhatsApp: ${s.contact}`,
   ];
@@ -115,7 +117,7 @@ export function totals(items, s = DEFAULT_SETTINGS) {
     for (const x of salesOf(it)) {
       sold += num(x.qty);
       revenue += num(x.priceGyd) * num(x.qty);
-      realized += (num(x.priceGyd) - cost) * num(x.qty) + shipNet(x);
+      realized += (num(x.priceGyd) - cost) * num(x.qty) + saleExtra(x);
     }
   }
   return { invested, revenue, realized, stockValue, sold };
@@ -153,7 +155,7 @@ export function monthly(items, s = DEFAULT_SETTINGS) {
     for (const x of salesOf(it)) {
       const key = new Date(num(x.date)).toISOString().slice(0, 7);
       const r = m.get(key) || { month: key, units: 0, revenue: 0, profit: 0 };
-      r.units += num(x.qty); r.revenue += num(x.priceGyd) * num(x.qty); r.profit += (num(x.priceGyd) - cost) * num(x.qty) + shipNet(x);
+      r.units += num(x.qty); r.revenue += num(x.priceGyd) * num(x.qty); r.profit += (num(x.priceGyd) - cost) * num(x.qty) + saleExtra(x);
       m.set(key, r);
     }
   }
@@ -252,7 +254,7 @@ export function rankIdeas(ideas = IDEAS, s = DEFAULT_SETTINGS) {
 export function topSellers(items, s = DEFAULT_SETTINGS, n = 5) {
   return items.map((it) => {
     const p = profit(it, s);
-    const made = salesOf(it).reduce((a, x) => a + (num(x.priceGyd) - p.cost) * num(x.qty), 0);
+    const made = salesOf(it).reduce((a, x) => a + (num(x.priceGyd) - p.cost) * num(x.qty) + saleExtra(x), 0);
     return { item: it, sold: soldQty(it), made, roi: roi(p.cost, p.price) };
   }).filter((r) => r.sold > 0).sort((a, b) => b.made - a.made || b.roi - a.roi).slice(0, n);
 }
@@ -367,3 +369,40 @@ export function intlSummary(items) {
     countries: [...new Set(orders.map((o) => o.sale.intl.country).filter(Boolean))].length,
   };
 }
+
+// ---------- Sales channels ----------
+// Where a part sold. Fees differ by platform and change often: the app remembers the % you enter.
+export const CHANNELS = ["FB Marketplace", "WhatsApp", "Instagram", "eBay", "Amazon", "Own website", "Walk-in", "Other"];
+// Extra profit or cost on one sale beyond the part itself: shipping margin minus platform fee.
+export const saleExtra = (x) => shipNet(x) - num(x?.feeGyd);
+export function byChannel(items) {
+  const m = new Map();
+  for (const it of items) for (const x of salesOf(it)) {
+    const ch = x.channel || "Not recorded";
+    const r = m.get(ch) || { channel: ch, units: 0, revenue: 0, fees: 0 };
+    r.units += num(x.qty); r.revenue += num(x.priceGyd) * num(x.qty); r.fees += num(x.feeGyd);
+    m.set(ch, r);
+  }
+  return [...m.values()].sort((a, b) => b.revenue - a.revenue);
+}
+
+// Parts that sell well online worldwide (eBay, Amazon, Shopify stores): light, high-margin,
+// common cars or universal fit. Rough estimates from general market knowledge, not live data.
+export const GLOBAL_IDEAS = [
+  { name: "LED headlight bulbs (pair)", fits: "Universal: H11, 9005, H4, H7", usdLow: 8, usdHigh: 20, weightLb: 0.8, demand: 3, tip: "Top online seller. List every bulb size you stock." },
+  { name: "OBD2 Bluetooth scanner", fits: "Most cars 1996+ (US), 2001+ (EU)", usdLow: 5, usdHigh: 15, weightLb: 0.4, demand: 3, tip: "Universal fit, tiny, ships cheap." },
+  { name: "Remote key fob / shell", fits: "Toyota, Honda, Ford, VW", usdLow: 2, usdHigh: 8, weightLb: 0.2, demand: 3, tip: "Very light, big markup. List the button count and FCC ID." },
+  { name: "Ignition coil", fits: "Corolla, Civic, F-150, Golf", usdLow: 6, usdHigh: 15, weightLb: 1, demand: 3, tip: "Sells in sets of 4 or 6." },
+  { name: "Front brake pads (set)", fits: "Corolla, Camry, Civic, Accord", usdLow: 4, usdHigh: 10, weightLb: 2.5, demand: 3, tip: "Constant demand. Ceramic sells for more." },
+  { name: "Dash cam", fits: "Universal", usdLow: 15, usdHigh: 35, weightLb: 0.8, demand: 3, tip: "Strong on Amazon and Instagram." },
+  { name: "O2 sensor", fits: "Toyota, Honda, Nissan, Ford", usdLow: 8, usdHigh: 20, weightLb: 0.5, demand: 2, tip: "List the OEM number: buyers search by it." },
+  { name: "MAF sensor", fits: "Toyota, Nissan, Ford, GM", usdLow: 10, usdHigh: 25, weightLb: 0.5, demand: 2, tip: "Light and high-value." },
+  { name: "Iridium spark plugs (set of 4)", fits: "Most petrol engines", usdLow: 6, usdHigh: 14, weightLb: 0.6, demand: 2, tip: "Sell as a set, not single plugs." },
+  { name: "Side mirror glass (heated)", fits: "F-150, Silverado, Camry, Civic", usdLow: 3, usdHigh: 8, weightLb: 0.5, demand: 2, tip: "Light replacement for the whole mirror." },
+  { name: "Exterior door handle", fits: "Corolla, Civic, Silverado", usdLow: 3, usdHigh: 8, weightLb: 0.5, demand: 2, tip: "Cheap, breaks often, easy to ship." },
+  { name: "Wheel hub bearing", fits: "Corolla, Civic, F-150", usdLow: 12, usdHigh: 30, weightLb: 5, demand: 2, tip: "Good margin, but heavier to ship." },
+  { name: "Fuel pump module", fits: "Toyota, Honda, Ford, GM", usdLow: 15, usdHigh: 40, weightLb: 3, demand: 2, tip: "High value. Match the exact part number." },
+  { name: "Tail light assembly", fits: "Corolla, Civic, Tacoma", usdLow: 15, usdHigh: 40, weightLb: 4, demand: 2, tip: "Bulky box. Pack well: cracks lose the sale." },
+  { name: "Lower control arm", fits: "Camry, Accord, F-150", usdLow: 10, usdHigh: 25, weightLb: 5, demand: 1, tip: "Heavy: better for local or Caribbean sales." },
+  { name: "CV axle", fits: "Corolla, Civic, RAV4", usdLow: 25, usdHigh: 45, weightLb: 12, demand: 1, tip: "Heavy to ship abroad. Sell locally." },
+];

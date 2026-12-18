@@ -1,12 +1,12 @@
 # PartsFlip GY
 
-Phone-friendly web app for reselling Alibaba car parts on Facebook Marketplace in Guyana. Installs to the home screen and works offline.
+Phone-friendly web app for reselling car parts bought from China (Alibaba, AliExpress, 1688...) on FB Marketplace, WhatsApp, eBay, Amazon or any online channel, in Guyana and worldwide. Installs to the home screen and works offline.
 
 **Parts**
 - Landed cost per unit in GYD: Alibaba price, supplier shipping, freight (air or sea per lb), customs duty (default or per part) and 14% VAT.
 - Suggested asking price from your target margin, with quick-sale / target / premium tiers. Tap a tier to use it.
 - Photos per part (stored on the phone in IndexedDB), shared with the listing through the phone's share sheet.
-- Copy listing, Share, or send to WhatsApp. Condition: Brand New, Foreign Used or Used.
+- Copy listing, Share, or send to WhatsApp. Turn on "I ship abroad" to add a worldwide-shipping line. Condition: Brand New, Foreign Used or Used.
 - Log FB prices you see; the card shows the average of the last 5.
 - Reorder alert for parts that sell and have few left, with a link back to the supplier.
 - Lowest price to accept when haggling (your minimum margin), with a warning in the sale form.
@@ -26,13 +26,14 @@ Phone-friendly web app for reselling Alibaba car parts on Facebook Marketplace i
 - Tracking links open 17track, which covers China Post, Cainiao, DHL, FedEx and EMS.
 
 **Sales**
-- Sales log: date, units, price, buyer, WhatsApp and delivered status.
+- Sales log: date, units, price, buyer, WhatsApp, delivered status, and the channel it sold on (FB, WhatsApp, Instagram, eBay, Amazon, own site...). Platform fee % per sale comes off profit; the app remembers each channel's fee.
+- Sales by channel: units, sales and fees.
 - Sales and profit by month, and fastest sellers (days from listed to sold).
 - Customer requests: what people ask for, with a WhatsApp link when you have it.
 
 **More**
 - Where to buy in China: Alibaba, AliExpress, 1688 (with an agent), Made-in-China, DHgate, Global Sources and Superbuy, with tips. Each buy idea has search links.
-- Best parts to buy: 17 fast-wearing parts for cars common in Guyana, ranked for your rates. Prices are rough estimates; check real quotes.
+- Most popular parts to resell, with a Guyana / Global switch: 17 parts for cars common in Guyana (FB, WhatsApp) and 16 for online sales worldwide (eBay, Amazon), ranked for your rates. Prices and demand are rough estimates, not live data.
 - Your rates, and a backup (JSON with photos) to export and import.
 
 Duty is charged on cost + freight; VAT on cost + freight + duty. Default rates are placeholders: set your real ones. Duty differs by part type, so check the GRA tariff.
