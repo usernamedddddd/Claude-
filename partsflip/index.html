@@ -2,92 +2,191 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b5d3e">
 <title>PartsFlip GY</title>
 <style>
-  :root { --bg:#f4f5f7; --card:#fff; --ink:#1b1f24; --muted:#5f6b7a; --line:#dde1e6; --accent:#0a7d4f; --accent-ink:#fff; --warn:#b42318; }
-  @media (prefers-color-scheme: dark) { :root { --bg:#111418; --card:#1b2026; --ink:#e8ebef; --muted:#9aa5b1; --line:#2c333b; --accent:#22a06b; --warn:#f97066; } }
+  :root {
+    --bg:#f3f5f4; --card:#fff; --ink:#15211b; --muted:#647069; --line:#e3e8e5; --soft:#eef3f0;
+    --green:#0b7a50; --green-d:#0b5d3e; --gold:#f2b705; --gold-soft:#fff6d6; --red:#d14343; --red-soft:#fdeaea; --blue:#2563eb;
+    --shadow:0 1px 2px rgba(16,40,28,.06), 0 4px 14px rgba(16,40,28,.06); --r:14px;
+  }
+  @media (prefers-color-scheme: dark) { :root {
+    --bg:#0e1411; --card:#161e1a; --ink:#e6ece8; --muted:#93a19a; --line:#24302a; --soft:#1c2621;
+    --green:#22b07a; --green-d:#0b5d3e; --gold:#f5c542; --gold-soft:#3a3214; --red:#f07171; --red-soft:#3a1d1d; --blue:#6b9bff; --shadow:none;
+  } }
   * { box-sizing:border-box; }
-  body { margin:0; font:15px/1.45 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background:var(--bg); color:var(--ink); }
-  header { position:sticky; top:0; z-index:2; background:var(--card); border-bottom:1px solid var(--line); padding:10px 14px; display:flex; gap:8px; align-items:center; }
-  header h1 { font-size:17px; margin:0 auto 0 0; }
-  nav button[aria-pressed=true] { background:var(--accent); color:var(--accent-ink); border-color:var(--accent); }
-  main { max-width:760px; margin:0 auto; padding:14px; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px; margin-bottom:12px; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; }
-  label { display:flex; flex-direction:column; gap:3px; font-size:13px; color:var(--muted); }
-  input, select, textarea { font:inherit; color:var(--ink); background:var(--bg); border:1px solid var(--line); border-radius:7px; padding:8px; width:100%; }
-  textarea { min-height:70px; }
-  button { font:inherit; padding:8px 12px; border-radius:7px; border:1px solid var(--line); background:var(--card); color:var(--ink); cursor:pointer; }
-  button.primary { background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
-  button.danger { color:var(--warn); }
+  body { margin:0; font:15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--ink); padding-bottom:calc(76px + env(safe-area-inset-bottom)); }
+  header { background:linear-gradient(135deg, var(--green-d), #0f8a5a); color:#fff; padding:16px 16px 54px; }
+  header .wrap { display:flex; align-items:center; gap:10px; }
+  .logo { width:34px; height:34px; border-radius:10px; background:var(--gold); color:#3a2c00; display:grid; place-items:center; font-weight:800; }
+  header h1 { font-size:18px; margin:0; letter-spacing:.2px; }
+  header p { margin:0; font-size:12px; opacity:.8; }
+  main { max-width:780px; margin:-40px auto 0; padding:0 14px; }
+  .wrap { max-width:780px; margin:0 auto; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:16px; margin-bottom:12px; box-shadow:var(--shadow); }
+  h2 { font-size:16px; margin:0 0 12px; }
+  h2 small { font-weight:400; color:var(--muted); font-size:12px; margin-left:6px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px; }
+  .span { grid-column:1/-1; }
+  label { display:flex; flex-direction:column; gap:4px; font-size:12px; font-weight:600; color:var(--muted); }
+  input, select, textarea { font:inherit; font-weight:400; color:var(--ink); background:var(--soft); border:1px solid transparent; border-radius:10px; padding:10px; width:100%; transition:border-color .15s, background .15s; }
+  input:focus, select:focus, textarea:focus { outline:none; border-color:var(--green); background:var(--card); }
+  textarea { min-height:70px; resize:vertical; }
+  button, .btn { font:inherit; font-weight:600; font-size:14px; padding:9px 14px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--ink); cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; gap:6px; }
+  button:hover, .btn:hover { border-color:var(--green); }
+  .primary { background:var(--green); border-color:var(--green); color:#fff; }
+  .gold { background:var(--gold); border-color:var(--gold); color:#3a2c00; }
+  .ghost { border-color:transparent; background:transparent; color:var(--muted); padding:9px 8px; }
+  .danger { color:var(--red); }
   .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
-  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:10px; }
+  .muted { color:var(--muted); font-size:13px; }
+  .hidden { display:none !important; }
+
+  .stats { display:grid; grid-template-columns:repeat(2,1fr); gap:1px; background:var(--line); border-radius:var(--r); overflow:hidden; padding:0; }
+  @media (min-width:600px) { .stats { grid-template-columns:repeat(4,1fr); } }
+  .stat { background:var(--card); padding:14px; }
   .stat b { display:block; font-size:18px; }
   .stat span { font-size:12px; color:var(--muted); }
-  .item h3 { margin:0 0 2px; font-size:15px; }
-  .muted { color:var(--muted); font-size:13px; }
-  .pill { font-size:12px; padding:2px 8px; border-radius:99px; border:1px solid var(--line); }
-  .breakdown { display:grid; grid-template-columns:1fr auto; gap:2px 12px; font-size:13px; }
-  .breakdown .sum { font-weight:700; border-top:1px solid var(--line); padding-top:4px; }
-  pre { white-space:pre-wrap; background:var(--bg); border:1px solid var(--line); border-radius:7px; padding:10px; font:13px/1.4 system-ui, sans-serif; }
-  .hidden { display:none; }
-  .profit-pos { color:var(--accent); } .profit-neg { color:var(--warn); }
+  .stat.hl b { color:var(--green); }
+
+  .toolbar { display:flex; gap:8px; margin-bottom:12px; }
+  .toolbar input { flex:1; background:var(--card); border-color:var(--line); }
+  .toolbar select { width:auto; background:var(--card); border-color:var(--line); }
+
+  .item { border-left:4px solid var(--line); }
+  .item[data-status="listed"] { border-left-color:var(--blue); }
+  .item[data-status="in stock"] { border-left-color:var(--gold); }
+  .item[data-status="sold"] { border-left-color:var(--green); opacity:.85; }
+  .item[data-status="ordered"] { border-left-color:#8b5cf6; }
+  .item h3 { margin:0; font-size:15px; flex:1; }
+  .pill { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.4px; padding:3px 8px; border-radius:99px; background:var(--soft); color:var(--muted); }
+  .pill.listed { background:#e6eeff; color:#1d4ed8; } .pill.sold { background:#e3f6ec; color:#0b7a50; }
+  .pill.in.stock { background:var(--gold-soft); color:#8a6400; } .pill.ordered { background:#f0eaff; color:#6d28d9; }
+  @media (prefers-color-scheme: dark) { .pill.listed,.pill.sold,.pill.ordered { background:var(--soft); } }
+  .money { display:flex; gap:14px; margin:10px 0; flex-wrap:wrap; }
+  .money div { font-size:12px; color:var(--muted); }
+  .money b { display:block; font-size:15px; color:var(--ink); }
+  .pos { color:var(--green) !important; } .neg { color:var(--red) !important; }
+  .bar { height:6px; background:var(--soft); border-radius:99px; overflow:hidden; margin-top:6px; }
+  .bar i { display:block; height:100%; background:var(--green); border-radius:99px; }
+
+  .breakdown { display:grid; grid-template-columns:1fr auto; gap:4px 12px; font-size:14px; }
+  .breakdown .sum { font-weight:700; border-top:1px dashed var(--line); padding-top:6px; margin-top:2px; }
+  .tiers { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:12px; }
+  .tier { border:1px solid var(--line); border-radius:12px; padding:10px; text-align:center; }
+  .tier.best { border-color:var(--green); background:linear-gradient(180deg, rgba(11,122,80,.08), transparent); }
+  .tier span { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.4px; font-weight:700; }
+  .tier b { display:block; font-size:17px; margin:4px 0 2px; }
+  .tier small { color:var(--green); font-weight:600; }
+  .callout { background:var(--gold-soft); border-radius:12px; padding:12px; margin-top:12px; font-size:14px; }
+  .callout b { font-size:18px; }
+
+  .idea { display:grid; grid-template-columns:auto 1fr auto; gap:12px; align-items:center; padding:12px 0; border-top:1px solid var(--line); }
+  .idea:first-of-type { border-top:0; }
+  .rank { width:30px; height:30px; border-radius:50%; background:var(--soft); display:grid; place-items:center; font-weight:800; font-size:13px; color:var(--muted); }
+  .idea:nth-of-type(-n+3) .rank { background:var(--gold); color:#3a2c00; }
+  .idea h4 { margin:0; font-size:14px; }
+  .dots { color:var(--gold); letter-spacing:1px; }
+  .tag { font-size:11px; padding:1px 6px; border-radius:6px; background:var(--soft); color:var(--muted); }
+  .tag.warn { background:var(--red-soft); color:var(--red); }
+
+  pre { white-space:pre-wrap; background:var(--soft); border-radius:10px; padding:12px; font:13px/1.45 system-ui, sans-serif; margin:10px 0 0; }
+  .empty { text-align:center; padding:32px 16px; }
+  .empty b { display:block; font-size:16px; margin-bottom:4px; }
+
+  nav.tabs { position:fixed; inset:auto 0 0 0; background:var(--card); border-top:1px solid var(--line); display:flex; justify-content:space-around; padding:6px 4px calc(6px + env(safe-area-inset-bottom)); z-index:5; }
+  nav.tabs button { flex:1; max-width:140px; flex-direction:column; gap:2px; border:0; background:none; font-size:11px; color:var(--muted); padding:6px 0; }
+  nav.tabs button svg { width:22px; height:22px; }
+  nav.tabs button[aria-pressed=true] { color:var(--green); }
+  nav.tabs button.add { color:#3a2c00; }
+  nav.tabs button.add svg { background:var(--gold); border-radius:12px; padding:5px; width:34px; height:34px; margin-top:-8px; box-shadow:0 4px 12px rgba(242,183,5,.45); }
+  .toast { position:fixed; left:50%; bottom:90px; transform:translateX(-50%); background:var(--ink); color:var(--bg); padding:10px 16px; border-radius:99px; font-size:14px; z-index:9; }
 </style>
 </head>
 <body>
-<header>
-  <h1>PartsFlip GY</h1>
-  <nav class="row">
-    <button data-tab="stock" aria-pressed="true">Parts</button>
-    <button data-tab="edit" aria-pressed="false">+ Add</button>
-    <button data-tab="settings" aria-pressed="false">Settings</button>
-  </nav>
-</header>
+<header><div class="wrap">
+  <div class="logo">PF</div>
+  <div><h1>PartsFlip GY</h1><p>Alibaba → FB Marketplace · Guyana</p></div>
+</div></header>
+
 <main>
+  <!-- Parts -->
   <section id="tab-stock">
     <div class="card stats" id="stats"></div>
-    <div class="row" style="margin-bottom:10px">
-      <input id="search" placeholder="Search part, make, model, part #" style="flex:1">
-      <select id="filter" style="width:auto"><option value="">All</option></select>
+    <div class="card hidden" id="top"><h2>Top sellers <small>by profit made</small></h2><div id="top-list"></div></div>
+    <div class="toolbar">
+      <input id="search" placeholder="Search part, make, model, part #" aria-label="Search parts">
+      <select id="filter" aria-label="Filter by status"><option value="">All</option></select>
     </div>
     <div id="list"></div>
   </section>
 
+  <!-- Quick price converter -->
+  <section id="tab-quick" class="hidden">
+    <form id="quick" class="card" autocomplete="off">
+      <h2>USD → best sell price <small>quick check, nothing saved</small></h2>
+      <div class="grid">
+        <label>Alibaba price / unit (USD)<input name="unitUsd" type="number" step="0.01" min="0" inputmode="decimal" placeholder="6.00"></label>
+        <label>Weight / unit (lb)<input name="weightLb" type="number" step="0.1" min="0" inputmode="decimal" placeholder="2"></label>
+        <label>Quantity<input name="qty" type="number" min="1" step="1" value="1" inputmode="numeric"></label>
+        <label>Supplier shipping total (USD)<input name="supplierShipUsd" type="number" step="0.01" min="0" value="0" inputmode="decimal"></label>
+      </div>
+      <div class="card" style="margin:14px 0 0;box-shadow:none;background:var(--soft);border:0"><div class="breakdown" id="quick-breakdown"></div></div>
+      <div class="tiers" id="quick-tiers"></div>
+      <h2 style="margin-top:18px">Seen it on FB? <small>work backwards</small></h2>
+      <label>Price others ask on FB (GYD)<input name="marketGyd" type="number" step="1" min="0" inputmode="numeric" placeholder="12000"></label>
+      <div class="callout hidden" id="quick-max"></div>
+      <div class="row" style="margin-top:14px"><button type="button" class="primary" id="quick-add">Save as a part</button></div>
+    </form>
+  </section>
+
+  <!-- Buy ideas -->
+  <section id="tab-ideas" class="hidden">
+    <div class="card">
+      <h2>Best parts to buy <small>ranked for your rates</small></h2>
+      <p class="muted" style="margin:-6px 0 8px">Parts that wear fast on Guyana roads, for cars common there (Axio, Premio, Fielder, Fit, Noah, Hilux). Ranked by demand, then by how little of the cost goes to freight. <b>Prices are rough Alibaba estimates.</b> Check the real quote and FB prices before you buy.</p>
+      <div id="ideas"></div>
+    </div>
+  </section>
+
+  <!-- Add / edit -->
   <section id="tab-edit" class="hidden">
     <form id="form" class="card" autocomplete="off">
-      <h2 id="form-title" style="margin-top:0;font-size:16px">Add part</h2>
+      <h2 id="form-title">Add part</h2>
       <div class="grid">
-        <label style="grid-column:1/-1">Part name<input name="name" required placeholder="Front Brake Pads"></label>
+        <label class="span">Part name<input name="name" required placeholder="Front Brake Pads"></label>
         <label>Make<input name="make" placeholder="Toyota" list="makes"></label>
         <label>Model<input name="model" placeholder="Axio"></label>
         <label>Year from<input name="yearFrom" inputmode="numeric" placeholder="2012"></label>
         <label>Year to<input name="yearTo" inputmode="numeric" placeholder="2017"></label>
         <label>Part # / OEM #<input name="partNo"></label>
         <label>Condition<select name="condition"><option value="new">Brand new</option><option value="used">Used</option></select></label>
-        <label style="grid-column:1/-1">Alibaba link<input name="url" type="url" placeholder="https://www.alibaba.com/product-detail/..."></label>
-        <label>Unit price (USD)<input name="unitUsd" type="number" step="0.01" min="0" required></label>
-        <label>Quantity<input name="qty" type="number" min="1" step="1" value="1" required></label>
-        <label>Supplier shipping total (USD)<input name="supplierShipUsd" type="number" step="0.01" min="0" value="0"></label>
-        <label>Weight per unit (lb)<input name="weightLb" type="number" step="0.1" min="0" value="0"></label>
-        <label>Other costs total (GYD)<input name="otherGyd" type="number" step="1" min="0" value="0" title="Broker fee, local delivery, etc."></label>
+        <label class="span">Alibaba link<input name="url" type="url" placeholder="https://www.alibaba.com/product-detail/..."></label>
+        <label>Unit price (USD)<input name="unitUsd" type="number" step="0.01" min="0" required inputmode="decimal"></label>
+        <label>Quantity<input name="qty" type="number" min="1" step="1" value="1" required inputmode="numeric"></label>
+        <label>Supplier shipping total (USD)<input name="supplierShipUsd" type="number" step="0.01" min="0" value="0" inputmode="decimal"></label>
+        <label>Weight per unit (lb)<input name="weightLb" type="number" step="0.1" min="0" value="0" inputmode="decimal"></label>
+        <label>Other costs total (GYD)<input name="otherGyd" type="number" step="1" min="0" value="0" title="Broker fee, local delivery, etc." inputmode="numeric"></label>
         <label>Status<select name="status"></select></label>
-        <label>Asking price (GYD)<input name="priceGyd" type="number" step="1" min="0" placeholder="auto"></label>
-        <label>Units sold<input name="soldQty" type="number" step="1" min="0" value="0"></label>
-        <label>Sold at (GYD each)<input name="soldGyd" type="number" step="1" min="0"></label>
-        <label style="grid-column:1/-1">Notes for listing<textarea name="notes" placeholder="Includes hardware. OEM quality."></textarea></label>
+        <label>Asking price (GYD)<input name="priceGyd" type="number" step="1" min="0" placeholder="auto" inputmode="numeric"></label>
+        <label>Units sold<input name="soldQty" type="number" step="1" min="0" value="0" inputmode="numeric"></label>
+        <label>Sold at (GYD each)<input name="soldGyd" type="number" step="1" min="0" inputmode="numeric"></label>
+        <label class="span">Notes for listing<textarea name="notes" placeholder="Includes hardware. OEM quality."></textarea></label>
       </div>
-      <div class="card" style="margin:12px 0 0"><div class="breakdown" id="preview"></div></div>
-      <div class="row" style="margin-top:12px">
-        <button class="primary" type="submit">Save</button>
-        <button type="button" id="cancel">Cancel</button>
+      <div class="card" style="margin:14px 0 0;box-shadow:none;background:var(--soft);border:0"><div class="breakdown" id="preview"></div></div>
+      <div class="tiers" id="form-tiers"></div>
+      <div class="row" style="margin-top:14px">
+        <button class="primary" type="submit">Save part</button>
+        <button type="button" class="ghost" id="cancel">Cancel</button>
       </div>
     </form>
   </section>
 
+  <!-- Settings -->
   <section id="tab-settings" class="hidden">
     <form id="settings" class="card">
-      <h2 style="margin-top:0;font-size:16px">Cost settings</h2>
+      <h2>Your rates</h2>
       <div class="grid">
         <label>USD → GYD rate<input name="rate" type="number" step="0.01" min="1"></label>
         <label>Freight (USD per lb)<input name="freightPerLb" type="number" step="0.01" min="0"></label>
@@ -98,19 +197,29 @@
         <label>Pickup location<input name="location"></label>
         <label>Phone / WhatsApp<input name="contact" type="tel"></label>
       </div>
-      <p class="muted">Duty varies by part. Check the GRA tariff for each part type, and ask your forwarder for their per-lb rate to Guyana.</p>
-      <button class="primary" type="submit">Save settings</button>
+      <p class="muted">The defaults are placeholders. Use your bank or cambio rate, your forwarder's per-lb price, and GRA's duty rate for each part type.</p>
+      <button class="primary" type="submit">Save rates</button>
     </form>
     <div class="card">
-      <h2 style="margin-top:0;font-size:16px">Backup</h2>
-      <p class="muted">Data lives only in this browser. Export a backup now and then.</p>
+      <h2>Backup</h2>
+      <p class="muted">Your data lives only in this browser. Export a backup now and then.</p>
       <div class="row">
         <button id="export">Export JSON</button>
-        <label class="row" style="flex-direction:row"><button type="button" id="import-btn">Import JSON</button><input id="import" type="file" accept="application/json" class="hidden"></label>
+        <button type="button" id="import-btn">Import JSON</button>
+        <input id="import" type="file" accept="application/json" class="hidden">
       </div>
     </div>
   </section>
 </main>
+
+<nav class="tabs" aria-label="Sections">
+  <button data-tab="stock" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 14h6"/></svg>Parts</button>
+  <button data-tab="quick" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Price</button>
+  <button data-tab="edit" class="add" aria-pressed="false" aria-label="Add part"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add</button>
+  <button data-tab="ideas" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>Buy ideas</button>
+  <button data-tab="settings" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.8 1.2V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 7 19.4l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 13H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 7l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 3V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.8 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21 10h0a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>
+</nav>
+
 <datalist id="makes"><option>Toyota</option><option>Honda</option><option>Nissan</option><option>Mitsubishi</option><option>Suzuki</option><option>Mazda</option><option>Subaru</option><option>Hyundai</option><option>Kia</option></datalist>
 <script type="module" src="app.js"></script>
 </body>

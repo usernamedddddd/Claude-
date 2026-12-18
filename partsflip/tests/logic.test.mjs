@@ -51,3 +51,37 @@ test("totals count sold units and skip sourcing items", () => {
   assert.equal(t.realized, 3 * (8000 - 4884));
   assert.equal(t.stockValue, 7 * 4884);
 });
+
+import { priceTiers, maxBuyUsd, rankIdeas, topSellers, roi, IDEAS } from "../logic.js";
+
+test("price tiers: quick < target < premium, target uses settings margin", () => {
+  const t = priceTiers(4884, S);
+  assert.deepEqual(t.map((x) => x.marginPct), [20, 35, 50]);
+  assert.equal(t[1].price, 8000);
+  assert.ok(t[0].price < t[1].price && t[1].price < t[2].price);
+});
+
+test("maxBuyUsd round-trips with landedCost", () => {
+  const usd = maxBuyUsd(8000, pads, S);
+  const cost = landedCost({ ...pads, unitUsd: usd }, S).total;
+  assert.ok(cost <= 8000 * 0.65 + 1, `cost ${cost}`);
+  assert.ok(landedCost({ ...pads, unitUsd: usd + 0.05 }, S).total > 8000 * 0.65 - 10);
+  assert.equal(maxBuyUsd(100, { weightLb: 20 }, S), 0); // freight alone too much
+});
+
+test("ideas: every idea ranked, light high-demand parts beat heavy ones", () => {
+  const r = rankIdeas(IDEAS, S);
+  assert.equal(r.length, IDEAS.length);
+  const at = (n) => r.findIndex((x) => x.name === n);
+  assert.ok(at("Iridium spark plug") < at("Alternator"));
+  assert.ok(r.every((x) => x.price > x.cost && x.freightShare >= 0 && x.freightShare <= 100));
+});
+
+test("top sellers sorted by profit made, unsold skipped", () => {
+  const a = { ...pads, id: "a", soldQty: 2, soldGyd: 8000 };
+  const b = { ...pads, id: "b", soldQty: 5, soldGyd: 7000 };
+  const r = topSellers([a, b, { ...pads, id: "c", soldQty: 0 }], S);
+  assert.deepEqual(r.map((x) => x.item.id), ["b", "a"]);
+  assert.equal(roi(100, 150), 50);
+  assert.equal(roi(0, 150), 0);
+});
