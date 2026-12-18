@@ -13,6 +13,8 @@ const usd = (n) => "US$" + Number(n || 0).toFixed(2);
 const uid = () => crypto.randomUUID();
 const day = (t) => new Date(t).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
 const isUrl = (u) => /^https?:\/\//i.test(u || "");
+// Today's date on the phone's clock (toISOString is UTC: wrong after 8 pm in Guyana).
+const localDay = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
 const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return "Supplier"; } };
 
 let settings = { ...DEFAULT_SETTINGS, ...load("pf.settings", {}) };
@@ -296,9 +298,10 @@ function openSale(it, abroad = false) {
   $("#sale-title").textContent = "Sold: " + it.name;
   saleForm.elements.qty.max = leftOf(it);
   saleForm.elements.priceGyd.value = Number(it.priceGyd) || profit(viewOf(it), settings).price;
-  saleForm.elements.date.value = new Date().toISOString().slice(0, 10);
+  saleForm.elements.date.value = localDay();
   saleFloor = floorPrice(profit(viewOf(it), settings).cost, settings);
   updateSaleFloor();
+  saleDlg.returnValue = ""; // Escape / back closes without setting it
   saleDlg.showModal();
 }
 saleDlg.addEventListener("close", () => {
@@ -445,7 +448,7 @@ $("#quick-add").addEventListener("click", () => {
 function renderSales() {
   const v = view();
   const months = monthly(v, settings, expenses);
-  const now = new Date().toISOString().slice(0, 7);
+  const now = localDay().slice(0, 7);
   const cur = months.find((m) => m.month === now) || { units: 0, revenue: 0, profit: 0, net: 0 };
   const open = requests.filter((r) => !r.done).length;
   $("#month-stats").innerHTML = [
@@ -680,6 +683,7 @@ function openReturn(it, s) {
   retForm.elements.qty.value = s.returned?.qty || s.qty;
   retForm.elements.refundGyd.value = s.returned?.refundGyd ?? s.priceGyd * s.qty;
   retForm.elements.restock.checked = s.returned ? !!s.returned.restock : true;
+  retDlg.returnValue = "";
   retDlg.showModal();
 }
 retDlg.addEventListener("close", () => {
@@ -708,13 +712,13 @@ $("#rcpt-print").addEventListener("click", () => print());
 // ---------- Expenses ----------
 const expForm = $("#exp-form");
 $("#exp-cat").innerHTML = EXPENSE_CATS.map((c) => `<option>${esc(c)}</option>`).join("");
-expForm.elements.date.value = new Date().toISOString().slice(0, 10);
+expForm.elements.date.value = localDay();
 expForm.addEventListener("submit", (e) => {
   e.preventDefault();
   const d = Object.fromEntries(new FormData(expForm));
   expenses.push({ id: uid(), date: new Date(d.date + "T12:00").getTime() || Date.now(), category: d.category, amountGyd: Math.max(0, Number(d.amountGyd) || 0), note: d.note.trim() });
   save();
-  expForm.reset(); expForm.elements.date.value = new Date().toISOString().slice(0, 10);
+  expForm.reset(); expForm.elements.date.value = localDay();
   renderSales(); toast("Expense added");
 });
 $("#exp-list").addEventListener("click", (e) => {
@@ -729,10 +733,9 @@ function download(name, text, type) {
   const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([text], { type })), download: name });
   a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
-const today = () => new Date().toISOString().slice(0, 10);
 // BOM so Excel opens the GYD/× characters correctly.
-$("#csv-sales").addEventListener("click", () => download(`partsflip-sales-${today()}.csv`, "\ufeff" + salesCsv(view(), settings), "text/csv"));
-$("#csv-exp").addEventListener("click", () => download(`partsflip-expenses-${today()}.csv`, "\ufeff" + expensesCsv(expenses), "text/csv"));
+$("#csv-sales").addEventListener("click", () => download(`partsflip-sales-${localDay()}.csv`, "\ufeff" + salesCsv(view(), settings), "text/csv"));
+$("#csv-exp").addEventListener("click", () => download(`partsflip-expenses-${localDay()}.csv`, "\ufeff" + expensesCsv(expenses), "text/csv"));
 
 // ---------- More: sources, ideas, settings, backup ----------
 function renderMore() {
@@ -777,6 +780,15 @@ $("#ideas").addEventListener("click", (e) => {
 });
 
 const sform = $("#settings");
+// Each setting gets its default's type, so a backup file can't put markup where a number goes.
+function cleanSettings(d) {
+  const out = {};
+  for (const [k, def] of Object.entries(DEFAULT_SETTINGS)) {
+    const t = typeof def;
+    out[k] = t === "number" ? Number(d[k]) || 0 : t === "boolean" ? !!d[k] && d[k] !== "false" : String(d[k] ?? "");
+  }
+  return out;
+}
 const fillSettings = () => {
   for (const [k, v] of Object.entries(settings)) {
     const el = sform.elements[k];
@@ -791,11 +803,7 @@ const fillSettings = () => {
 fillSettings();
 sform.addEventListener("submit", async (e) => {
   e.preventDefault();
-  const d = Object.fromEntries(new FormData(sform));
-  for (const k of Object.keys(DEFAULT_SETTINGS)) {
-    const t = typeof DEFAULT_SETTINGS[k];
-    settings[k] = t === "number" ? Number(d[k]) || 0 : t === "boolean" ? !!d[k] : d[k];
-  }
+  settings = cleanSettings(Object.fromEntries(new FormData(sform)));
   save(); renderIdeas();
   if (settings.autoRate) await updateRate(true);
   fillSettings(); toast("Rates saved");
@@ -805,7 +813,7 @@ const blobToDataUrl = (b) => new Promise((res) => { const r = new FileReader(); 
 $("#export").addEventListener("click", async () => {
   const photos = {};
   for (const id of items.flatMap((it) => it.photos || [])) { const b = await getPhoto(id); if (b) photos[id] = await blobToDataUrl(b); }
-  download(`partsflip-${today()}.json`, JSON.stringify({ version: 3, settings, items, shipments, requests, expenses, photos }), "application/json");
+  download(`partsflip-${localDay()}.json`, JSON.stringify({ version: 3, settings, items, shipments, requests, expenses, photos }), "application/json");
 });
 $("#import-btn").addEventListener("click", () => $("#import").click());
 $("#import").addEventListener("change", async (e) => {
@@ -817,14 +825,20 @@ $("#import").addEventListener("change", async (e) => {
     if (!Array.isArray(data.items)) throw new Error("no items list");
     if (!confirm(`Replace your ${items.length} parts with ${data.items.length} from the backup?`)) return;
     const arr = (x) => (Array.isArray(x) ? x.filter((o) => o && typeof o === "object") : []);
-    items = arr(data.items).map((x) => ({ ...x, id: String(x.id || uid()), sales: salesOf(x), photos: Array.isArray(x.photos) ? x.photos.filter((p) => typeof p === "string") : [] }));
-    shipments = arr(data.shipments);
-    requests = arr(data.requests);
-    expenses = arr(data.expenses);
-    settings = { ...DEFAULT_SETTINGS, ...(data.settings || {}) };
+    const n = (v) => Number(v) || 0;
+    // Numbers in sales get shown as-is, so force them to numbers.
+    const cleanSale = (x) => ({ ...x, id: String(x.id || uid()), qty: n(x.qty), priceGyd: n(x.priceGyd), feeGyd: n(x.feeGyd), date: n(x.date),
+      ...(x.returned && typeof x.returned === "object" ? { returned: { qty: n(x.returned.qty), refundGyd: n(x.returned.refundGyd), restock: !!x.returned.restock, date: n(x.returned.date) } } : { returned: undefined }) });
+    const next = {
+      items: arr(data.items).map((x) => ({ ...x, id: String(x.id || uid()), sales: arr(salesOf(x)).map(cleanSale), photos: Array.isArray(x.photos) ? x.photos.filter((p) => typeof p === "string") : [] })),
+      shipments: arr(data.shipments), requests: arr(data.requests), expenses: arr(data.expenses).map((e) => ({ ...e, amountGyd: n(e.amountGyd), date: n(e.date) })),
+      settings: cleanSettings({ ...DEFAULT_SETTINGS, ...(data.settings && typeof data.settings === "object" ? data.settings : {}) }),
+    };
+    // Photos first: if one fails, nothing else has changed.
     for (const [id, url] of Object.entries(data.photos || {})) {
       if (typeof url === "string" && url.startsWith("data:image/")) await putPhoto(id, await (await fetch(url)).blob());
     }
+    ({ items, shipments, requests, expenses, settings } = next);
     urls.clear();
     fillSettings(); save(); show("stock"); toast("Backup restored");
   } catch (err) { alert("Could not read backup: " + err.message); }

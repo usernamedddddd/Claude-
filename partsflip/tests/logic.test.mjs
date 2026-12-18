@@ -349,3 +349,12 @@ test("CSV escaping and formula guard", () => {
   assert.equal(lines[1], '2026-07-01,,"Pads, front",04465-52260,2,8000,1,8000,8000,4884,2080,0,0,1036,eBay,,,');
   assert.equal(expensesCsv([{ date: D(2026, 7, 9), category: "Ads", amountGyd: 1000, note: "FB boost" }]), "Date,Category,Amount (GYD),Note\r\n2026-07-09,Ads,1000,FB boost");
 });
+
+test("receipt takes shipping from whichever line holds it", () => {
+  const a = { name: "Mirror", sales: [{ id: "a", orderId: "o", date: 0, qty: 1, priceGyd: 10000, intl: { country: "Suriname", chargedGyd: 5000, tracking: "T1" } }] };
+  const b = { name: "Bulb", sales: [{ id: "b", orderId: "o", date: 0, qty: 2, priceGyd: 1000 }] };
+  const r = receiptText(orderLines([b, a], b.sales[0]), S);   // newest part first, as the app stores them
+  assert.match(r, /Shipping to Suriname: \$5,000 GYD/);
+  assert.match(r, /Total: \$17,000 GYD/);
+  assert.match(r, /Tracking: T1/);
+});

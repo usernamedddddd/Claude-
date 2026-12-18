@@ -278,3 +278,61 @@ test("business: multi-part order, receipt, return, expenses, buyers, CSV", async
   assert.deepEqual(errs, []);
   await ctx.close();
 });
+
+test("bug fixes: Escape doesn't save, hostile/broken backups, evening date in Guyana", async () => {
+  const { p, ctx, errs } = await open({ "pf.items": [pads()] }, { ctxOpts: { timezoneId: "America/Guyana" } });
+  // Escape after an earlier save must not record a sale.
+  await p.click(".item button[data-act=sell]");
+  await p.click("#sale-form button[value=save]");
+  await p.waitForFunction(() => JSON.parse(localStorage.getItem("pf.items"))[0].sales.length === 1);
+  await p.click(".item button[data-act=sell]");
+  await p.keyboard.press("Escape");
+  await p.waitForTimeout(200);
+  assert.equal(await p.evaluate(() => JSON.parse(localStorage.getItem("pf.items"))[0].sales.length), 1, "Escape saved nothing");
+  // Same for the return dialog.
+  await p.click("nav button[data-tab=sales]");
+  await p.click("#sales-log button[data-sact=return]");
+  await p.click("#ret-form button[value=save]");
+  await p.waitForSelector("#sales-log .tag.warn");
+  await p.evaluate(() => { const it = JSON.parse(localStorage.getItem("pf.items")); delete it[0].sales[0].returned; localStorage.setItem("pf.items", JSON.stringify(it)); });
+  await p.reload();
+  await p.click("nav button[data-tab=sales]");
+  await p.click("#sales-log button[data-sact=return]");
+  await p.keyboard.press("Escape");
+  await p.waitForTimeout(200);
+  assert.equal(await p.evaluate(() => JSON.parse(localStorage.getItem("pf.items"))[0].sales[0].returned), undefined, "Escape saved no return");
+
+  // A backup with markup in number fields: imported as numbers, no script runs.
+  const dir = fs.mkdtempSync(path.join(process.env.RUNNER_TEMP || "/tmp", "pf-"));
+  const bad = path.join(dir, "bad.json");
+  const xss = "<img src=x onerror=window.pwned=1>";
+  fs.writeFileSync(bad, JSON.stringify({ items: [pads({ sales: [{ id: "s", date: Date.now(), qty: xss, priceGyd: 5000, returned: { qty: xss, refundGyd: 1 } }] })], settings: { vatPct: xss, minMarginPct: xss, marginPct: xss } }));
+  p.on("dialog", (d) => d.accept());
+  await p.click("nav button[data-tab=more]"); await p.click("text=Backup");
+  await p.setInputFiles("#import", bad);
+  await p.waitForFunction(() => JSON.parse(localStorage.getItem("pf.settings")).vatPct === 0);
+  await p.click("nav button[data-tab=quick]"); await p.click("nav button[data-tab=sales]");
+  assert.equal(await p.evaluate(() => window.pwned), undefined, "no script ran");
+  assert.equal(await p.evaluate(() => typeof JSON.parse(localStorage.getItem("pf.items"))[0].sales[0].qty), "number");
+
+  // A backup whose photo can't be read leaves the current data alone.
+  const before = await p.evaluate(() => localStorage.getItem("pf.items"));
+  const broken = path.join(dir, "broken.json");
+  fs.writeFileSync(broken, JSON.stringify({ items: [{ id: "z", name: "Other" }], photos: { p1: "data:image/png;base64,%%%" } }));
+  await p.click("nav button[data-tab=more]");
+  await p.setInputFiles("#import", broken);
+  await p.waitForTimeout(500);
+  await p.click("nav button[data-tab=stock]");
+  await p.click(".item button[data-act=sell]"); await p.click("#sale-form button[value=save]");
+  await p.waitForTimeout(200);
+  assert.deepEqual(await p.evaluate(() => JSON.parse(localStorage.getItem("pf.items")).map((x) => x.id)), ["pads"], "old parts kept after failed import");
+  assert.ok(before.includes("pads"));
+
+  // 21:30 on Jan 31 in Georgetown is already Feb 1 in UTC: the default date must still be Jan 31.
+  await p.clock.setFixedTime(new Date("2027-01-31T21:30:00-04:00"));
+  await p.click(".item button[data-act=sell]");
+  assert.equal(await p.inputValue("#sale-form [name=date]"), "2027-01-31", "sale date is local");
+  await p.click("#sale-form button[value=cancel]");
+  assert.deepEqual(errs.filter((e) => !/Could not read backup|ERR_|Failed to fetch|net::/.test(e)), []);
+  await ctx.close();
+});

@@ -157,7 +157,8 @@ export function shipmentSummary(sh, items) {
 }
 
 // Sales and profit per month, newest first. Pass items through applyShipments first.
-const monthOf = (t) => new Date(num(t)).toISOString().slice(0, 7);
+// Month on the phone's own calendar, not UTC.
+const monthOf = (t) => { const d = new Date(num(t)); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; };
 export function monthly(items, s = DEFAULT_SETTINGS, expenseList = []) {
   const m = new Map();
   const row = (key) => m.get(key) || m.set(key, { month: key, units: 0, revenue: 0, profit: 0, expenses: 0, net: 0 }).get(key);
@@ -426,7 +427,8 @@ export function orderLines(items, sale) {
 }
 
 export function receiptText(lines, s = DEFAULT_SETTINGS) {
-  const head = lines[0]?.sale || {};
+  // Shipping and tracking live on one line of the order, not always the first.
+  const head = lines.find((l) => l.sale.intl)?.sale || lines[0]?.sale || {};
   const ship = num(head.intl?.chargedGyd);
   const refunds = lines.reduce((a, l) => a + num(l.sale.returned?.refundGyd), 0);
   const total = lines.reduce((a, l) => a + num(l.sale.priceGyd) * num(l.sale.qty), 0) + ship - refunds;
