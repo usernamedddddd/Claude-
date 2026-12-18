@@ -120,6 +120,15 @@
   .list-row .grow { flex:1 1 200px; min-width:0; }
   .list-row .grow b { display:block; font-size:14px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .done { opacity:.55; }
+  .seg { display:grid; grid-template-columns:1fr 1fr; gap:4px; background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:4px; margin-bottom:12px; }
+  .seg button { flex-direction:column; gap:0; border:0; background:none; color:var(--muted); padding:8px; }
+  .seg button small { font-weight:400; font-size:11px; }
+  .seg button[aria-pressed=true] { background:var(--accent); color:#fff; }
+  .track { display:flex; gap:4px; margin:10px 0 4px; }
+  .track i { flex:1; height:6px; border-radius:99px; background:var(--soft); }
+  .track i.on { background:var(--accent); }
+  .track-labels { display:flex; justify-content:space-between; font-size:10px; color:var(--muted); text-transform:uppercase; letter-spacing:.3px; }
+  .late { background:#f5a524; color:#000; }
   .src { padding:10px 0; border-top:1px solid var(--line); }
   .src:first-child { border-top:0; }
   .src b a { color:var(--ink); text-decoration:none; border-bottom:1px solid var(--accent); }
@@ -225,6 +234,42 @@
     </form>
   </section>
 
+  <!-- Ship: incoming from suppliers, outgoing to buyers abroad -->
+  <section id="tab-ship" class="hidden">
+    <div class="seg" role="group" aria-label="Direction">
+      <button data-dir="in" aria-pressed="true">Incoming<small>from suppliers</small></button>
+      <button data-dir="out" aria-pressed="false">Outgoing<small>to buyers abroad</small></button>
+    </div>
+    <div id="ship-in">
+      <div class="card stats" id="in-stats"></div>
+      <div id="in-list"></div>
+      <details class="card" id="ship-card">
+        <summary id="ship-summary">New incoming shipment <small>order from China</small></summary>
+        <p class="muted" style="margin-top:0">Track each leg: ordered, paid, shipped from China, at your forwarder, on the way to Guyana, customs, arrived. When the forwarder's bill comes, enter it and pick this shipment on each part: freight and fees are split by weight.</p>
+        <form id="ship-form" class="grid" autocomplete="off">
+          <label class="span">Name<input name="name" required placeholder="Dec brake pads order"></label>
+          <label>Supplier<input name="supplier" placeholder="Ruian XYZ Auto Parts"></label>
+          <label>Order #<input name="orderNo"></label>
+          <label>Forwarder<input name="forwarder" placeholder="Your Miami / China forwarder"></label>
+          <label>Tracking #<input name="tracking"></label>
+          <label>Expected arrival<input name="eta" type="date"></label>
+          <label>Freight bill (USD)<input name="freightUsd" type="number" step="0.01" min="0" inputmode="decimal" placeholder="blank = estimate"></label>
+          <label>Clearing / broker fees (GYD)<input name="otherGyd" type="number" step="1" min="0" inputmode="numeric"></label>
+          <div class="span row"><button class="primary" type="submit" id="ship-save">Add shipment</button><button type="button" class="ghost hidden" id="ship-cancel">Cancel</button></div>
+        </form>
+      </details>
+    </div>
+    <div id="ship-out" class="hidden">
+      <div class="card stats" id="out-stats"></div>
+      <div class="card">
+        <h2>New overseas order</h2>
+        <div class="row"><select id="out-part" aria-label="Part to ship" style="flex:1"></select><button class="primary" id="out-start">Start order</button></div>
+        <p class="muted" style="margin:8px 0 0">Ask the buyer to pay first, including shipping. Declare the true value on the waybill. The buyer's country may charge import duty: say up front who pays it.</p>
+      </div>
+      <div id="out-list"></div>
+    </div>
+  </section>
+
   <!-- Sales -->
   <section id="tab-sales" class="hidden">
     <div class="card stats" id="month-stats"></div>
@@ -246,19 +291,6 @@
 
   <!-- More -->
   <section id="tab-more" class="hidden">
-    <details class="card" id="ship-card">
-      <summary>Shipments <small>split one freight bill across parts</small></summary>
-      <p class="muted" style="margin-top:0">When the forwarder's bill comes, enter it here and pick this shipment on each part. Freight and fees are split by weight, replacing the per-lb estimate.</p>
-      <form id="ship-form" class="grid" autocomplete="off">
-        <label class="span">Name<input name="name" required placeholder="Dec air shipment"></label>
-        <label>Freight bill (USD)<input name="freightUsd" type="number" step="0.01" min="0" inputmode="decimal" placeholder="blank = estimate"></label>
-        <label>Clearing / broker fees (GYD)<input name="otherGyd" type="number" step="1" min="0" inputmode="numeric"></label>
-        <label>Tracking #<input name="tracking"></label>
-        <label>Expected arrival<input name="eta" type="date"></label>
-        <div class="span row"><button class="primary" type="submit" id="ship-save">Add shipment</button><button type="button" class="ghost hidden" id="ship-cancel">Cancel</button></div>
-      </form>
-      <div id="ship-list" style="margin-top:10px"></div>
-    </details>
     <details class="card" id="sources-card">
       <summary>Where to buy in China <small>best sites for parts</small></summary>
       <div id="sources"></div>
@@ -316,6 +348,15 @@
       <label>Buyer WhatsApp<input name="phone" type="tel"></label>
       <label class="check" style="align-self:end"><input name="delivered" type="checkbox"> Delivered</label>
     </div>
+    <label class="check" style="margin-top:12px"><input name="abroad" type="checkbox" id="sale-abroad"> Ship to a buyer abroad</label>
+    <div class="grid hidden" id="intl-fields" style="margin-top:10px">
+      <label>Country<input name="country" list="countries" placeholder="Suriname"></label>
+      <label>Courier<select name="courier"></select></label>
+      <label class="span">Tracking #<input name="tracking"></label>
+      <label>Shipping you pay (GYD)<input name="paidGyd" type="number" min="0" step="1" inputmode="numeric"></label>
+      <label>Shipping buyer pays (GYD)<input name="chargedGyd" type="number" min="0" step="1" inputmode="numeric"></label>
+      <label class="check span"><input name="buyerPaid" type="checkbox"> Buyer has paid</label>
+    </div>
     <p class="muted" id="sale-floor" style="margin:10px 0 0"></p>
     <div class="row" style="margin-top:14px"><button class="primary" value="save">Save sale</button><button class="ghost" value="cancel" formnovalidate>Cancel</button></div>
   </form>
@@ -325,10 +366,12 @@
   <button data-tab="stock" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 14h6"/></svg>Parts</button>
   <button data-tab="quick" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Price</button>
   <button data-tab="edit" class="add" aria-pressed="false" aria-label="Add part"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add</button>
+  <button data-tab="ship" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg>Ship</button>
   <button data-tab="sales" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>Sales</button>
   <button data-tab="more" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>More</button>
 </nav>
 
+<datalist id="countries"></datalist>
 <datalist id="makes"><option>Toyota</option><option>Honda</option><option>Nissan</option><option>Mitsubishi</option><option>Suzuki</option><option>Mazda</option><option>Subaru</option><option>Hyundai</option><option>Kia</option></datalist>
 <script type="module" src="app.js"></script>
 </body>

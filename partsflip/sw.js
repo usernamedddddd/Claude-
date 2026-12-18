@@ -1,5 +1,5 @@
 // Caches the app so it opens instantly and works offline. All data stays on the phone.
-const CACHE = "partsflip-v3";
+const CACHE = "partsflip-v4";
 const SHELL = ["./", "index.html", "app.js", "logic.js", "manifest.webmanifest", "icon.svg", "icon-180.png", "icon-192.png"];
 
 self.addEventListener("install", (e) => {

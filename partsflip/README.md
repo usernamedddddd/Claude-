@@ -20,13 +20,17 @@ Phone-friendly web app for reselling Alibaba car parts on Facebook Marketplace i
 
 **Price**: USD to GYD converter. Enter an FB price to get the most you can pay on Alibaba.
 
+**Ship**
+- Incoming (from suppliers): each China order with supplier, order #, forwarder, tracking and expected arrival, moved step by step: ordered, paid, shipped, at forwarder, to Guyana, customs, arrived. Late orders are flagged. Arrived moves its parts to "in stock". The forwarder's real bill and fees are split across the shipment's parts by weight.
+- Outgoing (to buyers abroad): sales shipped to other countries with courier, tracking, shipping paid vs charged, buyer-paid status and stage (packed, shipped, in transit, delivered). Shows the total in USD and a WhatsApp update with the tracking link. Shipping profit counts in your profit.
+- Tracking links open 17track, which covers China Post, Cainiao, DHL, FedEx and EMS.
+
 **Sales**
 - Sales log: date, units, price, buyer, WhatsApp and delivered status.
 - Sales and profit by month, and fastest sellers (days from listed to sold).
 - Customer requests: what people ask for, with a WhatsApp link when you have it.
 
 **More**
-- Shipments: enter the forwarder's real bill, fees, tracking # and expected arrival; costs are split across the shipment's parts by weight.
 - Where to buy in China: Alibaba, AliExpress, 1688 (with an agent), Made-in-China, DHgate, Global Sources and Superbuy, with tips. Each buy idea has search links.
 - Best parts to buy: 17 fast-wearing parts for cars common in Guyana, ranked for your rates. Prices are rough estimates; check real quotes.
 - Your rates, and a backup (JSON with photos) to export and import.

@@ -115,7 +115,7 @@ export function totals(items, s = DEFAULT_SETTINGS) {
     for (const x of salesOf(it)) {
       sold += num(x.qty);
       revenue += num(x.priceGyd) * num(x.qty);
-      realized += (num(x.priceGyd) - cost) * num(x.qty);
+      realized += (num(x.priceGyd) - cost) * num(x.qty) + shipNet(x);
     }
   }
   return { invested, revenue, realized, stockValue, sold };
@@ -153,7 +153,7 @@ export function monthly(items, s = DEFAULT_SETTINGS) {
     for (const x of salesOf(it)) {
       const key = new Date(num(x.date)).toISOString().slice(0, 7);
       const r = m.get(key) || { month: key, units: 0, revenue: 0, profit: 0 };
-      r.units += num(x.qty); r.revenue += num(x.priceGyd) * num(x.qty); r.profit += (num(x.priceGyd) - cost) * num(x.qty);
+      r.units += num(x.qty); r.revenue += num(x.priceGyd) * num(x.qty); r.profit += (num(x.priceGyd) - cost) * num(x.qty) + shipNet(x);
       m.set(key, r);
     }
   }
@@ -333,3 +333,37 @@ export const SOURCES = [
     best: "Buying from 1688 / Taobao", tip: "Agent buys for you, checks items, combines parcels and ships to your forwarder." },
 ];
 export const searchLinks = (q) => SOURCES.filter((x) => x.search).map((x) => ({ name: x.name, url: x.search + encodeURIComponent(q) }));
+
+// ---------- International shipping ----------
+// Incoming: an order from a Chinese supplier, followed leg by leg to Georgetown.
+export const IN_STAGES = ["ordered", "paid", "shipped", "at forwarder", "to Guyana", "customs", "arrived"];
+// Outgoing: a sale shipped to a buyer in another country.
+export const OUT_STAGES = ["packed", "shipped", "in transit", "delivered"];
+export const COUNTRIES = ["Suriname", "Trinidad and Tobago", "Barbados", "Jamaica", "Brazil", "Antigua and Barbuda", "St. Lucia", "Grenada", "St. Vincent", "Dominica", "St. Kitts and Nevis", "Belize", "USA", "Canada", "UK"];
+export const COURIERS = ["DHL Express", "FedEx", "Guyana Post (EMS)", "Air cargo", "Sea cargo", "Other"];
+
+export const inStage = (sh) => (IN_STAGES.includes(sh.stage) ? sh.stage : sh.arrived ? "arrived" : "ordered");
+export const nextStage = (stages, cur) => stages[Math.min(stages.indexOf(cur) + 1, stages.length - 1)] || stages[0];
+// Late: expected date has passed (end of that day) and it hasn't arrived.
+export const isLate = (sh, now = Date.now()) => !!sh.eta && inStage(sh) !== "arrived" && now > Date.parse(sh.eta + "T23:59:59");
+
+// One tracking page for most carriers (China Post, Cainiao, DHL, FedEx, EMS...).
+export const trackingUrl = (n) => `https://t.17track.net/en#nums=${encodeURIComponent(String(n || "").trim())}`;
+
+// What you made or lost on shipping for a sale: charged to the buyer minus paid to the courier.
+export const shipNet = (sale) => (sale?.intl ? num(sale.intl.chargedGyd) - num(sale.intl.paidGyd) : 0);
+
+// Every overseas sale, newest first, with its part.
+export function intlOrders(items) {
+  return items.flatMap((item) => salesOf(item).filter((x) => x.intl).map((sale) => ({ item, sale })))
+    .sort((a, b) => num(b.sale.date) - num(a.sale.date));
+}
+export function intlSummary(items) {
+  const orders = intlOrders(items);
+  return {
+    open: orders.filter((o) => o.sale.intl.stage !== "delivered").length,
+    unpaid: orders.filter((o) => !o.sale.intl.buyerPaid).length,
+    shipProfit: orders.reduce((a, o) => a + shipNet(o.sale), 0),
+    countries: [...new Set(orders.map((o) => o.sale.intl.country).filter(Boolean))].length,
+  };
+}

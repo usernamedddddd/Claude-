@@ -211,3 +211,37 @@ test("sources and search links", () => {
   const l = searchLinks("brake pads axio");
   assert.equal(l[0].url, "https://www.alibaba.com/trade/search?SearchText=brake%20pads%20axio");
 });
+
+import { IN_STAGES, OUT_STAGES, inStage, nextStage, isLate, trackingUrl, shipNet, intlOrders, intlSummary } from "../logic.js";
+
+test("incoming stages: old arrived shipments read as arrived, next stage stops at the end", () => {
+  assert.equal(inStage({}), "ordered");
+  assert.equal(inStage({ arrived: 5 }), "arrived");
+  assert.equal(inStage({ stage: "customs" }), "customs");
+  assert.equal(nextStage(IN_STAGES, "ordered"), "paid");
+  assert.equal(nextStage(IN_STAGES, "arrived"), "arrived");
+  assert.equal(nextStage(OUT_STAGES, "in transit"), "delivered");
+});
+
+test("late only after the ETA day ends and before arrival", () => {
+  const eta = "2027-01-10";
+  assert.equal(isLate({ eta }, Date.parse("2027-01-10T20:00:00")), false);
+  assert.equal(isLate({ eta }, Date.parse("2027-01-11T01:00:00")), true);
+  assert.equal(isLate({ eta, stage: "arrived" }, Date.parse("2027-02-01")), false);
+  assert.equal(isLate({}, Date.now()), false);
+});
+
+test("overseas sales: shipping margin counts in profit", () => {
+  const it = { ...pads, sales: [
+    { id: "a", date: D(2026, 5, 2), qty: 1, priceGyd: 8000, intl: { country: "Suriname", chargedGyd: 6000, paidGyd: 4500, stage: "shipped", buyerPaid: true } },
+    { id: "b", date: D(2026, 5, 9), qty: 1, priceGyd: 8000, intl: { country: "Barbados", chargedGyd: 3000, paidGyd: 3500, stage: "delivered" } },
+    { id: "c", date: D(2026, 5, 3), qty: 1, priceGyd: 8000 },
+  ] };
+  assert.equal(shipNet(it.sales[0]), 1500);
+  assert.equal(shipNet(it.sales[2]), 0);
+  assert.equal(totals([it], S).realized, 3 * (8000 - 4884) + 1500 - 500);
+  assert.equal(monthly([it], S)[0].profit, 3 * (8000 - 4884) + 1000);
+  assert.deepEqual(intlOrders([it]).map((o) => o.sale.id), ["b", "a"]);
+  assert.deepEqual(intlSummary([it]), { open: 1, unpaid: 1, shipProfit: 1000, countries: 2 });
+  assert.equal(trackingUrl(" LX123CN "), "https://t.17track.net/en#nums=LX123CN");
+});

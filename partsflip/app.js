@@ -3,6 +3,7 @@ import {
   priceTiers, maxBuyUsd, rankIdeas, topSellers, roi, salesOf, soldQty, leftOf, qtyOf, applyShipments,
   shipmentSummary, monthly, fastMovers, lowStock, marketStats, whatsappLink,
   floorPrice, staleListings, matchRequests, parseRate, SORTS, sortItems, SOURCES, searchLinks,
+  IN_STAGES, OUT_STAGES, COUNTRIES, COURIERS, inStage, nextStage, isLate, trackingUrl, shipNet, intlOrders, intlSummary,
 } from "./logic.js";
 
 const $ = (s) => document.querySelector(s);
@@ -79,11 +80,13 @@ function hydrate(root) {
 for (const st of STATUSES) { $("#form [name=status]").add(new Option(st, st)); $("#filter").add(new Option(st, st)); }
 for (const [k, label] of Object.entries(SORTS)) $("#sort").add(new Option(label, k));
 $("#sort").value = localStorage.getItem("pf.sort") || "newest";
-const TABS = ["stock", "quick", "edit", "sales", "more"];
+const TABS = ["stock", "quick", "edit", "ship", "sales", "more"];
+for (const c of COUNTRIES) $("#countries").append(new Option(c));
+for (const c of COURIERS) $("#sale-form [name=courier]").add(new Option(c, c));
 function show(tab) {
   for (const b of document.querySelectorAll("nav.tabs button")) b.setAttribute("aria-pressed", b.dataset.tab === tab);
   for (const t of TABS) $("#tab-" + t).classList.toggle("hidden", t !== tab);
-  ({ stock: render, sales: renderSales, more: renderMore, quick: updateQuick })[tab]?.();
+  ({ stock: render, sales: renderSales, more: renderMore, quick: updateQuick, ship: renderShip })[tab]?.();
   scrollTo({ top: 0 });
 }
 document.querySelectorAll("nav.tabs button").forEach((b) => b.addEventListener("click", () => { if (b.dataset.tab === "edit") openForm(null); show(b.dataset.tab); }));
@@ -247,16 +250,23 @@ $("#list").addEventListener("click", async (e) => {
 // ---------- Record a sale ----------
 const saleDlg = $("#sale-dlg"), saleForm = $("#sale-form");
 let saleItem = null, saleFloor = 0;
+const usdOf = (g) => usd(Number(g || 0) / Number(settings.rate || 1));
 function updateSaleFloor() {
   const price = Number(saleForm.elements.priceGyd.value);
+  $("#intl-fields").classList.toggle("hidden", !saleForm.elements.abroad.checked);
   $("#sale-floor").innerHTML = price && price < saleFloor
     ? `<span class="neg">Under your lowest price (${gyd(saleFloor)}): below ${settings.minMarginPct}% profit.</span>`
     : `Lowest you should accept: ${gyd(saleFloor)}`;
+  if (saleForm.elements.abroad.checked) {
+    const qty = Number(saleForm.elements.qty.value) || 1, ship = Number(saleForm.elements.chargedGyd.value) || 0;
+    $("#sale-floor").innerHTML += `<br>Buyer pays ${gyd(price * qty + ship)} ≈ <b>${usdOf(price * qty + ship)}</b>`;
+  }
 }
 saleForm.addEventListener("input", updateSaleFloor);
-function openSale(it) {
+function openSale(it, abroad = false) {
   saleItem = it;
   saleForm.reset();
+  saleForm.elements.abroad.checked = abroad;
   $("#sale-title").textContent = "Sold: " + it.name;
   saleForm.elements.qty.max = leftOf(it);
   saleForm.elements.priceGyd.value = Number(it.priceGyd) || profit(viewOf(it), settings).price;
@@ -271,10 +281,18 @@ saleDlg.addEventListener("close", () => {
   const it = saleItem;
   const qty = Math.min(leftOf(it), Math.max(1, Math.floor(Number(d.qty)) || 1));
   // Date input is local midday so the month never shifts across time zones.
-  it.sales.push({ id: uid(), date: new Date(d.date + "T12:00").getTime() || Date.now(), qty, priceGyd: Number(d.priceGyd) || 0, buyer: d.buyer, phone: d.phone, delivered: !!d.delivered });
+  const sale = { id: uid(), date: new Date(d.date + "T12:00").getTime() || Date.now(), qty, priceGyd: Number(d.priceGyd) || 0, buyer: d.buyer, phone: d.phone, delivered: !!d.delivered };
+  if (d.abroad) {
+    const stage = d.tracking ? "shipped" : "packed";
+    sale.intl = { country: d.country, courier: d.courier, tracking: d.tracking, paidGyd: Number(d.paidGyd) || 0, chargedGyd: Number(d.chargedGyd) || 0, buyerPaid: !!d.buyerPaid, stage, stageAt: { [stage]: Date.now() } };
+    sale.delivered = false;
+  }
+  it.sales.push(sale);
   if (it.status === "sourcing" || it.status === "ordered" || it.status === "in stock") it.status = "listed";
   if (leftOf(it) === 0) it.status = "sold";
-  save(); render(); toast("Sale recorded");
+  save();
+  if (!$("#tab-ship").classList.contains("hidden")) renderShip(); else render();
+  toast(sale.intl ? `Overseas order to ${sale.intl.country || "abroad"} saved` : "Sale recorded");
 });
 
 // ---------- Add / edit form ----------
@@ -405,7 +423,7 @@ function renderSales() {
 
   const log = items.flatMap((it) => salesOf(it).map((s) => ({ it, s }))).sort((a, b) => b.s.date - a.s.date).slice(0, 50);
   $("#sales-log").innerHTML = log.length ? log.map(({ it, s }) => `<div class="list-row" data-item="${esc(it.id)}" data-sale="${esc(s.id)}">
-    <div class="grow"><b>${esc(it.name)}</b><span class="muted">${day(s.date)} · ${s.qty} × ${gyd(s.priceGyd)}${s.buyer ? " · " + esc(s.buyer) : ""}</span></div>
+    <div class="grow"><b>${esc(it.name)}</b><span class="muted">${day(s.date)} · ${s.qty} × ${gyd(s.priceGyd)}${s.buyer ? " · " + esc(s.buyer) : ""}${s.intl ? " · ✈ " + esc(s.intl.country || "abroad") : ""}</span></div>
     ${s.phone ? `<a class="btn ghost" href="${esc(whatsappLink(`Hi${s.buyer ? " " + s.buyer : ""}, about the ${it.name} you bought:`, s.phone))}" target="_blank" rel="noopener">WhatsApp</a>` : ""}
     <button data-sact="deliver" class="${s.delivered ? "ghost" : "gold"}">${s.delivered ? "Delivered ✓" : "Mark delivered"}</button>
     <button data-sact="del" class="ghost danger" aria-label="Delete sale">×</button></div>`).join("")
@@ -425,7 +443,10 @@ $("#sales-log").addEventListener("click", (e) => {
   const it = items.find((x) => x.id === row.dataset.item);
   const s = it?.sales.find((x) => x.id === row.dataset.sale);
   if (!s) return;
-  if (btn.dataset.sact === "deliver") s.delivered = !s.delivered;
+  if (btn.dataset.sact === "deliver") {
+    s.delivered = !s.delivered;
+    if (s.intl) { s.intl.stage = s.delivered ? "delivered" : "in transit"; (s.intl.stageAt ||= {})[s.intl.stage] = Date.now(); }
+  }
   else if (confirm("Delete this sale?")) {
     it.sales = it.sales.filter((x) => x !== s);
     if (it.status === "sold" && leftOf(it) > 0) it.status = "listed";
@@ -449,50 +470,146 @@ $("#req-list").addEventListener("click", (e) => {
   save(); renderSales();
 });
 
-// ---------- More: shipments, ideas, settings, backup ----------
+// ---------- Ship tab: incoming from suppliers, outgoing to buyers abroad ----------
 const shipForm = $("#ship-form");
-let editingShip = null;
-function renderMore() {
-  $("#ship-list").innerHTML = shipments.map((s) => {
-    const sum = shipmentSummary(s, items);
-    return `<div class="list-row" data-ship="${esc(s.id)}"><div class="grow"><b>${esc(s.name)}</b>
-      <span class="muted">${sum.parts} parts · ${sum.units} units · ${sum.weight} lb · ${Number(s.freightUsd) > 0 ? usd(s.freightUsd) + (sum.perLb ? ` (${usd(sum.perLb)}/lb)` : "") : "no freight bill yet"}${Number(s.otherGyd) ? " · fees " + gyd(s.otherGyd) : ""}${s.tracking ? " · #" + esc(s.tracking) : ""}${!s.arrived && s.eta ? " · due " + day(new Date(s.eta + "T12:00")) : ""}</span></div>
-      ${s.arrived ? `<span class="pill sold">arrived ${day(s.arrived)}</span>` : `<button data-shact="arrive" class="gold">Arrived</button>`}
-      <button data-shact="edit" class="ghost">Edit</button><button data-shact="del" class="ghost danger" aria-label="Delete shipment">×</button></div>`;
-  }).join("") || `<p class="muted" style="margin:0">No shipments yet.</p>`;
-  renderIdeas();
-  renderSources();
+let editingShip = null, shipDir = "in";
+const trackHtml = (stages, cur) => `<div class="track">${stages.map((_, i) => `<i class="${i <= stages.indexOf(cur) ? "on" : ""}"></i>`).join("")}</div>
+  <div class="track-labels"><span>${esc(stages[0])}</span><span style="color:var(--ink);font-weight:700">${cur === stages[0] || cur === stages.at(-1) ? "" : esc(cur)}</span><span>${esc(stages.at(-1))}</span></div>`;
+document.querySelectorAll(".seg button").forEach((b) => b.addEventListener("click", () => { shipDir = b.dataset.dir; renderShip(); }));
+
+function renderShip() {
+  document.querySelectorAll(".seg button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.dir === shipDir));
+  $("#ship-in").classList.toggle("hidden", shipDir !== "in");
+  $("#ship-out").classList.toggle("hidden", shipDir !== "out");
+  if (shipDir === "in") renderIncoming(); else renderOutgoing();
+}
+
+function renderIncoming() {
+  const open = shipments.filter((s) => inStage(s) !== "arrived");
+  $("#in-stats").innerHTML = [
+    ["On the way", open.length], ["Late", open.filter((s) => isLate(s)).length],
+    ["At customs", open.filter((s) => inStage(s) === "customs").length], ["Arrived", shipments.length - open.length, "hl"],
+  ].map(([k, val, c]) => `<div class="stat ${c || ""}"><b>${val}</b><span>${k}</span></div>`).join("");
+  const order = [...shipments].sort((a, b) => (inStage(a) === "arrived") - (inStage(b) === "arrived") || (b.date || 0) - (a.date || 0));
+  $("#in-list").innerHTML = order.map((s) => {
+    const sum = shipmentSummary(s, items), st = inStage(s), done = st === "arrived";
+    const meta = [s.supplier && esc(s.supplier), s.orderNo && "order #" + esc(s.orderNo), s.forwarder && "via " + esc(s.forwarder),
+      sum.parts ? `${sum.parts} part${sum.parts > 1 ? "s" : ""} · ${sum.weight} lb` : "no parts linked yet", Number(s.freightUsd) > 0 ? usd(s.freightUsd) + (sum.perLb ? ` (${usd(sum.perLb)}/lb)` : "") : "no freight bill yet",
+      Number(s.otherGyd) ? "fees " + gyd(s.otherGyd) : "", !done && s.eta ? "due " + day(new Date(s.eta + "T12:00")) : "", done && s.arrived ? "arrived " + day(s.arrived) : ""].filter(Boolean).join(" · ");
+    return `<div class="card${done ? " done" : ""}" data-ship="${esc(s.id)}">
+      <div class="row"><h3 style="margin:0;font-size:15px;flex:1">${esc(s.name)}</h3>${isLate(s) ? `<span class="pill late">late</span>` : ""}<span class="pill ${done ? "sold" : "listed"}">${esc(st)}</span></div>
+      <div class="muted">${meta}</div>
+      ${trackHtml(IN_STAGES, st)}
+      <div class="row" style="margin-top:10px">
+        ${done ? "" : `<button data-shact="next" class="primary">Mark ${esc(nextStage(IN_STAGES, st))}</button>`}
+        ${s.tracking ? `<a class="btn ghost" href="${esc(trackingUrl(s.tracking))}" target="_blank" rel="noopener noreferrer">Track ↗</a>` : ""}
+        <button data-shact="edit" class="ghost">Edit</button><button data-shact="del" class="ghost danger">Delete</button>
+      </div></div>`;
+  }).join("") || `<div class="card empty"><b>No incoming shipments</b><span class="muted">Add your next China order below to track it to Georgetown.</span></div>`;
+}
+function arrive(s) {
+  s.arrived = Date.now();
+  let n = 0;
+  for (const it of items) if (it.shipmentId === s.id && (it.status === "sourcing" || it.status === "ordered")) { it.status = "in stock"; n++; }
+  return n;
 }
 shipForm.addEventListener("submit", (e) => {
   e.preventDefault();
   const d = Object.fromEntries(new FormData(shipForm));
   const s = shipments.find((x) => x.id === editingShip);
-  if (s) Object.assign(s, d); else shipments.unshift({ id: uid(), date: Date.now(), ...d });
-  resetShipForm(); save(); renderMore(); toast("Shipment saved");
+  if (s) Object.assign(s, d); else shipments.unshift({ id: uid(), date: Date.now(), stage: "ordered", stageAt: { ordered: Date.now() }, ...d });
+  resetShipForm(); save(); renderShip(); toast("Shipment saved");
 });
-function resetShipForm() { editingShip = null; shipForm.reset(); $("#ship-save").textContent = "Add shipment"; $("#ship-cancel").classList.add("hidden"); }
+function resetShipForm() {
+  editingShip = null; shipForm.reset();
+  $("#ship-save").textContent = "Add shipment"; $("#ship-cancel").classList.add("hidden");
+  $("#ship-summary").firstChild.textContent = "New incoming shipment ";
+}
 $("#ship-cancel").addEventListener("click", resetShipForm);
-$("#ship-list").addEventListener("click", (e) => {
+$("#in-list").addEventListener("click", (e) => {
   const btn = e.target.closest("button[data-shact]");
   if (!btn) return;
   const s = shipments.find((x) => x.id === btn.closest("[data-ship]").dataset.ship);
   if (!s) return;
-  if (btn.dataset.shact === "arrive") {
-    s.arrived = Date.now();
-    let n = 0;
-    for (const it of items) if (it.shipmentId === s.id && (it.status === "sourcing" || it.status === "ordered")) { it.status = "in stock"; n++; }
-    save(); renderMore(); toast(`${n} part${n === 1 ? "" : "s"} moved to in stock`);
-  } else if (btn.dataset.shact === "edit") {
+  const act = btn.dataset.shact;
+  if (act === "next") {
+    const st = nextStage(IN_STAGES, inStage(s));
+    s.stage = st;
+    (s.stageAt ||= {})[st] = Date.now();
+    if (st === "arrived") { const n = arrive(s); toast(`Arrived: ${n} part${n === 1 ? "" : "s"} moved to in stock`); } else toast(`${s.name}: ${st}`);
+    save(); renderShip();
+  } else if (act === "edit") {
     editingShip = s.id;
-    for (const k of ["name", "freightUsd", "otherGyd", "tracking", "eta"]) shipForm.elements[k].value = s[k] ?? "";
+    for (const k of ["name", "supplier", "orderNo", "forwarder", "freightUsd", "otherGyd", "tracking", "eta"]) shipForm.elements[k].value = s[k] ?? "";
     $("#ship-save").textContent = "Save shipment"; $("#ship-cancel").classList.remove("hidden");
+    $("#ship-summary").firstChild.textContent = "Edit shipment ";
+    $("#ship-card").open = true;
+    $("#ship-card").scrollIntoView({ behavior: "smooth" });
   } else if (confirm(`Delete shipment “${s.name}”? Its parts go back to per-lb estimates.`)) {
     shipments = shipments.filter((x) => x !== s);
     for (const it of items) if (it.shipmentId === s.id) it.shipmentId = "";
-    save(); renderMore();
+    save(); renderShip();
   }
 });
 
+function renderOutgoing() {
+  const sum = intlSummary(items);
+  $("#out-stats").innerHTML = [
+    ["Open orders", sum.open], ["Not paid yet", sum.unpaid],
+    ["Shipping profit", gyd(sum.shipProfit), sum.shipProfit >= 0 ? "hl" : ""], ["Countries", sum.countries],
+  ].map(([k, val, c]) => `<div class="stat ${c || ""}"><b>${esc(val)}</b><span>${k}</span></div>`).join("");
+  const sel = $("#out-part"), cur = sel.value;
+  sel.innerHTML = items.filter((it) => leftOf(it) > 0).map((it) => `<option value="${esc(it.id)}">${esc(it.name)} (${leftOf(it)} left)</option>`).join("") || `<option value="">No parts in stock</option>`;
+  if ([...sel.options].some((o) => o.value === cur)) sel.value = cur;
+  $("#out-list").innerHTML = intlOrders(items).map(({ item, sale }) => {
+    const x = sale.intl, st = OUT_STAGES.includes(x.stage) ? x.stage : "packed", done = st === "delivered";
+    const total = sale.priceGyd * sale.qty + Number(x.chargedGyd || 0), net = shipNet(sale);
+    const msg = `Hi${sale.buyer ? " " + sale.buyer : ""}, your ${item.name} is ${st}${x.tracking ? `. Tracking: ${x.tracking} (${trackingUrl(x.tracking)})` : ""}.`;
+    return `<div class="card${done ? " done" : ""}" data-item="${esc(item.id)}" data-sale="${esc(sale.id)}">
+      <div class="row"><h3 style="margin:0;font-size:15px;flex:1">✈ ${esc(x.country || "Abroad")} · ${esc(item.name)}</h3>
+        ${x.buyerPaid ? `<span class="pill sold">paid</span>` : `<span class="pill late">unpaid</span>`}<span class="pill ${done ? "sold" : "listed"}">${esc(st)}</span></div>
+      <div class="muted">${day(sale.date)}${sale.buyer ? " · " + esc(sale.buyer) : ""} · ${sale.qty} × ${gyd(sale.priceGyd)} · ${esc(x.courier || "")}${x.tracking ? " #" + esc(x.tracking) : ""}</div>
+      <div class="money"><div>Buyer pays<b>${gyd(total)}</b></div><div>≈ USD<b>${usdOf(total)}</b></div>
+        <div>Shipping +/-<b class="${net >= 0 ? "pos" : "neg"}">${net >= 0 ? "+" : ""}${gyd(net)}</b></div></div>
+      ${trackHtml(OUT_STAGES, st)}
+      <div class="row" style="margin-top:10px">
+        ${done ? "" : `<button data-oact="next" class="primary">Mark ${esc(nextStage(OUT_STAGES, st))}</button>`}
+        ${x.buyerPaid ? "" : `<button data-oact="paid" class="gold">Buyer paid</button>`}
+        ${x.tracking ? `<a class="btn ghost" href="${esc(trackingUrl(x.tracking))}" target="_blank" rel="noopener noreferrer">Track ↗</a>` : `<button data-oact="tracking" class="ghost">Add tracking</button>`}
+        ${sale.phone ? `<a class="btn ghost" href="${esc(whatsappLink(msg, sale.phone))}" target="_blank" rel="noopener">Update buyer</a>` : ""}
+      </div></div>`;
+  }).join("") || `<div class="card empty"><b>No overseas orders yet</b><span class="muted">Pick a part above, or tick “Ship to a buyer abroad” when recording a sale.</span></div>`;
+}
+$("#out-start").addEventListener("click", () => {
+  const it = items.find((x) => x.id === $("#out-part").value);
+  if (it) openSale(it, true); else toast("Add a part with stock first");
+});
+$("#out-list").addEventListener("click", (e) => {
+  const btn = e.target.closest("button[data-oact]");
+  if (!btn) return;
+  const card = btn.closest("[data-sale]");
+  const sale = items.find((x) => x.id === card.dataset.item)?.sales.find((x) => x.id === card.dataset.sale);
+  if (!sale?.intl) return;
+  const x = sale.intl, act = btn.dataset.oact;
+  if (act === "next") {
+    x.stage = nextStage(OUT_STAGES, OUT_STAGES.includes(x.stage) ? x.stage : "packed");
+    (x.stageAt ||= {})[x.stage] = Date.now();
+    sale.delivered = x.stage === "delivered";
+  } else if (act === "paid") x.buyerPaid = true;
+  else if (act === "tracking") {
+    const t = prompt("Tracking number");
+    if (!t?.trim()) return;
+    x.tracking = t.trim();
+    if (x.stage === "packed") { x.stage = "shipped"; (x.stageAt ||= {}).shipped = Date.now(); }
+  }
+  save(); renderOutgoing();
+});
+
+// ---------- More: sources, ideas, settings, backup ----------
+function renderMore() {
+  renderIdeas();
+  renderSources();
+}
 function renderSources() {
   $("#sources").innerHTML = SOURCES.map((x) => `<div class="src"><b><a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.name)} ↗</a></b>
     <span class="tag" style="margin-left:6px">${esc(x.best)}</span><div class="muted">${esc(x.tip)}</div></div>`).join("");
