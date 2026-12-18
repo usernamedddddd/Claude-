@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PartsFlip GY</title>
+<style>
+  :root { --bg:#f4f5f7; --card:#fff; --ink:#1b1f24; --muted:#5f6b7a; --line:#dde1e6; --accent:#0a7d4f; --accent-ink:#fff; --warn:#b42318; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#111418; --card:#1b2026; --ink:#e8ebef; --muted:#9aa5b1; --line:#2c333b; --accent:#22a06b; --warn:#f97066; } }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.45 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background:var(--bg); color:var(--ink); }
+  header { position:sticky; top:0; z-index:2; background:var(--card); border-bottom:1px solid var(--line); padding:10px 14px; display:flex; gap:8px; align-items:center; }
+  header h1 { font-size:17px; margin:0 auto 0 0; }
+  nav button[aria-pressed=true] { background:var(--accent); color:var(--accent-ink); border-color:var(--accent); }
+  main { max-width:760px; margin:0 auto; padding:14px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px; margin-bottom:12px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; }
+  label { display:flex; flex-direction:column; gap:3px; font-size:13px; color:var(--muted); }
+  input, select, textarea { font:inherit; color:var(--ink); background:var(--bg); border:1px solid var(--line); border-radius:7px; padding:8px; width:100%; }
+  textarea { min-height:70px; }
+  button { font:inherit; padding:8px 12px; border-radius:7px; border:1px solid var(--line); background:var(--card); color:var(--ink); cursor:pointer; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
+  button.danger { color:var(--warn); }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:10px; }
+  .stat b { display:block; font-size:18px; }
+  .stat span { font-size:12px; color:var(--muted); }
+  .item h3 { margin:0 0 2px; font-size:15px; }
+  .muted { color:var(--muted); font-size:13px; }
+  .pill { font-size:12px; padding:2px 8px; border-radius:99px; border:1px solid var(--line); }
+  .breakdown { display:grid; grid-template-columns:1fr auto; gap:2px 12px; font-size:13px; }
+  .breakdown .sum { font-weight:700; border-top:1px solid var(--line); padding-top:4px; }
+  pre { white-space:pre-wrap; background:var(--bg); border:1px solid var(--line); border-radius:7px; padding:10px; font:13px/1.4 system-ui, sans-serif; }
+  .hidden { display:none; }
+  .profit-pos { color:var(--accent); } .profit-neg { color:var(--warn); }
+</style>
+</head>
+<body>
+<header>
+  <h1>PartsFlip GY</h1>
+  <nav class="row">
+    <button data-tab="stock" aria-pressed="true">Parts</button>
+    <button data-tab="edit" aria-pressed="false">+ Add</button>
+    <button data-tab="settings" aria-pressed="false">Settings</button>
+  </nav>
+</header>
+<main>
+  <section id="tab-stock">
+    <div class="card stats" id="stats"></div>
+    <div class="row" style="margin-bottom:10px">
+      <input id="search" placeholder="Search part, make, model, part #" style="flex:1">
+      <select id="filter" style="width:auto"><option value="">All</option></select>
+    </div>
+    <div id="list"></div>
+  </section>
+
+  <section id="tab-edit" class="hidden">
+    <form id="form" class="card" autocomplete="off">
+      <h2 id="form-title" style="margin-top:0;font-size:16px">Add part</h2>
+      <div class="grid">
+        <label style="grid-column:1/-1">Part name<input name="name" required placeholder="Front Brake Pads"></label>
+        <label>Make<input name="make" placeholder="Toyota" list="makes"></label>
+        <label>Model<input name="model" placeholder="Axio"></label>
+        <label>Year from<input name="yearFrom" inputmode="numeric" placeholder="2012"></label>
+        <label>Year to<input name="yearTo" inputmode="numeric" placeholder="2017"></label>
+        <label>Part # / OEM #<input name="partNo"></label>
+        <label>Condition<select name="condition"><option value="new">Brand new</option><option value="used">Used</option></select></label>
+        <label style="grid-column:1/-1">Alibaba link<input name="url" type="url" placeholder="https://www.alibaba.com/product-detail/..."></label>
+        <label>Unit price (USD)<input name="unitUsd" type="number" step="0.01" min="0" required></label>
+        <label>Quantity<input name="qty" type="number" min="1" step="1" value="1" required></label>
+        <label>Supplier shipping total (USD)<input name="supplierShipUsd" type="number" step="0.01" min="0" value="0"></label>
+        <label>Weight per unit (lb)<input name="weightLb" type="number" step="0.1" min="0" value="0"></label>
+        <label>Other costs total (GYD)<input name="otherGyd" type="number" step="1" min="0" value="0" title="Broker fee, local delivery, etc."></label>
+        <label>Status<select name="status"></select></label>
+        <label>Asking price (GYD)<input name="priceGyd" type="number" step="1" min="0" placeholder="auto"></label>
+        <label>Units sold<input name="soldQty" type="number" step="1" min="0" value="0"></label>
+        <label>Sold at (GYD each)<input name="soldGyd" type="number" step="1" min="0"></label>
+        <label style="grid-column:1/-1">Notes for listing<textarea name="notes" placeholder="Includes hardware. OEM quality."></textarea></label>
+      </div>
+      <div class="card" style="margin:12px 0 0"><div class="breakdown" id="preview"></div></div>
+      <div class="row" style="margin-top:12px">
+        <button class="primary" type="submit">Save</button>
+        <button type="button" id="cancel">Cancel</button>
+      </div>
+    </form>
+  </section>
+
+  <section id="tab-settings" class="hidden">
+    <form id="settings" class="card">
+      <h2 style="margin-top:0;font-size:16px">Cost settings</h2>
+      <div class="grid">
+        <label>USD → GYD rate<input name="rate" type="number" step="0.01" min="1"></label>
+        <label>Freight (USD per lb)<input name="freightPerLb" type="number" step="0.01" min="0"></label>
+        <label>Customs duty %<input name="dutyPct" type="number" step="0.1" min="0"></label>
+        <label>VAT %<input name="vatPct" type="number" step="0.1" min="0"></label>
+        <label>Target margin %<input name="marginPct" type="number" step="1" min="0" max="95"></label>
+        <label>Round price up to (GYD)<input name="roundTo" type="number" step="1" min="1"></label>
+        <label>Pickup location<input name="location"></label>
+        <label>Phone / WhatsApp<input name="contact" type="tel"></label>
+      </div>
+      <p class="muted">Duty varies by part. Check the GRA tariff for each part type, and ask your forwarder for their per-lb rate to Guyana.</p>
+      <button class="primary" type="submit">Save settings</button>
+    </form>
+    <div class="card">
+      <h2 style="margin-top:0;font-size:16px">Backup</h2>
+      <p class="muted">Data lives only in this browser. Export a backup now and then.</p>
+      <div class="row">
+        <button id="export">Export JSON</button>
+        <label class="row" style="flex-direction:row"><button type="button" id="import-btn">Import JSON</button><input id="import" type="file" accept="application/json" class="hidden"></label>
+      </div>
+    </div>
+  </section>
+</main>
+<datalist id="makes"><option>Toyota</option><option>Honda</option><option>Nissan</option><option>Mitsubishi</option><option>Suzuki</option><option>Mazda</option><option>Subaru</option><option>Hyundai</option><option>Kia</option></datalist>
+<script type="module" src="app.js"></script>
+</body>
+</html>
