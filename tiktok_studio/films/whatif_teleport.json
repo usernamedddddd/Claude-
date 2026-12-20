@@ -1,0 +1,757 @@
+{
+ "title": "What If You Could Teleport?",
+ "hook": "What If You Could Teleport?",
+ "style": "toon",
+ "music_mood": "epic",
+ "cast": [
+  {
+   "name": "You",
+   "skin": "#EDEDED",
+   "shirt": "#EDEDED",
+   "pants": "#E2E2E2",
+   "shoes": "#D8D8D8",
+   "hair_style": "bald"
+  },
+  {
+   "name": "Sam",
+   "skin": "#C68E62",
+   "shirt": "#2F9E6E",
+   "pants": "#2B3A55",
+   "shoes": "#3B2A20",
+   "hair": "#2A1A12",
+   "hair_style": "curly"
+  },
+  {
+   "name": "Doctor",
+   "skin": "#F0C9A8",
+   "pants": "#3A4A66",
+   "hair": "#5A3A22",
+   "hair_style": "bun",
+   "accessory": "lab_coat",
+   "body": "tall"
+  },
+  {
+   "name": "Agent",
+   "skin": "#8D5A3B",
+   "shirt": "#23232B",
+   "pants": "#23232B",
+   "shoes": "#111111",
+   "hair": "#111111",
+   "hair_style": "short",
+   "body": "tall"
+  }
+ ],
+ "sets": [
+  {
+   "id": "bed",
+   "kind": "bedroom"
+  },
+  {
+   "id": "apt",
+   "kind": "apartment"
+  },
+  {
+   "id": "street",
+   "kind": "street"
+  },
+  {
+   "id": "town",
+   "kind": "town_night"
+  },
+  {
+   "id": "sky",
+   "kind": "plain"
+  },
+  {
+   "id": "lab",
+   "kind": "lab"
+  },
+  {
+   "id": "base",
+   "kind": "control_room"
+  },
+  {
+   "id": "hall",
+   "kind": "corridor"
+  }
+ ],
+ "monsters": [],
+ "lines": [
+  {
+   "narration": "What if you could teleport? Close your eyes, picture a place, and you are there.",
+   "shots": [
+    {
+     "set": "bed",
+     "characters": [
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "neutral",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "wide",
+      "move": "push_in",
+      "subject": "You"
+     },
+     "lighting": "warm_interior",
+     "effects": [],
+     "monster": ""
+    },
+    {
+     "set": "bed",
+     "characters": [
+      {
+       "name": "You",
+       "action": "power",
+       "expression": "glowing",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": "You"
+     },
+     "lighting": "warm_interior",
+     "effects": [
+      "portal"
+     ],
+     "monster": ""
+    },
+    {
+     "set": "street",
+     "characters": [
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "shocked",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "wide",
+      "move": "crash_zoom",
+      "subject": "You"
+     },
+     "lighting": "golden_hour",
+     "effects": [
+      "smoke"
+     ],
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "teleport"
+   ],
+   "sfx": [
+    "whoosh"
+   ]
+  },
+  {
+   "narration": "No traffic. No lines. Breakfast in your kitchen, lunch on the other side of the world.",
+   "shots": [
+    {
+     "set": "apt",
+     "characters": [
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "happy",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": "You"
+     },
+     "lighting": "warm_interior",
+     "effects": [],
+     "monster": ""
+    },
+    {
+     "set": "town",
+     "characters": [
+      {
+       "name": "You",
+       "action": "walk",
+       "expression": "happy",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "wide",
+      "move": "orbit",
+      "subject": "You"
+     },
+     "lighting": "night_blue",
+     "effects": [
+      "light_pillars"
+     ],
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "other side"
+   ],
+   "sfx": [
+    "pop"
+   ]
+  },
+  {
+   "narration": "Your best friend wants to come along. So you try holding hands.",
+   "shots": [
+    {
+     "set": "apt",
+     "characters": [
+      {
+       "name": "Sam",
+       "action": "talk",
+       "expression": "happy",
+       "look_at": "You"
+      },
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "neutral",
+       "look_at": "Sam"
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": "Sam"
+     },
+     "lighting": "warm_interior",
+     "effects": [],
+     "monster": ""
+    },
+    {
+     "set": "apt",
+     "characters": [
+      {
+       "name": "You",
+       "action": "power",
+       "expression": "glowing",
+       "look_at": ""
+      },
+      {
+       "name": "Sam",
+       "action": "idle",
+       "expression": "scared",
+       "look_at": "You"
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": "You"
+     },
+     "lighting": "warm_interior",
+     "effects": [
+      "portal"
+     ],
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "hands"
+   ],
+   "sfx": [
+    "riser"
+   ]
+  },
+  {
+   "narration": "It works. Sam throws up immediately. Teleporting turns out to feel like the worst roller coaster ever.",
+   "shots": [
+    {
+     "set": "street",
+     "characters": [
+      {
+       "name": "Sam",
+       "action": "recoil",
+       "expression": "sad",
+       "look_at": ""
+      },
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "happy",
+       "look_at": "Sam"
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "shake",
+      "subject": "Sam"
+     },
+     "lighting": "golden_hour",
+     "effects": [
+      "shake"
+     ],
+     "monster": ""
+    },
+    {
+     "set": "street",
+     "characters": [
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "happy",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "close",
+      "move": "hold",
+      "subject": "You"
+     },
+     "lighting": "golden_hour",
+     "effects": [],
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "roller coaster"
+   ],
+   "sfx": [
+    "impact"
+   ]
+  },
+  {
+   "narration": "Then you learn the first rule. You can only jump to places you have seen with your own eyes.",
+   "shots": [
+    {
+     "set": "lab",
+     "characters": [
+      {
+       "name": "Doctor",
+       "action": "talk",
+       "expression": "neutral",
+       "look_at": "You"
+      },
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "neutral",
+       "look_at": "Doctor"
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": "Doctor"
+     },
+     "lighting": "lab_white",
+     "effects": [],
+     "monster": ""
+    },
+    {
+     "set": "lab",
+     "characters": [
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "shocked",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "close",
+      "move": "push_in",
+      "subject": "You"
+     },
+     "lighting": "lab_white",
+     "effects": [],
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "seen"
+   ],
+   "sfx": [
+    "ding"
+   ]
+  },
+  {
+   "narration": "So you travel the slow way once, and the fast way forever after.",
+   "shots": [
+    {
+     "set": "street",
+     "characters": [
+      {
+       "name": "You",
+       "action": "walk",
+       "expression": "neutral",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "wide",
+      "move": "track",
+      "subject": "You"
+     },
+     "lighting": "golden_hour",
+     "effects": [],
+     "monster": ""
+    },
+    {
+     "set": "town",
+     "characters": [
+      {
+       "name": "You",
+       "action": "power",
+       "expression": "glowing",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "wide",
+      "move": "orbit",
+      "subject": "You"
+     },
+     "lighting": "night_blue",
+     "effects": [
+      "portal"
+     ],
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "forever"
+   ],
+   "sfx": [
+    "whoosh"
+   ]
+  },
+  {
+   "narration": "The second rule is worse. Whatever stands where you land gets pushed aside. Hard.",
+   "shots": [
+    {
+     "set": "hall",
+     "characters": [
+      {
+       "name": "You",
+       "action": "power",
+       "expression": "glowing",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": "You"
+     },
+     "lighting": "night_blue",
+     "effects": [
+      "portal"
+     ],
+     "monster": ""
+    },
+    {
+     "set": "hall",
+     "characters": [
+      {
+       "name": "You",
+       "action": "recoil",
+       "expression": "shocked",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "close",
+      "move": "shake",
+      "subject": "You"
+     },
+     "lighting": "night_blue",
+     "effects": [
+      "explosion"
+     ],
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "Hard"
+   ],
+   "sfx": [
+    "boom"
+   ]
+  },
+  {
+   "narration": "Now every bank, every vault, and every border is just a door you can skip.",
+   "shots": [
+    {
+     "set": "base",
+     "characters": [
+      {
+       "name": "Agent",
+       "action": "talk",
+       "expression": "angry",
+       "look_at": ""
+      },
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "scared",
+       "look_at": "Agent"
+      }
+     ],
+     "camera": {
+      "type": "over_shoulder",
+      "move": "push_in",
+      "subject": "Agent"
+     },
+     "lighting": "alarm_red",
+     "effects": [],
+     "monster": ""
+    },
+    {
+     "set": "base",
+     "characters": [
+      {
+       "name": "Agent",
+       "action": "point",
+       "expression": "angry",
+       "look_at": "You"
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": "Agent"
+     },
+     "lighting": "alarm_red",
+     "effects": [],
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "door"
+   ],
+   "sfx": [
+    "machine_hum"
+   ]
+  },
+  {
+   "narration": "Agents want you on their side. Or locked in a room with no windows, so you can never picture outside.",
+   "shots": [
+    {
+     "set": "hall",
+     "characters": [
+      {
+       "name": "You",
+       "action": "walk",
+       "expression": "scared",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "wide",
+      "move": "track",
+      "subject": "You"
+     },
+     "lighting": "night_blue",
+     "effects": [],
+     "monster": ""
+    },
+    {
+     "set": "hall",
+     "characters": [
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "scared",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "close",
+      "move": "push_in",
+      "subject": "You"
+     },
+     "lighting": "night_blue",
+     "effects": [],
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "no windows"
+   ],
+   "sfx": [
+    "drone"
+   ]
+  },
+  {
+   "narration": "But you remember the view from your bedroom. You close your eyes and you are home.",
+   "shots": [
+    {
+     "set": "hall",
+     "characters": [
+      {
+       "name": "You",
+       "action": "power",
+       "expression": "glowing",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "crash_zoom",
+      "subject": "You"
+     },
+     "lighting": "night_blue",
+     "effects": [
+      "portal"
+     ],
+     "monster": ""
+    },
+    {
+     "set": "bed",
+     "characters": [
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "happy",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "wide",
+      "move": "push_in",
+      "subject": "You"
+     },
+     "lighting": "warm_interior",
+     "effects": [
+      "smoke"
+     ],
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "home"
+   ],
+   "sfx": [
+    "whoosh"
+   ]
+  },
+  {
+   "narration": "You realize the power was never about going everywhere. It was about always getting back.",
+   "shots": [
+    {
+     "set": "bed",
+     "characters": [
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "happy",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "close",
+      "move": "push_in",
+      "subject": "You"
+     },
+     "lighting": "warm_interior",
+     "effects": [],
+     "monster": ""
+    },
+    {
+     "set": "town",
+     "characters": [
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "happy",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "wide",
+      "move": "pull_out",
+      "subject": "You"
+     },
+     "lighting": "night_blue",
+     "effects": [
+      "light_pillars"
+     ],
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "back"
+   ],
+   "sfx": [
+    "riser"
+   ]
+  },
+  {
+   "narration": "So, would you teleport? And where is the first place you would go?",
+   "shots": [
+    {
+     "set": "street",
+     "characters": [
+      {
+       "name": "You",
+       "action": "power",
+       "expression": "glowing",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "wide",
+      "move": "pull_out",
+      "subject": "You"
+     },
+     "lighting": "golden_hour",
+     "effects": [
+      "portal"
+     ],
+     "monster": ""
+    },
+    {
+     "set": "apt",
+     "characters": [
+      {
+       "name": "Sam",
+       "action": "point",
+       "expression": "happy",
+       "look_at": "You"
+      },
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "happy",
+       "look_at": "Sam"
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "hold",
+      "subject": "Sam"
+     },
+     "lighting": "warm_interior",
+     "effects": [],
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "first place"
+   ],
+   "sfx": [
+    "boom"
+   ]
+  }
+ ],
+ "caption": "What If You Could Teleport? (fictional story) #whatif #superpowers #fiction",
+ "hashtags": [
+  "#whatif",
+  "#superpowers",
+  "#fiction",
+  "#animation",
+  "#teleport",
+  "#storytime"
+ ]
+}

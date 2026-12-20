@@ -1,0 +1,749 @@
+{
+ "title": "What If You Could Freeze Time?",
+ "hook": "What If You Could Freeze Time?",
+ "style": "toon",
+ "music_mood": "epic",
+ "cast": [
+  {
+   "name": "You",
+   "skin": "#EDEDED",
+   "shirt": "#EDEDED",
+   "pants": "#E2E2E2",
+   "shoes": "#D8D8D8",
+   "hair_style": "bald"
+  },
+  {
+   "name": "Sam",
+   "skin": "#C68E62",
+   "shirt": "#2F9E6E",
+   "pants": "#2B3A55",
+   "shoes": "#3B2A20",
+   "hair": "#2A1A12",
+   "hair_style": "curly"
+  },
+  {
+   "name": "Maya",
+   "skin": "#F2D3B8",
+   "shirt": "#C0392B",
+   "pants": "#2E2E3A",
+   "shoes": "#222222",
+   "hair": "#E0B040",
+   "hair_style": "long"
+  },
+  {
+   "name": "Doctor",
+   "skin": "#F0C9A8",
+   "pants": "#3A4A66",
+   "hair": "#5A3A22",
+   "hair_style": "bun",
+   "accessory": "lab_coat",
+   "body": "tall"
+  }
+ ],
+ "sets": [
+  {
+   "id": "bed",
+   "kind": "bedroom"
+  },
+  {
+   "id": "apt",
+   "kind": "apartment"
+  },
+  {
+   "id": "street",
+   "kind": "street"
+  },
+  {
+   "id": "town",
+   "kind": "town_night"
+  },
+  {
+   "id": "sky",
+   "kind": "plain"
+  },
+  {
+   "id": "lab",
+   "kind": "lab"
+  },
+  {
+   "id": "base",
+   "kind": "control_room"
+  },
+  {
+   "id": "hall",
+   "kind": "corridor"
+  }
+ ],
+ "monsters": [],
+ "lines": [
+  {
+   "narration": "What if you could freeze time? Snap your fingers, and the whole world stops. Except you.",
+   "shots": [
+    {
+     "set": "street",
+     "characters": [
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "neutral",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "wide",
+      "move": "push_in",
+      "subject": "You"
+     },
+     "lighting": "golden_hour",
+     "effects": [],
+     "monster": ""
+    },
+    {
+     "set": "street",
+     "characters": [
+      {
+       "name": "You",
+       "action": "power",
+       "expression": "glowing",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "crash_zoom",
+      "subject": "You"
+     },
+     "lighting": "golden_hour",
+     "effects": [
+      "aura"
+     ],
+     "monster": ""
+    },
+    {
+     "set": "street",
+     "characters": [
+      {
+       "name": "Sam",
+       "action": "walk",
+       "expression": "shocked",
+       "look_at": ""
+      },
+      {
+       "name": "You",
+       "action": "power",
+       "expression": "glowing",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "wide",
+      "move": "orbit",
+      "subject": "You"
+     },
+     "lighting": "golden_hour",
+     "effects": [],
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "freeze"
+   ],
+   "sfx": [
+    "boom"
+   ]
+  },
+  {
+   "narration": "Birds hang in the air. A coffee spill floats like glass. Cars sit mid-turn.",
+   "shots": [
+    {
+     "set": "town",
+     "characters": [
+      {
+       "name": "You",
+       "action": "walk",
+       "expression": "shocked",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "wide",
+      "move": "orbit",
+      "subject": "You"
+     },
+     "lighting": "night_blue",
+     "effects": [],
+     "monster": ""
+    },
+    {
+     "set": "street",
+     "characters": [
+      {
+       "name": "You",
+       "action": "look_around",
+       "expression": "happy",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": "You"
+     },
+     "lighting": "golden_hour",
+     "effects": [],
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "glass"
+   ],
+   "sfx": [
+    "drone"
+   ]
+  },
+  {
+   "narration": "You test it. You sleep in late, then freeze the clock and still make it to school on time.",
+   "shots": [
+    {
+     "set": "bed",
+     "characters": [
+      {
+       "name": "You",
+       "action": "sleep",
+       "expression": "sleeping",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "wide",
+      "move": "push_in",
+      "subject": "You"
+     },
+     "lighting": "warm_interior",
+     "effects": [],
+     "monster": ""
+    },
+    {
+     "set": "bed",
+     "characters": [
+      {
+       "name": "You",
+       "action": "power",
+       "expression": "happy",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "close",
+      "move": "push_in",
+      "subject": "You"
+     },
+     "lighting": "warm_interior",
+     "effects": [
+      "sparks"
+     ],
+     "monster": ""
+    },
+    {
+     "set": "street",
+     "characters": [
+      {
+       "name": "You",
+       "action": "run",
+       "expression": "happy",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "wide",
+      "move": "track",
+      "subject": "You"
+     },
+     "lighting": "golden_hour",
+     "effects": [],
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "on time"
+   ],
+   "sfx": [
+    "whoosh"
+   ]
+  },
+  {
+   "narration": "You finish tests with extra hours. You never lose an argument again.",
+   "shots": [
+    {
+     "set": "apt",
+     "characters": [
+      {
+       "name": "You",
+       "action": "type",
+       "expression": "happy",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": "You"
+     },
+     "lighting": "warm_interior",
+     "effects": [],
+     "monster": ""
+    },
+    {
+     "set": "apt",
+     "characters": [
+      {
+       "name": "Sam",
+       "action": "talk",
+       "expression": "angry",
+       "look_at": "You"
+      },
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "happy",
+       "look_at": "Sam"
+      }
+     ],
+     "camera": {
+      "type": "over_shoulder",
+      "move": "push_in",
+      "subject": "Sam"
+     },
+     "lighting": "warm_interior",
+     "effects": [],
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "never"
+   ],
+   "sfx": [
+    "ding"
+   ]
+  },
+  {
+   "narration": "But frozen time has a cost. Every frozen minute is still a minute of your life. You keep aging.",
+   "shots": [
+    {
+     "set": "lab",
+     "characters": [
+      {
+       "name": "Doctor",
+       "action": "talk",
+       "expression": "scared",
+       "look_at": "You"
+      },
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "neutral",
+       "look_at": "Doctor"
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": "Doctor"
+     },
+     "lighting": "lab_white",
+     "effects": [],
+     "monster": ""
+    },
+    {
+     "set": "lab",
+     "characters": [
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "shocked",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "close",
+      "move": "crash_zoom",
+      "subject": "You"
+     },
+     "lighting": "lab_white",
+     "effects": [],
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "aging"
+   ],
+   "sfx": [
+    "riser"
+   ]
+  },
+  {
+   "narration": "Your friends have a normal year. You have lived three.",
+   "shots": [
+    {
+     "set": "street",
+     "characters": [
+      {
+       "name": "Sam",
+       "action": "walk",
+       "expression": "happy",
+       "look_at": ""
+      },
+      {
+       "name": "Maya",
+       "action": "walk",
+       "expression": "happy",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "wide",
+      "move": "track",
+      "subject": "Sam"
+     },
+     "lighting": "golden_hour",
+     "effects": [],
+     "monster": ""
+    },
+    {
+     "set": "street",
+     "characters": [
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "sad",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "close",
+      "move": "push_in",
+      "subject": "You"
+     },
+     "lighting": "golden_hour",
+     "effects": [],
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "three"
+   ],
+   "sfx": []
+  },
+  {
+   "narration": "And the silence gets heavy. No wind. No voices. Just your own heartbeat.",
+   "shots": [
+    {
+     "set": "town",
+     "characters": [
+      {
+       "name": "You",
+       "action": "walk",
+       "expression": "sad",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "wide",
+      "move": "pull_out",
+      "subject": "You"
+     },
+     "lighting": "night_blue",
+     "effects": [],
+     "monster": ""
+    },
+    {
+     "set": "town",
+     "characters": [
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "scared",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "close",
+      "move": "push_in",
+      "subject": "You"
+     },
+     "lighting": "night_blue",
+     "effects": [],
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "heartbeat"
+   ],
+   "sfx": [
+    "drone"
+   ]
+  },
+  {
+   "narration": "Then one afternoon, you see it. A truck, a crosswalk, and a girl who has not looked up.",
+   "shots": [
+    {
+     "set": "street",
+     "characters": [
+      {
+       "name": "Maya",
+       "action": "walk",
+       "expression": "neutral",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "wide",
+      "move": "push_in",
+      "subject": "Maya"
+     },
+     "lighting": "golden_hour",
+     "effects": [],
+     "monster": ""
+    },
+    {
+     "set": "street",
+     "characters": [
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "shocked",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "close",
+      "move": "crash_zoom",
+      "subject": "You"
+     },
+     "lighting": "golden_hour",
+     "effects": [],
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "girl"
+   ],
+   "sfx": [
+    "impact"
+   ]
+  },
+  {
+   "narration": "You freeze everything. You walk her back to the curb, step by careful step.",
+   "shots": [
+    {
+     "set": "street",
+     "characters": [
+      {
+       "name": "You",
+       "action": "power",
+       "expression": "glowing",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": "You"
+     },
+     "lighting": "golden_hour",
+     "effects": [
+      "aura"
+     ],
+     "monster": ""
+    },
+    {
+     "set": "street",
+     "characters": [
+      {
+       "name": "You",
+       "action": "walk",
+       "expression": "neutral",
+       "look_at": ""
+      },
+      {
+       "name": "Maya",
+       "action": "carried",
+       "expression": "neutral",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "wide",
+      "move": "track",
+      "subject": "You"
+     },
+     "lighting": "golden_hour",
+     "effects": [],
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "curb"
+   ],
+   "sfx": [
+    "whoosh"
+   ]
+  },
+  {
+   "narration": "Time starts again. She blinks. She has no idea why she is suddenly safe.",
+   "shots": [
+    {
+     "set": "street",
+     "characters": [
+      {
+       "name": "Maya",
+       "action": "look_around",
+       "expression": "shocked",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": "Maya"
+     },
+     "lighting": "golden_hour",
+     "effects": [],
+     "monster": ""
+    },
+    {
+     "set": "street",
+     "characters": [
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "happy",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "close",
+      "move": "hold",
+      "subject": "You"
+     },
+     "lighting": "golden_hour",
+     "effects": [],
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "safe"
+   ],
+   "sfx": [
+    "pop"
+   ]
+  },
+  {
+   "narration": "Nobody will ever know. And for the first time, the silence feels worth it.",
+   "shots": [
+    {
+     "set": "town",
+     "characters": [
+      {
+       "name": "You",
+       "action": "walk",
+       "expression": "happy",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "wide",
+      "move": "pull_out",
+      "subject": "You"
+     },
+     "lighting": "night_blue",
+     "effects": [],
+     "monster": ""
+    },
+    {
+     "set": "town",
+     "characters": [
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "happy",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "orbit",
+      "subject": "You"
+     },
+     "lighting": "night_blue",
+     "effects": [],
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "worth it"
+   ],
+   "sfx": []
+  },
+  {
+   "narration": "So, would you freeze time? And what would you spend those stolen minutes on?",
+   "shots": [
+    {
+     "set": "street",
+     "characters": [
+      {
+       "name": "You",
+       "action": "power",
+       "expression": "glowing",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "wide",
+      "move": "pull_out",
+      "subject": "You"
+     },
+     "lighting": "golden_hour",
+     "effects": [
+      "sparks"
+     ],
+     "monster": ""
+    },
+    {
+     "set": "bed",
+     "characters": [
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "happy",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "hold",
+      "subject": "You"
+     },
+     "lighting": "warm_interior",
+     "effects": [],
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "stolen"
+   ],
+   "sfx": [
+    "boom"
+   ]
+  }
+ ],
+ "caption": "What If You Could Freeze Time? (fictional story) #whatif #superpowers #fiction",
+ "hashtags": [
+  "#whatif",
+  "#superpowers",
+  "#fiction",
+  "#animation",
+  "#freezetime",
+  "#storytime"
+ ]
+}

@@ -1,0 +1,843 @@
+{
+ "title": "What If You Could Turn Invisible?",
+ "hook": "What If You Could Turn Invisible?",
+ "style": "toon",
+ "music_mood": "mysterious",
+ "cast": [
+  {
+   "name": "You",
+   "skin": "#EDEDED",
+   "shirt": "#EDEDED",
+   "pants": "#E2E2E2",
+   "shoes": "#D8D8D8",
+   "hair_style": "bald"
+  },
+  {
+   "name": "Sam",
+   "skin": "#C68E62",
+   "shirt": "#2F9E6E",
+   "pants": "#2B3A55",
+   "shoes": "#3B2A20",
+   "hair": "#2A1A12",
+   "hair_style": "curly"
+  },
+  {
+   "name": "Doctor",
+   "skin": "#F0C9A8",
+   "pants": "#3A4A66",
+   "hair": "#5A3A22",
+   "hair_style": "bun",
+   "accessory": "lab_coat",
+   "body": "tall"
+  },
+  {
+   "name": "Agent",
+   "skin": "#8D5A3B",
+   "shirt": "#23232B",
+   "pants": "#23232B",
+   "shoes": "#111111",
+   "hair": "#111111",
+   "hair_style": "short",
+   "body": "tall"
+  }
+ ],
+ "sets": [
+  {
+   "id": "bed",
+   "kind": "bedroom"
+  },
+  {
+   "id": "apt",
+   "kind": "apartment"
+  },
+  {
+   "id": "street",
+   "kind": "street"
+  },
+  {
+   "id": "town",
+   "kind": "town_night"
+  },
+  {
+   "id": "sky",
+   "kind": "plain"
+  },
+  {
+   "id": "lab",
+   "kind": "lab"
+  },
+  {
+   "id": "base",
+   "kind": "control_room"
+  },
+  {
+   "id": "hall",
+   "kind": "corridor"
+  }
+ ],
+ "monsters": [],
+ "lines": [
+  {
+   "narration": "What if you could turn invisible? One deep breath, and you simply fade out of the world.",
+   "shots": [
+    {
+     "set": "bed",
+     "characters": [
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "neutral",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "wide",
+      "move": "push_in",
+      "subject": "You"
+     },
+     "lighting": "warm_interior",
+     "effects": [],
+     "monster": ""
+    },
+    {
+     "set": "bed",
+     "characters": [
+      {
+       "name": "You",
+       "action": "power",
+       "expression": "glowing",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": "You"
+     },
+     "lighting": "warm_interior",
+     "effects": [
+      "aura"
+     ],
+     "monster": ""
+    },
+    {
+     "set": "bed",
+     "characters": [
+      {
+       "name": "You",
+       "action": "power",
+       "expression": "shocked",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "close",
+      "move": "crash_zoom",
+      "subject": "You"
+     },
+     "lighting": "warm_interior",
+     "effects": [],
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "invisible"
+   ],
+   "sfx": [
+    "riser"
+   ]
+  },
+  {
+   "narration": "At first, it is the best prank ever. Your best friend talks to an empty room for ten minutes.",
+   "shots": [
+    {
+     "set": "apt",
+     "characters": [
+      {
+       "name": "Sam",
+       "action": "talk",
+       "expression": "happy",
+       "look_at": ""
+      },
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "happy",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": "Sam"
+     },
+     "lighting": "warm_interior",
+     "effects": [],
+     "monster": ""
+    },
+    {
+     "set": "apt",
+     "characters": [
+      {
+       "name": "Sam",
+       "action": "look_around",
+       "expression": "shocked",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "close",
+      "move": "hold",
+      "subject": "Sam"
+     },
+     "lighting": "warm_interior",
+     "effects": [],
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "prank"
+   ],
+   "sfx": [
+    "pop"
+   ]
+  },
+  {
+   "narration": "But there is a catch. To see, your eyes have to catch light. If light passes straight through you, you are blind.",
+   "shots": [
+    {
+     "set": "street",
+     "characters": [
+      {
+       "name": "You",
+       "action": "look_around",
+       "expression": "scared",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "wide",
+      "move": "orbit",
+      "subject": "You"
+     },
+     "lighting": "golden_hour",
+     "effects": [],
+     "monster": ""
+    },
+    {
+     "set": "street",
+     "characters": [
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "shocked",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "close",
+      "move": "push_in",
+      "subject": "You"
+     },
+     "lighting": "golden_hour",
+     "effects": [],
+     "monster": ""
+    },
+    {
+     "set": "street",
+     "characters": [
+      {
+       "name": "You",
+       "action": "walk",
+       "expression": "scared",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "track",
+      "subject": "You"
+     },
+     "lighting": "golden_hour",
+     "effects": [],
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "blind"
+   ],
+   "sfx": [
+    "drone"
+   ]
+  },
+  {
+   "narration": "So in this story, your eyes stay faintly visible. Two floating eyes, drifting down the street.",
+   "shots": [
+    {
+     "set": "town",
+     "characters": [
+      {
+       "name": "You",
+       "action": "walk",
+       "expression": "glowing",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "wide",
+      "move": "track",
+      "subject": "You"
+     },
+     "lighting": "night_blue",
+     "effects": [
+      "glowing_eyes"
+     ],
+     "monster": ""
+    },
+    {
+     "set": "town",
+     "characters": [
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "glowing",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "close",
+      "move": "push_in",
+      "subject": "You"
+     },
+     "lighting": "night_blue",
+     "effects": [],
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "eyes"
+   ],
+   "sfx": [
+    "whoosh"
+   ]
+  },
+  {
+   "narration": "People start reporting a ghost. The video gets millions of views.",
+   "shots": [
+    {
+     "set": "street",
+     "characters": [
+      {
+       "name": "Sam",
+       "action": "point",
+       "expression": "shocked",
+       "look_at": "You"
+      },
+      {
+       "name": "You",
+       "action": "walk",
+       "expression": "glowing",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": "Sam"
+     },
+     "lighting": "golden_hour",
+     "effects": [],
+     "monster": ""
+    },
+    {
+     "set": "apt",
+     "characters": [
+      {
+       "name": "Sam",
+       "action": "type",
+       "expression": "shocked",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": "Sam"
+     },
+     "lighting": "warm_interior",
+     "effects": [],
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "ghost"
+   ],
+   "sfx": [
+    "ding"
+   ]
+  },
+  {
+   "narration": "Then the little problems pile up. Doors close on you. Cars do not stop. Nobody saves you a seat.",
+   "shots": [
+    {
+     "set": "street",
+     "characters": [
+      {
+       "name": "You",
+       "action": "recoil",
+       "expression": "shocked",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "shake",
+      "subject": "You"
+     },
+     "lighting": "golden_hour",
+     "effects": [
+      "shake"
+     ],
+     "monster": ""
+    },
+    {
+     "set": "street",
+     "characters": [
+      {
+       "name": "You",
+       "action": "run",
+       "expression": "scared",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "wide",
+      "move": "track",
+      "subject": "You"
+     },
+     "lighting": "golden_hour",
+     "effects": [],
+     "monster": ""
+    },
+    {
+     "set": "apt",
+     "characters": [
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "sad",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "close",
+      "move": "hold",
+      "subject": "You"
+     },
+     "lighting": "warm_interior",
+     "effects": [],
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "Nobody"
+   ],
+   "sfx": [
+    "impact"
+   ]
+  },
+  {
+   "narration": "You can walk into any building on Earth. And that is exactly what scares the government.",
+   "shots": [
+    {
+     "set": "hall",
+     "characters": [
+      {
+       "name": "You",
+       "action": "walk",
+       "expression": "neutral",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "wide",
+      "move": "track",
+      "subject": "You"
+     },
+     "lighting": "night_blue",
+     "effects": [],
+     "monster": ""
+    },
+    {
+     "set": "base",
+     "characters": [
+      {
+       "name": "Agent",
+       "action": "talk",
+       "expression": "angry",
+       "look_at": ""
+      },
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "scared",
+       "look_at": "Agent"
+      }
+     ],
+     "camera": {
+      "type": "over_shoulder",
+      "move": "push_in",
+      "subject": "Agent"
+     },
+     "lighting": "alarm_red",
+     "effects": [],
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "government"
+   ],
+   "sfx": [
+    "machine_hum"
+   ]
+  },
+  {
+   "narration": "Agents start dusting floors with flour, just to see your footprints.",
+   "shots": [
+    {
+     "set": "hall",
+     "characters": [
+      {
+       "name": "Agent",
+       "action": "look_around",
+       "expression": "angry",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": "Agent"
+     },
+     "lighting": "night_blue",
+     "effects": [],
+     "monster": ""
+    },
+    {
+     "set": "hall",
+     "characters": [
+      {
+       "name": "You",
+       "action": "walk",
+       "expression": "scared",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "low_angle",
+      "move": "tilt_reveal",
+      "subject": "You"
+     },
+     "lighting": "night_blue",
+     "effects": [
+      "smoke"
+     ],
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "footprints"
+   ],
+   "sfx": []
+  },
+  {
+   "narration": "A scientist offers to help, if you let her run a few tests.",
+   "shots": [
+    {
+     "set": "lab",
+     "characters": [
+      {
+       "name": "Doctor",
+       "action": "talk",
+       "expression": "happy",
+       "look_at": "You"
+      },
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "neutral",
+       "look_at": "Doctor"
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": "Doctor"
+     },
+     "lighting": "lab_white",
+     "effects": [],
+     "monster": ""
+    },
+    {
+     "set": "lab",
+     "characters": [
+      {
+       "name": "You",
+       "action": "power",
+       "expression": "glowing",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "close",
+      "move": "push_in",
+      "subject": "You"
+     },
+     "lighting": "lab_white",
+     "effects": [
+      "light_pillars"
+     ],
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "tests"
+   ],
+   "sfx": [
+    "machine_hum"
+   ]
+  },
+  {
+   "narration": "The tests show something odd. Every hour you stay invisible, it takes longer to come back.",
+   "shots": [
+    {
+     "set": "lab",
+     "characters": [
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "shocked",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "close",
+      "move": "push_in",
+      "subject": "You"
+     },
+     "lighting": "lab_white",
+     "effects": [],
+     "monster": ""
+    },
+    {
+     "set": "lab",
+     "characters": [
+      {
+       "name": "Doctor",
+       "action": "point",
+       "expression": "scared",
+       "look_at": "You"
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "shake",
+      "subject": "Doctor"
+     },
+     "lighting": "lab_white",
+     "effects": [],
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "longer"
+   ],
+   "sfx": [
+    "riser"
+   ]
+  },
+  {
+   "narration": "One night you fade out and nobody notices you are gone. Not your friend. Not anyone.",
+   "shots": [
+    {
+     "set": "town",
+     "characters": [
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "sad",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "wide",
+      "move": "pull_out",
+      "subject": "You"
+     },
+     "lighting": "night_blue",
+     "effects": [],
+     "monster": ""
+    },
+    {
+     "set": "apt",
+     "characters": [
+      {
+       "name": "Sam",
+       "action": "type",
+       "expression": "neutral",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "hold",
+      "subject": "Sam"
+     },
+     "lighting": "warm_interior",
+     "effects": [],
+     "monster": ""
+    },
+    {
+     "set": "town",
+     "characters": [
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "sad",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "close",
+      "move": "push_in",
+      "subject": "You"
+     },
+     "lighting": "night_blue",
+     "effects": [],
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "Not anyone"
+   ],
+   "sfx": [
+    "drone"
+   ]
+  },
+  {
+   "narration": "So you come back. Slowly. And you knock on your friend's door.",
+   "shots": [
+    {
+     "set": "street",
+     "characters": [
+      {
+       "name": "You",
+       "action": "walk",
+       "expression": "neutral",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "track",
+      "subject": "You"
+     },
+     "lighting": "golden_hour",
+     "effects": [],
+     "monster": ""
+    },
+    {
+     "set": "apt",
+     "characters": [
+      {
+       "name": "Sam",
+       "action": "recoil",
+       "expression": "happy",
+       "look_at": "You"
+      },
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "happy",
+       "look_at": "Sam"
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": "Sam"
+     },
+     "lighting": "warm_interior",
+     "effects": [],
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "knock"
+   ],
+   "sfx": [
+    "pop"
+   ]
+  },
+  {
+   "narration": "So, would you disappear if you could? Or is being seen the real superpower?",
+   "shots": [
+    {
+     "set": "town",
+     "characters": [
+      {
+       "name": "You",
+       "action": "power",
+       "expression": "glowing",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "wide",
+      "move": "pull_out",
+      "subject": "You"
+     },
+     "lighting": "night_blue",
+     "effects": [
+      "aura"
+     ],
+     "monster": ""
+    },
+    {
+     "set": "bed",
+     "characters": [
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "happy",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "hold",
+      "subject": "You"
+     },
+     "lighting": "warm_interior",
+     "effects": [],
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "seen"
+   ],
+   "sfx": [
+    "boom"
+   ]
+  }
+ ],
+ "caption": "What If You Could Turn Invisible? (fictional story) #whatif #superpowers #fiction",
+ "hashtags": [
+  "#whatif",
+  "#superpowers",
+  "#fiction",
+  "#animation",
+  "#invisible",
+  "#storytime"
+ ]
+}
