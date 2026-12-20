@@ -297,6 +297,25 @@
      "set": "street",
      "characters": [
       {
+       "name": "Sam",
+       "action": "recoil",
+       "expression": "sad",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "close",
+      "move": "push_in",
+      "subject": "Sam"
+     },
+     "lighting": "golden_hour",
+     "effects": [],
+     "monster": ""
+    },
+    {
+     "set": "street",
+     "characters": [
+      {
        "name": "You",
        "action": "idle",
        "expression": "happy",

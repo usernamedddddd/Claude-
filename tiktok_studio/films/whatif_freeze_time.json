@@ -359,6 +359,25 @@
      "characters": [
       {
        "name": "You",
+       "action": "look_around",
+       "expression": "scared",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "wide",
+      "move": "pull_out",
+      "subject": "You"
+     },
+     "lighting": "lab_white",
+     "effects": [],
+     "monster": ""
+    },
+    {
+     "set": "lab",
+     "characters": [
+      {
+       "name": "You",
        "action": "idle",
        "expression": "shocked",
        "look_at": ""
