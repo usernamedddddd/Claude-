@@ -172,6 +172,25 @@
      "monster": ""
     },
     {
+     "set": "apt",
+     "characters": [
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "happy",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "wide",
+      "move": "pull_out",
+      "subject": "You"
+     },
+     "lighting": "warm_interior",
+     "effects": [],
+     "monster": ""
+    },
+    {
      "set": "town",
      "characters": [
       {
@@ -371,6 +390,31 @@
      "set": "lab",
      "characters": [
       {
+       "name": "Doctor",
+       "action": "talk",
+       "expression": "neutral",
+       "look_at": "You"
+      },
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "neutral",
+       "look_at": "Doctor"
+      }
+     ],
+     "camera": {
+      "type": "wide",
+      "move": "pull_out",
+      "subject": "Doctor"
+     },
+     "lighting": "lab_white",
+     "effects": [],
+     "monster": ""
+    },
+    {
+     "set": "lab",
+     "characters": [
+      {
        "name": "You",
        "action": "idle",
        "expression": "shocked",
@@ -531,6 +575,31 @@
      "characters": [
       {
        "name": "Agent",
+       "action": "talk",
+       "expression": "angry",
+       "look_at": ""
+      },
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "scared",
+       "look_at": "Agent"
+      }
+     ],
+     "camera": {
+      "type": "wide",
+      "move": "pull_out",
+      "subject": "Agent"
+     },
+     "lighting": "alarm_red",
+     "effects": [],
+     "monster": ""
+    },
+    {
+     "set": "base",
+     "characters": [
+      {
+       "name": "Agent",
        "action": "point",
        "expression": "angry",
        "look_at": "You"
@@ -569,6 +638,25 @@
      "camera": {
       "type": "wide",
       "move": "track",
+      "subject": "You"
+     },
+     "lighting": "night_blue",
+     "effects": [],
+     "monster": ""
+    },
+    {
+     "set": "hall",
+     "characters": [
+      {
+       "name": "You",
+       "action": "walk",
+       "expression": "scared",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "wide",
+      "move": "pull_out",
       "subject": "You"
      },
      "lighting": "night_blue",
@@ -627,6 +715,25 @@
      "monster": ""
     },
     {
+     "set": "hall",
+     "characters": [
+      {
+       "name": "You",
+       "action": "power",
+       "expression": "glowing",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "wide",
+      "move": "pull_out",
+      "subject": "You"
+     },
+     "lighting": "night_blue",
+     "effects": [],
+     "monster": ""
+    },
+    {
      "set": "bed",
      "characters": [
       {
@@ -671,6 +778,25 @@
      "camera": {
       "type": "close",
       "move": "push_in",
+      "subject": "You"
+     },
+     "lighting": "warm_interior",
+     "effects": [],
+     "monster": ""
+    },
+    {
+     "set": "bed",
+     "characters": [
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "happy",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "wide",
+      "move": "pull_out",
       "subject": "You"
      },
      "lighting": "warm_interior",
