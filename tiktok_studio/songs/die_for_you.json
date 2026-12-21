@@ -1,0 +1,264 @@
+{
+ "song": "Die For You",
+ "artist": "The Weeknd",
+ "title": "Die For You took six years to hit number one",
+ "caption": "The Weeknd's Die For You flopped, then hit #1 six years later",
+ "hashtags": [
+  "theweeknd",
+  "dieforyou",
+  "arianagrande",
+  "starboy",
+  "behindthesong",
+  "songstory",
+  "heartbreak",
+  "rnb",
+  "musicfacts"
+ ],
+ "music_mood": "emotional",
+ "cast": [
+  {
+   "name": "The Weeknd",
+   "skin": "#7A4E35",
+   "hair": "#16110E",
+   "hair_style": "short",
+   "outfit": "#C8202E",
+   "outfit_type": "suit",
+   "pants": "#1E1E26",
+   "shoes": "#1E1E26"
+  },
+  {
+   "name": "Ariana",
+   "skin": "#E3B48E",
+   "hair": "#4A3022",
+   "hair_style": "bun",
+   "outfit": "#C9B3F0",
+   "outfit_type": "dress",
+   "shoes": "#F4F4F4"
+  }
+ ],
+ "sources": [
+  "https://en.wikipedia.org/wiki/Die_for_You_(The_Weeknd_song)",
+  "https://americansongwriter.com/the-story-behind-die-for-you-by-the-weeknd",
+  "https://stereogum.com/2215996/the-weeknd-die-for-you-hits-1-six-years-after-release-thanks-to-tiktok-virality-new-remix-with-ariana-grande/news",
+  "https://uproxx.com/pop/the-weeknd-ariana-grande-die-for-you-no-1-hot-100-chart"
+ ],
+ "beats": [
+  {
+   "text": "Die For You took six years to become a number one hit.",
+   "scene": "burst",
+   "actors": [],
+   "prop": "big_text",
+   "prop_text": "6 YEARS",
+   "emphasis": [
+    "six",
+    "years"
+   ],
+   "mood": "warm",
+   "rain": false
+  },
+  {
+   "text": "The Weeknd said it was the hardest song on Starboy to write.",
+   "scene": "studio",
+   "actors": [
+    {
+     "name": "The Weeknd",
+     "expr": "sad",
+     "pose": "sit",
+     "x": 0.5
+    }
+   ],
+   "prop": "",
+   "prop_text": "",
+   "emphasis": [
+    "hardest"
+   ],
+   "mood": "dark",
+   "rain": false
+  },
+  {
+   "text": "It was the last one he finished, about a week before the album came out in 2016.",
+   "scene": "studio",
+   "actors": [
+    {
+     "name": "The Weeknd",
+     "expr": "neutral",
+     "pose": "mic",
+     "x": 0.5
+    }
+   ],
+   "prop": "calendar",
+   "prop_text": "2016",
+   "emphasis": [
+    "last"
+   ],
+   "mood": "dark",
+   "rain": false
+  },
+  {
+   "text": "It's about loving someone so much you'd give anything, even when it isn't working.",
+   "scene": "bedroom",
+   "actors": [
+    {
+     "name": "The Weeknd",
+     "expr": "sad",
+     "pose": "idle",
+     "x": 0.5
+    }
+   ],
+   "prop": "heart",
+   "prop_text": "",
+   "emphasis": [
+    "anything"
+   ],
+   "mood": "dark",
+   "rain": true
+  },
+  {
+   "text": "But back then, it only reached number forty three.",
+   "scene": "plain",
+   "actors": [
+    {
+     "name": "The Weeknd",
+     "expr": "sad",
+     "pose": "shrug",
+     "x": 0.5
+    }
+   ],
+   "prop": "chart",
+   "prop_text": "#43",
+   "emphasis": [
+    "forty",
+    "three"
+   ],
+   "mood": "dark",
+   "rain": false
+  },
+  {
+   "text": "Then, years later, people started using it on TikTok.",
+   "scene": "bedroom",
+   "actors": [
+    {
+     "name": "The Weeknd",
+     "expr": "shocked",
+     "pose": "phone",
+     "x": 0.5
+    }
+   ],
+   "prop": "phone",
+   "prop_text": "",
+   "emphasis": [
+    "TikTok"
+   ],
+   "mood": "dark",
+   "rain": false
+  },
+  {
+   "text": "By late 2022 it was back on the charts, climbing to number six.",
+   "scene": "city_night",
+   "actors": [
+    {
+     "name": "The Weeknd",
+     "expr": "happy",
+     "pose": "idle",
+     "x": 0.5
+    }
+   ],
+   "prop": "chart",
+   "prop_text": "#6",
+   "emphasis": [
+    "six"
+   ],
+   "mood": "dark",
+   "rain": false
+  },
+  {
+   "text": "In February 2023 he dropped a remix with Ariana Grande.",
+   "scene": "stage",
+   "actors": [
+    {
+     "name": "The Weeknd",
+     "expr": "happy",
+     "pose": "mic",
+     "x": 0.3
+    },
+    {
+     "name": "Ariana",
+     "expr": "happy",
+     "pose": "mic",
+     "x": 0.7
+    }
+   ],
+   "prop": "record",
+   "prop_text": "",
+   "emphasis": [
+    "Ariana"
+   ],
+   "mood": "warm",
+   "rain": false
+  },
+  {
+   "text": "It jumped straight to number one on the Billboard Hot 100.",
+   "scene": "burst",
+   "actors": [
+    {
+     "name": "The Weeknd",
+     "expr": "happy",
+     "pose": "celebrate",
+     "x": 0.3
+    },
+    {
+     "name": "Ariana",
+     "expr": "happy",
+     "pose": "celebrate",
+     "x": 0.7
+    }
+   ],
+   "prop": "chart",
+   "prop_text": "#1",
+   "emphasis": [
+    "number",
+    "one"
+   ],
+   "mood": "warm",
+   "rain": false
+  },
+  {
+   "text": "A song that flopped became a number one, six and a half years later.",
+   "scene": "stage",
+   "actors": [
+    {
+     "name": "The Weeknd",
+     "expr": "smug",
+     "pose": "idle",
+     "x": 0.5
+    }
+   ],
+   "prop": "trophy",
+   "prop_text": "",
+   "emphasis": [
+    "flopped"
+   ],
+   "mood": "warm",
+   "rain": false
+  },
+  {
+   "text": "Original or remix?",
+   "scene": "stage",
+   "actors": [
+    {
+     "name": "The Weeknd",
+     "expr": "happy",
+     "pose": "point",
+     "x": 0.5
+    }
+   ],
+   "prop": "",
+   "prop_text": "",
+   "emphasis": [
+    "remix"
+   ],
+   "mood": "warm",
+   "rain": false
+  }
+ ]
+}

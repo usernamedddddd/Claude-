@@ -1,0 +1,266 @@
+{
+ "song": "Don't",
+ "artist": "Bryson Tiller",
+ "title": "Bryson Tiller made Don't while working at Papa John's",
+ "caption": "Bryson Tiller was working at Papa John's when Don't went viral",
+ "hashtags": [
+  "brysontiller",
+  "dont",
+  "trapsoul",
+  "behindthesong",
+  "songstory",
+  "heartbreak",
+  "rnb",
+  "musicfacts"
+ ],
+ "music_mood": "chill",
+ "cast": [
+  {
+   "name": "Bryson Tiller",
+   "skin": "#7A4E35",
+   "hair": "#16110E",
+   "hair_style": "buzz",
+   "outfit": "#D8262E",
+   "outfit_type": "tee",
+   "pants": "#2B2B3A",
+   "accessory": "cap"
+  }
+ ],
+ "sources": [
+  "https://en.wikipedia.org/wiki/Don%27t_(Bryson_Tiller_song)",
+  "https://www.rollingstone.com/music/music-news/bryson-tiller-talks-trapsoul-breakthrough-drake-co-sign-240711/",
+  "https://www.revolt.tv/article/2015-09-13/8527/who-is-bryson-tiller",
+  "https://www.xxlmag.com/bryson-tiller-show-and-prove-xxl-magazine-winter-2015-issue/"
+ ],
+ "beats": [
+  {
+   "text": "Bryson Tiller was making pizzas when Don't blew up.",
+   "scene": "city_night",
+   "actors": [
+    {
+     "name": "Bryson Tiller",
+     "expr": "neutral",
+     "pose": "idle",
+     "x": 0.5
+    }
+   ],
+   "prop": "",
+   "prop_text": "",
+   "emphasis": [
+    "pizzas"
+   ],
+   "mood": "dark",
+   "rain": false
+  },
+  {
+   "text": "In 2013 he had a daughter, Harley, and put music on pause.",
+   "scene": "bedroom",
+   "actors": [
+    {
+     "name": "Bryson Tiller",
+     "expr": "happy",
+     "pose": "idle",
+     "x": 0.5
+    }
+   ],
+   "prop": "heart",
+   "prop_text": "",
+   "emphasis": [
+    "Harley"
+   ],
+   "mood": "warm",
+   "rain": false
+  },
+  {
+   "text": "He worked at UPS, but it wasn't enough, so he took a job at Papa John's.",
+   "scene": "city_night",
+   "actors": [
+    {
+     "name": "Bryson Tiller",
+     "expr": "sad",
+     "pose": "shrug",
+     "x": 0.5
+    }
+   ],
+   "prop": "money",
+   "prop_text": "",
+   "emphasis": [
+    "Papa",
+    "John's"
+   ],
+   "mood": "dark",
+   "rain": false
+  },
+  {
+   "text": "In 2014, friends chipped in so he could buy recording gear off eBay.",
+   "scene": "bedroom",
+   "actors": [
+    {
+     "name": "Bryson Tiller",
+     "expr": "happy",
+     "pose": "phone",
+     "x": 0.5
+    }
+   ],
+   "prop": "laptop",
+   "prop_text": "",
+   "emphasis": [
+    "friends"
+   ],
+   "mood": "dark",
+   "rain": false
+  },
+  {
+   "text": "Don't is a song to a girl whose man keeps letting her down.",
+   "scene": "city_night",
+   "actors": [
+    {
+     "name": "Bryson Tiller",
+     "expr": "neutral",
+     "pose": "talk",
+     "x": 0.5
+    }
+   ],
+   "prop": "broken_heart",
+   "prop_text": "",
+   "emphasis": [
+    "down"
+   ],
+   "mood": "dark",
+   "rain": true
+  },
+  {
+   "text": "He's telling her, I'd treat you better.",
+   "scene": "stoop",
+   "actors": [
+    {
+     "name": "Bryson Tiller",
+     "expr": "smug",
+     "pose": "point",
+     "x": 0.5
+    }
+   ],
+   "prop": "heart",
+   "prop_text": "",
+   "emphasis": [
+    "better"
+   ],
+   "mood": "dark",
+   "rain": false
+  },
+  {
+   "text": "In October 2014 he uploaded it to SoundCloud.",
+   "scene": "bedroom",
+   "actors": [
+    {
+     "name": "Bryson Tiller",
+     "expr": "neutral",
+     "pose": "phone",
+     "x": 0.5
+    }
+   ],
+   "prop": "calendar",
+   "prop_text": "OCT 2014",
+   "emphasis": [
+    "SoundCloud"
+   ],
+   "mood": "dark",
+   "rain": false
+  },
+  {
+   "text": "It started going viral while he was still working full time at Papa John's.",
+   "scene": "city_night",
+   "actors": [
+    {
+     "name": "Bryson Tiller",
+     "expr": "shocked",
+     "pose": "phone",
+     "x": 0.5
+    }
+   ],
+   "prop": "phone",
+   "prop_text": "",
+   "emphasis": [
+    "still"
+   ],
+   "mood": "dark",
+   "rain": false
+  },
+  {
+   "text": "His other songs got streamed millions of times because of it.",
+   "scene": "burst",
+   "actors": [
+    {
+     "name": "Bryson Tiller",
+     "expr": "happy",
+     "pose": "celebrate",
+     "x": 0.5
+    }
+   ],
+   "prop": "chart",
+   "prop_text": "",
+   "emphasis": [
+    "millions"
+   ],
+   "mood": "warm",
+   "rain": false
+  },
+  {
+   "text": "He signed with RCA, and Don't reached number thirteen on the Hot 100.",
+   "scene": "stage",
+   "actors": [
+    {
+     "name": "Bryson Tiller",
+     "expr": "happy",
+     "pose": "mic",
+     "x": 0.5
+    }
+   ],
+   "prop": "chart",
+   "prop_text": "#13",
+   "emphasis": [
+    "thirteen"
+   ],
+   "mood": "warm",
+   "rain": false
+  },
+  {
+   "text": "His album Trapsoul came out in 2015 and made him a star.",
+   "scene": "stage",
+   "actors": [
+    {
+     "name": "Bryson Tiller",
+     "expr": "happy",
+     "pose": "celebrate",
+     "x": 0.5
+    }
+   ],
+   "prop": "record",
+   "prop_text": "",
+   "emphasis": [
+    "Trapsoul"
+   ],
+   "mood": "warm",
+   "rain": false
+  },
+  {
+   "text": "From pizza shifts to the Hot 100. Do you know this one by heart?",
+   "scene": "stage",
+   "actors": [
+    {
+     "name": "Bryson Tiller",
+     "expr": "happy",
+     "pose": "point",
+     "x": 0.5
+    }
+   ],
+   "prop": "",
+   "prop_text": "",
+   "emphasis": [
+    "heart"
+   ],
+   "mood": "warm",
+   "rain": false
+  }
+ ]
+}

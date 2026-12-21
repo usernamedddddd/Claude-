@@ -27,9 +27,10 @@ def film_cues(lines: list[Line], times: list[ShotTime]) -> list[tuple[float, str
 
 
 def film_mix(voice: list[tuple[float, Path]], cues: list[tuple[float, str]], mood: str, seconds: float, seed: int,
-             out: Path) -> Path:
+             out: Path, music: bool = True) -> Path:
     raw = out.with_suffix(".raw.wav")
-    mix = mix_track(seconds, [(t, read_wav(p)) for t, p in voice], cues, generate_music(mood, seconds, seed))
+    mix = mix_track(seconds, [(t, read_wav(p)) for t, p in voice], cues,
+                    generate_music(mood, seconds, seed) if music else None)
     write_wav(raw, mix)
     r = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(raw), "-af", LOUDNORM + ":print_format=json",
                         "-f", "null", "-"], capture_output=True, text=True, check=True)

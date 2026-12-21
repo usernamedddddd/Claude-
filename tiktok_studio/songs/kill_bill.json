@@ -1,0 +1,243 @@
+{
+ "song": "Kill Bill",
+ "artist": "SZA",
+ "title": "SZA almost didn't release Kill Bill",
+ "caption": "SZA wrote Kill Bill fast and almost didn't release it",
+ "hashtags": [
+  "sza",
+  "killbill",
+  "sos",
+  "behindthesong",
+  "songstory",
+  "heartbreak",
+  "rnb",
+  "musicfacts"
+ ],
+ "music_mood": "mysterious",
+ "cast": [
+  {
+   "name": "SZA",
+   "skin": "#A0704E",
+   "hair": "#7A3A1E",
+   "hair_style": "curly",
+   "outfit": "#3FA36B",
+   "outfit_type": "dress",
+   "shoes": "#F4F4F4"
+  }
+ ],
+ "sources": [
+  "https://en.wikipedia.org/wiki/Kill_Bill_(SZA_song)",
+  "https://americansongwriter.com/behind-the-meaning-of-szas-kill-bill",
+  "https://www.npr.org/sections/now-playing/2022/12/13/1142281866/sza-kill-bill",
+  "https://www.aol.com/lifestyle/sza-wrote-her-hit-kill-193521036.html",
+  "https://www.rollingstone.com/music/music-features/sza-making-of-sos-podcast-1234670550/"
+ ],
+ "beats": [
+  {
+   "text": "Kill Bill is a breakup song about revenge.",
+   "scene": "city_night",
+   "actors": [
+    {
+     "name": "SZA",
+     "expr": "angry",
+     "pose": "idle",
+     "x": 0.5
+    }
+   ],
+   "prop": "broken_heart",
+   "prop_text": "",
+   "emphasis": [
+    "revenge"
+   ],
+   "mood": "dark",
+   "rain": true
+  },
+  {
+   "text": "It's named after the Tarantino movie where a bride hunts down the people who betrayed her.",
+   "scene": "plain",
+   "actors": [
+    {
+     "name": "SZA",
+     "expr": "smug",
+     "pose": "talk",
+     "x": 0.5
+    }
+   ],
+   "prop": "big_text",
+   "prop_text": "KILL BILL",
+   "emphasis": [
+    "bride"
+   ],
+   "mood": "dark",
+   "rain": false
+  },
+  {
+   "text": "In SZA's version, her ex has moved on with someone new.",
+   "scene": "city_night",
+   "actors": [
+    {
+     "name": "SZA",
+     "expr": "sad",
+     "pose": "phone",
+     "x": 0.5
+    }
+   ],
+   "prop": "phone",
+   "prop_text": "",
+   "emphasis": [
+    "moved",
+    "on"
+   ],
+   "mood": "dark",
+   "rain": true
+  },
+  {
+   "text": "And she jokes about doing something very bad about it.",
+   "scene": "bedroom",
+   "actors": [
+    {
+     "name": "SZA",
+     "expr": "smug",
+     "pose": "point",
+     "x": 0.5
+    }
+   ],
+   "prop": "",
+   "prop_text": "",
+   "emphasis": [
+    "very",
+    "bad"
+   ],
+   "mood": "dark",
+   "rain": false
+  },
+  {
+   "text": "She made it with producers Rob Bisel and Carter Lang, and said it came together really fast.",
+   "scene": "studio",
+   "actors": [
+    {
+     "name": "SZA",
+     "expr": "happy",
+     "pose": "mic",
+     "x": 0.5
+    }
+   ],
+   "prop": "",
+   "prop_text": "",
+   "emphasis": [
+    "fast"
+   ],
+   "mood": "warm",
+   "rain": false
+  },
+  {
+   "text": "But she was nervous to put it out. She wondered if she was even allowed to say that.",
+   "scene": "studio",
+   "actors": [
+    {
+     "name": "SZA",
+     "expr": "shocked",
+     "pose": "shrug",
+     "x": 0.5
+    }
+   ],
+   "prop": "bubble",
+   "prop_text": "CAN I SAY THIS?",
+   "emphasis": [
+    "nervous"
+   ],
+   "mood": "dark",
+   "rain": false
+  },
+  {
+   "text": "It landed on her album SOS in December 2022.",
+   "scene": "plain",
+   "actors": [],
+   "prop": "record",
+   "prop_text": "",
+   "emphasis": [
+    "SOS"
+   ],
+   "mood": "dark",
+   "rain": false
+  },
+  {
+   "text": "People couldn't stop quoting it.",
+   "scene": "stage",
+   "actors": [
+    {
+     "name": "SZA",
+     "expr": "happy",
+     "pose": "mic",
+     "x": 0.5
+    }
+   ],
+   "prop": "phone",
+   "prop_text": "",
+   "emphasis": [
+    "quoting"
+   ],
+   "mood": "warm",
+   "rain": false
+  },
+  {
+   "text": "In 2023 it became her first solo number one on the Billboard Hot 100.",
+   "scene": "burst",
+   "actors": [
+    {
+     "name": "SZA",
+     "expr": "happy",
+     "pose": "celebrate",
+     "x": 0.5
+    }
+   ],
+   "prop": "chart",
+   "prop_text": "#1",
+   "emphasis": [
+    "first",
+    "number",
+    "one"
+   ],
+   "mood": "warm",
+   "rain": false
+  },
+  {
+   "text": "She never said who it's about.",
+   "scene": "plain",
+   "actors": [
+    {
+     "name": "SZA",
+     "expr": "smug",
+     "pose": "idle",
+     "x": 0.5
+    }
+   ],
+   "prop": "crossed",
+   "prop_text": "WHO?",
+   "emphasis": [
+    "never"
+   ],
+   "mood": "dark",
+   "rain": false
+  },
+  {
+   "text": "Have you ever felt this petty after a breakup?",
+   "scene": "stage",
+   "actors": [
+    {
+     "name": "SZA",
+     "expr": "smug",
+     "pose": "point",
+     "x": 0.5
+    }
+   ],
+   "prop": "",
+   "prop_text": "",
+   "emphasis": [
+    "petty"
+   ],
+   "mood": "warm",
+   "rain": false
+  }
+ ]
+}

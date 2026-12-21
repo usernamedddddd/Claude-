@@ -1,0 +1,305 @@
+{
+ "song": "Somebody That I Used to Know",
+ "artist": "Gotye",
+ "title": "A thrift shop record made this hit",
+ "caption": "Somebody That I Used to Know started with a thrift shop record",
+ "hashtags": [
+  "gotye",
+  "kimbra",
+  "somebodythatiusedtoknow",
+  "behindthesong",
+  "songstory",
+  "musicfacts"
+ ],
+ "music_mood": "mysterious",
+ "cast": [
+  {
+   "name": "Gotye",
+   "skin": "#EDC9AA",
+   "hair": "#4A3526",
+   "hair_style": "short",
+   "outfit": "#C8C2B4",
+   "outfit_type": "tee",
+   "pants": "#3A4A6A"
+  },
+  {
+   "name": "Kimbra",
+   "skin": "#E3B48E",
+   "hair": "#1E1814",
+   "hair_style": "long",
+   "outfit": "#D8435A",
+   "outfit_type": "dress",
+   "shoes": "#2B2B3A"
+  }
+ ],
+ "sources": [
+  "https://en.wikipedia.org/wiki/Somebody_That_I_Used_to_Know",
+  "https://americansongwriter.com/meaning-somebody-that-i-used-to-know-by-gotye",
+  "https://stereogum.com/2245992/the-number-ones-gotyes-somebody-that-i-used-to-know-feat-kimbra/columns/the-number-ones",
+  "https://www.billboard.com/?p=495278"
+ ],
+ "beats": [
+  {
+   "text": "Somebody That I Used to Know started in a thrift shop.",
+   "scene": "thrift",
+   "actors": [
+    {
+     "name": "Gotye",
+     "expr": "neutral",
+     "pose": "idle",
+     "x": 0.5
+    }
+   ],
+   "prop": "",
+   "prop_text": "",
+   "emphasis": [
+    "thrift"
+   ],
+   "mood": "warm",
+   "rain": false
+  },
+  {
+   "text": "Gotye picked up a 1967 album by Brazilian guitarist Luiz Bonf\u00e1, mostly because he liked the title and the cover.",
+   "scene": "thrift",
+   "actors": [
+    {
+     "name": "Gotye",
+     "expr": "happy",
+     "pose": "point",
+     "x": 0.5
+    }
+   ],
+   "prop": "record",
+   "prop_text": "",
+   "emphasis": [
+    "1967",
+    "cover"
+   ],
+   "mood": "warm",
+   "rain": false
+  },
+  {
+   "text": "He sampled a guitar part from a track called Seville. Then he found the drums, then wrote the words.",
+   "scene": "studio",
+   "actors": [
+    {
+     "name": "Gotye",
+     "expr": "neutral",
+     "pose": "talk",
+     "x": 0.5
+    }
+   ],
+   "prop": "guitar",
+   "prop_text": "SEVILLE",
+   "emphasis": [
+    "Seville"
+   ],
+   "mood": "warm",
+   "rain": false
+  },
+  {
+   "text": "He recorded it at his parents' house in Australia.",
+   "scene": "bedroom",
+   "actors": [
+    {
+     "name": "Gotye",
+     "expr": "neutral",
+     "pose": "mic",
+     "x": 0.5
+    }
+   ],
+   "prop": "",
+   "prop_text": "",
+   "emphasis": [
+    "parents'"
+   ],
+   "mood": "warm",
+   "rain": false
+  },
+  {
+   "text": "It's a breakup song, told from both sides.",
+   "scene": "city_night",
+   "actors": [
+    {
+     "name": "Gotye",
+     "expr": "sad",
+     "pose": "idle",
+     "x": 0.28
+    },
+    {
+     "name": "Kimbra",
+     "expr": "sad",
+     "pose": "idle",
+     "x": 0.72
+    }
+   ],
+   "prop": "broken_heart",
+   "prop_text": "",
+   "emphasis": [
+    "both"
+   ],
+   "mood": "dark",
+   "rain": false
+  },
+  {
+   "text": "He almost gave up on it when his first choice of female singer pulled out.",
+   "scene": "studio",
+   "actors": [
+    {
+     "name": "Gotye",
+     "expr": "sad",
+     "pose": "shrug",
+     "x": 0.5
+    }
+   ],
+   "prop": "",
+   "prop_text": "",
+   "emphasis": [
+    "gave",
+    "up"
+   ],
+   "mood": "dark",
+   "rain": false
+  },
+  {
+   "text": "Then he called Kimbra, a singer from New Zealand.",
+   "scene": "studio",
+   "actors": [
+    {
+     "name": "Gotye",
+     "expr": "happy",
+     "pose": "phone",
+     "x": 0.3
+    },
+    {
+     "name": "Kimbra",
+     "expr": "happy",
+     "pose": "idle",
+     "x": 0.72
+    }
+   ],
+   "prop": "",
+   "prop_text": "",
+   "emphasis": [
+    "Kimbra"
+   ],
+   "mood": "warm",
+   "rain": false
+  },
+  {
+   "text": "Her verse flips the story. Suddenly you hear her side.",
+   "scene": "stage",
+   "actors": [
+    {
+     "name": "Gotye",
+     "expr": "shocked",
+     "pose": "idle",
+     "x": 0.28
+    },
+    {
+     "name": "Kimbra",
+     "expr": "angry",
+     "pose": "mic",
+     "x": 0.72
+    }
+   ],
+   "prop": "",
+   "prop_text": "",
+   "emphasis": [
+    "her",
+    "side"
+   ],
+   "mood": "dark",
+   "rain": false
+  },
+  {
+   "text": "It went to number one on the Billboard Hot 100 for eight straight weeks.",
+   "scene": "burst",
+   "actors": [
+    {
+     "name": "Gotye",
+     "expr": "happy",
+     "pose": "celebrate",
+     "x": 0.5
+    }
+   ],
+   "prop": "chart",
+   "prop_text": "8 WEEKS",
+   "emphasis": [
+    "eight"
+   ],
+   "mood": "warm",
+   "rain": false
+  },
+  {
+   "text": "It was the best-selling song of 2012 and won two Grammys, including Record of the Year.",
+   "scene": "stage",
+   "actors": [
+    {
+     "name": "Gotye",
+     "expr": "happy",
+     "pose": "celebrate",
+     "x": 0.28
+    },
+    {
+     "name": "Kimbra",
+     "expr": "happy",
+     "pose": "celebrate",
+     "x": 0.72
+    }
+   ],
+   "prop": "trophy",
+   "prop_text": "",
+   "emphasis": [
+    "best-selling",
+    "Grammys"
+   ],
+   "mood": "warm",
+   "rain": false
+  },
+  {
+   "text": "But the Bonf\u00e1 sample was used without permission from his family.",
+   "scene": "plain",
+   "actors": [],
+   "prop": "record",
+   "prop_text": "",
+   "emphasis": [
+    "permission"
+   ],
+   "mood": "dark",
+   "rain": false
+  },
+  {
+   "text": "They settled. Bonf\u00e1 got a writing credit, and his estate reportedly gets about forty five percent of the royalties.",
+   "scene": "plain",
+   "actors": [],
+   "prop": "contract",
+   "prop_text": "45%",
+   "emphasis": [
+    "forty",
+    "five"
+   ],
+   "mood": "dark",
+   "rain": false
+  },
+  {
+   "text": "All from a thrift shop record. Who's somebody you used to know?",
+   "scene": "thrift",
+   "actors": [
+    {
+     "name": "Gotye",
+     "expr": "smug",
+     "pose": "point",
+     "x": 0.5
+    }
+   ],
+   "prop": "record",
+   "prop_text": "",
+   "emphasis": [
+    "you"
+   ],
+   "mood": "warm",
+   "rain": false
+  }
+ ]
+}

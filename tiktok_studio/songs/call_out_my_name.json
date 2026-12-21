@@ -1,0 +1,263 @@
+{
+ "song": "Call Out My Name",
+ "artist": "The Weeknd",
+ "title": "Who Call Out My Name is really about",
+ "caption": "Why fans think Call Out My Name is The Weeknd's most personal breakup song",
+ "hashtags": [
+  "theweeknd",
+  "calloutmyname",
+  "mydearmelancholy",
+  "behindthesong",
+  "songstory",
+  "heartbreak",
+  "rnb",
+  "musicfacts"
+ ],
+ "music_mood": "emotional",
+ "cast": [
+  {
+   "name": "The Weeknd",
+   "skin": "#7A4E35",
+   "hair": "#16110E",
+   "hair_style": "short",
+   "outfit": "#C8202E",
+   "outfit_type": "suit",
+   "pants": "#1E1E26",
+   "shoes": "#1E1E26"
+  },
+  {
+   "name": "Her",
+   "skin": "#E9C2A0",
+   "hair": "#2A1E18",
+   "hair_style": "long",
+   "outfit": "#E8E0F0",
+   "outfit_type": "dress",
+   "shoes": "#F4F4F4"
+  }
+ ],
+ "sources": [
+  "https://www.songfacts.com/facts/the-weeknd/call-out-my-name",
+  "https://www.bustle.com/p/is-the-weeknds-call-out-my-name-about-selena-gomez-fans-think-the-lyrics-reference-her-kidney-transplant-8650564",
+  "https://exclaim.ca/music/article/heres_why_everyone_thinks_the_weeknds_new_album_my_dear_melancholy_is_about_selena_gomez",
+  "https://www.complex.com/music/a/marco-margaritoff/selena-gomez-would-have-never-asked-weeknd-for-kidney",
+  "https://www.yahoo.com/entertainment/weeknd-bares-broken-heart-album-052038725.html"
+ ],
+ "beats": [
+  {
+   "text": "Call Out My Name might be The Weeknd's most painful song.",
+   "scene": "stage",
+   "actors": [
+    {
+     "name": "The Weeknd",
+     "expr": "sad",
+     "pose": "mic",
+     "x": 0.5
+    }
+   ],
+   "prop": "broken_heart",
+   "prop_text": "",
+   "emphasis": [
+    "painful"
+   ],
+   "mood": "dark",
+   "rain": false
+  },
+  {
+   "text": "In 2017, he dated Selena Gomez. By October, it was over.",
+   "scene": "city_night",
+   "actors": [
+    {
+     "name": "The Weeknd",
+     "expr": "happy",
+     "pose": "idle",
+     "x": 0.3
+    },
+    {
+     "name": "Her",
+     "expr": "happy",
+     "pose": "idle",
+     "x": 0.7
+    }
+   ],
+   "prop": "calendar",
+   "prop_text": "2017",
+   "emphasis": [
+    "over"
+   ],
+   "mood": "dark",
+   "rain": true
+  },
+  {
+   "text": "Five months later, he dropped a surprise EP called My Dear Melancholy.",
+   "scene": "plain",
+   "actors": [],
+   "prop": "record",
+   "prop_text": "",
+   "emphasis": [
+    "Melancholy"
+   ],
+   "mood": "dark",
+   "rain": false
+  },
+  {
+   "text": "The first song was Call Out My Name, a slow, aching breakup song.",
+   "scene": "bedroom",
+   "actors": [
+    {
+     "name": "The Weeknd",
+     "expr": "crying",
+     "pose": "sit",
+     "x": 0.5
+    }
+   ],
+   "prop": "broken_heart",
+   "prop_text": "",
+   "emphasis": [
+    "breakup"
+   ],
+   "mood": "dark",
+   "rain": true
+  },
+  {
+   "text": "He sings about helping someone heal, and then watching them leave.",
+   "scene": "city_night",
+   "actors": [
+    {
+     "name": "The Weeknd",
+     "expr": "sad",
+     "pose": "idle",
+     "x": 0.32
+    },
+    {
+     "name": "Her",
+     "expr": "neutral",
+     "pose": "idle",
+     "x": 0.75,
+     "ghost": true
+    }
+   ],
+   "prop": "",
+   "prop_text": "",
+   "emphasis": [
+    "leave"
+   ],
+   "mood": "dark",
+   "rain": true
+  },
+  {
+   "text": "One line about almost giving up a piece of himself set fans off.",
+   "scene": "plain",
+   "actors": [
+    {
+     "name": "The Weeknd",
+     "expr": "sad",
+     "pose": "talk",
+     "x": 0.5
+    }
+   ],
+   "prop": "heart",
+   "prop_text": "",
+   "emphasis": [
+    "piece"
+   ],
+   "mood": "dark",
+   "rain": false
+  },
+  {
+   "text": "Selena had a kidney transplant in 2017, so fans read it as him offering to be her donor.",
+   "scene": "plain",
+   "actors": [
+    {
+     "name": "Her",
+     "expr": "neutral",
+     "pose": "idle",
+     "x": 0.5
+    }
+   ],
+   "prop": "bubble",
+   "prop_text": "A KIDNEY?",
+   "emphasis": [
+    "kidney",
+    "donor"
+   ],
+   "mood": "dark",
+   "rain": false
+  },
+  {
+   "text": "A source close to her said that theory wasn't true.",
+   "scene": "plain",
+   "actors": [
+    {
+     "name": "Her",
+     "expr": "neutral",
+     "pose": "shrug",
+     "x": 0.5
+    }
+   ],
+   "prop": "crossed",
+   "prop_text": "THEORY",
+   "emphasis": [
+    "wasn't"
+   ],
+   "mood": "dark",
+   "rain": false
+  },
+  {
+   "text": "And The Weeknd never said who the song is about.",
+   "scene": "stage",
+   "actors": [
+    {
+     "name": "The Weeknd",
+     "expr": "neutral",
+     "pose": "idle",
+     "x": 0.5
+    }
+   ],
+   "prop": "bubble",
+   "prop_text": "NO COMMENT",
+   "emphasis": [
+    "never"
+   ],
+   "mood": "dark",
+   "rain": false
+  },
+  {
+   "text": "But the timing, and the pain, made it the breakup song everyone believed.",
+   "scene": "city_night",
+   "actors": [
+    {
+     "name": "The Weeknd",
+     "expr": "sad",
+     "pose": "idle",
+     "x": 0.5
+    }
+   ],
+   "prop": "broken_heart",
+   "prop_text": "",
+   "emphasis": [
+    "believed"
+   ],
+   "mood": "dark",
+   "rain": true
+  },
+  {
+   "text": "Who do you think it's about?",
+   "scene": "stage",
+   "actors": [
+    {
+     "name": "The Weeknd",
+     "expr": "neutral",
+     "pose": "mic",
+     "x": 0.5
+    }
+   ],
+   "prop": "",
+   "prop_text": "",
+   "emphasis": [
+    "you"
+   ],
+   "mood": "dark",
+   "rain": false
+  }
+ ]
+}

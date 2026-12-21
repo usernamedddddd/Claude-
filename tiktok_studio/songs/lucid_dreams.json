@@ -1,0 +1,319 @@
+{
+ "song": "Lucid Dreams",
+ "artist": "Juice WRLD",
+ "title": "Lucid Dreams was built on a Sting song",
+ "caption": "The Sting song hiding inside Lucid Dreams",
+ "hashtags": [
+  "luciddreams",
+  "juicewrld",
+  "sting",
+  "behindthesong",
+  "songstory",
+  "musicfacts"
+ ],
+ "music_mood": "emotional",
+ "cast": [
+  {
+   "name": "Juice WRLD",
+   "skin": "#7A4E35",
+   "hair": "#1B1512",
+   "hair_style": "locs",
+   "outfit": "#2E2E3E",
+   "outfit_type": "hoodie",
+   "pants": "#3A4A6A",
+   "accessory": "chain"
+  },
+  {
+   "name": "Nick Mira",
+   "skin": "#EBC3A3",
+   "hair": "#2A2018",
+   "hair_style": "short",
+   "outfit": "#4FA36A",
+   "outfit_type": "hoodie",
+   "pants": "#2B2B3A",
+   "accessory": "headphones"
+  },
+  {
+   "name": "Sting",
+   "skin": "#EDC9AA",
+   "hair": "#C9A86A",
+   "hair_style": "buzz",
+   "outfit": "#1F1F28",
+   "outfit_type": "tee",
+   "pants": "#2B2B3A",
+   "shoes": "#3A3A44"
+  }
+ ],
+ "sources": [
+  "https://en.wikipedia.org/wiki/Lucid_Dreams_(Juice_Wrld_song)",
+  "https://www.songfacts.com/facts/juice-wrld/lucid-dreams-forget-me",
+  "https://www.okayplayer.com/music/juice-wrld-lucid-dreams-sting-sample-lawsuit-shape-of-my-heart.html",
+  "https://www.thefader.com/2019/12/11/sting-mourns-juice-wrld-insists-didnt-sue-lucid-dreams",
+  "https://www.wral.com/sting-says-juice-wrlds-lucid-dreams-was-his-favorite-version-of-shape-of-my-heart/18822105/",
+  "https://tidal.com/magazine/article/juice-wrld-1998-2019/1-57467"
+ ],
+ "beats": [
+  {
+   "text": "Lucid Dreams is built on a guitar line from 1993.",
+   "scene": "plain",
+   "actors": [],
+   "prop": "guitar",
+   "prop_text": "1993",
+   "emphasis": [
+    "1993"
+   ],
+   "mood": "dark",
+   "rain": false
+  },
+  {
+   "text": "It comes from Sting's song Shape of My Heart, co-written with his guitarist Dominic Miller.",
+   "scene": "stage",
+   "actors": [
+    {
+     "name": "Sting",
+     "expr": "neutral",
+     "pose": "guitar",
+     "x": 0.5
+    }
+   ],
+   "prop": "",
+   "prop_text": "",
+   "emphasis": [
+    "Shape",
+    "Heart"
+   ],
+   "mood": "dark",
+   "rain": false
+  },
+  {
+   "text": "Producer Nick Mira turned that melody into a beat, and Juice WRLD wrote over it.",
+   "scene": "studio",
+   "actors": [
+    {
+     "name": "Nick Mira",
+     "expr": "happy",
+     "pose": "talk",
+     "x": 0.28
+    },
+    {
+     "name": "Juice WRLD",
+     "expr": "neutral",
+     "pose": "mic",
+     "x": 0.72
+    }
+   ],
+   "prop": "",
+   "prop_text": "",
+   "emphasis": [
+    "beat"
+   ],
+   "mood": "warm",
+   "rain": false
+  },
+  {
+   "text": "The song is about a breakup he can't escape. He keeps seeing her in his dreams.",
+   "scene": "bedroom",
+   "actors": [
+    {
+     "name": "Juice WRLD",
+     "expr": "sad",
+     "pose": "sit",
+     "x": 0.5
+    }
+   ],
+   "prop": "moon_dream",
+   "prop_text": "",
+   "emphasis": [
+    "dreams"
+   ],
+   "mood": "dark",
+   "rain": true
+  },
+  {
+   "text": "He compares it to lucid dreaming and sleep paralysis.",
+   "scene": "bedroom",
+   "actors": [
+    {
+     "name": "Juice WRLD",
+     "expr": "crying",
+     "pose": "idle",
+     "x": 0.5
+    }
+   ],
+   "prop": "broken_heart",
+   "prop_text": "",
+   "emphasis": [
+    "paralysis"
+   ],
+   "mood": "dark",
+   "rain": true
+  },
+  {
+   "text": "He first put it out on SoundCloud in June 2017.",
+   "scene": "plain",
+   "actors": [],
+   "prop": "calendar",
+   "prop_text": "JUNE 2017",
+   "emphasis": [
+    "SoundCloud"
+   ],
+   "mood": "dark",
+   "rain": false
+  },
+  {
+   "text": "In May 2018 it got an official release.",
+   "scene": "city_night",
+   "actors": [
+    {
+     "name": "Juice WRLD",
+     "expr": "smug",
+     "pose": "phone",
+     "x": 0.5
+    }
+   ],
+   "prop": "calendar",
+   "prop_text": "MAY 2018",
+   "emphasis": [
+    "official"
+   ],
+   "mood": "dark",
+   "rain": false
+  },
+  {
+   "text": "It climbed all the way to number two on the Billboard Hot 100.",
+   "scene": "burst",
+   "actors": [
+    {
+     "name": "Juice WRLD",
+     "expr": "happy",
+     "pose": "celebrate",
+     "x": 0.5
+    }
+   ],
+   "prop": "chart",
+   "prop_text": "#2",
+   "emphasis": [
+    "two"
+   ],
+   "mood": "warm",
+   "rain": false
+  },
+  {
+   "text": "Then came the money. Nick Mira said Sting's side owned eighty five percent of the rights.",
+   "scene": "studio",
+   "actors": [
+    {
+     "name": "Nick Mira",
+     "expr": "shocked",
+     "pose": "shrug",
+     "x": 0.5
+    }
+   ],
+   "prop": "contract",
+   "prop_text": "85%",
+   "emphasis": [
+    "eighty",
+    "five"
+   ],
+   "mood": "dark",
+   "rain": false
+  },
+  {
+   "text": "Sting's team called those rumours untrue, and Sting said he never sued.",
+   "scene": "stage",
+   "actors": [
+    {
+     "name": "Sting",
+     "expr": "neutral",
+     "pose": "talk",
+     "x": 0.5
+    }
+   ],
+   "prop": "bubble",
+   "prop_text": "NEVER SUED",
+   "emphasis": [
+    "never"
+   ],
+   "mood": "dark",
+   "rain": false
+  },
+  {
+   "text": "He even called Lucid Dreams his favorite version of Shape of My Heart.",
+   "scene": "stage",
+   "actors": [
+    {
+     "name": "Sting",
+     "expr": "happy",
+     "pose": "idle",
+     "x": 0.5
+    }
+   ],
+   "prop": "heart",
+   "prop_text": "",
+   "emphasis": [
+    "favorite"
+   ],
+   "mood": "warm",
+   "rain": false
+  },
+  {
+   "text": "And he performed the two songs as a mash-up at his concerts.",
+   "scene": "stage",
+   "actors": [
+    {
+     "name": "Sting",
+     "expr": "happy",
+     "pose": "mic",
+     "x": 0.5
+    }
+   ],
+   "prop": "",
+   "prop_text": "",
+   "emphasis": [
+    "mash-up"
+   ],
+   "mood": "warm",
+   "rain": false
+  },
+  {
+   "text": "Juice WRLD passed away in December 2019. He was twenty one.",
+   "scene": "city_night",
+   "actors": [
+    {
+     "name": "Juice WRLD",
+     "expr": "neutral",
+     "pose": "idle",
+     "x": 0.5,
+     "ghost": true
+    }
+   ],
+   "prop": "",
+   "prop_text": "",
+   "emphasis": [
+    "twenty",
+    "one"
+   ],
+   "mood": "dark",
+   "rain": true
+  },
+  {
+   "text": "Which Juice WRLD song hits hardest for you?",
+   "scene": "stage",
+   "actors": [
+    {
+     "name": "Juice WRLD",
+     "expr": "happy",
+     "pose": "mic",
+     "x": 0.5
+    }
+   ],
+   "prop": "",
+   "prop_text": "",
+   "emphasis": [
+    "you"
+   ],
+   "mood": "dark",
+   "rain": false
+  }
+ ]
+}
