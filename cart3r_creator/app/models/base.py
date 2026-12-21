@@ -45,7 +45,7 @@ def get_db():
 
 def init_db() -> None:
     """Create tables if they do not exist. Prefer Alembic in production."""
-    from app.models import subscriber, draft, payment, activity  # noqa: F401
+    from app.models import subscriber, draft, payment, activity, order  # noqa: F401
     Base.metadata.create_all(bind=engine)
     _add_missing_columns()
 

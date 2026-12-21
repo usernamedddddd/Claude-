@@ -6,18 +6,20 @@ from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
-from sqlalchemy import func, select
+from sqlalchemy import Numeric, func, select
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
 from app.models.activity import AdminActivity
 from app.models.base import get_db
 from app.models.draft import Draft
+from app.models.order import Order
 from app.models.payment import PaymentEvent
 from app.models.subscriber import Subscriber
 from app.routers.auth import is_signed_in, require_admin
 from app.services.activity import log_activity
 from app.services.ai import draft_reply
+from app.services import shop
 
 router = APIRouter(tags=["admin"])
 templates = Jinja2Templates(directory="app/templates")
@@ -54,6 +56,18 @@ def dashboard(request: Request, db: Session = Depends(get_db)):
     activities = db.scalars(
         select(AdminActivity).order_by(AdminActivity.created_at.desc()).limit(15)
     ).all()
+    open_orders = db.scalars(
+        select(Order).where(Order.status.in_(("pending", "paid"))).order_by(Order.created_at.desc()).limit(100)
+    ).all()
+    recent_sent = db.scalars(
+        select(Order).where(Order.status == "sent").order_by(Order.sent_at.desc()).limit(15)
+    ).all()
+    sales = db.execute(
+        select(Order.ref, func.count(), func.sum(func.cast(Order.price, Numeric(10, 2))))
+        .where(Order.status.in_(("paid", "sent")))
+        .group_by(Order.ref)
+        .order_by(func.count().desc())
+    ).all()
     # Where paying members come from: source (discord/telegram/web) + ref tag
     by_channel = db.execute(
         select(Subscriber.source, Subscriber.ref, func.count())
@@ -74,6 +88,10 @@ def dashboard(request: Request, db: Session = Depends(get_db)):
             "activities": activities,
             "plans": settings.plans,
             "by_channel": by_channel,
+            "open_orders": open_orders,
+            "recent_sent": recent_sent,
+            "sales": sales,
+            "packs": {p.get("key"): p.get("name", p.get("key")) for p in settings.packs},
             "share_links": _share_links(),
         },
     )
@@ -81,7 +99,13 @@ def dashboard(request: Request, db: Session = Depends(get_db)):
 
 def _share_links() -> list[tuple[str, str]]:
     base = settings.public_base_url.rstrip("/")
-    links = [
+    links = []
+    if settings.packs:
+        links += [
+            (f"Pack shop ({place})", f"{base}/shop?ref={place.lower()}")
+            for place in ("TikTok", "Instagram", "X", "Reddit", "Snapchat", "Discord", "Telegram")
+        ]
+    links += [
         (f"Link in bio ({place})", f"{base}/join?ref={place.lower()}")
         for place in ("TikTok", "Instagram", "YouTube", "X", "Twitch", "Reddit")
     ]
@@ -251,3 +275,23 @@ def list_activity(db: Session = Depends(get_db)):
         }
         for a in rows
     ]
+
+
+@router.post("/api/admin/orders/{order_id}/{action}", dependencies=[Depends(require_admin)])
+def order_action(order_id: int, action: str, request: Request, db: Session = Depends(get_db)):
+    order = db.get(Order, order_id)
+    if not order:
+        raise HTTPException(404, "Order not found")
+    try:
+        shop.set_status(order, action)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    db.commit()
+    log_activity(
+        db,
+        action=f"order_{action}",
+        target_type="order",
+        target_id=order.code,
+        ip=request.client.host if request.client else None,
+    )
+    return {"id": order.id, "status": order.status}

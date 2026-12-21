@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  {% include "_pwa_head.html" %}
+  <meta name="robots" content="noindex">
+  <title>18+ only — {{ app_name }}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/join.css">
+</head>
+<body class="join slim">
+  <main class="receipt">
+    <h1>Adults only</h1>
+    <p>This shop sells adult content. You must be 18 or older, and of legal age where you live, to enter.</p>
+    <form method="post" action="/shop/age">
+      <input type="hidden" name="ref" value="{{ ref }}">
+      <button type="submit" class="subscribe">I'm 18 or older, enter</button>
+    </form>
+    <p><a class="alt" href="https://www.google.com">Leave</a></p>
+  </main>
+</body>
+</html>

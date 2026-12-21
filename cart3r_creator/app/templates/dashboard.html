@@ -53,6 +53,57 @@
 
     <section class="panel">
       <div class="section-head">
+        <h2>Pack orders</h2>
+        <span class="muted">Match the code in the Venmo note, then send the pack to the contact</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Code</th><th>Pack</th><th>Price</th><th>Send to</th><th>Status</th><th>From</th><th>Ordered</th><th>Actions</th></tr></thead>
+          <tbody>
+            {% for o in open_orders %}
+            <tr>
+              <td><strong>{{ o.code }}</strong></td>
+              <td>{{ packs.get(o.pack_key, o.pack_key) }}</td>
+              <td>${{ o.price }}</td>
+              <td>{{ o.contact }}</td>
+              <td><span class="status {{ 'active' if o.status == 'paid' else 'pending' }}">{{ o.status }}</span></td>
+              <td>{{ o.ref or "—" }}</td>
+              <td>{{ o.created_at.strftime("%m-%d %H:%M") if o.created_at else "—" }}</td>
+              <td class="actions">
+                {% if o.status == "pending" %}<button type="button" class="order-act" data-id="{{ o.id }}" data-action="paid">Paid</button>{% endif %}
+                <button type="button" class="order-act" data-id="{{ o.id }}" data-action="sent">Sent</button>
+                <button type="button" class="ghost order-act" data-id="{{ o.id }}" data-action="cancel">Cancel</button>
+              </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="8">No open orders. Share your shop link to get some.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if recent_sent %}
+      <p class="muted">Recently sent: {% for o in recent_sent %}{{ o.code }} ({{ o.contact }}){% if not loop.last %}, {% endif %}{% endfor %}</p>
+      {% endif %}
+
+      <div class="section-head" style="margin-top:1.5rem">
+        <h2>Pack sales by traffic source</h2>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Source</th><th>Orders paid</th><th>Revenue</th></tr></thead>
+          <tbody>
+            {% for ref, n, total in sales %}
+            <tr><td>{{ ref or "direct" }}</td><td>{{ n }}</td><td>${{ "%.2f"|format(total or 0) }}</td></tr>
+            {% else %}
+            <tr><td colspan="3">No paid orders yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="section-head">
         <h2>Share kit</h2>
         <span class="muted">Each link tags sales with where they came from</span>
       </div>

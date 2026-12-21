@@ -3,6 +3,7 @@ from app.models.subscriber import Subscriber
 from app.models.draft import Draft
 from app.models.payment import PaymentEvent, WebhookEvent
 from app.models.activity import AdminActivity
+from app.models.order import Order
 
 __all__ = [
     "Base",
@@ -15,4 +16,5 @@ __all__ = [
     "PaymentEvent",
     "WebhookEvent",
     "AdminActivity",
+    "Order",
 ]

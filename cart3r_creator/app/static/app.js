@@ -48,6 +48,23 @@
     });
   });
 
+  document.querySelectorAll("button.order-act").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const action = btn.dataset.action;
+      if (action === "cancel" && !confirm("Cancel this order?")) return;
+      btn.disabled = true;
+      try {
+        const r = await fetch("/api/admin/orders/" + btn.dataset.id + "/" + action, { method: "POST" });
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.detail || action + " failed");
+        location.reload();
+      } catch (e) {
+        alert(e.message);
+        btn.disabled = false;
+      }
+    });
+  });
+
   async function draftAction(id, action) {
     const r = await fetch("/api/admin/drafts/" + id + "/" + action, { method: "POST" });
     const d = await r.json();

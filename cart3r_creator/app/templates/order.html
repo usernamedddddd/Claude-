@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  {% include "_pwa_head.html" %}
+  <meta name="robots" content="noindex">
+  <title>Order {{ order.code }} — {{ app_name }}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/join.css">
+</head>
+<body class="join slim">
+  <main class="receipt">
+    <h1>{{ pack.name }}</h1>
+    {% if order.status == "pending" %}
+      <p>Pay <strong>${{ order.price }}</strong> to <strong>@{{ venmo_username }}</strong> on Venmo. Put this code in the note:</p>
+      <p class="code" id="order-code">{{ order.code }}</p>
+      {% if venmo_url %}<a class="subscribe" href="{{ venmo_url }}">Pay ${{ order.price }} on Venmo</a>{% endif %}
+      <p class="muted">Without the code we can't match your payment. Once it's confirmed, your pack is sent to <strong>{{ order.contact }}</strong>.</p>
+      <p class="muted">Save this page to check your order status.</p>
+    {% elif order.status == "paid" %}
+      <p>Payment confirmed. Your pack is on its way to <strong>{{ order.contact }}</strong>.</p>
+    {% elif order.status == "sent" %}
+      <p>Your pack was sent to <strong>{{ order.contact }}</strong>{% if order.sent_at %} on {{ order.sent_at.strftime("%b %d") }}{% endif %}. Not there? Contact {{ support_contact }} with code <strong>{{ order.code }}</strong>.</p>
+    {% else %}
+      <p>This order was canceled. <a href="/shop">Back to packs</a></p>
+    {% endif %}
+    <p class="muted">Order {{ order.code }}</p>
+  </main>
+</body>
+</html>

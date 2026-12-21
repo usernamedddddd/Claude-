@@ -16,6 +16,13 @@ Polished creator membership platform: Discord bot, Telegram bot, FastAPI admin d
 - Free trials (`trial_days`) and Stripe promotion codes on every checkout.
 - Shared subscriber records across platforms
 
+### Image pack shop (18+, Venmo, manual delivery)
+- `/shop` is behind an 18+ confirmation. Buyers pick a pack and enter where to send it (Snapchat, Discord, Telegram or email), then get an order page with a 6-character code and a **Pay on Venmo** button that pre-fills the amount and the code.
+- Dashboard **Pack orders**: match the code in your Venmo feed, tap **Paid**, send the pack yourself, tap **Sent**. The buyer's order page updates at each step. **Pack sales by traffic source** shows revenue per `?ref=` tag.
+- Discord `/shop` and the Telegram start menu only link to the site; no explicit content goes through the bots.
+- Limits: 5 unpaid orders per IP per hour. The 18+ gate is a click-through, which some US states and the UK don't accept for adult sites.
+- Risk: Venmo/PayPal rules prohibit adult-content sales; accounts used for it can be frozen with funds held. Keep payouts moving and have a backup.
+
 ### iPhone / iOS
 - `/join` and `/admin` are an installable web app: open in Safari, tap **Share → Add to Home Screen**. It launches full-screen with its own icon. The join page shows this hint to iPhone visitors.
 - Apple Pay shows on Stripe Checkout automatically once it's enabled in Stripe Dashboard → Settings → Payment methods.

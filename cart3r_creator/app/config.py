@@ -47,6 +47,10 @@ class Settings(BaseSettings):
     # Conversion links shown on the public /join page
     discord_invite_url: str = Field(default="", alias="DISCORD_INVITE_URL")
     telegram_bot_username: str = Field(default="", alias="TELEGRAM_BOT_USERNAME")
+    # One-time image packs: buyer pays by Venmo, creator confirms and sends the pack by hand
+    packs_json: str = Field(default="[]", alias="PACKS_JSON")
+    venmo_username: str = Field(default="", alias="VENMO_USERNAME")
+
     creator_tagline: str = Field(
         default="Members-only drops, early access and a direct line to the creator.",
         alias="CREATOR_TAGLINE",
@@ -70,6 +74,17 @@ class Settings(BaseSettings):
 
     def plan_by_key(self, key: str) -> dict[str, Any] | None:
         return next((p for p in self.plans if p.get("key") == key), None)
+
+    @property
+    def packs(self) -> list[dict[str, Any]]:
+        try:
+            data = json.loads(self.packs_json or "[]")
+            return data if isinstance(data, list) else []
+        except json.JSONDecodeError:
+            return []
+
+    def pack_by_key(self, key: str) -> dict[str, Any] | None:
+        return next((p for p in self.packs if p.get("key") == key), None)
 
     @property
     def telegram_link(self) -> str:

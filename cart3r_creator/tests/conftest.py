@@ -18,3 +18,8 @@ os.environ["PLANS_JSON"] = (
     '{"key":"vip","name":"VIP","price_label":"$15/month","stripe_price_id":"price_vip",'
     '"trial_days":7,"featured":true,"telegram_chat_id":"-100123"}]'
 )
+os.environ["VENMO_USERNAME"] = "@creator-test"
+os.environ["PACKS_JSON"] = (
+    '[{"key":"pack1","name":"Pack One","price":"15","preview":"/static/icons/icon-512.png"},'
+    '{"key":"broken","name":"No price"}]'
+)

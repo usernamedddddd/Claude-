@@ -72,6 +72,9 @@ def _plans_keyboard() -> InlineKeyboardMarkup:
         [InlineKeyboardButton(f"{p.get('name', p['key'])} · {p.get('price_label', '')}", callback_data=f"plan:{p['key']}")]
         for p in settings.plans
     ]
+    if settings.packs:
+        # Link only: pack payment and delivery happen off Telegram.
+        rows.append([InlineKeyboardButton("Image packs (18+)", url=f"{settings.public_base_url.rstrip('/')}/shop?ref=telegram")])
     return InlineKeyboardMarkup(rows)
 
 
@@ -122,7 +125,7 @@ async def start_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         "/status — your membership\n/access — private chat invite\n/portal — update card or cancel\n"
         "/claim CODE — link a website purchase",
         parse_mode=ParseMode.HTML,
-        reply_markup=_plans_keyboard() if settings.plans else None,
+        reply_markup=_plans_keyboard() if settings.plans or settings.packs else None,
     )
 
 

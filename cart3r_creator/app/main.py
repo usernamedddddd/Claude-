@@ -9,7 +9,7 @@ from fastapi.responses import RedirectResponse
 
 from app.config import get_settings
 from app.models.base import init_db
-from app.routers import admin, auth, public
+from app.routers import admin, auth, public, shop
 
 logging.basicConfig(level=logging.INFO)
 settings = get_settings()
@@ -20,6 +20,7 @@ app.mount("/static", StaticFiles(directory="app/static"), name="static")
 app.include_router(auth.router)
 app.include_router(public.router)
 app.include_router(admin.router)
+app.include_router(shop.router)
 
 
 def check_production_secrets() -> None:
@@ -44,7 +45,7 @@ def on_startup() -> None:
 
 @app.get("/")
 def root():
-    return RedirectResponse("/join")
+    return RedirectResponse("/shop" if settings.packs else "/join")
 
 
 # Legacy alias for older run scripts

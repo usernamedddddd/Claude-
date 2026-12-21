@@ -113,3 +113,13 @@ body.slim { display: grid; place-items: center; min-height: 100vh; min-height: 1
 .code { font: 800 2rem/1 var(--display); letter-spacing: .06em; color: var(--crimson-hot); margin: 18px 0; word-break: break-all; }
 .receipt .subscribe { margin-bottom: 18px; }
 .muted { color: var(--muted); }
+
+.preview { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 14px; margin-bottom: 16px; background: #1a0b10; }
+.contact { display: block; font-size: .9rem; margin: 16px 0 10px; }
+.contact input {
+  display: block; width: 100%; margin-top: 6px; padding: 13px 14px; min-height: 48px;
+  font: 16px var(--body); /* 16px stops iOS Safari zooming on focus */
+  color: var(--bone); background: #000; border: 1px solid var(--line); border-radius: 12px;
+}
+.pass.featured .contact input { border-color: #b8455c; }
+form .subscribe { margin-top: 4px; }

@@ -151,7 +151,7 @@ def test_join_page_and_pwa(client):
     assert "https://t.me/cart3r_test_bot?start=vip" in html
     assert 'rel="manifest"' in html and "apple-touch-icon" in html
     assert '"tiktok"' in html
-    assert client.get("/", follow_redirects=False).headers["location"] == "/join"
+    assert client.get("/", follow_redirects=False).headers["location"] == "/shop"  # packs configured
     m = client.get("/manifest.webmanifest").json()
     assert m["display"] == "standalone"
     for icon in m["icons"]:

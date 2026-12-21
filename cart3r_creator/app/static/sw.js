@@ -1,6 +1,6 @@
 // Network-first for pages so prices and status are never stale; cached shell when offline.
-const CACHE = "cart3r-v1";
-const SHELL = ["/join", "/static/join.css", "/static/join.js", "/static/pwa.js", "/static/style.css"];
+const CACHE = "cart3r-v2";
+const SHELL = ["/join", "/static/shop.js", "/static/join.css", "/static/join.js", "/static/pwa.js", "/static/style.css"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));

@@ -141,6 +141,17 @@ async def plans_cmd(interaction: discord.Interaction) -> None:
     await interaction.response.send_message(embed=_plans_embed(), view=PlansView(), ephemeral=True)
 
 
+@bot.tree.command(name="shop", description="Get the link to the image pack shop (18+)")
+async def shop_cmd(interaction: discord.Interaction) -> None:
+    if not settings.packs:
+        await interaction.response.send_message("No packs available right now.", ephemeral=True)
+        return
+    # Link only: payment and delivery happen off Discord.
+    view = discord.ui.View()
+    view.add_item(discord.ui.Button(label="Open the shop (18+)", url=f"{settings.public_base_url.rstrip('/')}/shop?ref=discord"))
+    await interaction.response.send_message("Packs are sold on the website (18+ only).", view=view, ephemeral=True)
+
+
 @bot.tree.command(name="post_panel", description="Post a public membership panel with subscribe buttons in this channel")
 @app_commands.default_permissions(manage_guild=True)
 @app_commands.guild_only()
