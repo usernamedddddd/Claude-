@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  {% include "_pwa_head.html" %}
+  <title>Payment received — {{ app_name }}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/join.css">
+</head>
+<body class="join slim">
+  <main class="receipt">
+    <h1>Payment received</h1>
+    {% if info and info.claim_code and not info.linked_discord and not info.linked_telegram %}
+      <p>Link your <strong>{{ info.plan_key }}</strong> membership to unlock access. Your claim code:</p>
+      <p class="code" id="claim-code">{{ info.claim_code }}</p>
+      <button type="button" class="subscribe" data-copy="#claim-code">Copy code</button>
+      <div class="claim-ways">
+        {% if telegram_link %}
+        <a class="channel telegram" href="{{ telegram_link }}?start=claim_{{ info.claim_code }}">Unlock in Telegram</a>
+        {% endif %}
+        {% if discord_invite_url %}
+        <a class="channel discord" href="{{ discord_invite_url }}">Open Discord</a>
+        {% endif %}
+      </div>
+      <p class="muted">In Discord, run <code>/claim code:{{ info.claim_code }}</code>. Keep this code private: it links the membership to whoever uses it first.</p>
+    {% else %}
+      <p>Thank you. Your membership is activating.</p>
+      <p class="muted">Discord and Telegram access usually syncs within 1–2 minutes. Run <code>/status</code> in the bot to confirm.</p>
+    {% endif %}
+    <p class="muted">Your subscription renews automatically until you cancel from the billing portal.</p>
+  </main>
+  <script src="/static/join.js" defer></script>
+</body>
+</html>

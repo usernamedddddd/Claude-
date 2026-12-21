@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  {% include "_pwa_head.html" %}
+  <meta name="robots" content="noindex">
+  <title>Packs — {{ app_name }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/join.css">
+</head>
+<body class="join">
+  <header class="hero">
+    <p class="wordmark" aria-hidden="true">{{ app_name.split(' ')[0] }}</p>
+    <h1>Image packs</h1>
+    <p class="tagline">Pay once on {{ payment_method }}. Your pack is sent to you personally.</p>
+  </header>
+
+  <main>
+    <section class="passes" aria-label="Packs">
+      {% for p in packs %}
+      <article class="pass{% if p.featured %} featured{% endif %}">
+        {% if p.preview %}<img class="preview" src="{{ p.preview }}" alt="{{ p.name }} preview" loading="lazy">{% endif %}
+        <div class="pass-top">
+          <h2>{{ p.name }}</h2>
+          <p class="price">${{ p.price }}</p>
+        </div>
+        {% if p.description %}<p class="desc">{{ p.description }}</p>{% endif %}
+        {% if p.features %}<ul>{% for f in p.features %}<li>{{ f }}</li>{% endfor %}</ul>{% endif %}
+        <form class="order-form" data-pack="{{ p.key }}">
+          <label class="contact">Where should we send it? (Snapchat, Discord or Telegram username, or email)
+            <input name="contact" required minlength="3" maxlength="128" placeholder="@username or email" autocomplete="email">
+          </label>
+          <button type="submit" class="subscribe">Order for ${{ p.price }}</button>
+        </form>
+      </article>
+      {% else %}
+      <p class="empty">New packs are coming soon.</p>
+      {% endfor %}
+      <p id="checkout-error" class="error" role="alert" hidden></p>
+    </section>
+
+    <section class="how">
+      <h2>How it works</h2>
+      <ol>
+        <li>Pick a pack and tell us where to send it.</li>
+        <li>Pay on {{ payment_method }} with the order code in your message.</li>
+        <li>Once the payment is confirmed, your pack is sent to the contact you gave.</li>
+      </ol>
+    </section>
+
+    <p class="install-hint" id="install-hint" hidden>
+      On iPhone: tap <strong>Share</strong>, then <strong>Add to Home Screen</strong> to keep {{ app_name }} one tap away.
+      <button type="button" class="dismiss" aria-label="Dismiss">Close</button>
+    </p>
+  </main>
+
+  <footer>
+    <p>18+ only. All content features consenting adults. Digital packs are final sale once sent.</p>
+    <p>Questions? Contact {{ support_contact }}.</p>
+  </footer>
+  <script>window.CART3R_REF = {{ ref|tojson }};</script>
+  <script src="/static/shop.js" defer></script>
+</body>
+</html>

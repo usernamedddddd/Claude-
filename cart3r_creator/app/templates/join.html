@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  {% include "_pwa_head.html" %}
+  <title>Join {{ app_name }}</title>
+  <meta name="description" content="{{ tagline }}">
+  <meta property="og:title" content="Join {{ app_name }}">
+  <meta property="og:description" content="{{ tagline }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/join.css">
+</head>
+<body class="join">
+  <header class="hero">
+    <p class="wordmark" aria-hidden="true">{{ app_name.split(' ')[0] }}</p>
+    <h1>Become a member of {{ app_name }}</h1>
+    <p class="tagline">{{ tagline }}</p>
+    {% if discord_invite_url or telegram_link %}
+    <nav class="channels" aria-label="Community">
+      {% if discord_invite_url %}<a class="channel discord" href="{{ discord_invite_url }}">Join the Discord</a>{% endif %}
+      {% if telegram_link %}<a class="channel telegram" href="{{ telegram_link }}">Open in Telegram</a>{% endif %}
+    </nav>
+    {% endif %}
+  </header>
+
+  <main>
+    <section class="passes" aria-label="Membership plans">
+      {% for p in plans %}
+      <article class="pass{% if p.featured %} featured{% endif %}">
+        <div class="pass-top">
+          <h2>{{ p.name }}</h2>
+          <p class="price">{{ p.price_label }}</p>
+        </div>
+        {% if p.description %}<p class="desc">{{ p.description }}</p>{% endif %}
+        {% if p.features %}
+        <ul>{% for f in p.features %}<li>{{ f }}</li>{% endfor %}</ul>
+        {% endif %}
+        <button type="button" class="subscribe" data-plan="{{ p.key }}">
+          {% if p.trial_days %}Start {{ p.trial_days }}-day free trial{% else %}Subscribe to {{ p.name }}{% endif %}
+        </button>
+        {% if telegram_link %}
+        <a class="alt" href="{{ telegram_link }}?start={{ p.key }}">Or pay inside Telegram</a>
+        {% endif %}
+      </article>
+      {% else %}
+      <p class="empty">Memberships open soon. {% if discord_invite_url %}Join the Discord to hear first.{% endif %}</p>
+      {% endfor %}
+      <p id="checkout-error" class="error" role="alert" hidden></p>
+    </section>
+
+    <section class="how">
+      <h2>How it works</h2>
+      <ol>
+        <li>Pick a plan and pay with card, Apple Pay or Google Pay on Stripe's secure checkout.</li>
+        <li>Your confirmation page shows a claim code.</li>
+        <li>Send the code to the Telegram bot or use <code>/claim</code> in Discord. Your access unlocks within a minute or two.</li>
+      </ol>
+    </section>
+
+    <p class="install-hint" id="install-hint" hidden>
+      On iPhone: tap <strong>Share</strong>, then <strong>Add to Home Screen</strong> to keep {{ app_name }} one tap away.
+      <button type="button" class="dismiss" aria-label="Dismiss">Close</button>
+    </p>
+  </main>
+
+  <footer>
+    <p>Memberships renew automatically each billing period until you cancel. Cancel anytime from the billing portal (<code>/portal</code> in Discord or Telegram).</p>
+    <p>Questions? Contact {{ support_contact }}.</p>
+  </footer>
+  <script>window.CART3R_REF = {{ ref|tojson }};</script>
+  <script src="/static/join.js" defer></script>
+</body>
+</html>
