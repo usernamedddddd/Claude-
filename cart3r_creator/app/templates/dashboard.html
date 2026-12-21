@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  {% include "_pwa_head.html" %}
+  <title>{{ app_name }} — Dashboard</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <nav>
+    <div class="brand">CART3R<span>.CREATOR</span></div>
+    <form method="post" action="/logout"><button type="submit" class="ghost">Sign out</button></form>
+  </nav>
+
+  <main>
+    <header>
+      <div>
+        <div class="eyebrow">CREATOR OPS</div>
+        <h1>{{ app_name }}</h1>
+        <p class="muted">Subscriptions · Discord + Telegram · Human-approved messaging</p>
+      </div>
+      <span class="pill">LIVE</span>
+    </header>
+
+    <section class="stats">
+      <article><span class="muted">Total subscribers</span><strong>{{ counts.subscribers }}</strong></article>
+      <article><span class="muted">Active</span><strong>{{ counts.active }}</strong></article>
+      <article><span class="muted">Past due</span><strong>{{ counts.past_due }}</strong></article>
+      <article><span class="muted">Pending drafts</span><strong>{{ counts.pending_drafts }}</strong></article>
+    </section>
+
+    <section class="panel">
+      <div class="section-head">
+        <h2>Plans</h2>
+        <span class="muted">Configured in PLANS_JSON</span>
+      </div>
+      <div class="plans">
+        {% for p in plans %}
+        <div class="plan">
+          <strong>{{ p.name }}</strong>
+          <div class="price">{{ p.price_label }}</div>
+          <p>{{ p.description }}</p>
+          {% if p.features %}
+          <ul>{% for f in p.features %}<li>{{ f }}</li>{% endfor %}</ul>
+          {% endif %}
+          <code>{{ p.key }}</code>
+        </div>
+        {% else %}
+        <p class="muted">No plans configured. Set PLANS_JSON in .env</p>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="section-head">
+        <h2>Share kit</h2>
+        <span class="muted">Each link tags sales with where they came from</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <tbody>
+            {% for label, url in share_links %}
+            <tr>
+              <td>{{ label }}</td>
+              <td class="preview"><code>{{ url }}</code></td>
+              <td class="actions"><button type="button" class="ghost copy" data-text="{{ url }}">Copy</button></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <p class="muted">In Discord, run <code>/post_panel</code> in your welcome channel and pin it: members subscribe with one tap. Set <code>DISCORD_INVITE_URL</code> and <code>TELEGRAM_BOT_USERNAME</code> to add bot links here.</p>
+
+      <div class="section-head" style="margin-top:1.5rem">
+        <h2>Active members by channel</h2>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Source</th><th>Ref</th><th>Active</th></tr></thead>
+          <tbody>
+            {% for source, ref, n in by_channel %}
+            <tr><td>{{ source }}</td><td>{{ ref or "—" }}</td><td>{{ n }}</td></tr>
+            {% else %}
+            <tr><td colspan="3">No active members yet. Share a link above to start.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="section-head">
+        <h2>AI Draft Studio</h2>
+        <span class="pill amber">HUMAN APPROVAL REQUIRED</span>
+      </div>
+      <p class="muted">Drafts are never sent automatically. Approve then copy &amp; send manually on Discord / Telegram.</p>
+      <div class="draft-form">
+        <label>Customer message
+          <textarea id="customer" placeholder="Paste a customer question or sales inquiry"></textarea>
+        </label>
+        <label>Offer / plan context
+          <input id="offer" placeholder="e.g. VIP $15/mo — cancel anytime, Discord + Telegram access">
+        </label>
+        <label>Recipient label
+          <input id="recipient" value="Community">
+        </label>
+        <label>Channel
+          <select id="channel">
+            <option value="discord">Discord</option>
+            <option value="telegram">Telegram</option>
+            <option value="general">General</option>
+          </select>
+        </label>
+        <button id="generate" type="button">Generate draft</button>
+      </div>
+      <div id="generated" class="notice hidden"></div>
+
+      <div class="section-head" style="margin-top:1.5rem">
+        <h2>Pending drafts</h2>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ID</th><th>Recipient</th><th>Channel</th><th>Preview</th><th>Actions</th></tr></thead>
+          <tbody>
+            {% for d in drafts %}
+            <tr data-draft-id="{{ d.id }}">
+              <td>#{{ d.id }}</td>
+              <td>{{ d.recipient_label }}</td>
+              <td>{{ d.channel }}</td>
+              <td class="preview">{{ d.body[:120] }}{% if d.body|length > 120 %}…{% endif %}</td>
+              <td class="actions">
+                <button type="button" class="approve" data-id="{{ d.id }}">Approve</button>
+                <button type="button" class="ghost reject" data-id="{{ d.id }}">Reject</button>
+              </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5">No pending drafts.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="section-head">
+        <h2>Recent subscribers</h2>
+        <span class="muted">Latest 20</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Discord</th><th>Telegram</th><th>Email</th><th>Plan</th><th>Status</th><th>Source</th><th>Created</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in subs %}
+            <tr>
+              <td>{{ s.discord_user_id or "—" }}</td>
+              <td>{{ s.telegram_user_id or "—" }}</td>
+              <td>{{ s.email or "—" }}</td>
+              <td>{{ s.plan_key }}</td>
+              <td><span class="status {{ s.status }}">{{ s.status }}</span></td>
+              <td>{{ s.source }}{% if s.ref and s.ref != s.source %} · {{ s.ref }}{% endif %}</td>
+              <td>{{ s.created_at.strftime("%Y-%m-%d %H:%M") if s.created_at else "—" }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="7">No subscribers yet. Share /plans in Discord &amp; Telegram.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="section-head">
+        <h2>Payment events</h2>
+        <span class="muted">Latest 15</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Type</th><th>Amount</th><th>Plan</th><th>Status</th><th>When</th></tr>
+          </thead>
+          <tbody>
+            {% for p in payments %}
+            <tr>
+              <td>{{ p.event_type }}</td>
+              <td>
+                {% if p.amount_cents is not none %}
+                  {{ "%.2f"|format(p.amount_cents / 100) }} {{ (p.currency or "")|upper }}
+                {% else %}—{% endif %}
+              </td>
+              <td>{{ p.plan_key or "—" }}</td>
+              <td>{{ p.status }}</td>
+              <td>{{ p.created_at.strftime("%Y-%m-%d %H:%M") if p.created_at else "—" }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5">No payment events yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="section-head">
+        <h2>Admin activity</h2>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Action</th><th>Actor</th><th>Detail</th><th>When</th></tr></thead>
+          <tbody>
+            {% for a in activities %}
+            <tr>
+              <td>{{ a.action }}</td>
+              <td>{{ a.actor }}</td>
+              <td>{{ a.detail or (a.target_type ~ " " ~ (a.target_id or "")) }}</td>
+              <td>{{ a.created_at.strftime("%Y-%m-%d %H:%M") if a.created_at else "—" }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4">No activity yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer>
+      Transparent pricing · Human-reviewed messaging · Never auto-sends · CART3R Creator v2
+    </footer>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>
