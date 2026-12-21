@@ -47,9 +47,11 @@ class Settings(BaseSettings):
     # Conversion links shown on the public /join page
     discord_invite_url: str = Field(default="", alias="DISCORD_INVITE_URL")
     telegram_bot_username: str = Field(default="", alias="TELEGRAM_BOT_USERNAME")
-    # One-time image packs: buyer pays by Venmo, creator confirms and sends the pack by hand
+    # One-time image packs: buyer pays on PAYMENT_URL (e.g. a Throne page) with the order code
+    # in the message; the creator confirms and sends the pack by hand.
     packs_json: str = Field(default="[]", alias="PACKS_JSON")
-    venmo_username: str = Field(default="", alias="VENMO_USERNAME")
+    payment_url: str = Field(default="", alias="PAYMENT_URL")
+    payment_method: str = Field(default="Throne", alias="PAYMENT_METHOD")
 
     creator_tagline: str = Field(
         default="Members-only drops, early access and a direct line to the creator.",

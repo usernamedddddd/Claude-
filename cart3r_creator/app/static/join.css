@@ -123,3 +123,5 @@ body.slim { display: grid; place-items: center; min-height: 100vh; min-height: 1
 }
 .pass.featured .contact input { border-color: #b8455c; }
 form .subscribe { margin-top: 4px; }
+.subscribe.ghost-copy { background: transparent; color: var(--bone); border: 1px solid var(--line); }
+.receipt .ghost-copy { margin-bottom: 10px; }

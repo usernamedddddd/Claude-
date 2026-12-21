@@ -24,6 +24,7 @@ def _ctx(request: Request, **extra):
         "request": request,
         "app_name": settings.app_name,
         "support_contact": settings.support_contact,
+        "payment_method": settings.payment_method,
         **extra,
     }
 
@@ -88,8 +89,8 @@ def order_page(token: str, request: Request, db: Session = Depends(get_db)):
             request,
             order=order,
             pack=pack,
-            venmo_url=shop.venmo_link(order) if settings.venmo_username else "",
-            venmo_username=settings.venmo_username.lstrip("@"),
+            payment_url=settings.payment_url,
+            payment_method=settings.payment_method,
         ),
     )
 

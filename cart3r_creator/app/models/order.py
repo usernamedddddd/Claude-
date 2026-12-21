@@ -1,4 +1,4 @@
-"""One-time image pack orders: paid by Venmo, confirmed and delivered by the creator by hand."""
+"""One-time image pack orders: paid on PAYMENT_URL, confirmed and delivered by the creator by hand."""
 from __future__ import annotations
 
 from datetime import datetime, timezone
@@ -17,7 +17,7 @@ class Order(Base):
     __tablename__ = "orders"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
-    # Short code the buyer puts in the Venmo note so the admin can match the payment
+    # Short code the buyer puts in the payment message so the admin can match the payment
     code: Mapped[str] = mapped_column(String(16), unique=True, index=True)
     # Secret part of the buyer's order-status URL
     token: Mapped[str] = mapped_column(String(64), unique=True, index=True)

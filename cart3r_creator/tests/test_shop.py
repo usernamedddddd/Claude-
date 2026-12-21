@@ -1,6 +1,5 @@
-"""Image pack shop: 18+ gate, Venmo orders, admin status updates."""
+"""Image pack shop: 18+ gate, Throne-paid orders, admin status updates."""
 import os
-from urllib.parse import parse_qs, urlparse
 
 import pytest
 from fastapi.testclient import TestClient
@@ -48,14 +47,13 @@ def test_order_flow(client):
     try:
         order = db.scalar(select(Order).where(Order.token == url.rsplit("/", 1)[1]))
         assert (order.price, order.contact, order.ref, order.status) == ("15.00", "@buyer", "tiktok", "pending")
-        q = parse_qs(urlparse(shop.venmo_link(order)).query)
-        assert q == {"txn": ["pay"], "recipients": ["creator-test"], "amount": ["15.00"], "note": [order.code]}
         oid = order.id
     finally:
         db.close()
 
     page = client.get(url).text
-    assert order.code in page and "Pay $15.00 on Venmo" in page
+    assert order.code in page and "Pay $15.00 on Throne" in page
+    assert 'href="https://throne.com/creator-test"' in page
     assert client.get("/orders/not-a-real-token").status_code == 404
 
     # Admin only

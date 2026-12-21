@@ -14,7 +14,7 @@
   <header class="hero">
     <p class="wordmark" aria-hidden="true">{{ app_name.split(' ')[0] }}</p>
     <h1>Image packs</h1>
-    <p class="tagline">Pay once on Venmo. Your pack is sent to you personally.</p>
+    <p class="tagline">Pay once on {{ payment_method }}. Your pack is sent to you personally.</p>
   </header>
 
   <main>
@@ -45,7 +45,7 @@
       <h2>How it works</h2>
       <ol>
         <li>Pick a pack and tell us where to send it.</li>
-        <li>Pay on Venmo with the order code in the note.</li>
+        <li>Pay on {{ payment_method }} with the order code in your message.</li>
         <li>Once the payment is confirmed, your pack is sent to the contact you gave.</li>
       </ol>
     </section>
