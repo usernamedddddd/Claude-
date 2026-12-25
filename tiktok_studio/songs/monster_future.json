@@ -1,0 +1,256 @@
+{
+ "song": "Monster",
+ "artist": "Future",
+ "title": "Future made Monster after his breakup with Ciara",
+ "caption": "Future made Monster right after his engagement ended",
+ "hashtags": [
+  "future",
+  "monster",
+  "metroboomin",
+  "behindthesong",
+  "songstory",
+  "heartbreak",
+  "rap",
+  "musicfacts"
+ ],
+ "music_mood": "epic",
+ "cast": [
+  {
+   "name": "Future",
+   "skin": "#6E4630",
+   "hair": "#16110E",
+   "hair_style": "locs",
+   "outfit": "#1E1E26",
+   "outfit_type": "hoodie",
+   "pants": "#2B2B3A",
+   "accessory": "chain"
+  },
+  {
+   "name": "Her",
+   "skin": "#A0704E",
+   "hair": "#1E1814",
+   "hair_style": "long",
+   "outfit": "#C8A24A",
+   "outfit_type": "dress",
+   "shoes": "#2B2B3A"
+  }
+ ],
+ "sources": [
+  "https://en.wikipedia.org/wiki/Monster_(mixtape)",
+  "https://www.thefader.com/2014/09/24/future-announces-monster-mixtape",
+  "https://www.xxlmag.com/future-monster-mixtape-review/",
+  "https://www.complex.com/music/2014/10/stream-future-monster-mixtape"
+ ],
+ "beats": [
+  {
+   "text": "Future's Monster came straight out of a breakup.",
+   "scene": "city_night",
+   "actors": [
+    {
+     "name": "Future",
+     "expr": "angry",
+     "pose": "idle",
+     "x": 0.5
+    }
+   ],
+   "prop": "broken_heart",
+   "prop_text": "",
+   "emphasis": [
+    "breakup"
+   ],
+   "mood": "dark",
+   "rain": true
+  },
+  {
+   "text": "In 2014 he was engaged to the singer Ciara, and they'd just had a son.",
+   "scene": "sunset",
+   "actors": [
+    {
+     "name": "Future",
+     "expr": "happy",
+     "pose": "idle",
+     "x": 0.32
+    },
+    {
+     "name": "Her",
+     "expr": "happy",
+     "pose": "idle",
+     "x": 0.7
+    }
+   ],
+   "prop": "heart",
+   "prop_text": "",
+   "emphasis": [
+    "engaged"
+   ],
+   "mood": "warm",
+   "rain": false
+  },
+  {
+   "text": "By August, the engagement was over.",
+   "scene": "plain",
+   "actors": [
+    {
+     "name": "Future",
+     "expr": "sad",
+     "pose": "idle",
+     "x": 0.3
+    },
+    {
+     "name": "Her",
+     "expr": "neutral",
+     "pose": "idle",
+     "x": 0.72,
+     "ghost": true
+    }
+   ],
+   "prop": "calendar",
+   "prop_text": "AUGUST 2014",
+   "emphasis": [
+    "over"
+   ],
+   "mood": "dark",
+   "rain": false
+  },
+  {
+   "text": "He went into the studio with Metro Boomin and stopped holding back.",
+   "scene": "studio",
+   "actors": [
+    {
+     "name": "Future",
+     "expr": "angry",
+     "pose": "mic",
+     "x": 0.5
+    }
+   ],
+   "prop": "mic",
+   "prop_text": "",
+   "emphasis": [
+    "Metro",
+    "Boomin"
+   ],
+   "mood": "dark",
+   "rain": false
+  },
+  {
+   "text": "The mixtape was first going to be called Evol. That's love, spelled backwards.",
+   "scene": "plain",
+   "actors": [],
+   "prop": "big_text",
+   "prop_text": "EVOL",
+   "emphasis": [
+    "backwards"
+   ],
+   "mood": "dark",
+   "rain": false
+  },
+  {
+   "text": "He renamed it Monster and dropped it free in October 2014.",
+   "scene": "plain",
+   "actors": [],
+   "prop": "record",
+   "prop_text": "",
+   "emphasis": [
+    "Monster"
+   ],
+   "mood": "dark",
+   "rain": false
+  },
+  {
+   "text": "The title track, made by Metro Boomin and Southside, sounds cold, numb and mad.",
+   "scene": "club",
+   "actors": [
+    {
+     "name": "Future",
+     "expr": "angry",
+     "pose": "talk",
+     "x": 0.5
+    }
+   ],
+   "prop": "",
+   "prop_text": "",
+   "emphasis": [
+    "cold"
+   ],
+   "mood": "dark",
+   "rain": false
+  },
+  {
+   "text": "In the video, he throws a house party to get over her.",
+   "scene": "club",
+   "actors": [
+    {
+     "name": "Future",
+     "expr": "smug",
+     "pose": "celebrate",
+     "x": 0.5
+    }
+   ],
+   "prop": "money",
+   "prop_text": "",
+   "emphasis": [
+    "party"
+   ],
+   "mood": "dark",
+   "rain": false
+  },
+  {
+   "text": "Fans heard it as heartbreak turned into armor.",
+   "scene": "city_night",
+   "actors": [
+    {
+     "name": "Future",
+     "expr": "sad",
+     "pose": "idle",
+     "x": 0.5
+    }
+   ],
+   "prop": "broken_heart",
+   "prop_text": "",
+   "emphasis": [
+    "armor"
+   ],
+   "mood": "dark",
+   "rain": true
+  },
+  {
+   "text": "And it started a run: two more tapes, then DS2, his first number one album.",
+   "scene": "stage",
+   "actors": [
+    {
+     "name": "Future",
+     "expr": "happy",
+     "pose": "celebrate",
+     "x": 0.5
+    }
+   ],
+   "prop": "trophy",
+   "prop_text": "#1",
+   "emphasis": [
+    "number",
+    "one"
+   ],
+   "mood": "dark",
+   "rain": false
+  },
+  {
+   "text": "Heartbreak made the Monster. Is this his best era?",
+   "scene": "city_night",
+   "actors": [
+    {
+     "name": "Future",
+     "expr": "neutral",
+     "pose": "idle",
+     "x": 0.5
+    }
+   ],
+   "prop": "",
+   "prop_text": "",
+   "emphasis": [
+    "best"
+   ],
+   "mood": "dark",
+   "rain": true
+  }
+ ]
+}

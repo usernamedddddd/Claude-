@@ -1,0 +1,240 @@
+{
+ "song": "The Birds Pt. 2",
+ "artist": "The Weeknd",
+ "title": "What happened in The Birds Pt. 2",
+ "caption": "The Birds Pt. 2 is the ending The Weeknd warned her about",
+ "hashtags": [
+  "theweeknd",
+  "thebirds",
+  "thursday",
+  "behindthesong",
+  "songstory",
+  "heartbreak",
+  "rnb",
+  "musicfacts"
+ ],
+ "music_mood": "emotional",
+ "cast": [
+  {
+   "name": "The Weeknd",
+   "skin": "#7A4E35",
+   "hair": "#16110E",
+   "hair_style": "locs",
+   "outfit": "#1E1E26",
+   "outfit_type": "jacket",
+   "pants": "#1E1E26",
+   "shoes": "#1E1E26"
+  },
+  {
+   "name": "Her",
+   "skin": "#E9C2A0",
+   "hair": "#2A1E18",
+   "hair_style": "long",
+   "outfit": "#E8E0F0",
+   "outfit_type": "dress",
+   "shoes": "#F4F4F4"
+  }
+ ],
+ "sources": [
+  "https://www.complex.com/music/2011/06/listen-the-weeknd-the-birds-part-1",
+  "https://www.stereogum.com/731682/the-weeknd-the-birds-part-1/music",
+  "https://www.spinmagazine.com/2011/08/free-mixtape-canadian-rb-phenom-weeknd/",
+  "https://highsnobiety.com/p/25-best-the-weeknd-songs"
+ ],
+ "beats": [
+  {
+   "text": "In Part 1, The Weeknd warned a girl not to fall for him.",
+   "scene": "bedroom",
+   "actors": [
+    {
+     "name": "The Weeknd",
+     "expr": "sad",
+     "pose": "talk",
+     "x": 0.3
+    },
+    {
+     "name": "Her",
+     "expr": "happy",
+     "pose": "idle",
+     "x": 0.72
+    }
+   ],
+   "prop": "heart",
+   "prop_text": "",
+   "emphasis": [
+    "warned"
+   ],
+   "mood": "dark",
+   "rain": false
+  },
+  {
+   "text": "The Birds Part 2 is what happens after.",
+   "scene": "plain",
+   "actors": [],
+   "prop": "big_text",
+   "prop_text": "PART 2",
+   "emphasis": [
+    "after"
+   ],
+   "mood": "dark",
+   "rain": false
+  },
+  {
+   "text": "It closes out the story on Thursday, three songs after Part 1.",
+   "scene": "plain",
+   "actors": [],
+   "prop": "record",
+   "prop_text": "",
+   "emphasis": [
+    "Thursday"
+   ],
+   "mood": "dark",
+   "rain": false
+  },
+  {
+   "text": "The beat is darker. Slower. Like the morning after a bad night.",
+   "scene": "city_night",
+   "actors": [
+    {
+     "name": "The Weeknd",
+     "expr": "sleepy",
+     "pose": "idle",
+     "x": 0.5
+    }
+   ],
+   "prop": "moon_dream",
+   "prop_text": "",
+   "emphasis": [
+    "darker"
+   ],
+   "mood": "dark",
+   "rain": true
+  },
+  {
+   "text": "He's still pleading with her not to fall for him.",
+   "scene": "bedroom",
+   "actors": [
+    {
+     "name": "The Weeknd",
+     "expr": "sad",
+     "pose": "talk",
+     "x": 0.32
+    },
+    {
+     "name": "Her",
+     "expr": "sad",
+     "pose": "idle",
+     "x": 0.72
+    }
+   ],
+   "prop": "broken_heart",
+   "prop_text": "",
+   "emphasis": [
+    "pleading"
+   ],
+   "mood": "dark",
+   "rain": true
+  },
+  {
+   "text": "But he keeps pulling her closer anyway.",
+   "scene": "club",
+   "actors": [
+    {
+     "name": "The Weeknd",
+     "expr": "neutral",
+     "pose": "idle",
+     "x": 0.4
+    },
+    {
+     "name": "Her",
+     "expr": "happy",
+     "pose": "idle",
+     "x": 0.6
+    }
+   ],
+   "prop": "heart",
+   "prop_text": "",
+   "emphasis": [
+    "closer"
+   ],
+   "mood": "dark",
+   "rain": false
+  },
+  {
+   "text": "Critics called it the dramatic ending he warned us about.",
+   "scene": "stage",
+   "actors": [
+    {
+     "name": "The Weeknd",
+     "expr": "sad",
+     "pose": "mic",
+     "x": 0.5
+    }
+   ],
+   "prop": "bubble",
+   "prop_text": "I TOLD YOU",
+   "emphasis": [
+    "ending"
+   ],
+   "mood": "dark",
+   "rain": false
+  },
+  {
+   "text": "Part 1 is the warning. Part 2 is the damage.",
+   "scene": "plain",
+   "actors": [
+    {
+     "name": "The Weeknd",
+     "expr": "neutral",
+     "pose": "idle",
+     "x": 0.3
+    },
+    {
+     "name": "Her",
+     "expr": "crying",
+     "pose": "idle",
+     "x": 0.72
+    }
+   ],
+   "prop": "broken_heart",
+   "prop_text": "",
+   "emphasis": [
+    "warning",
+    "damage"
+   ],
+   "mood": "dark",
+   "rain": false
+  },
+  {
+   "text": "A year later, both songs came back on his first major-label release, Trilogy.",
+   "scene": "plain",
+   "actors": [],
+   "prop": "platinum",
+   "prop_text": "",
+   "emphasis": [
+    "Trilogy"
+   ],
+   "mood": "dark",
+   "rain": false
+  },
+  {
+   "text": "Which part hits harder for you?",
+   "scene": "city_night",
+   "actors": [
+    {
+     "name": "The Weeknd",
+     "expr": "neutral",
+     "pose": "idle",
+     "x": 0.5
+    }
+   ],
+   "prop": "",
+   "prop_text": "",
+   "emphasis": [
+    "you"
+   ],
+   "mood": "dark",
+   "rain": true
+  }
+ ]
+}

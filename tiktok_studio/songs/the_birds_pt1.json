@@ -1,0 +1,236 @@
+{
+ "song": "The Birds Pt. 1",
+ "artist": "The Weeknd",
+ "title": "The Weeknd warned her in The Birds Pt. 1",
+ "caption": "The Birds Pt. 1 is The Weeknd warning a girl not to fall for him",
+ "hashtags": [
+  "theweeknd",
+  "thebirds",
+  "thursday",
+  "behindthesong",
+  "songstory",
+  "heartbreak",
+  "rnb",
+  "musicfacts"
+ ],
+ "music_mood": "emotional",
+ "cast": [
+  {
+   "name": "The Weeknd",
+   "skin": "#7A4E35",
+   "hair": "#16110E",
+   "hair_style": "locs",
+   "outfit": "#1E1E26",
+   "outfit_type": "jacket",
+   "pants": "#1E1E26",
+   "shoes": "#1E1E26"
+  },
+  {
+   "name": "Her",
+   "skin": "#E9C2A0",
+   "hair": "#2A1E18",
+   "hair_style": "long",
+   "outfit": "#E8E0F0",
+   "outfit_type": "dress",
+   "shoes": "#F4F4F4"
+  }
+ ],
+ "sources": [
+  "https://www.complex.com/music/2011/06/listen-the-weeknd-the-birds-part-1",
+  "https://www.stereogum.com/731682/the-weeknd-the-birds-part-1/music",
+  "https://www.spinmagazine.com/2011/08/free-mixtape-canadian-rb-phenom-weeknd/",
+  "https://highsnobiety.com/p/25-best-the-weeknd-songs"
+ ],
+ "beats": [
+  {
+   "text": "The Birds Part 1 is a breakup song that happens before the relationship even starts.",
+   "scene": "city_night",
+   "actors": [
+    {
+     "name": "The Weeknd",
+     "expr": "neutral",
+     "pose": "idle",
+     "x": 0.5
+    }
+   ],
+   "prop": "broken_heart",
+   "prop_text": "",
+   "emphasis": [
+    "before"
+   ],
+   "mood": "dark",
+   "rain": true
+  },
+  {
+   "text": "In 2011, nobody even knew what The Weeknd looked like.",
+   "scene": "plain",
+   "actors": [
+    {
+     "name": "The Weeknd",
+     "expr": "neutral",
+     "pose": "idle",
+     "x": 0.5,
+     "ghost": true
+    }
+   ],
+   "prop": "bubble",
+   "prop_text": "WHO IS HE?",
+   "emphasis": [
+    "nobody"
+   ],
+   "mood": "dark",
+   "rain": false
+  },
+  {
+   "text": "He was dropping free mixtapes online, with no face and no interviews.",
+   "scene": "bedroom",
+   "actors": [
+    {
+     "name": "The Weeknd",
+     "expr": "neutral",
+     "pose": "sit",
+     "x": 0.5
+    }
+   ],
+   "prop": "laptop",
+   "prop_text": "",
+   "emphasis": [
+    "free"
+   ],
+   "mood": "dark",
+   "rain": true
+  },
+  {
+   "text": "The Birds Part 1 leaked in June, ahead of his second tape, Thursday.",
+   "scene": "plain",
+   "actors": [],
+   "prop": "calendar",
+   "prop_text": "JUNE 2011",
+   "emphasis": [
+    "leaked"
+   ],
+   "mood": "dark",
+   "rain": false
+  },
+  {
+   "text": "In it, he's with a girl, and he tells her straight up: don't fall in love with me.",
+   "scene": "bedroom",
+   "actors": [
+    {
+     "name": "The Weeknd",
+     "expr": "sad",
+     "pose": "talk",
+     "x": 0.3
+    },
+    {
+     "name": "Her",
+     "expr": "happy",
+     "pose": "idle",
+     "x": 0.72
+    }
+   ],
+   "prop": "heart",
+   "prop_text": "",
+   "emphasis": [
+    "don't"
+   ],
+   "mood": "dark",
+   "rain": false
+  },
+  {
+   "text": "He's not the one. He knows he'll hurt her. So he warns her first.",
+   "scene": "city_night",
+   "actors": [
+    {
+     "name": "The Weeknd",
+     "expr": "sad",
+     "pose": "idle",
+     "x": 0.32
+    },
+    {
+     "name": "Her",
+     "expr": "sad",
+     "pose": "idle",
+     "x": 0.72
+    }
+   ],
+   "prop": "broken_heart",
+   "prop_text": "",
+   "emphasis": [
+    "warns"
+   ],
+   "mood": "dark",
+   "rain": true
+  },
+  {
+   "text": "Fans call it the most honest red flag in R&B.",
+   "scene": "stage",
+   "actors": [
+    {
+     "name": "The Weeknd",
+     "expr": "neutral",
+     "pose": "mic",
+     "x": 0.5
+    }
+   ],
+   "prop": "big_text",
+   "prop_text": "RED FLAG",
+   "emphasis": [
+    "honest"
+   ],
+   "mood": "dark",
+   "rain": false
+  },
+  {
+   "text": "Thursday came out free in August 2011, and Part 1 was right in the middle of it.",
+   "scene": "plain",
+   "actors": [],
+   "prop": "record",
+   "prop_text": "",
+   "emphasis": [
+    "August"
+   ],
+   "mood": "dark",
+   "rain": false
+  },
+  {
+   "text": "But there's a twist. Three songs later, there's a Part 2.",
+   "scene": "plain",
+   "actors": [
+    {
+     "name": "The Weeknd",
+     "expr": "shocked",
+     "pose": "idle",
+     "x": 0.5
+    }
+   ],
+   "prop": "big_text",
+   "prop_text": "PART 2",
+   "emphasis": [
+    "twist"
+   ],
+   "mood": "dark",
+   "rain": false
+  },
+  {
+   "text": "Did she listen to the warning? Follow for Part 2.",
+   "scene": "city_night",
+   "actors": [
+    {
+     "name": "The Weeknd",
+     "expr": "neutral",
+     "pose": "idle",
+     "x": 0.5
+    }
+   ],
+   "prop": "",
+   "prop_text": "",
+   "emphasis": [
+    "Part",
+    "2"
+   ],
+   "mood": "dark",
+   "rain": true
+  }
+ ]
+}
