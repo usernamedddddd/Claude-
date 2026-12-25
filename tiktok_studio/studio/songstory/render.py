@@ -63,10 +63,10 @@ def _caption(words: tuple[str, ...], emph: tuple[str, ...], mood: str, active: i
     y = 150 - (len(lines) - 1) * size * 0.55
     space = d.textlength(" ", font=f)
     for line in lines:
-        total = sum(d.textlength(wd, font=f) for _, wd in line) + space * (len(line) - 1)
+        widths = [d.textlength(wd, font=big if k == active else f) for k, wd in line]
+        total = sum(widths) + space * (len(line) - 1)
         x = (W - total) / 2
-        for k, wd in line:
-            wdt = d.textlength(wd, font=f)
+        for (k, wd), wdt in zip(line, widths):
             col = HILITE[mood] if (norm(wd) in hot or k == active) else (255, 255, 255)
             fill = col + ((255,) if active < 0 or k <= active else (120,))
             ff = big if k == active else f

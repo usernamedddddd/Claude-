@@ -106,3 +106,12 @@ def test_rain_streaks_never_span_the_frame():
         for y in range(0, 1920, 7):
             row = [a.getpixel((x, y)) for x in range(0, 1080, 4)]
             assert sum(v > 0 for v in row) < 60
+
+
+def test_lit_word_keeps_its_spaces():
+    import numpy as np
+    from studio.songstory.render import _caption
+    img = np.array(_caption(("HE", "RECORDED", "IT"), (), "warm", active=1, age=0.0).getchannel("A"))
+    cols = img[100:200].max(axis=0) > 0
+    runs = np.flatnonzero(np.diff(cols.astype(int)) == 1)  # starts of inked runs
+    assert len(runs) >= 3  # three separate words, not one smeared block
