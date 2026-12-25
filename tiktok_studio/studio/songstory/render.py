@@ -18,9 +18,10 @@ from PIL import Image, ImageDraw
 
 from ..film.align import align_words
 from ..film.audio import film_mix
-from ..render.canvas import ease_out_back, ease_out_cubic, font
+from ..render.canvas import ease_in_out, ease_out_back, ease_out_cubic, font
 from .art import H, INK, W, character, prop, rain_layer, scene
-from .captions import chunk_at, chunks
+from .captions import active_word, chunk_at, chunks
+from .motion import arm_angles, camera, kick_at, mouth_level
 from .models import SongStory
 
 FPS = 30
@@ -38,9 +39,8 @@ def beat_backdrop(story: SongStory, i: int) -> Image.Image:
     return scene(b.scene, b.mood, _seed(story, 0) % 7).convert("RGBA")
 
 
-@lru_cache(maxsize=64)
-def _caption(words: tuple[str, ...], emph: tuple[str, ...], mood: str) -> Image.Image:
-    """Caption block (RGBA, full width): up to two lines, emphasis words coloured."""
+def _caption(words: tuple[str, ...], emph: tuple[str, ...], mood: str, active: int = -1, age: float = 1.0) -> Image.Image:
+    """Caption block (RGBA, full width), up to two lines. The word being said is lit and pops; later ones wait dim."""
     size = 100
     f = font("Inter-Black", size)
     img = Image.new("RGBA", (W, 300), (0, 0, 0, 0))
@@ -50,24 +50,30 @@ def _caption(words: tuple[str, ...], emph: tuple[str, ...], mood: str) -> Image.
         size -= 6
         f = font("Inter-Black", size)
     lines, cur = [], []
-    for wd in up:
-        if cur and d.textlength(" ".join(cur + [wd]), font=f) > W * 0.86:
+    for k, wd in enumerate(up):
+        if cur and d.textlength(" ".join(x for _, x in cur + [(k, wd)]), font=f) > W * 0.86:
             lines.append(cur)
             cur = []
-        cur.append(wd)
+        cur.append((k, wd))
     lines.append(cur)
     norm = lambda s: re.sub(r"[^\w']", "", s).lower()  # noqa: E731
     hot = {norm(e) for e in emph}
+    pop = 1.0 + 0.22 * (1 - ease_out_cubic(min(1.0, age / 0.16))) + 0.06
+    big = font("Inter-Black", int(size * pop))
     y = 150 - (len(lines) - 1) * size * 0.55
     space = d.textlength(" ", font=f)
     for line in lines:
-        total = sum(d.textlength(wd, font=f) for wd in line) + space * (len(line) - 1)
+        total = sum(d.textlength(wd, font=f) for _, wd in line) + space * (len(line) - 1)
         x = (W - total) / 2
-        for wd in line:
-            col = HILITE[mood] if norm(wd) in hot else (255, 255, 255)
-            d.text((x + 5, y + 7), wd, font=f, fill=(0, 0, 0, 150), anchor="lm")
-            d.text((x, y), wd, font=f, fill=col, anchor="lm", stroke_width=7, stroke_fill=INK)
-            x += d.textlength(wd, font=f) + space
+        for k, wd in line:
+            wdt = d.textlength(wd, font=f)
+            col = HILITE[mood] if (norm(wd) in hot or k == active) else (255, 255, 255)
+            fill = col + ((255,) if active < 0 or k <= active else (120,))
+            ff = big if k == active else f
+            cx = x + wdt / 2
+            d.text((cx + 5, y + 7), wd, font=ff, fill=(0, 0, 0, 150 if fill[3] == 255 else 60), anchor="mm")
+            d.text((cx, y), wd, font=ff, fill=fill, anchor="mm", stroke_width=7, stroke_fill=INK + (fill[3],))
+            x += wdt + space
         y += size * 1.1
     return img
 
@@ -84,44 +90,110 @@ def _header(song: str, artist: str) -> Image.Image:
     return img
 
 
-def draw_frame(story: SongStory, i: int, bg: Image.Image, t_in_beat: float, t: float, chunk: dict | None) -> Image.Image:
+TALKY = {"talk", "mic", "point", "shrug", "celebrate", "phone"}
+
+
+def _speaker(b) -> int:
+    """Index of the actor who mouths the narration, or -1."""
+    for j, a in enumerate(b.actors):
+        if a.pose in TALKY:
+            return j
+    return 0 if len(b.actors) == 1 and b.actors[0].pose != "sit" else -1
+
+
+def _crop(img: Image.Image, z: float, dx: float, dy: float) -> Image.Image:
+    cw, ch = W / z, H / z
+    x0 = min(max((W - cw) / 2 + dx, 0), W - cw)
+    y0 = min(max((H - ch) / 2 + dy, 0), H - ch)
+    return img.resize((W, H), Image.BILINEAR, box=(x0, y0, x0 + cw, y0 + ch))
+
+
+def draw_frame(story: SongStory, i: int, bg: Image.Image, t_in_beat: float, t: float, chunk: dict | None,
+               words: list[dict] | None = None) -> Image.Image:
     b = story.beats[i]
-    frame = bg.copy()
+    words = words or (chunk["words"] if chunk else [])
+    prev = {a.name: a for a in story.beats[i - 1].actors} if i else {}
+    kick = kick_at(words, b.emphasis, t)
+    z, dx, dy = camera(i, t_in_beat, kick)
+
+    # background moves slower than the cast: cheap parallax depth
+    back = bg.copy()
     if b.rain:
-        frame.alpha_composite(rain_layer(t, i))
+        back.alpha_composite(rain_layer(t, i))
+    frame = _crop(back, 1 + (z - 1) * 0.6, dx * 0.5, dy * 0.5)
+
+    layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    sd = ImageDraw.Draw(layer)
     floor = FLOOR.get(b.scene, 1600)
     n = len(b.actors)
     base_h = (820 if not b.prop else 640) if n <= 2 else 600
+    talker = _speaker(b)
     for j, a in enumerate(b.actors):
         c = story.char(a.name)
         rnd = random.Random(hash((a.name, j)))
         blink = (t + rnd.random() * 3) % 3.6 < 0.13
-        sway = round(math.sin(t * 1.3 + j) * 1.2)
+        p = prev.get(a.name)
+        la, ra = arm_angles(p.pose if p else a.pose, a.pose, t_in_beat)
+        breath = math.sin(t * 1.3 + j) * 4
+        arms = (round((la + breath) / 3) * 3, round((ra - breath) / 3) * 3)
+        mouth = mouth_level(words, t) if j == talker else 0
         hgt = int(base_h * a.scale)
-        spr = character(c, a.expr, a.pose, blink, sway, hgt)
-        bob = 5 * math.sin(t * 2.2 + j * 1.7)
-        x = int(a.x * W - spr.width / 2)
-        y = int(floor - spr.height * 0.97 + bob)
+        spr = character(c, a.expr, a.pose, blink, hgt, arms=arms, mouth=mouth)
+        # squash and stretch on a slow breath, a hop on emphasis words, a pop-in for new arrivals
+        sq = 0.018 * math.sin(t * 2.6 + j * 1.7)
+        enter = 1.0 if p else ease_out_back(min(1.0, t_in_beat / 0.32))
+        sx, sy = (1 - sq) * enter, (1 + sq) * enter
+        if sx < 0.05:
+            continue
+        spr = spr.resize((max(1, int(spr.width * sx)), max(1, int(spr.height * sy))), Image.BILINEAR)
+        hop = 34 * kick if j == talker else 0
+        ax = a.x if not p else p.x + (a.x - p.x) * ease_out_cubic(min(1.0, t_in_beat / 0.4))
+        x = int(ax * W - spr.width / 2)
+        y = int(floor - spr.height * 0.97 - hop + (1 - min(1.0, enter)) * 90)
+        sw = spr.width * 0.5 * (1 - hop / 140)
+        sd.ellipse((ax * W - sw / 2, floor - 16, ax * W + sw / 2, floor + 16), fill=(0, 0, 0, 70 if not a.ghost else 25))
         if a.ghost:
             spr = spr.copy()
             spr.putalpha(spr.getchannel("A").point(lambda v: v * 45 // 100))
-        frame.alpha_composite(spr, (x, y))
+        layer.alpha_composite(spr, (x, y))
     if b.prop:
-        p = prop(b.prop, b.prop_text)
+        pi = prop(b.prop, b.prop_text)
         k = (1.25 if not n else 1.0) * ease_out_back(min(1.0, t_in_beat / 0.4))
         if k > 0.02:
-            s = max(1, int(p.width * k))
-            ps = p.resize((s, s), Image.BILINEAR)
+            s = max(1, int(pi.width * k))
+            ps = pi.resize((s, s), Image.BILINEAR)
+            wob = math.sin(t * 2.4) * 4  # gentle rocking
+            ps = ps.rotate(wob, resample=Image.BICUBIC)
             cy = (980 if not n else 790) + 10 * math.sin(t * 1.8)
-            frame.alpha_composite(ps, (int(W / 2 - s / 2), int(cy - s / 2)))
-    # camera: a small punch-in on each cut, then a slow push
-    z = 1.0 + 0.05 * (1 - ease_out_cubic(min(1.0, t_in_beat / 0.35))) + 0.012 * min(t_in_beat, 4)
-    cw, ch = W / z, H / z
-    frame = frame.crop(((W - cw) / 2, (H - ch) / 2, (W + cw) / 2, (H - ch) / 2 + ch)).resize((W, H), Image.BILINEAR)
+            layer.alpha_composite(ps, (int(W / 2 - ps.width / 2), int(cy - ps.height / 2)))
+    frame.alpha_composite(_crop(layer, z, dx, dy))
     frame.alpha_composite(_header(story.song, story.artist), (0, 150))
     if chunk:
-        frame.alpha_composite(_caption(tuple(w["word"] for w in chunk["words"]), tuple(b.emphasis), b.mood), (0, 260))
+        ws = tuple(w["word"] for w in chunk["words"])
+        act = active_word(chunk, t)
+        cap = _caption(ws, tuple(b.emphasis), b.mood, act, t - chunk["words"][act]["start"])
+        k = ease_out_back(min(1.0, (t - chunk["start"]) / 0.14)) * 0.15 + 0.85
+        if k < 0.999:
+            cw, chh = int(W * k), int(300 * k)
+            cap = cap.resize((cw, chh), Image.BILINEAR)
+        frame.alpha_composite(cap, ((W - cap.width) // 2, 260 + (300 - cap.height) // 2))
     return frame.convert("RGB")
+
+
+WHIP = 0.22  # seconds of whip-pan when the scene changes
+
+
+def whip(old: Image.Image, new: Image.Image, k: float) -> Image.Image:
+    """Slide the new shot in from the right over the old one, smeared by horizontal motion blur."""
+    off = int(W * ease_in_out(k))
+    out = Image.new("RGB", (W, H))
+    out.paste(old.crop((off, 0, W, H)), (0, 0))
+    out.paste(new.crop((0, 0, off, H)), (W - off, 0))
+    blur = math.sin(math.pi * k)
+    if blur > 0.05:
+        f = max(2, int(24 * blur))
+        out = out.resize((W // f, H), Image.BILINEAR).resize((W, H), Image.BILINEAR)
+    return out
 
 
 def _voice(ctx, story: SongStory, d: Path) -> dict:
@@ -160,8 +232,13 @@ def _encode(story: SongStory, v: dict, out: Path) -> None:
             t = f / FPS
             i = max(k for k, s in enumerate(starts) if s <= t)
             if i not in bgs:
-                bgs = {i: beat_backdrop(story, i)}
-            proc.stdin.write(draw_frame(story, i, bgs[i], t - starts[i], t, chunk_at(chs[i], t)).tobytes())
+                bgs = {k: v for k, v in bgs.items() if k == i - 1} | {i: beat_backdrop(story, i)}
+            img = draw_frame(story, i, bgs[i], t - starts[i], t, chunk_at(chs[i], t), v["words"][i])
+            tb = t - starts[i]
+            if i and tb < WHIP and story.beats[i].scene != story.beats[i - 1].scene and i - 1 in bgs:
+                old = draw_frame(story, i - 1, bgs[i - 1], t - starts[i - 1], t, None, v["words"][i - 1])
+                img = whip(old, img, tb / WHIP)
+            proc.stdin.write(img.tobytes())
     finally:
         proc.stdin.close()
         if proc.wait():

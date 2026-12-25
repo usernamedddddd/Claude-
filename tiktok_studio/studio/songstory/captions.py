@@ -25,3 +25,12 @@ def chunk_at(chs: list[dict], t: float) -> dict | None:
         if c["start"] <= t < c["end"]:
             return c
     return chs[-1] if chs and t >= chs[-1]["start"] else None
+
+
+def active_word(chunk: dict, t: float) -> int:
+    """Index of the word being said; between words the last spoken one stays lit."""
+    i = 0
+    for k, wd in enumerate(chunk["words"]):
+        if wd["start"] <= t:
+            i = k
+    return i

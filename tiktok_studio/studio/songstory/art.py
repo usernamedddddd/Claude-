@@ -9,7 +9,7 @@ import math
 import random
 from functools import lru_cache
 
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 from ..render.canvas import font, hex_rgb, shade
 from .models import Char
@@ -49,14 +49,33 @@ def _rrect(d, box, r, fill, o):
     d.rounded_rectangle(box, radius=int(r), fill=fill, outline=INK, width=int(o))
 
 
-@lru_cache(maxsize=512)
-def _char_sprite(spec_json: str, expr: str, pose: str, blink: bool, sway: int) -> Image.Image:
+def _cel(img, box, r, base, o, ell=False):
+    """Cel shading inside a shape: a shadow on the lower right and a thin rim light on the upper left."""
+    x0, y0, x1, y1 = box[0] + o, box[1] + o, box[2] - o, box[3] - o
+    sz = (x1 - x0) * 0.16
+
+    def mask(dx, dy):
+        m = Image.new("L", img.size, 0)
+        md = ImageDraw.Draw(m)
+        b = (x0 + dx, y0 + dy, x1 + dx, y1 + dy)
+        md.ellipse(b, fill=255) if ell else md.rounded_rectangle(b, radius=int(max(1, r - o)), fill=255)
+        return m
+
+    inside = mask(0, 0)
+    img.paste(shade(base, -0.2), mask=ImageChops.subtract(inside, mask(-sz * 0.55, -sz * 0.4)).point(
+        lambda v: v * 4 // 5))
+    img.paste(shade(base, 0.32), mask=ImageChops.subtract(inside, mask(sz * 0.22, sz * 0.22)).point(
+        lambda v: v * 3 // 4))
+
+
+@lru_cache(maxsize=320)
+def _char_sprite(spec_json: str, expr: str, pose: str, blink: bool, arms: tuple, mouth: int) -> Image.Image:
     c = Char.model_validate_json(spec_json)
     w, h = CH_W * SS, CH_H * SS
     img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
     u = h / 100  # one unit = 1% of sprite height
-    o = 0.45 * u  # outline width
+    o = 0.55 * u  # outline width
     P = lambda x, y: (w / 2 + (x - 50) * u, y * u)  # noqa: E731  (x and y share one unit)
     skin, outfit, pants = _rgb(c.skin), _rgb(c.outfit), _rgb(c.pants)
     hair = _rgb(c.hair)
@@ -107,8 +126,11 @@ def _char_sprite(spec_json: str, expr: str, pose: str, blink: bool, sway: int) -
     if c.outfit_type == "dress":
         d.polygon([P(tx0 + 2, ty0), P(tx1 - 2, ty0), P(tx1 + 6, 80), P(tx0 - 6, 80)], fill=outfit, outline=INK,
                   width=int(o))
+        d.polygon([P(cx + 7, ty0 + 0.6), P(tx1 - 2.4, ty0 + 0.6), P(tx1 + 5.2, 79.4), P(cx + 11, 79.4)],
+                  fill=shade(outfit, -0.16))
     else:
         _rrect(d, (*P(tx0, ty0), *P(tx1, ty1)), 7 * u, outfit, o)
+        _cel(img, (*P(tx0, ty0), *P(tx1, ty1)), 7 * u, outfit, o)
     if c.outfit_type == "hoodie":
         _rrect(d, (*P(cx - 9, 60), *P(cx + 9, 69)), 3 * u, shade(outfit, 0.85), o * 0.7)
         for sx in (-1, 1):
@@ -129,9 +151,8 @@ def _char_sprite(spec_json: str, expr: str, pose: str, blink: bool, sway: int) -
                   width=int(o * 0.6))
 
     # arms
-    la, ra = POSES.get(pose, POSES["idle"])
-    sway_deg = sway * 3
-    for (sx, ang) in ((-1, la + sway_deg), (1, ra - sway_deg)):
+    la, ra = arms
+    for (sx, ang) in ((-1, la), (1, ra)):
         sh = P(cx + sx * 15.5, 47)
         length = 20 * u
         end = (sh[0] + math.cos(math.radians(ang)) * length, sh[1] + math.sin(math.radians(ang)) * length)
@@ -155,6 +176,7 @@ def _char_sprite(spec_json: str, expr: str, pose: str, blink: bool, sway: int) -
         ex = hcx + sx * hr_px * 0.98
         _oval(d, (ex - 2.6 * u, hcy - 2.6 * u, ex + 2.6 * u, hcy + 2.6 * u), skin, o * 0.8)
     _oval(d, (hcx - hr_px, hcy - hr_px, hcx + hr_px, hcy + hr_px), skin, o)
+    _cel(img, (hcx - hr_px, hcy - hr_px, hcx + hr_px, hcy + hr_px), 0, skin, o, ell=True)
 
     # hair on top
     if c.hair_style in ("short", "buzz", "locs", "long", "bun", "puffs"):
@@ -167,6 +189,9 @@ def _char_sprite(spec_json: str, expr: str, pose: str, blink: bool, sway: int) -
         ld.ellipse((hcx - hr_px * 0.9, hcy - hr_px * line, hcx + hr_px * 0.9, hcy + hr_px * (2.2 - line)),
                    fill=(0, 0, 0, 0))
         img.alpha_composite(lay)
+        # glossy highlight on the hair
+        d.arc((hcx - hr_px * 0.86, hcy - hr_px * 0.9, hcx + hr_px * 0.86, hcy + hr_px * 0.7), 215, 260,
+              fill=shade(hair, 0.28), width=int(0.9 * u))
     if c.hair_style == "locs":
         for i in range(-4, 5):
             x = hcx + i * hr_px * 0.21
@@ -185,7 +210,7 @@ def _char_sprite(spec_json: str, expr: str, pose: str, blink: bool, sway: int) -
         _oval(d, (x - 0.35 * hr_px, y - 0.35 * hr_px, x + 0.35 * hr_px, y + 0.35 * hr_px), hair, o)
 
     # face
-    _face(d, hcx, hcy, hr_px, u, o, expr, blink, skin)
+    _face(d, hcx, hcy, hr_px, u, o, expr, blink, skin, mouth)
 
     if pose == "mic":  # hand and mic in front of the chin
         mx, my = hcx + hr_px * 0.42, hcy + hr_px * 0.78
@@ -229,7 +254,7 @@ def _char_sprite(spec_json: str, expr: str, pose: str, blink: bool, sway: int) -
     return img.resize((CH_W, CH_H), Image.LANCZOS)
 
 
-def _face(d, hx, hy, r, u, o, expr, blink, skin):
+def _face(d, hx, hy, r, u, o, expr, blink, skin, mouth=0):
     ey = hy + r * 0.08
     for sx in (-1, 1):
         ex = hx + sx * r * 0.38
@@ -248,7 +273,16 @@ def _face(d, hx, hy, r, u, o, expr, blink, skin):
                         "happy": (-0.6, -0.6), "smug": (0.6, -1.2)}.get(expr, (0, 0))
         d.line([(ex - sx * 1.0 * u, by + inner * u), (ex + sx * 3.4 * u, by + outer * u)], fill=INK, width=int(o * 1.4))
     my = hy + r * 0.55
-    if expr in ("happy",):
+    if mouth and expr != "shocked":  # talking: an open mouth with a tongue, sized by how wide it opens
+        mw, mh = (3.6, 2.4) if mouth == 1 else (4.4, 4.4)
+        d.ellipse((hx - mw * u, my - mh * 0.45 * u, hx + mw * u, my + mh * 0.55 * u), fill=(110, 34, 40), outline=INK,
+                  width=int(o))
+        d.chord((hx - mw * 0.7 * u, my, hx + mw * 0.7 * u, my + mh * 0.5 * u), 0, 180, fill=(225, 105, 115))
+        if expr == "happy":
+            for sx in (-1, 1):
+                bx = hx + sx * r * 0.62
+                d.ellipse((bx - 2.6 * u, my - 2.4 * u, bx + 2.6 * u, my + 0.2 * u), fill=(240, 120, 120))
+    elif expr in ("happy",):
         d.chord((hx - 4.5 * u, my - 3 * u, hx + 4.5 * u, my + 3.4 * u), 0, 180, fill=(120, 40, 40), outline=INK,
                 width=int(o))
         for sx in (-1, 1):
@@ -272,8 +306,11 @@ def _face(d, hx, hy, r, u, o, expr, blink, skin):
         d.arc((hx - 2.8 * u, my - 2.4 * u, hx + 2.8 * u, my + 1.6 * u), 30, 150, fill=INK, width=int(o * 1.2))
 
 
-def character(c: Char, expr: str, pose: str, blink: bool, sway: int, height: int) -> Image.Image:
-    img = _char_sprite(c.model_dump_json(), expr, pose, blink, sway)
+def character(c: Char, expr: str, pose: str, blink: bool, height: int, arms: tuple | None = None,
+              mouth: int = 0) -> Image.Image:
+    """Sprite at ``height`` px. ``arms`` (left, right degrees) overrides the pose's arms; round them to cache well."""
+    arms = tuple(int(a) for a in (arms or POSES.get(pose, POSES["idle"])))
+    img = _char_sprite(c.model_dump_json(), expr, pose, blink, arms, mouth)
     k = height / CH_H
     return img.resize((max(1, int(CH_W * k)), height), Image.BILINEAR) if k != 1 else img
 
@@ -470,8 +507,8 @@ def rain_layer(t: float, seed: int) -> Image.Image:
     for _ in range(140):
         x0, y0, sp = rnd.uniform(0, W), rnd.uniform(0, H), rnd.uniform(900, 1500)
         y = (y0 + t * sp) % H
-        x = x0 - (t * sp * 0.12) % W
-        d.line([(x % W, y), ((x - 8) % W, y + 38)], fill=(200, 220, 255, 110), width=2)
+        x = (x0 - t * sp * 0.12) % W
+        d.line([(x, y), (x - 8, y + 38)], fill=(200, 220, 255, 110), width=2)  # never wrap mid-streak
     return lay
 
 
