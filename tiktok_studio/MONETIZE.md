@@ -8,6 +8,9 @@ Mixed from the reference videos the owner picked:
 - A: "How I Monetized This YouTube Channel in 7 Days" (mr miro, youtu.be/xKDHbRca_gk). Transcript read.
 - E: "The $30K/Month AI Faceless Shorts Method Nobody's Talking About" (Sanji Nai-Chien, youtu.be/iJiBJAJRRkk).
   Transcript read.
+- F: "How I Make $24,937/mo Posting YouTube Shorts (Using Claude AI)" (TikTok repost by tubemonetix of
+  Kellan Henneberry, vt.tiktok.com/ZSt8js8a9). Transcript read. Same method as E. New facts: about half of Shorts
+  views qualify, at about $0.42 RPM in the US (1M views is roughly $200); post one a day without missing days.
 - B: "$67,392 in 30 days with 1 AI faceless channel using Claude AI" (youtu.be/ceWbWQUYKZc), C (youtu.be/zXE_PpJ5WUc)
   and D: "Claude + YouTube = $30K/Month Faceless Channel" (George Clicks, youtu.be/x4GO4oa3USs). YouTube's bot check
   blocked these three transcripts, so nothing from them is used yet.
@@ -29,7 +32,7 @@ Mixed from the reference videos the owner picked:
 7. **Learn (weekly):** each Sunday the owner comments "stayed to watch" % for the week's Shorts on the save page;
    the next scripts lean toward what held.
 
-**Not used from E:** ranking compilations of other people's TikTok clips. A shows YouTube rejects that as reused
+**Not used from E and F:** ranking compilations of other people's TikTok clips. A shows YouTube rejects that as reused
 content, and the clips belong to other creators. The vidIQ connector is replaced by the free research script.
 
 ## A's seven steps, and how this studio runs each one
