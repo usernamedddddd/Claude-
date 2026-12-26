@@ -210,9 +210,9 @@
     "semantic_hash": ""
   },
   "studio/cli.py": {
-    "mtime": 1797847546.313928,
-    "seen": 1798220590.5341623,
-    "ast_hash": "c3860f6aa6b7f536e9a8e50aeda767c5",
+    "mtime": 1798295260.2900646,
+    "seen": 1798296257.878681,
+    "ast_hash": "e285961aa97e6a1c6001850d5d6fdc57",
     "semantic_hash": ""
   },
   "studio/config.py": {
@@ -681,6 +681,90 @@
     "mtime": 1796150880.3725147,
     "seen": 1798220590.5342264,
     "ast_hash": "2aa7979a15c712667f22017b3f29f8fc",
+    "semantic_hash": ""
+  },
+  "songs_mindset/comfort_is_the_trap.json": {
+    "mtime": 1798295306.39307,
+    "seen": 1798296257.8786635,
+    "ast_hash": "ccbccebcd84195a0d735cba69633e912",
+    "semantic_hash": ""
+  },
+  "songs_mindset/dont_follow_the_crowd.json": {
+    "mtime": 1798295216.5510042,
+    "seen": 1798296257.878665,
+    "ast_hash": "282bb527793dd727bb170959beda28ec",
+    "semantic_hash": ""
+  },
+  "songs_mindset/ego_vs_growth.json": {
+    "mtime": 1798295306.3982902,
+    "seen": 1798296257.8786657,
+    "ast_hash": "eee7bb7a45218290d5c89566b36902f8",
+    "semantic_hash": ""
+  },
+  "songs_mindset/queue.json": {
+    "mtime": 1798295824.7516017,
+    "seen": 1798296257.8786664,
+    "ast_hash": "3135dd30598bd7c499799fcb4df4a9ee",
+    "semantic_hash": ""
+  },
+  "songs_mindset/start_before_ready.json": {
+    "mtime": 1798295306.3951879,
+    "seen": 1798296257.8786674,
+    "ast_hash": "15bfaa325b51f21521d2424516efe7ca",
+    "semantic_hash": ""
+  },
+  "songs_mindset/the_fall_is_the_lesson.json": {
+    "mtime": 1798295306.3962255,
+    "seen": 1798296257.878668,
+    "ast_hash": "9b6732c278de7741ba107723d9001e3f",
+    "semantic_hash": ""
+  },
+  "songs_mindset/the_quiet_work.json": {
+    "mtime": 1798295306.3941724,
+    "seen": 1798296257.8786688,
+    "ast_hash": "bd924b11df63968b2eb3b9cad6cdc4a0",
+    "semantic_hash": ""
+  },
+  "songs_mindset/your_own_race.json": {
+    "mtime": 1798295306.3973205,
+    "seen": 1798296257.8786697,
+    "ast_hash": "d51385686a53cb4903debad76af30608",
+    "semantic_hash": ""
+  },
+  "studio/mindset/__init__.py": {
+    "mtime": 1798295069.300273,
+    "seen": 1798296257.87871,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": ""
+  },
+  "studio/mindset/figure.py": {
+    "mtime": 1798295240.2006416,
+    "seen": 1798296257.8787112,
+    "ast_hash": "3eb6571543adb45cdf0767380b7d9d71",
+    "semantic_hash": ""
+  },
+  "studio/mindset/models.py": {
+    "mtime": 1798295069.3046975,
+    "seen": 1798296257.8787117,
+    "ast_hash": "c1a5974d311b01eca7ba40de44515558",
+    "semantic_hash": ""
+  },
+  "studio/mindset/render.py": {
+    "mtime": 1798295253.3317306,
+    "seen": 1798296257.878713,
+    "ast_hash": "98cb8c31ec423756c4708fe82bedf845",
+    "semantic_hash": ""
+  },
+  "tests/test_mindset.py": {
+    "mtime": 1798295824.7558346,
+    "seen": 1798296257.8787456,
+    "ast_hash": "dcb97504708d6c0456d0c002f6e5005e",
+    "semantic_hash": ""
+  },
+  "songs_mindset/README.md": {
+    "mtime": 1798295839.0283842,
+    "seen": 1798296257.878754,
+    "ast_hash": "8fc2e9adf4b546c3ddbc1f1f7d22dfc1",
     "semantic_hash": ""
   }
 }
