@@ -7,11 +7,11 @@
  "cast": [
   {
    "name": "You",
-   "skin": "#EDEDED",
-   "hair": "#2B1B17",
-   "hair_style": "bald",
+   "skin": "#A86B45",
+   "hair": "#1E1410",
+   "hair_style": "curly",
    "outfit": "#5B5BF7",
-   "accent": "#FFD166",
+   "accent": "#D7263D",
    "eye": "#1D1D2B",
    "body": "round",
    "accessory": "none",
@@ -20,10 +20,15 @@
    "outfit_type": "tee",
    "role": "",
    "personality": "",
-   "shirt": "#EDEDED",
-   "pants": "#E2E2E2",
-   "shoes": "#D8D8D8",
-   "head": "block"
+   "shirt": "#F2A93B",
+   "pants": "#2C4A6E",
+   "shoes": "#EDE8DE",
+   "head": "block",
+   "wear": [
+    "scarf",
+    "hood"
+   ],
+   "long_sleeves": true
   },
   {
    "name": "Mia",
@@ -31,7 +36,7 @@
    "hair": "#3A1E14",
    "hair_style": "long",
    "outfit": "#5B5BF7",
-   "accent": "#FFD166",
+   "accent": "#F4E3C1",
    "eye": "#1D1D2B",
    "body": "round",
    "accessory": "none",
@@ -43,7 +48,31 @@
    "shirt": "#D94F70",
    "pants": "#2B3A55",
    "shoes": "#3B2A20",
-   "head": "block"
+   "head": "block",
+   "wear": [],
+   "long_sleeves": false
+  },
+  {
+   "name": "Ben",
+   "skin": "#7A4A2E",
+   "hair": "#111111",
+   "hair_style": "short",
+   "outfit": "#5B5BF7",
+   "accent": "#2F6FB0",
+   "eye": "#1D1D2B",
+   "body": "round",
+   "accessory": "cap",
+   "species": "human",
+   "face": "classic",
+   "outfit_type": "tee",
+   "role": "",
+   "personality": "",
+   "shirt": "#E07A30",
+   "pants": "#4A3A2A",
+   "shoes": "#222222",
+   "head": "block",
+   "wear": [],
+   "long_sleeves": false
   },
   {
    "name": "Doctor",
@@ -51,7 +80,7 @@
    "hair": "#5A3A22",
    "hair_style": "bun",
    "outfit": "#5B5BF7",
-   "accent": "#FFD166",
+   "accent": "#3FA7A0",
    "eye": "#1D1D2B",
    "body": "tall",
    "accessory": "lab_coat",
@@ -63,15 +92,19 @@
    "shirt": "",
    "pants": "#3A4A66",
    "shoes": "",
-   "head": "block"
+   "head": "block",
+   "wear": [
+    "glasses"
+   ],
+   "long_sleeves": false
   },
   {
-   "name": "Ben",
-   "skin": "#8D5A3B",
-   "hair": "#111111",
-   "hair_style": "short",
+   "name": "Nora",
+   "skin": "#F0C9A8",
+   "hair": "#D8D8D8",
+   "hair_style": "bun",
    "outfit": "#5B5BF7",
-   "accent": "#FFD166",
+   "accent": "#F2C14E",
    "eye": "#1D1D2B",
    "body": "round",
    "accessory": "none",
@@ -80,12 +113,165 @@
    "outfit_type": "tee",
    "role": "",
    "personality": "",
-   "shirt": "#E0A030",
-   "pants": "#4A3A2A",
+   "shirt": "#7B5EA7",
+   "pants": "#3A3A4A",
    "shoes": "#222222",
-   "head": "block"
+   "head": "block",
+   "wear": [
+    "scarf"
+   ],
+   "long_sleeves": true
   }
  ],
+ "looks": {
+  "You": {
+   "pj": {
+    "accessory": "none",
+    "long_sleeves": true,
+    "wear": [
+     "stripes"
+    ],
+    "shirt": "#5E86C1",
+    "pants": "#5E86C1",
+    "accent": "#E9EEF7",
+    "shoes": "#A86B45"
+   },
+   "worn": {
+    "shirt": "#8A8478",
+    "pants": "#4B4F58",
+    "hair_style": "spiky",
+    "wear": [
+     "scarf",
+     "hood",
+     "tired"
+    ]
+   },
+   "dream": {
+    "shirt": "#CFE3FF",
+    "pants": "#8FB0E8",
+    "shoes": "#CFE3FF",
+    "accent": "#FF4D5E"
+   },
+   "guide": {
+    "shirt": "#FFD766",
+    "pants": "#3C6FB5",
+    "accent": "#FF3B4E"
+   },
+   "marked": {
+    "accent": "#15151C"
+   },
+   "sharp": {
+    "shirt": "#24385C",
+    "pants": "#1C2536",
+    "hair_style": "short",
+    "wear": [
+     "scarf",
+     "glasses"
+    ]
+   },
+   "power": {
+    "eye": "#9FE8FF",
+    "shirt": "#FFE08A"
+   },
+   "free": {
+    "shirt": "#F3EEE2",
+    "pants": "#2C4A6E",
+    "wear": [
+     "hood"
+    ]
+   }
+  },
+  "Mia": {
+   "pj": {
+    "accessory": "none",
+    "long_sleeves": true,
+    "wear": [
+     "stripes"
+    ],
+    "shirt": "#8ED1B8",
+    "pants": "#8ED1B8",
+    "accent": "#FFFFFF"
+   },
+   "worn": {
+    "shirt": "#7E6A78",
+    "hair_style": "bun",
+    "long_sleeves": true,
+    "wear": [
+     "tired"
+    ]
+   },
+   "after": {
+    "shirt": "#2F8F83",
+    "pants": "#5A4632",
+    "long_sleeves": true,
+    "wear": [
+     "scarf"
+    ]
+   }
+  },
+  "Ben": {
+   "pj": {
+    "accessory": "none",
+    "long_sleeves": true,
+    "wear": [
+     "stripes"
+    ],
+    "shirt": "#C9A0DC",
+    "pants": "#C9A0DC",
+    "accent": "#6B4C8A"
+   },
+   "worn": {
+    "shirt": "#6E6258",
+    "accessory": "none",
+    "wear": [
+     "tired"
+    ]
+   },
+   "after": {
+    "shirt": "#F0E6D2",
+    "pants": "#35506B",
+    "accessory": "none",
+    "wear": [
+     "headphones"
+    ]
+   }
+  },
+  "Doctor": {
+   "pj": {
+    "accessory": "none",
+    "long_sleeves": true,
+    "wear": [
+     "stripes"
+    ],
+    "shirt": "#B8D8E8",
+    "pants": "#B8D8E8",
+    "accent": "#5C8FA8",
+    "hair_style": "long"
+   }
+  },
+  "Nora": {
+   "shadow": {
+    "skin": "#0B0B12",
+    "hair": "#0B0B12",
+    "shirt": "#0B0B12",
+    "pants": "#0B0B12",
+    "shoes": "#0B0B12",
+    "accent": "#0B0B12",
+    "eye": "#EAF6FF",
+    "hair_style": "long"
+   },
+   "fading": {
+    "skin": "#6E6480",
+    "hair": "#77728C",
+    "shirt": "#33294A",
+    "pants": "#1D1930",
+    "shoes": "#14121F",
+    "accent": "#8C7440",
+    "eye": "#EAF6FF",
+    "hair_style": "long"
+   }
+  }
+ },
  "sets": [
   {
    "id": "town",
@@ -124,15 +310,7 @@
    "props": []
   }
  ],
- "monsters": [
-  {
-   "id": "thing",
-   "kind": "shadow",
-   "color": "#3a2a20",
-   "glow": "#ffb020",
-   "scale": 1.0
-  }
- ],
+ "monsters": [],
  "lines": [
   {
    "narration": "In this town, everybody has the same dream. Every night. The exact same one.",
@@ -159,7 +337,9 @@
        "name": "Ben",
        "action": "sleep",
        "expression": "sleeping",
-       "look_at": ""
+       "look_at": "",
+       "look": "pj",
+       "behind": false
       }
      ],
      "camera": {
@@ -179,11 +359,13 @@
        "name": "Mia",
        "action": "sleep",
        "expression": "sleeping",
-       "look_at": ""
+       "look_at": "",
+       "look": "pj",
+       "behind": false
       }
      ],
      "camera": {
-      "type": "close",
+      "type": "medium",
       "move": "push_in",
       "subject": "Mia"
      },
@@ -210,13 +392,17 @@
        "name": "Mia",
        "action": "talk",
        "expression": "happy",
-       "look_at": "Ben"
+       "look_at": "Ben",
+       "look": "pj",
+       "behind": false
       },
       {
        "name": "Ben",
        "action": "idle",
        "expression": "neutral",
-       "look_at": "Mia"
+       "look_at": "Mia",
+       "look": "pj",
+       "behind": false
       }
      ],
      "camera": {
@@ -236,17 +422,21 @@
        "name": "Ben",
        "action": "point",
        "expression": "angry",
-       "look_at": "Mia"
+       "look_at": "Mia",
+       "look": "pj",
+       "behind": false
       },
       {
        "name": "Mia",
        "action": "talk",
        "expression": "angry",
-       "look_at": "Ben"
+       "look_at": "Ben",
+       "look": "pj",
+       "behind": false
       }
      ],
      "camera": {
-      "type": "wide",
+      "type": "medium",
       "move": "pull_out",
       "subject": "Ben"
      },
@@ -273,7 +463,9 @@
        "name": "You",
        "action": "idle",
        "expression": "neutral",
-       "look_at": ""
+       "look_at": "",
+       "look": "",
+       "behind": false
       }
      ],
      "camera": {
@@ -293,7 +485,9 @@
        "name": "You",
        "action": "sleep",
        "expression": "sleeping",
-       "look_at": ""
+       "look_at": "",
+       "look": "pj",
+       "behind": false
       }
      ],
      "camera": {
@@ -313,12 +507,14 @@
        "name": "You",
        "action": "sleep",
        "expression": "sleeping",
-       "look_at": ""
+       "look_at": "",
+       "look": "pj",
+       "behind": false
       }
      ],
      "camera": {
-      "type": "close",
-      "move": "hold",
+      "type": "medium",
+      "move": "push_in",
       "subject": "You"
      },
      "lighting": "night_blue",
@@ -344,13 +540,17 @@
        "name": "Mia",
        "action": "talk",
        "expression": "neutral",
-       "look_at": "You"
+       "look_at": "You",
+       "look": "",
+       "behind": false
       },
       {
        "name": "You",
        "action": "idle",
        "expression": "neutral",
-       "look_at": "Mia"
+       "look_at": "Mia",
+       "look": "",
+       "behind": false
       }
      ],
      "camera": {
@@ -383,7 +583,9 @@
        "name": "Mia",
        "action": "walk",
        "expression": "scared",
-       "look_at": ""
+       "look_at": "",
+       "look": "pj",
+       "behind": false
       }
      ],
      "camera": {
@@ -405,7 +607,9 @@
        "name": "Mia",
        "action": "idle",
        "expression": "scared",
-       "look_at": ""
+       "look_at": "",
+       "look": "pj",
+       "behind": false
       }
      ],
      "camera": {
@@ -436,13 +640,17 @@
        "name": "You",
        "action": "talk",
        "expression": "neutral",
-       "look_at": "Mia"
+       "look_at": "Mia",
+       "look": "",
+       "behind": false
       },
       {
        "name": "Mia",
        "action": "idle",
        "expression": "sad",
-       "look_at": "You"
+       "look_at": "You",
+       "look": "",
+       "behind": false
       }
      ],
      "camera": {
@@ -462,7 +670,9 @@
        "name": "Mia",
        "action": "idle",
        "expression": "scared",
-       "look_at": ""
+       "look_at": "",
+       "look": "",
+       "behind": false
       }
      ],
      "camera": {
@@ -493,7 +703,9 @@
        "name": "Ben",
        "action": "recoil",
        "expression": "shocked",
-       "look_at": ""
+       "look_at": "",
+       "look": "pj",
+       "behind": false
       }
      ],
      "camera": {
@@ -515,13 +727,17 @@
        "name": "Mia",
        "action": "run",
        "expression": "scared",
-       "look_at": ""
+       "look_at": "",
+       "look": "pj",
+       "behind": false
       },
       {
        "name": "Ben",
        "action": "run",
        "expression": "shocked",
-       "look_at": ""
+       "look_at": "",
+       "look": "pj",
+       "behind": false
       }
      ],
      "camera": {
@@ -567,7 +783,9 @@
        "name": "You",
        "action": "idle",
        "expression": "neutral",
-       "look_at": ""
+       "look_at": "",
+       "look": "dream",
+       "behind": false
       }
      ],
      "camera": {
@@ -589,7 +807,9 @@
        "name": "You",
        "action": "idle",
        "expression": "glowing",
-       "look_at": ""
+       "look_at": "",
+       "look": "dream",
+       "behind": false
       }
      ],
      "camera": {
@@ -620,17 +840,21 @@
        "name": "You",
        "action": "walk",
        "expression": "sad",
-       "look_at": ""
+       "look_at": "",
+       "look": "worn",
+       "behind": false
       },
       {
        "name": "Ben",
        "action": "recoil",
        "expression": "scared",
-       "look_at": "You"
+       "look_at": "You",
+       "look": "worn",
+       "behind": false
       }
      ],
      "camera": {
-      "type": "wide",
+      "type": "medium",
       "move": "track",
       "subject": "You"
      },
@@ -646,13 +870,17 @@
        "name": "Doctor",
        "action": "talk",
        "expression": "neutral",
-       "look_at": "You"
+       "look_at": "You",
+       "look": "",
+       "behind": false
       },
       {
        "name": "You",
        "action": "idle",
        "expression": "scared",
-       "look_at": "Doctor"
+       "look_at": "Doctor",
+       "look": "worn",
+       "behind": false
       }
      ],
      "camera": {
@@ -672,7 +900,9 @@
        "name": "You",
        "action": "idle",
        "expression": "scared",
-       "look_at": ""
+       "look_at": "",
+       "look": "worn",
+       "behind": false
       }
      ],
      "camera": {
@@ -703,7 +933,9 @@
        "name": "You",
        "action": "idle",
        "expression": "sleeping",
-       "look_at": ""
+       "look_at": "",
+       "look": "worn",
+       "behind": false
       }
      ],
      "camera": {
@@ -723,7 +955,9 @@
        "name": "You",
        "action": "look_around",
        "expression": "shocked",
-       "look_at": ""
+       "look_at": "",
+       "look": "dream",
+       "behind": false
       }
      ],
      "camera": {
@@ -745,11 +979,13 @@
        "name": "You",
        "action": "idle",
        "expression": "shocked",
-       "look_at": ""
+       "look_at": "",
+       "look": "dream",
+       "behind": false
       }
      ],
      "camera": {
-      "type": "medium",
+      "type": "close",
       "move": "push_in",
       "subject": "You"
      },
@@ -776,13 +1012,17 @@
        "name": "Mia",
        "action": "idle",
        "expression": "sleeping",
-       "look_at": ""
+       "look_at": "",
+       "look": "pj",
+       "behind": false
       },
       {
        "name": "Ben",
        "action": "idle",
        "expression": "sleeping",
-       "look_at": ""
+       "look_at": "",
+       "look": "pj",
+       "behind": false
       }
      ],
      "camera": {
@@ -804,7 +1044,9 @@
        "name": "Doctor",
        "action": "walk",
        "expression": "sleeping",
-       "look_at": ""
+       "look_at": "",
+       "look": "pj",
+       "behind": false
       }
      ],
      "camera": {
@@ -826,7 +1068,9 @@
        "name": "Mia",
        "action": "idle",
        "expression": "sleeping",
-       "look_at": ""
+       "look_at": "",
+       "look": "pj",
+       "behind": false
       }
      ],
      "camera": {
@@ -857,13 +1101,17 @@
        "name": "You",
        "action": "point",
        "expression": "happy",
-       "look_at": "Mia"
+       "look_at": "Mia",
+       "look": "guide",
+       "behind": false
       },
       {
        "name": "Mia",
        "action": "idle",
        "expression": "sleeping",
-       "look_at": ""
+       "look_at": "",
+       "look": "pj",
+       "behind": false
       }
      ],
      "camera": {
@@ -885,19 +1133,25 @@
        "name": "You",
        "action": "walk",
        "expression": "happy",
-       "look_at": ""
+       "look_at": "",
+       "look": "guide",
+       "behind": false
       },
       {
        "name": "Mia",
        "action": "walk",
        "expression": "sleeping",
-       "look_at": ""
+       "look_at": "",
+       "look": "pj",
+       "behind": false
       },
       {
        "name": "Ben",
        "action": "walk",
        "expression": "sleeping",
-       "look_at": ""
+       "look_at": "",
+       "look": "pj",
+       "behind": false
       }
      ],
      "camera": {
@@ -930,17 +1184,21 @@
        "name": "Ben",
        "action": "talk",
        "expression": "happy",
-       "look_at": "You"
+       "look_at": "You",
+       "look": "after",
+       "behind": false
       },
       {
        "name": "You",
        "action": "idle",
        "expression": "happy",
-       "look_at": "Ben"
+       "look_at": "Ben",
+       "look": "guide",
+       "behind": false
       }
      ],
      "camera": {
-      "type": "wide",
+      "type": "medium",
       "move": "push_in",
       "subject": "Ben"
      },
@@ -956,7 +1214,9 @@
        "name": "You",
        "action": "idle",
        "expression": "happy",
-       "look_at": ""
+       "look_at": "",
+       "look": "guide",
+       "behind": false
       }
      ],
      "camera": {
@@ -987,13 +1247,17 @@
        "name": "Mia",
        "action": "talk",
        "expression": "scared",
-       "look_at": "You"
+       "look_at": "You",
+       "look": "after",
+       "behind": false
       },
       {
        "name": "You",
        "action": "idle",
        "expression": "happy",
-       "look_at": "Mia"
+       "look_at": "Mia",
+       "look": "marked",
+       "behind": false
       }
      ],
      "camera": {
@@ -1013,7 +1277,9 @@
        "name": "You",
        "action": "idle",
        "expression": "shocked",
-       "look_at": ""
+       "look_at": "",
+       "look": "marked",
+       "behind": false
       }
      ],
      "camera": {
@@ -1033,7 +1299,17 @@
        "name": "You",
        "action": "idle",
        "expression": "scared",
-       "look_at": ""
+       "look_at": "",
+       "look": "marked",
+       "behind": false
+      },
+      {
+       "name": "Nora",
+       "action": "idle",
+       "expression": "neutral",
+       "look_at": "",
+       "look": "shadow",
+       "behind": true
       }
      ],
      "camera": {
@@ -1044,7 +1320,7 @@
      "lighting": "horror_dark",
      "effects": [],
      "beat": "",
-     "monster": "thing"
+     "monster": ""
     }
    ],
    "emphasis": [

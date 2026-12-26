@@ -7,11 +7,11 @@
  "cast": [
   {
    "name": "You",
-   "skin": "#EDEDED",
-   "hair": "#2B1B17",
-   "hair_style": "bald",
+   "skin": "#A86B45",
+   "hair": "#1E1410",
+   "hair_style": "curly",
    "outfit": "#5B5BF7",
-   "accent": "#FFD166",
+   "accent": "#D7263D",
    "eye": "#1D1D2B",
    "body": "round",
    "accessory": "none",
@@ -20,10 +20,15 @@
    "outfit_type": "tee",
    "role": "",
    "personality": "",
-   "shirt": "#EDEDED",
-   "pants": "#E2E2E2",
-   "shoes": "#D8D8D8",
-   "head": "block"
+   "shirt": "#F2A93B",
+   "pants": "#2C4A6E",
+   "shoes": "#EDE8DE",
+   "head": "block",
+   "wear": [
+    "scarf",
+    "hood"
+   ],
+   "long_sleeves": true
   },
   {
    "name": "Sam",
@@ -31,7 +36,7 @@
    "hair": "#2A1A12",
    "hair_style": "curly",
    "outfit": "#5B5BF7",
-   "accent": "#FFD166",
+   "accent": "#3B6FD4",
    "eye": "#1D1D2B",
    "body": "round",
    "accessory": "none",
@@ -43,9 +48,86 @@
    "shirt": "#2F9E6E",
    "pants": "#2B3A55",
    "shoes": "#3B2A20",
-   "head": "block"
+   "head": "block",
+   "wear": [
+    "backpack"
+   ],
+   "long_sleeves": false
   }
  ],
+ "looks": {
+  "You": {
+   "pj": {
+    "accessory": "none",
+    "long_sleeves": true,
+    "wear": [
+     "stripes"
+    ],
+    "shirt": "#5E86C1",
+    "pants": "#5E86C1",
+    "accent": "#E9EEF7",
+    "shoes": "#A86B45"
+   },
+   "worn": {
+    "shirt": "#8A8478",
+    "pants": "#4B4F58",
+    "hair_style": "spiky",
+    "wear": [
+     "scarf",
+     "hood",
+     "tired"
+    ]
+   },
+   "dream": {
+    "shirt": "#CFE3FF",
+    "pants": "#8FB0E8",
+    "shoes": "#CFE3FF",
+    "accent": "#FF4D5E"
+   },
+   "guide": {
+    "shirt": "#FFD766",
+    "pants": "#3C6FB5",
+    "accent": "#FF3B4E"
+   },
+   "marked": {
+    "accent": "#15151C"
+   },
+   "sharp": {
+    "shirt": "#24385C",
+    "pants": "#1C2536",
+    "hair_style": "short",
+    "wear": [
+     "scarf",
+     "glasses"
+    ]
+   },
+   "power": {
+    "eye": "#9FE8FF",
+    "shirt": "#FFE08A"
+   },
+   "free": {
+    "shirt": "#F3EEE2",
+    "pants": "#2C4A6E",
+    "wear": [
+     "hood"
+    ]
+   }
+  },
+  "Sam": {
+   "cap": {
+    "shirt": "#4FB3D9",
+    "accessory": "cap",
+    "wear": []
+   },
+   "after": {
+    "shirt": "#2F9E6E",
+    "accent": "#D7263D",
+    "wear": [
+     "scarf"
+    ]
+   }
+  }
+ },
  "sets": [
   {
    "id": "bed",
@@ -90,7 +172,9 @@
        "name": "You",
        "action": "sleep",
        "expression": "sleeping",
-       "look_at": ""
+       "look_at": "",
+       "look": "pj",
+       "behind": false
       }
      ],
      "camera": {
@@ -110,7 +194,9 @@
        "name": "You",
        "action": "power",
        "expression": "glowing",
-       "look_at": ""
+       "look_at": "",
+       "look": "power",
+       "behind": false
       }
      ],
      "camera": {
@@ -132,7 +218,9 @@
        "name": "You",
        "action": "idle",
        "expression": "shocked",
-       "look_at": ""
+       "look_at": "",
+       "look": "pj",
+       "behind": false
       }
      ],
      "camera": {
@@ -163,7 +251,9 @@
        "name": "You",
        "action": "walk",
        "expression": "happy",
-       "look_at": ""
+       "look_at": "",
+       "look": "sharp",
+       "behind": false
       }
      ],
      "camera": {
@@ -183,7 +273,9 @@
        "name": "You",
        "action": "type",
        "expression": "happy",
-       "look_at": ""
+       "look_at": "",
+       "look": "sharp",
+       "behind": false
       }
      ],
      "camera": {
@@ -203,7 +295,9 @@
        "name": "You",
        "action": "idle",
        "expression": "happy",
-       "look_at": ""
+       "look_at": "",
+       "look": "sharp",
+       "behind": false
       }
      ],
      "camera": {
@@ -234,13 +328,17 @@
        "name": "You",
        "action": "point",
        "expression": "happy",
-       "look_at": ""
+       "look_at": "",
+       "look": "sharp",
+       "behind": false
       },
       {
        "name": "Sam",
        "action": "idle",
        "expression": "happy",
-       "look_at": "You"
+       "look_at": "You",
+       "look": "",
+       "behind": false
       }
      ],
      "camera": {
@@ -260,7 +358,9 @@
        "name": "Sam",
        "action": "recoil",
        "expression": "shocked",
-       "look_at": ""
+       "look_at": "",
+       "look": "",
+       "behind": false
       }
      ],
      "camera": {
@@ -291,13 +391,17 @@
        "name": "Sam",
        "action": "talk",
        "expression": "happy",
-       "look_at": "You"
+       "look_at": "You",
+       "look": "cap",
+       "behind": false
       },
       {
        "name": "You",
        "action": "idle",
        "expression": "neutral",
-       "look_at": "Sam"
+       "look_at": "Sam",
+       "look": "sharp",
+       "behind": false
       }
      ],
      "camera": {
@@ -317,7 +421,9 @@
        "name": "You",
        "action": "idle",
        "expression": "sad",
-       "look_at": ""
+       "look_at": "",
+       "look": "sharp",
+       "behind": false
       }
      ],
      "camera": {
@@ -337,7 +443,9 @@
        "name": "You",
        "action": "idle",
        "expression": "sad",
-       "look_at": ""
+       "look_at": "",
+       "look": "sharp",
+       "behind": false
       }
      ],
      "camera": {
@@ -368,7 +476,9 @@
        "name": "You",
        "action": "walk",
        "expression": "sad",
-       "look_at": ""
+       "look_at": "",
+       "look": "worn",
+       "behind": false
       }
      ],
      "camera": {
@@ -388,7 +498,9 @@
        "name": "You",
        "action": "idle",
        "expression": "sad",
-       "look_at": ""
+       "look_at": "",
+       "look": "worn",
+       "behind": false
       }
      ],
      "camera": {
@@ -419,7 +531,9 @@
        "name": "You",
        "action": "power",
        "expression": "glowing",
-       "look_at": ""
+       "look_at": "",
+       "look": "power",
+       "behind": false
       }
      ],
      "camera": {
@@ -441,7 +555,9 @@
        "name": "Sam",
        "action": "walk",
        "expression": "happy",
-       "look_at": ""
+       "look_at": "",
+       "look": "cap",
+       "behind": false
       }
      ],
      "camera": {
@@ -461,7 +577,9 @@
        "name": "You",
        "action": "recoil",
        "expression": "shocked",
-       "look_at": ""
+       "look_at": "",
+       "look": "pj",
+       "behind": false
       }
      ],
      "camera": {
@@ -492,7 +610,9 @@
        "name": "You",
        "action": "run",
        "expression": "scared",
-       "look_at": ""
+       "look_at": "",
+       "look": "",
+       "behind": false
       }
      ],
      "camera": {
@@ -512,13 +632,17 @@
        "name": "You",
        "action": "point",
        "expression": "shocked",
-       "look_at": "Sam"
+       "look_at": "Sam",
+       "look": "",
+       "behind": false
       },
       {
        "name": "Sam",
        "action": "recoil",
        "expression": "shocked",
-       "look_at": ""
+       "look_at": "",
+       "look": "cap",
+       "behind": false
       }
      ],
      "camera": {
@@ -551,13 +675,17 @@
        "name": "Sam",
        "action": "idle",
        "expression": "happy",
-       "look_at": "You"
+       "look_at": "You",
+       "look": "cap",
+       "behind": false
       },
       {
        "name": "You",
        "action": "idle",
        "expression": "happy",
-       "look_at": "Sam"
+       "look_at": "Sam",
+       "look": "",
+       "behind": false
       }
      ],
      "camera": {
@@ -577,7 +705,9 @@
        "name": "You",
        "action": "power",
        "expression": "neutral",
-       "look_at": ""
+       "look_at": "",
+       "look": "",
+       "behind": false
       }
      ],
      "camera": {
@@ -597,7 +727,9 @@
        "name": "You",
        "action": "look_around",
        "expression": "scared",
-       "look_at": ""
+       "look_at": "",
+       "look": "",
+       "behind": false
       }
      ],
      "camera": {
@@ -630,7 +762,9 @@
        "name": "You",
        "action": "idle",
        "expression": "shocked",
-       "look_at": ""
+       "look_at": "",
+       "look": "worn",
+       "behind": false
       }
      ],
      "camera": {
@@ -650,7 +784,9 @@
        "name": "You",
        "action": "idle",
        "expression": "sad",
-       "look_at": ""
+       "look_at": "",
+       "look": "worn",
+       "behind": false
       }
      ],
      "camera": {
@@ -681,7 +817,9 @@
        "name": "You",
        "action": "walk",
        "expression": "shocked",
-       "look_at": ""
+       "look_at": "",
+       "look": "worn",
+       "behind": false
       }
      ],
      "camera": {
@@ -703,7 +841,9 @@
        "name": "You",
        "action": "recoil",
        "expression": "shocked",
-       "look_at": ""
+       "look_at": "",
+       "look": "worn",
+       "behind": false
       }
      ],
      "camera": {
@@ -734,13 +874,17 @@
        "name": "Sam",
        "action": "talk",
        "expression": "happy",
-       "look_at": "You"
+       "look_at": "You",
+       "look": "after",
+       "behind": false
       },
       {
        "name": "You",
        "action": "idle",
        "expression": "neutral",
-       "look_at": "Sam"
+       "look_at": "Sam",
+       "look": "free",
+       "behind": false
       }
      ],
      "camera": {
@@ -760,13 +904,17 @@
        "name": "You",
        "action": "recoil",
        "expression": "happy",
-       "look_at": ""
+       "look_at": "",
+       "look": "free",
+       "behind": false
       },
       {
        "name": "Sam",
        "action": "idle",
        "expression": "happy",
-       "look_at": "You"
+       "look_at": "You",
+       "look": "after",
+       "behind": false
       }
      ],
      "camera": {
@@ -797,13 +945,17 @@
        "name": "You",
        "action": "idle",
        "expression": "happy",
-       "look_at": ""
+       "look_at": "",
+       "look": "free",
+       "behind": false
       },
       {
        "name": "Sam",
        "action": "idle",
        "expression": "happy",
-       "look_at": ""
+       "look_at": "",
+       "look": "after",
+       "behind": false
       }
      ],
      "camera": {
@@ -825,7 +977,9 @@
        "name": "You",
        "action": "idle",
        "expression": "neutral",
-       "look_at": ""
+       "look_at": "",
+       "look": "free",
+       "behind": false
       }
      ],
      "camera": {

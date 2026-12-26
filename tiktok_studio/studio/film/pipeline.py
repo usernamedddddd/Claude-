@@ -51,16 +51,14 @@ def _voice(ctx, script: FilmScript, d: Path) -> dict:
 
 
 def _jobs(script: FilmScript, times, faces_dir: Path) -> list[dict]:
-    cast = {c.name: c.model_dump() for c in script.cast}
     sets = {s.id: s.model_dump() for s in script.sets}
     mons = {m.id: m.model_dump() for m in script.monsters}
     jobs = []
     w, h, samples = SIZE[script.style]
     for i, t in enumerate(times):
         shot = script.lines[t.line].shots[t.shot]
-        names = [c.name for c in shot.characters]
         seed = int(hashlib.sha1(f"{script.title}:{i}".encode()).hexdigest()[:6], 16)
-        jobs.append({"shot": shot.model_dump(), "cast": [cast[n] for n in names], "sets": [sets[shot.set]],
+        jobs.append({"shot": shot.model_dump(), "cast": [script.dressed(c.name, c.look).model_dump() for c in shot.characters], "sets": [sets[shot.set]],
                      "monsters": [mons[shot.monster]] if shot.monster else [], "faces_dir": str(faces_dir),
                      "frames": t.frames, "width": w, "height": h, "seed": seed, "samples": samples,
                      "style": script.style} | ({"sub": 2} if script.style == "lowpoly" else {}))
@@ -127,6 +125,10 @@ def produce_film(ctx, orch, acct: int, script_path: str, clips_dir: Path, max_se
         frame = paper_frame(script.title, f"Part {script.part}" if script.parts > 1 else "", d / "frame.png")
     video = assemble([clips_dir / f"{k}.mp4" for k in keys], mix, ass, d / "film.mp4", frame=frame)
     sigs = [json.loads((clips_dir / f"{k}.json").read_text()).get("signatures", {}) for k in keys]
+    for sig, job in zip(sigs, jobs):  # a character must look the same in every shot of the same look
+        for c in job["shot"]["characters"]:
+            if c["look"] and c["name"] in sig:
+                sig[f"{c['name']}:{c['look']}"] = sig.pop(c["name"])
     qa = check_film(video, script, v["words"], res | {"signatures": sigs}, v["seconds"])
     hook = times[0]
     thumb = _thumb(video, (hook.start + hook.end) / 2, d / "thumb.jpg")

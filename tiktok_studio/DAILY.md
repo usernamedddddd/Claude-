@@ -27,8 +27,10 @@ Live page: artifact slug `1bc91a09-2805-4c2b-8032-8396fdafe86f` (database collec
   goes out the next day. Same `title` and `series_id`, `part`/`parts` set; part 2 must list every set and keep every
   character of part 1 exactly (`town_same_dream.py` and `town_same_dream_2.py`). The studio database is not in git, so
   run part 1 through `studio film` first, or make both parts in the same run.
-- Returning cast: You, Mia, Ben, Doctor, Nora, Sam. Reuse their exact looks from `films/src`; add a new face only when
-  the story needs one.
+- Returning cast and their looks live in `studio/film/dsl.py` (`CAST`, `LOOKS`). Never the old blank white figure. "You"
+  is a real person with a red scarf. Everyone changes as the story does (owner's rule): give each person at least two
+  looks per story, tied to the plot (`Mia:pj` in bed, `You:worn` after bad nights, something passed between friends),
+  and add new looks or people to that file when a story needs them.
 - Moving viewers: when Instagram is on in `routes`, part 2 goes there a day before the other apps, and part 1's text on
   the others ends "Part 2 is already on our Instagram". Never claim it before it is true. No other app's logo in a video.
 - Every video also gets a one-line question for the owner to pin: live page `copy/pin-<slug>` {label, text, order}.

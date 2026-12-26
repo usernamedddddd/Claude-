@@ -6,7 +6,7 @@ import math
 import bmesh
 import bpy
 
-from .rig import safe, solid
+from .rig import box, safe, solid
 
 OUTLINE = 0.03  # ink line width in metres
 BIG = 6.0  # no outline on floors, walls and ground: from inside a room their hull would paint the view black
@@ -32,6 +32,16 @@ def _mesh(name, kind, scale, center, mat, parent, rot=(0, 0, 0)):
     me.materials.append(mat)
     ob.parent = parent
     ob.location, ob.rotation_euler = center, rot
+    return ob
+
+
+def _ring(name, radius, thick, center, rot, mat, parent):
+    bpy.ops.mesh.primitive_torus_add(major_radius=radius, minor_radius=thick, major_segments=10 if LOWPOLY else 24,
+                                     minor_segments=5)
+    ob = bpy.context.active_object
+    ob.name = ob.data.name = name
+    ob.data.materials.append(mat)
+    ob.parent, ob.location, ob.rotation_euler = parent, center, rot
     return ob
 
 
@@ -171,10 +181,15 @@ def build_character(spec: dict, seed: int = 0):
     shoes = solid("shoes", spec.get("shoes") or "#202020")
     hair = solid("hair", spec.get("hair") or "#2B1B17", rough=0.8)
     ink = solid("ink", "#0A0A0E")
+    eye = spec.get("eye") or "#1D1D2B"
+    eye = ink if eye == "#1D1D2B" else solid("eye", eye, emit=3)
+    wear = spec.get("wear") or []
     belt = solid("belt", "#%02x%02x%02x" % tuple(int(c * 0.55) for c in bytes.fromhex((spec.get("pants") or "#2F3A4A").lstrip("#"))))
     forearm = skin
     if spec.get("accessory") == "lab_coat":
         shirt = forearm = solid("coat", "#F2F2F2")
+    elif spec.get("long_sleeves"):
+        forearm = shirt
 
     root = bpy.data.objects.new(n, None)
     bpy.context.scene.collection.objects.link(root)
@@ -197,7 +212,7 @@ def build_character(spec: dict, seed: int = 0):
     head = _pivot(f"{n}.headpivot", (0, 0, 1.06), torso)
     _mesh(f"{n}.head", "sphere", (0.34, 0.32, 0.38), (0, 0, 0.36), skin, head)
     parts["head"] = head
-    face = {"eyes": [_mesh(f"{n}.eye{s}", "sphere", (0.05, 0.04, 0.075), (s * 0.12, -0.3, 0.42), ink, head) for s in (-1, 1)],
+    face = {"eyes": [_mesh(f"{n}.eye{s}", "sphere", (0.05, 0.04, 0.075), (s * 0.12, -0.3, 0.42), eye, head) for s in (-1, 1)],
             "brows": [_mesh(f"{n}.brow{side}", "sphere", (0.065, 0.02, 0.016), (x * 0.12, -0.285, 0.56), ink, head)
                       for side, x in (("L", 1), ("R", -1))],
             "mouth": _mesh(f"{n}.mouth", "sphere", (0.07, 0.02, 0.018), (0, -0.305, 0.24), ink, head)}
@@ -215,6 +230,29 @@ def build_character(spec: dict, seed: int = 0):
     if spec.get("accessory") in ("cap", "hard_hat"):
         cap = solid("cap", "#F2C230" if spec["accessory"] == "hard_hat" else spec.get("accent") or "#FFD166")
         _mesh(f"{n}.cap", "sphere", (0.37, 0.35, 0.2), (0, 0.02, 0.62), cap, head)
+    accent = solid("accent", spec.get("accent") or "#FFD166")
+    if "scarf" in wear:
+        _mesh(f"{n}.scarf", "cyl", (0.2, 0.19, 0.075), (0, 0, 1.03), accent, torso)
+        _mesh(f"{n}.scarftail", "cyl", (0.065, 0.03, 0.2), (0.11, -0.25, 0.83), accent, torso, rot=(-0.12, 0, 0))
+    if "hood" in wear:
+        _mesh(f"{n}.hood", "sphere", (0.27, 0.15, 0.13), (0, 0.2, 0.98), shirt, torso)
+    if "stripes" in wear:
+        for i, z in enumerate((0.36, 0.52, 0.68)):
+            _mesh(f"{n}.stripe{i}", "cyl", (0.332, 0.256, 0.022), (0, 0, z), accent, torso)
+    if "backpack" in wear:
+        box(f"{n}.pack", (0.5, 0.24, 0.6), (0, 0, 0), (0, 0.36, 0.55), accent, torso, bevel=0.06)
+    if "tired" in wear:
+        bag = solid("bag", "#%02x%02x%02x" % tuple(int(c * 0.62) for c in bytes.fromhex((spec.get("skin") or "#F2C7A5").lstrip("#"))))
+        for s in (-1, 1):
+            _mesh(f"{n}.bag{s}", "sphere", (0.06, 0.02, 0.018), (s * 0.12, -0.3, 0.325), bag, head)
+    if "glasses" in wear:
+        for s in (-1, 1):
+            _ring(f"{n}.lens{s}", 0.095, 0.014, (s * 0.12, -0.34, 0.42), (math.pi / 2, 0, 0), ink, head)
+        _mesh(f"{n}.bridge", "cyl", (0.012, 0.012, 0.03), (0, -0.345, 0.43), ink, head, rot=(0, math.pi / 2, 0))
+    if "headphones" in wear:
+        _ring(f"{n}.band", 0.38, 0.03, (0, 0.02, 0.42), (math.pi / 2, 0, 0), accent, head)
+        for s in (-1, 1):
+            _mesh(f"{n}.phone{s}", "cyl", (0.12, 0.12, 0.05), (s * 0.37, 0.0, 0.38), accent, head, rot=(0, math.pi / 2, 0))
     return root, parts, face
 
 

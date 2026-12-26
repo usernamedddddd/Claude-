@@ -147,6 +147,9 @@ class CharacterSpec(BaseModel):
     pants: str = ""
     shoes: str = ""
     head: Literal["block", "round"] = "block"
+    # Film characters (studio.film.blender.toon): things worn, so a look can change as the story moves on.
+    wear: list[Literal["scarf", "glasses", "headphones", "backpack", "hood", "stripes", "tired"]] = Field(default_factory=list)
+    long_sleeves: bool = False
 
     @field_validator("outfit_type", mode="before")
     @classmethod

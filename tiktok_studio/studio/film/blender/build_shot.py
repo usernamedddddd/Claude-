@@ -40,7 +40,7 @@ def main(job_path: str) -> None:
         named[spec["id"]] = mon
     things = {**named, **actors}
     subject = things.get(shot["camera"].get("subject")) or (next(iter(actors.values())) if actors else None)
-    others = [a for a in actors.values() if a is not subject]
+    others = [a for a in actors.values() if a is not subject and not a.get("behind")]
     focus = subject.location.copy() if subject is not None else Vector((0, 0, 0))
     lighting.apply_lighting(sc, shot["lighting"], focus)
     cam = camera.place_camera(sc, shot["camera"], subject, others, frames, job["seed"])
@@ -65,7 +65,7 @@ def main(job_path: str) -> None:
 def place_characters(job: dict, shot: dict, frames: int) -> dict:
     cast = {c["name"]: c for c in job["cast"]}
     actors = {}
-    n = len(shot["characters"])
+    n = sum(not c.get("behind") for c in shot["characters"])
     in_bed = {s["id"] for s in job["sets"] if s["kind"] == "bedroom"} if n == 1 else set()  # the bed holds one
     for i, cs in enumerate(shot["characters"]):
         spec = cast[cs["name"]]
@@ -79,6 +79,8 @@ def place_characters(job: dict, shot: dict, frames: int) -> dict:
             root, parts, face_obj = rig.build_character(spec, faces, job["seed"])
         x = (i - (n - 1) / 2) * (1.5 if toon.LOWPOLY else SPACING)  # a tall frame is narrow: stand closer
         root.location = (x, 0, 0)
+        if cs.get("behind"):
+            root.location, root["behind"] = (0.95, 3.0, 0), True
         if cs["action"] == "sleep" and shot["set"] in in_bed:
             root.location, root["lying"] = BED, True
         path = None

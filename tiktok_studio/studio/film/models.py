@@ -21,6 +21,8 @@ class CharInShot(BaseModel):
     action: FilmAction = "idle"
     expression: FilmExpression = "neutral"
     look_at: str = ""
+    look: str = ""  # a key of FilmScript.looks[name]: outfit and details at this point of the story
+    behind: bool = False  # stands a few metres behind the others
 
 
 class CameraSpec(BaseModel):
@@ -68,6 +70,7 @@ class FilmScript(BaseModel):
     parts: int = Field(1, ge=1)
     hook: str
     cast: list[CharacterSpec]
+    looks: dict[str, dict[str, dict]] = Field(default_factory=dict)  # name -> look -> CharacterSpec fields it changes
     sets: list[FilmSet] = Field(min_length=1)
     monsters: list[Monster] = Field(default_factory=list)
     lines: list[Line] = Field(min_length=1)
@@ -75,6 +78,11 @@ class FilmScript(BaseModel):
     hashtags: list[str]
     music_mood: str = "mysterious"
     style: Literal["blocky", "toon", "lowpoly"] = "blocky"  # lowpoly: faceted, full screen, 30 fps; toon: cel-shaded 16:9 panel in a torn-paper frame
+
+    def dressed(self, name: str, look: str = "") -> CharacterSpec:
+        """The character as they look at this point of the story."""
+        base = next(c for c in self.cast if c.name == name).model_dump()
+        return CharacterSpec(**base | (self.looks[name][look] if look else {}))
 
     @model_validator(mode="after")
     def _refs(self):
@@ -93,10 +101,17 @@ class FilmScript(BaseModel):
                 for c in shot.characters:
                     if c.name not in chars:
                         raise ValueError(f"{where}: unknown character '{c.name}'")
+                    if c.look and c.look not in self.looks.get(c.name, {}):
+                        raise ValueError(f"{where}: unknown look '{c.look}' for '{c.name}'")
                     if c.look_at and c.look_at not in chars | mons:
                         raise ValueError(f"{where}: unknown look_at '{c.look_at}'")
                 subj = shot.camera.subject
                 props = next(s.props for s in self.sets if s.id == shot.set)
                 if subj and subj not in chars | mons | set(props):
                     raise ValueError(f"{where}: unknown camera subject '{subj}'")
+        for name, looks in self.looks.items():
+            for look, fields in looks.items():
+                if name not in chars or not set(fields) <= set(CharacterSpec.model_fields) - {"name"}:
+                    raise ValueError(f"look '{look}' of '{name}': unknown character or field")
+                self.dressed(name, look)
         return self
