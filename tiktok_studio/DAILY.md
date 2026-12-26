@@ -52,7 +52,7 @@ frame, subtitles inside the panel); the story ends; nothing from the content rul
   songs_mindset/<slug>.json`), look at 5 frames, same upload, then Facebook 12:37 PM and TikTok 12:43 PM. On Dec 31 and
   Jan 1 it also takes the YouTube slot and the story skips YouTube that day. When fewer than 3 dated entries are left,
   write one more by the rules in `songs_mindset/README.md`.
-- Buffer holds 10 scheduled posts. Never post a song story: they need the real song added by the owner in the app.
+- Buffer holds 10 scheduled posts. No song stories: the owner removed that series on Dec 26 2026.
 - Facebook reruns: while room is left and the page has nothing at 7 PM that day, use an older What If from Buffer's history.
 
 ## 5. Record
