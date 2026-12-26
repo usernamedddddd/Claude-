@@ -1,7 +1,7 @@
 # Graph Report - Claude-  (2026-12-26)
 
 ## Corpus Check
-- 56 files · ~42,902 words
+- 56 files · ~43,052 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 5 file(s) not represented in the graph (top: (none) 2, .webmanifest 2, .toml 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `467a101d`
+- Built from commit: `628a2cdd`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -56,9 +56,9 @@
 4. `render()` - 27 edges
 5. `Position` - 23 edges
 6. `Portfolio` - 23 edges
-7. `Config` - 22 edges
-8. `Http` - 22 edges
-9. `parse_feed()` - 19 edges
+7. `Http` - 22 edges
+8. `Config` - 22 edges
+9. `JupiterExecutor` - 19 edges
 10. `Bot` - 19 edges
 
 ## Surprising Connections (you probably didn't know these)
@@ -70,8 +70,8 @@
   tests/test_jupiter.py → memebot/config.py
 - `pos()` --calls--> `Position`  [EXTRACTED]
   tests/test_strategy.py → memebot/models.py
-- `build()` --uses--> `Config`  [INFERRED]
-  dealbot/dealbot/export.py → dealbot/dealbot/config.py
+- `test_entry_filters_reject()` --calls--> `EntryConfig`  [EXTRACTED]
+  tests/test_strategy.py → memebot/config.py
 
 ## Import Cycles
 - None detected.
