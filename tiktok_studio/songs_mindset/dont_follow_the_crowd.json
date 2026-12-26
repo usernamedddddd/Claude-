@@ -1,21 +1,128 @@
-{"slug": "dont_follow_the_crowd", "title": "Everyone Walks the Other Way",
+{
+ "slug": "dont_follow_the_crowd",
+ "title": "Everyone Walks the Other Way",
  "caption": "The crowd is comfortable. Your goal isn't there.",
- "hashtags": ["mindset", "discipline", "motivation", "selfimprovement", "animation"],
+ "hashtags": [
+  "mindset",
+  "discipline",
+  "motivation",
+  "selfimprovement",
+  "animation"
+ ],
  "music_mood": "epic",
  "beats": [
-  {"text": "Everyone is walking the same way.", "scene": "city", "action": "stand", "foe": "crowd", "foe_label": "THE CROWD"},
-  {"text": "It looks safe. It looks easy.", "scene": "city", "action": "walk", "foe": "crowd", "foe_label": "COMFORT"},
-  {"text": "But your goal is the other way.", "scene": "road", "action": "walk", "labels": ["FOCUS"]},
-  {"text": "So you walk alone.", "scene": "road", "action": "walk", "labels": ["DOUBT", "FEAR"]},
-  {"text": "Comfort pulls you back every night.", "scene": "bedroom", "action": "pull", "foe": "rope", "foe_label": "COMFORT"},
-  {"text": "Old habits hold your feet.", "scene": "void", "action": "walk", "foe": "chains", "foe_label": "HABITS"},
-  {"text": "Then a wall you can't see over.", "scene": "storm", "action": "push", "foe": "wall", "foe_label": "FAILURE"},
-  {"text": "You push anyway.", "scene": "storm", "action": "push", "foe": "wall", "foe_label": "FAILURE"},
-  {"text": "Your doubt gets louder.", "scene": "void", "action": "kneel", "foe": "shadow", "foe_label": "DOUBT"},
-  {"text": "You fall. You get back up.", "scene": "void", "action": "rise", "labels": ["AGAIN"]},
-  {"text": "One step at a time.", "scene": "stairs", "action": "climb", "labels": ["DISCIPLINE"]},
-  {"text": "Others start running beside you.", "scene": "arena", "action": "run", "foe": "rivals", "foe_label": "RIVALS"},
-  {"text": "You stop needing them to agree.", "scene": "arena", "action": "run", "labels": ["CONSISTENCY"]},
-  {"text": "The crowd never saw this view.", "scene": "cliff", "action": "stand", "labels": ["FREEDOM"]},
-  {"text": "Walk your own way.", "scene": "cliff", "action": "jump", "labels": ["YOU"]}
- ]}
+  {
+   "text": "Everyone is walking the *same way*.",
+   "scene": "city",
+   "action": "stand",
+   "foe": "crowd",
+   "foe_label": "THE CROWD"
+  },
+  {
+   "text": "It looks safe. It looks easy.",
+   "scene": "city",
+   "action": "walk",
+   "foe": "crowd",
+   "foe_label": "COMFORT"
+  },
+  {
+   "text": "But your goal is the other way.",
+   "scene": "road",
+   "action": "walk",
+   "labels": [
+    "FOCUS"
+   ]
+  },
+  {
+   "text": "So you walk alone.",
+   "scene": "road",
+   "action": "walk",
+   "labels": [
+    "DOUBT",
+    "FEAR"
+   ]
+  },
+  {
+   "text": "Comfort pulls you back every night.",
+   "scene": "bedroom",
+   "action": "pull",
+   "foe": "rope",
+   "foe_label": "COMFORT"
+  },
+  {
+   "text": "Old habits hold your feet.",
+   "scene": "void",
+   "action": "walk",
+   "foe": "chains",
+   "foe_label": "HABITS"
+  },
+  {
+   "text": "Then a wall you can't see over.",
+   "scene": "storm",
+   "action": "push",
+   "foe": "wall",
+   "foe_label": "FAILURE"
+  },
+  {
+   "text": "You push anyway.",
+   "scene": "storm",
+   "action": "push",
+   "foe": "wall",
+   "foe_label": "FAILURE"
+  },
+  {
+   "text": "Your doubt gets louder.",
+   "scene": "void",
+   "action": "kneel",
+   "foe": "shadow",
+   "foe_label": "DOUBT"
+  },
+  {
+   "text": "You fall. You get back up.",
+   "scene": "void",
+   "action": "rise",
+   "labels": [
+    "AGAIN"
+   ]
+  },
+  {
+   "text": "One step at a time.",
+   "scene": "stairs",
+   "action": "climb",
+   "labels": [
+    "DISCIPLINE"
+   ]
+  },
+  {
+   "text": "Others start running beside you.",
+   "scene": "arena",
+   "action": "run",
+   "foe": "rivals",
+   "foe_label": "RIVALS"
+  },
+  {
+   "text": "You stop needing them to agree.",
+   "scene": "arena",
+   "action": "run",
+   "labels": [
+    "CONSISTENCY"
+   ]
+  },
+  {
+   "text": "The crowd never saw this view.",
+   "scene": "cliff",
+   "action": "stand",
+   "labels": [
+    "FREEDOM"
+   ]
+  },
+  {
+   "text": "Walk your own way.",
+   "scene": "cliff",
+   "action": "jump",
+   "labels": [
+    "YOU"
+   ]
+  }
+ ]
+}

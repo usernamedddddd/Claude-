@@ -66,3 +66,41 @@ def test_first_beat_must_hook_with_a_foe_or_motion():
         MindsetShort.model_validate(_short(action="stand"))
     MindsetShort.model_validate(_short(action="stand", foe="shadow"))
     MindsetShort.model_validate(_short(action="run"))
+
+
+def test_scripts_never_reuse_a_title_or_line():
+    # YouTube refuses templated, mass-produced content: every short is written fresh
+    from pathlib import Path
+    seen_titles, seen_lines = set(), {}
+    for f in sorted(Path(__file__).parents[1].glob("songs_mindset/*.json")):
+        if f.name == "queue.json":
+            continue
+        s = MindsetShort.model_validate_json(f.read_text())
+        assert s.title.lower() not in seen_titles, f.name
+        seen_titles.add(s.title.lower())
+        for b in s.beats:
+            key = b.text.lower().strip(" .!?")
+            assert seen_lines.setdefault(key, f.name) == f.name, (f.name, b.text, seen_lines[key])
+
+
+def test_starred_keyword_is_highlighted_and_unstarred():
+    import numpy as np
+    from PIL import Image
+    from studio.mindset.render import HILITE, _headline
+    img = Image.new("RGBA", (1080, 1920), (0, 0, 0, 255))
+    _headline(img, "Comfort is the *trap*", 5.0)
+    a = np.asarray(img.convert("RGB")).reshape(-1, 3)
+    assert (np.abs(a - np.array(HILITE)).sum(axis=1) < 30).sum() > 500  # keyword drawn in the highlight colour
+    plain = Image.new("RGBA", (1080, 1920), (0, 0, 0, 255))
+    _headline(plain, "Comfort is the trap", 5.0)
+    b = np.asarray(plain.convert("RGB")).reshape(-1, 3)
+    assert (np.abs(b - np.array(HILITE)).sum(axis=1) < 30).sum() == 0
+
+
+def test_research_reads_titles_and_views_from_a_channel_page():
+    from studio.mindset.research import parse_shorts
+    page = ('<script>var ytInitialData = {"a": [{"accessibilityText": "Hard Work Beats Money, 64 million views - '
+            'play Short"}, {"accessibilityText": "Be kind for no reason, 709 thousand views - play Short"}, '
+            '{"accessibilityText": "Rise, 830 views - play Short"}]};</script>')
+    assert parse_shorts(page) == [("Hard Work Beats Money", 64_000_000), ("Be kind for no reason", 709_000),
+                                  ("Rise", 830)]

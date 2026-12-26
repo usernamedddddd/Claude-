@@ -34,6 +34,7 @@ PALETTE = {  # sky top, sky bottom, light colour
     "storm": ((6, 8, 12), (30, 34, 40), (170, 200, 255)),
 }
 GRAY = (92, 96, 110)
+HILITE = (64, 224, 208)  # teal: the *keyword* the viewer must read first
 
 
 def _grad(top, bot) -> Image.Image:
@@ -208,7 +209,7 @@ def _headline(img: Image.Image, text: str, t: float, instant: bool = False) -> N
     lines, cur = [], ""
     for w in words:  # wrap to 920 px
         nxt = f"{cur} {w}".strip()
-        if d.textlength(nxt, font=f) > 920 and cur:
+        if d.textlength(nxt.replace("*", ""), font=f) > 920 and cur:
             lines.append(cur)
             cur = w
         else:
@@ -218,12 +219,15 @@ def _headline(img: Image.Image, text: str, t: float, instant: bool = False) -> N
     i = 0
     for n, line in enumerate(lines):
         y = 230 + n * 92
-        x = (W - d.textlength(line, font=f)) / 2
+        x = (W - d.textlength(line.replace("*", ""), font=f)) / 2
         for w in line.split():
+            key = w.startswith("*") or w.rstrip(".,!?").endswith("*")
+            w = w.replace("*", "")
             if i < shown:
                 k = 1.0 if instant else ease_out_cubic(min(1.0, (t - i * 0.22) / 0.25))
+                col = HILITE if key else (255, 255, 255)
                 d.text((x + 4, y + 4 + 20 * (1 - k)), w, font=f, fill=(0, 0, 0, int(140 * k)))
-                d.text((x, y + 20 * (1 - k)), w, font=f, fill=(255, 255, 255, int(255 * k)))
+                d.text((x, y + 20 * (1 - k)), w, font=f, fill=col + (int(255 * k),))
             x += d.textlength(w + " ", font=f)
             i += 1
 

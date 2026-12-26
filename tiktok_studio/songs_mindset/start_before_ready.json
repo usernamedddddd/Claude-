@@ -12,7 +12,7 @@
  "music_mood": "epic",
  "beats": [
   {
-   "text": "You're waiting to feel ready.",
+   "text": "You're waiting to feel *ready*.",
    "scene": "bedroom",
    "action": "sit",
    "labels": [],

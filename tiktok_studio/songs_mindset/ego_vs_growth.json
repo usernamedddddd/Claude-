@@ -12,7 +12,7 @@
  "music_mood": "mysterious",
  "beats": [
   {
-   "text": "Someone tells you you're wrong.",
+   "text": "Someone tells you you're *wrong*.",
    "scene": "office",
    "action": "stand",
    "labels": [],

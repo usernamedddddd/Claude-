@@ -12,7 +12,7 @@
  "music_mood": "emotional",
  "beats": [
   {
-   "text": "They only see you winning.",
+   "text": "They only see you *winning*.",
    "scene": "arena",
    "action": "run",
    "labels": [],

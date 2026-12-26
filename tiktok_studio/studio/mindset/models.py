@@ -14,7 +14,7 @@ MIN_SECONDS = 61  # TikTok Creator Rewards pays only for videos over one minute
 
 
 class Beat(BaseModel):
-    text: str = Field(min_length=1, max_length=48)  # the one on-screen line
+    text: str = Field(min_length=1, max_length=50)  # the one on-screen line; *word* is highlighted
     scene: Scene = "void"
     action: Action = "stand"
     foe: Foe = ""

@@ -1,17 +1,107 @@
-{"slug": "your_own_race", "title": "Stop Racing Everyone Else",
- "caption": "Their timeline isn't yours.", "hashtags": ["comparison", "mindset", "selfgrowth", "motivation", "animation"],
+{
+ "slug": "your_own_race",
+ "title": "Stop Racing Everyone Else",
+ "caption": "Their timeline isn't yours.",
+ "hashtags": [
+  "comparison",
+  "mindset",
+  "selfgrowth",
+  "motivation",
+  "animation"
+ ],
  "music_mood": "chill",
  "beats": [
-  {"text": "Everyone seems ahead of you.", "scene": "arena", "action": "run", "foe": "rivals", "foe_label": "THEM"},
-  {"text": "Faster. Richer. Further.", "scene": "arena", "action": "run", "foe": "rivals", "foe_label": "THEIR LIVES"},
-  {"text": "So you run harder.", "scene": "arena", "action": "run", "labels": ["PRESSURE"]},
-  {"text": "In a race you didn't choose.", "scene": "city", "action": "walk", "foe": "crowd", "foe_label": "EXPECTATIONS"},
-  {"text": "And you start to break.", "scene": "storm", "action": "kneel", "labels": ["BURNOUT"]},
-  {"text": "Comparison is a heavy weight.", "scene": "storm", "action": "push", "foe": "boulder", "foe_label": "COMPARISON"},
-  {"text": "So put it down.", "scene": "void", "action": "rise", "labels": ["LET GO"]},
-  {"text": "Look at your own road.", "scene": "road", "action": "stand", "labels": ["YOUR PATH"]},
-  {"text": "Your pace. Your steps.", "scene": "road", "action": "walk", "labels": ["PATIENCE"]},
-  {"text": "You're further than last year.", "scene": "stairs", "action": "climb", "labels": ["PROGRESS"]},
-  {"text": "That's the only race that counts.", "scene": "cliff", "action": "stand", "labels": ["YOU vs YOU"]},
-  {"text": "Run your own race.", "scene": "road", "action": "run", "labels": ["FREEDOM"]}
- ]}
+  {
+   "text": "Everyone seems *ahead* of you.",
+   "scene": "arena",
+   "action": "run",
+   "foe": "rivals",
+   "foe_label": "THEM"
+  },
+  {
+   "text": "Faster. Richer. Further.",
+   "scene": "arena",
+   "action": "run",
+   "foe": "rivals",
+   "foe_label": "THEIR LIVES"
+  },
+  {
+   "text": "So you run harder.",
+   "scene": "arena",
+   "action": "run",
+   "labels": [
+    "PRESSURE"
+   ]
+  },
+  {
+   "text": "In a race you didn't choose.",
+   "scene": "city",
+   "action": "walk",
+   "foe": "crowd",
+   "foe_label": "EXPECTATIONS"
+  },
+  {
+   "text": "And you start to break.",
+   "scene": "storm",
+   "action": "kneel",
+   "labels": [
+    "BURNOUT"
+   ]
+  },
+  {
+   "text": "Comparison is a heavy weight.",
+   "scene": "storm",
+   "action": "push",
+   "foe": "boulder",
+   "foe_label": "COMPARISON"
+  },
+  {
+   "text": "So put it down.",
+   "scene": "void",
+   "action": "rise",
+   "labels": [
+    "LET GO"
+   ]
+  },
+  {
+   "text": "Look at your own road.",
+   "scene": "road",
+   "action": "stand",
+   "labels": [
+    "YOUR PATH"
+   ]
+  },
+  {
+   "text": "Your pace. Your steps.",
+   "scene": "road",
+   "action": "walk",
+   "labels": [
+    "PATIENCE"
+   ]
+  },
+  {
+   "text": "You're further than last year.",
+   "scene": "stairs",
+   "action": "climb",
+   "labels": [
+    "PROGRESS"
+   ]
+  },
+  {
+   "text": "That's the only race that counts.",
+   "scene": "cliff",
+   "action": "stand",
+   "labels": [
+    "YOU vs YOU"
+   ]
+  },
+  {
+   "text": "Run your own race.",
+   "scene": "road",
+   "action": "run",
+   "labels": [
+    "FREEDOM"
+   ]
+  }
+ ]
+}
