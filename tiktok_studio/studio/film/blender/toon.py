@@ -10,6 +10,7 @@ from .rig import safe, solid
 
 OUTLINE = 0.03  # ink line width in metres
 BIG = 6.0  # no outline on floors, walls and ground: from inside a room their hull would paint the view black
+LOWPOLY = False  # set by build_shot: coarse facets instead of smooth forms
 TINY = 0.2  # nor on face dots: the line would swell them into blobs
 
 
@@ -17,9 +18,9 @@ def _mesh(name, kind, scale, center, mat, parent, rot=(0, 0, 0)):
     me = bpy.data.meshes.new(name)
     bm = bmesh.new()
     if kind == "sphere":
-        bmesh.ops.create_uvsphere(bm, u_segments=24, v_segments=14, radius=1.0)
+        bmesh.ops.create_uvsphere(bm, u_segments=9 if LOWPOLY else 24, v_segments=6 if LOWPOLY else 14, radius=1.0)
     else:  # capped cylinder along z, height 2
-        bmesh.ops.create_cone(bm, cap_ends=True, segments=16, radius1=1.0, radius2=1.0, depth=2.0)
+        bmesh.ops.create_cone(bm, cap_ends=True, segments=8 if LOWPOLY else 16, radius1=1.0, radius2=1.0, depth=2.0)
     for v in bm.verts:
         v.co.x, v.co.y, v.co.z = v.co.x * scale[0], v.co.y * scale[1], v.co.z * scale[2]
     bm.to_mesh(me)
@@ -72,11 +73,18 @@ def _skinned_body(n: str, root, T: float, mats: dict, pivots: dict):
     me.skin_vertices[0].data[keys.index("pelvis")].use_root = True
     mod.branch_smoothing = 1.0  # rounder chest/hip junctions, fewer folded faces for the outline to poke through
     sub = sk.modifiers.new("sub", "SUBSURF")
-    sub.levels = 2  # dense enough that the shirt/pants seam reads as a clean line
+    sub.levels = 1 if LOWPOLY else 2  # dense enough that the shirt/pants seam reads as a clean line
     dg = bpy.context.evaluated_depsgraph_get()
     body_me = bpy.data.meshes.new_from_object(sk.evaluated_get(dg))
     bpy.data.objects.remove(sk)
     bpy.data.meshes.remove(me)
+    if LOWPOLY:  # coarse faces straddle the seams: cut the mesh there so shirt, trousers, neck and shoes end in clean lines
+        bm = bmesh.new()
+        bm.from_mesh(body_me)
+        for z in (T + 0.19, T + 0.98, 0.17):
+            bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, 0, z), plane_no=(0, 0, 1))
+        bm.to_mesh(body_me)
+        bm.free()
     body_me.name = f"{n}.body"
     body = bpy.data.objects.new(f"{n}.body", body_me)
     bpy.context.scene.collection.objects.link(body)
@@ -181,9 +189,10 @@ def build_character(spec: dict, seed: int = 0):
         parts[f"fore{side}"] = _pivot(f"{n}.fore{side}", (x * 0.15, 0, -0.33), arm)
     bpy.context.view_layer.update()
     body = _skinned_body(n, root, T, {"shirt": shirt, "pants": pants, "skin": skin, "forearm": forearm, "shoes": shoes}, parts)
+    fat = 1.12 if LOWPOLY else 1.0  # an eight-sided belt dips inside the waist between its corners
     ring = [v.co for v in body.data.vertices if abs(v.co.z - T - 0.19) < 0.05 and abs(v.co.x) < 0.33]  # torso, not the arms
     if shirt.name.split(":")[1].lower() != pants.name.split(":")[1].lower():  # a belt only where it hides a colour change
-        _mesh(f"{n}.belt", "cyl", (max(abs(c.x) for c in ring) + 0.03, max(abs(c.y) for c in ring) + 0.03, 0.085),
+        _mesh(f"{n}.belt", "cyl", ((max(abs(c.x) for c in ring) + 0.03) * fat, (max(abs(c.y) for c in ring) + 0.03) * fat, 0.085),
               (0, 0, 0.19), belt, torso)
     head = _pivot(f"{n}.headpivot", (0, 0, 1.06), torso)
     _mesh(f"{n}.head", "sphere", (0.34, 0.32, 0.38), (0, 0, 0.36), skin, head)

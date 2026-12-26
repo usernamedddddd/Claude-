@@ -38,6 +38,9 @@ Live page: artifact slug `1bc91a09-2805-4c2b-8032-8396fdafe86f` (database collec
   `PYTHONPATH=. python3 films/src/<slug>.py`. 185-200 words, 11-13 lines, one shot per 2.5 s of speech (no shot over
   3.5 s). Only say what the pictures can show: no rain, no small objects.
 
+- Look (owner, Dec 26 2026): low poly 3D, full screen, 30 fps. It is the default of `studio.film.dsl`. The older paper
+  frame look (`style="toon"`) is retired; do not mix looks inside a two-part story.
+
 ## 2. Preview, then render
 - `python3 -m studio.film.preview films/<slug>.json`, look at every sheet, fix, repeat. Known traps: three people do not
   fit in `corridor`; use medium, not wide, there; walking people drift sideways into its walls; one sleeper per bedroom.
@@ -47,7 +50,7 @@ Live page: artifact slug `1bc91a09-2805-4c2b-8032-8396fdafe86f` (database collec
 ## 3. Check before posting
 Must all hold, or fix and re-render; if it still fails, post nothing and say so on the live page:
 `qa_passed` true; 61-90 s; at least 12 frames looked at (title readable, right people in shot, no black or broken
-frame, subtitles inside the panel); the story ends; nothing from the content rules above.
+frame, title card up for the first 3.5 s, subtitles clear of faces); the story ends; nothing from the content rules above.
 
 ## 4. Post
 - Public link: Higgsfield `media_upload` (`<slug>.mp4`), curl PUT with `Content-Type: video/mp4` and `If-None-Match: *`,

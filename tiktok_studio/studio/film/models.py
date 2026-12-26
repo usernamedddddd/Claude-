@@ -74,7 +74,7 @@ class FilmScript(BaseModel):
     caption: str
     hashtags: list[str]
     music_mood: str = "mysterious"
-    style: Literal["blocky", "toon"] = "blocky"  # toon: cel-shaded 16:9 panel in a torn-paper frame
+    style: Literal["blocky", "toon", "lowpoly"] = "blocky"  # lowpoly: faceted, full screen, 30 fps; toon: cel-shaded 16:9 panel in a torn-paper frame
 
     @model_validator(mode="after")
     def _refs(self):

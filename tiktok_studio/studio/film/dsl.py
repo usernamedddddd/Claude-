@@ -1,4 +1,4 @@
-"""Short way to write toon FilmScripts: see films/src/*.py. Each writes films/<slug>.json when run from tiktok_studio."""
+"""Short way to write FilmScripts: see films/src/*.py. Each writes films/<slug>.json when run from tiktok_studio."""
 import json
 from pathlib import Path
 
@@ -19,10 +19,10 @@ def shot(s: str) -> dict:
                 effects=rest[0].split(",") if rest and rest[0] else [], monster=rest[1] if len(rest) > 1 else "")
 
 
-def film(slug: str, lines: list, sets: dict, monsters=(), **meta) -> FilmScript:
+def film(slug: str, lines: list, sets: dict, monsters=(), style="lowpoly", **meta) -> FilmScript:
     """lines: (narration, [emphasis words], [sfx], [shot strings]); sets: {id: kind}."""
     rows = [dict(narration=n, emphasis=e, sfx=x, shots=[shot(s) for s in ss]) for n, e, x, ss in lines]
-    f = FilmScript(style="toon", lines=rows, sets=[dict(id=i, kind=k) for i, k in sets.items()], monsters=list(monsters), **meta)
+    f = FilmScript(style=style, lines=rows, sets=[dict(id=i, kind=k) for i, k in sets.items()], monsters=list(monsters), **meta)
     Path(f"films/{slug}.json").write_text(json.dumps(f.model_dump(), indent=1, ensure_ascii=False))
     print(slug, sum(len(r["narration"].split()) for r in rows), "words", sum(len(r["shots"]) for r in rows), "shots")
     return f

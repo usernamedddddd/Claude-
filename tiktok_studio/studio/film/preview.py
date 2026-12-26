@@ -14,11 +14,15 @@ from studio.film.models import FilmScript
 from studio.film.pipeline import _jobs
 from studio.film.timing import ShotTime
 
-FRAMES, PER_SHEET, COLS, W, H = 30, 20, 4, 400, 225
+FRAMES, PER_SHEET, COLS, W, H = 30, 20, 4, 400, 225  # landscape toon panels
+TALL = (30, 18, 9, 216, 384)  # full-screen styles
 
 
 def main(script_path: str, out_dir: str = "") -> None:
+    global FRAMES, PER_SHEET, COLS, W, H
     script = FilmScript.model_validate_json(Path(script_path).read_text())
+    if script.style != "toon":
+        FRAMES, PER_SHEET, COLS, W, H = TALL
     out = Path(out_dir or f"studio_data/preview/{Path(script_path).stem}")
     out.mkdir(parents=True, exist_ok=True)
     times = [ShotTime(i, k, 0, 2, FRAMES) for i, ln in enumerate(script.lines) for k in range(len(ln.shots))]

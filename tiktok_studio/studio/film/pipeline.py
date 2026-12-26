@@ -21,7 +21,7 @@ from studio.film.timing import plan_shots
 from studio.integrations.tts import TTS
 
 LEAD, GAP, TAIL = 0.3, 0.25, 0.6  # seconds of air before, between and after narration lines
-SIZE = {"blocky": (720, 1280, 8), "toon": (800, 450, 4)}  # width, height, Eevee samples per style
+SIZE = {"blocky": (720, 1280, 8), "toon": (800, 450, 4), "lowpoly": (1080, 1920, 0)}  # width, height, Eevee samples per style
 
 
 def _safe(name: str) -> str:  # same rule as blender.rig.safe, which cannot be imported without bpy
@@ -63,7 +63,7 @@ def _jobs(script: FilmScript, times, faces_dir: Path) -> list[dict]:
         jobs.append({"shot": shot.model_dump(), "cast": [cast[n] for n in names], "sets": [sets[shot.set]],
                      "monsters": [mons[shot.monster]] if shot.monster else [], "faces_dir": str(faces_dir),
                      "frames": t.frames, "width": w, "height": h, "seed": seed, "samples": samples,
-                     "style": script.style})
+                     "style": script.style} | ({"sub": 2} if script.style == "lowpoly" else {}))
     return jobs
 
 
@@ -120,7 +120,8 @@ def produce_film(ctx, orch, acct: int, script_path: str, clips_dir: Path, max_se
     mix = film_mix([(s[0], Path(w)) for s, w in zip(v["spans"], v["wavs"])], film_cues(script.lines, times),
                    script.music_mood, v["seconds"], pid, d / "mix.wav")
     emphasis = {w for ln in script.lines for w in ln.emphasis}
-    ass = subtitles_ass(v["words"], emphasis, d / "subs.ass", style=script.style)
+    ass = subtitles_ass(v["words"], emphasis, d / "subs.ass", style=script.style,
+                        title=script.title + (f" (part {script.part})" if script.parts > 1 else ""))
     frame = None
     if script.style == "toon":
         frame = paper_frame(script.title, f"Part {script.part}" if script.parts > 1 else "", d / "frame.png")

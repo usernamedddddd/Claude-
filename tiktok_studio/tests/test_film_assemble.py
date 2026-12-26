@@ -75,3 +75,9 @@ def test_toon_assemble_puts_clips_in_paper_frame(tmp_path):
     mid = img[PANEL_Y + PANEL_H // 2, 540]
     assert abs(mid[0] - 0x20) < 20 and abs(mid[1] - 0xa0) < 20  # clip fills the panel
     assert not (abs(img[1700, 100] - mid) < 20).all()  # paper, not the clip, below the panel
+
+
+def test_lowpoly_subtitles_carry_the_title_card_and_channel_tag(tmp_path):
+    out = subtitles_ass([{"word": "town", "start": 0.0, "end": 9.0}], set(), tmp_path / "s.ass", style="lowpoly",
+                        title="In This Town, Everybody Has the Same Dream (part 1)").read_text()
+    assert out.count(",Title,") == 1 and "\\N" in out and "After The Door" in out and "TOWN" in out

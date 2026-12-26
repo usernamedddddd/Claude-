@@ -11,7 +11,7 @@ import bpy
 
 from mathutils import Vector
 
-from . import camera, effects, lighting, monsters, props, rig, sets, toon
+from . import camera, effects, lighting, lowpoly, monsters, props, rig, sets, toon
 
 SET_KINDS = {"bedroom", "apartment", "corridor", "lab", "control_room", "silo", "street", "town_night", "plain"}
 SPACING = 2.2
@@ -29,9 +29,10 @@ def main(job_path: str) -> None:
     sc = bpy.context.scene
     sc.render.resolution_x, sc.render.resolution_y = job["width"], job["height"]  # the camera frames by aspect
     frames = job["frames"]
+    toon.LOWPOLY = job.get("style") == "lowpoly"
     named = sets.build_set(film_set, job["seed"])
     actors = place_characters(job, shot, frames)
-    extras = add_extras(film_set["kind"], job, frames) if job.get("style") == "toon" else 0
+    extras = add_extras(film_set["kind"], job, frames) if job.get("style") in ("toon", "lowpoly") else 0
     if shot.get("monster"):
         spec = next(m for m in job["monsters"] if m["id"] == shot["monster"])
         mon = monsters.build_monster(spec, job["seed"])
@@ -48,6 +49,8 @@ def main(job_path: str) -> None:
         effects.add_effect(sc, fx, frames, focus, job["seed"], cam)
     if job.get("style") == "toon":
         toon.toonify(sc, shot["lighting"])
+    elif job.get("style") == "lowpoly":
+        lowpoly.restyle(sc, shot["lighting"])
     face_y = camera.face_y(sc, cam, subject)
     render(sc, job, out)
     (out / "result.json").write_text(json.dumps({
@@ -66,7 +69,7 @@ def place_characters(job: dict, shot: dict, frames: int) -> dict:
     in_bed = {s["id"] for s in job["sets"] if s["kind"] == "bedroom"} if n == 1 else set()  # the bed holds one
     for i, cs in enumerate(shot["characters"]):
         spec = cast[cs["name"]]
-        if job.get("style") == "toon":
+        if job.get("style") in ("toon", "lowpoly"):
             root, parts, face = toon.build_character(spec, job["seed"])
             toon.set_expression(face, cs["expression"], frames, i * 17, talking=cs["action"] == "talk")
             face_obj = None
@@ -74,7 +77,7 @@ def place_characters(job: dict, shot: dict, frames: int) -> dict:
             fdir = Path(job["faces_dir"]) / rig.safe(spec["name"])
             faces = {p.stem: str(p) for p in sorted(fdir.glob("*.png"))}
             root, parts, face_obj = rig.build_character(spec, faces, job["seed"])
-        x = (i - (n - 1) / 2) * SPACING
+        x = (i - (n - 1) / 2) * (1.5 if toon.LOWPOLY else SPACING)  # a tall frame is narrow: stand closer
         root.location = (x, 0, 0)
         if cs["action"] == "sleep" and shot["set"] in in_bed:
             root.location, root["lying"] = BED, True
@@ -82,7 +85,7 @@ def place_characters(job: dict, shot: dict, frames: int) -> dict:
         if cs["action"] in ("walk", "run"):
             d = 0.9 if cs["action"] == "walk" else 1.8
             path = ((x - d, 0, 0), (x + d, 0, 0))
-        (toon.animate if job.get("style") == "toon" else rig.animate)(root, parts, cs["action"], frames, path)
+        (toon.animate if job.get("style") in ("toon", "lowpoly") else rig.animate)(root, parts, cs["action"], frames, path)
         if cs["action"] == "type":  # something to type on, or the hands work at thin air
             props.laptop_desk(f"{rig.safe(spec['name'])}.desk", (x, -0.75, 0))
         if face_obj:
@@ -140,7 +143,8 @@ def face_toward(root, point, amount: float = 1.0) -> None:
 
 def render(sc, job, out: Path) -> None:
     r = sc.render
-    r.engine = "BLENDER_EEVEE"
+    if job.get("style") != "lowpoly":
+        r.engine = "BLENDER_EEVEE"
     r.resolution_x, r.resolution_y, r.resolution_percentage = job["width"], job["height"], 100
     r.fps = 15
     sc.eevee.taa_render_samples = job.get("samples", 8)
@@ -148,6 +152,12 @@ def render(sc, job, out: Path) -> None:
     if job.get("only"):  # preview: a single frame of the shot
         sc.frame_start = sc.frame_end = job["only"]
     r.image_settings.file_format = "PNG"
+    if job.get("sub", 1) > 1 and not job.get("only"):  # in-between frames, interpolated from the 15 fps keys
+        for i in range(job["frames"] * job["sub"]):
+            sc.frame_set(1 + i // job["sub"], subframe=i % job["sub"] / job["sub"])
+            r.filepath = str(out / f"f_{i + 1:04d}")
+            bpy.ops.render.render(write_still=True)
+        return
     r.filepath = str(out / "f_####")
     bpy.ops.render.render(animation=True)
 

@@ -8,6 +8,8 @@ import bpy
 from bpy_extras.object_utils import world_to_camera_view
 from mathutils import Vector
 
+from . import toon
+
 # type: (distance, camera height as fraction of subject height H or absolute, look height fraction, lens mm)
 FRAMING = {
     "wide": (11.0, 0.55, 0.45, 24),
@@ -56,9 +58,16 @@ def place_camera(sc, cam_spec: dict, subject, others: list, frames: int, seed: i
         base, H, head = Vector((0, 0, 0)), 2.6, None
     dist, ch, lh, lens = FRAMING[kind]
     landscape = sc.render.resolution_x > sc.render.resolution_y
+    if toon.LOWPOLY and kind in ("wide", "low_angle"):
+        dist *= 0.62  # full screen: people must stay readable on a phone
     if landscape and kind in ("wide", "low_angle"):
         dist *= 0.65  # 16:9 already shows the room's width; from 11 m the camera would stand outside it
     dist *= max(1.0, H / 2.6)  # distances are set for a character; a giant needs the same framing from further back
+    group = toon.LOWPOLY and bool(others) and kind in ("medium", "wide", "low_angle")
+    if group:  # a tall frame on one person cuts the others out: centre on everybody and stand back far enough
+        xs = [base.x] + [o.matrix_world.translation.x for o in others]
+        base.x = (min(xs) + max(xs)) / 2
+        dist = max(dist, (max(xs) - min(xs) + 1.7) * lens / 20.25)  # 20.25 mm: sensor width of a 9:16 frame
     look_y = 0.0
     face_z =head.z if head else base.z + H * 0.85
     if kind in ("close", "extreme_close"):
@@ -94,6 +103,9 @@ def place_camera(sc, cam_spec: dict, subject, others: list, frames: int, seed: i
     if move == "track" and subject is not None:
         c = rig.constraints.new("COPY_LOCATION")
         c.target, c.use_z = subject, False
+        if group:
+            c.use_offset, rig.location.x = True, base.x - subject.matrix_world.translation.x
+            rig.location.y = 0
     cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
     target = bpy.data.objects.new("cam_target", None)
     for o in (cam, target):

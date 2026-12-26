@@ -23,11 +23,11 @@ def shot_key(job: dict) -> str:
     return hashlib.sha1(blob.encode()).hexdigest()[:20]
 
 
-def _encode(frames_dir: Path, out: Path, w: int, h: int) -> None:
+def _encode(frames_dir: Path, out: Path, w: int, h: int, fps: int = 15) -> None:
     tmp = out.with_suffix(".part.mp4")
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", "15", "-i", str(frames_dir / "f_%04d.png"),
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(fps), "-i", str(frames_dir / "f_%04d.png"),
                     "-vf", f"scale={w}:{h}:flags=lanczos", "-c:v", "libx264", "-crf", "12", "-pix_fmt", "yuv420p",
-                    "-r", "15", str(tmp)], check=True, capture_output=True)
+                    "-r", str(fps), str(tmp)], check=True, capture_output=True)
     tmp.replace(out)  # atomic, so a crash never leaves a half clip that looks done
 
 
@@ -46,14 +46,15 @@ def render_shots(settings, jobs: list[dict], clips_dir: Path, work_dir: Path, de
             continue
         out = work_dir / key
         shutil.rmtree(out, ignore_errors=True)
+        want = job["frames"] * job.get("sub", 1)
         r = runner(settings, job, out)
         made = len(list(out.glob("f_*.png"))) if out.exists() else 0
-        if not r.get("ok") or r.get("frames") != job["frames"] or made != job["frames"]:
-            res["failed"][key] = r.get("error") or f"expected {job['frames']} frames, got {made}"
+        if not r.get("ok") or r.get("frames") != want or made != want:
+            res["failed"][key] = r.get("error") or f"expected {want} frames, got {made}"
             continue
         (clips_dir / f"{key}.json").unlink(missing_ok=True)
         try:
-            _encode(out, clip, job["width"], job["height"])
+            _encode(out, clip, job["width"], job["height"], 15 * job.get("sub", 1))
         except subprocess.CalledProcessError as e:
             res["failed"][key] = f"encode: {e.stderr.decode(errors='replace')[-300:]}"
             continue

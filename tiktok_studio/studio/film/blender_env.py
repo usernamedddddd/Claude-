@@ -40,7 +40,7 @@ def run_shot(settings, shot_job: dict, out_dir: Path, timeout: float = 1800) -> 
     except subprocess.TimeoutExpired:
         return {"ok": False, "frames": 0, "seconds": time.time() - t0, "error": f"timeout after {timeout}s"}
     frames = len(list(out_dir.glob("f_*.png")))
-    res = {"ok": p.returncode == 0 and frames == shot_job["frames"], "frames": frames,
+    res = {"ok": p.returncode == 0 and frames == shot_job["frames"] * shot_job.get("sub", 1), "frames": frames,
            "seconds": round(time.time() - t0, 2), "error": ""}
     if (out_dir / "result.json").exists():
         res.update(json.loads((out_dir / "result.json").read_text()), ok=res["ok"])
