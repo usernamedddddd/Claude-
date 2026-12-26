@@ -303,7 +303,7 @@ def produce_mindset(script_path: str, out_root: Path) -> dict:
     wav = d / "music.wav"
     write_wav(wav, generate_music(short.music_mood, short.seconds + 1, seed=len(short.slug)) * 0.9)
     out = d / f"{short.slug}.mp4"
-    encode_frames(frames(short), int(short.seconds * FPS), (W, H), FPS, out, audio_path=wav)
+    encode_frames(frames(short), int(short.seconds * FPS), (W, H), FPS, out, audio_path=wav, crf=24)  # flat art: half the size, same look
     info = _probe(out)
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", "2.5", "-i", str(out), "-frames:v", "1",
                     str(d / "thumb.jpg")], check=True)

@@ -563,7 +563,7 @@ class Renderer:
 
 
 def encode_frames(frames, n_frames: int, size: tuple[int, int], fps: int, out_path: Path, audio_path=None,
-                  progress=None, lufs: float = -14.0) -> Path:
+                  progress=None, lufs: float = -14.0, crf: int = 19) -> Path:
     w, h = size
     w2, h2 = w - w % 2, h - h % 2
     cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}", "-r", str(fps), "-i", "-"]
@@ -574,7 +574,7 @@ def encode_frames(frames, n_frames: int, size: tuple[int, int], fps: int, out_pa
         vf.append(f"crop={w2}:{h2}:0:0")
     if vf:
         cmd += ["-vf", ",".join(vf)]
-    cmd += ["-c:v", "libx264", "-preset", "medium", "-crf", "19", "-pix_fmt", "yuv420p", "-profile:v", "high",
+    cmd += ["-c:v", "libx264", "-preset", "medium", "-crf", str(crf), "-pix_fmt", "yuv420p", "-profile:v", "high",
             "-r", str(fps), "-g", str(fps * 2)]
     if audio_path:
         cmd += ["-c:a", "aac", "-b:a", "192k", "-ar", "44100", "-af", f"loudnorm=I={lufs}:TP=-1.5:LRA=11", "-shortest"]
