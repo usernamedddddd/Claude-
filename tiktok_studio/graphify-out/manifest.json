@@ -684,9 +684,9 @@
     "semantic_hash": ""
   },
   "songs_mindset/comfort_is_the_trap.json": {
-    "mtime": 1798295306.39307,
-    "seen": 1798296257.8786635,
-    "ast_hash": "ccbccebcd84195a0d735cba69633e912",
+    "mtime": 1798298472.3438065,
+    "seen": 1798298522.1545112,
+    "ast_hash": "caf64bec0ac2f28781badb6838c1f98f",
     "semantic_hash": ""
   },
   "songs_mindset/dont_follow_the_crowd.json": {
@@ -696,9 +696,9 @@
     "semantic_hash": ""
   },
   "songs_mindset/ego_vs_growth.json": {
-    "mtime": 1798295306.3982902,
-    "seen": 1798296257.8786657,
-    "ast_hash": "eee7bb7a45218290d5c89566b36902f8",
+    "mtime": 1798298472.345143,
+    "seen": 1798298522.1545172,
+    "ast_hash": "3de9aeb5d28c3cae5e40cda5f71f4c4b",
     "semantic_hash": ""
   },
   "songs_mindset/queue.json": {
@@ -708,9 +708,9 @@
     "semantic_hash": ""
   },
   "songs_mindset/start_before_ready.json": {
-    "mtime": 1798295306.3951879,
-    "seen": 1798296257.8786674,
-    "ast_hash": "15bfaa325b51f21521d2424516efe7ca",
+    "mtime": 1798298472.3447938,
+    "seen": 1798298522.1545224,
+    "ast_hash": "4847033fdb7e7689aaae2bd45a6bcac2",
     "semantic_hash": ""
   },
   "songs_mindset/the_fall_is_the_lesson.json": {
@@ -720,9 +720,9 @@
     "semantic_hash": ""
   },
   "songs_mindset/the_quiet_work.json": {
-    "mtime": 1798295306.3941724,
-    "seen": 1798296257.8786688,
-    "ast_hash": "bd924b11df63968b2eb3b9cad6cdc4a0",
+    "mtime": 1798298472.344424,
+    "seen": 1798298522.1545262,
+    "ast_hash": "91b9f97d013988ee25f824f58af1508d",
     "semantic_hash": ""
   },
   "songs_mindset/your_own_race.json": {
@@ -744,27 +744,27 @@
     "semantic_hash": ""
   },
   "studio/mindset/models.py": {
-    "mtime": 1798295069.3046975,
-    "seen": 1798296257.8787117,
-    "ast_hash": "c1a5974d311b01eca7ba40de44515558",
+    "mtime": 1798298461.7846816,
+    "seen": 1798298522.1546032,
+    "ast_hash": "c3b078f3424b7df8ee8b5ad836882fe1",
     "semantic_hash": ""
   },
   "studio/mindset/render.py": {
-    "mtime": 1798296430.7700768,
-    "seen": 1798296870.2227874,
-    "ast_hash": "b3b765971aea7681495fff241ce827a4",
+    "mtime": 1798298461.784936,
+    "seen": 1798298522.1546044,
+    "ast_hash": "656244b768054a11cc69590183004eb3",
     "semantic_hash": ""
   },
   "tests/test_mindset.py": {
-    "mtime": 1798295824.7558346,
-    "seen": 1798296257.8787456,
-    "ast_hash": "dcb97504708d6c0456d0c002f6e5005e",
+    "mtime": 1798298453.4835525,
+    "seen": 1798298522.154651,
+    "ast_hash": "53845c3fca30b78f74797d38be2763de",
     "semantic_hash": ""
   },
   "songs_mindset/README.md": {
-    "mtime": 1798295839.0283842,
-    "seen": 1798296257.878754,
-    "ast_hash": "8fc2e9adf4b546c3ddbc1f1f7d22dfc1",
+    "mtime": 1798298507.4795544,
+    "seen": 1798298522.154662,
+    "ast_hash": "f0f5d3042ddd6f375907d8ff922acb39",
     "semantic_hash": ""
   }
 }
