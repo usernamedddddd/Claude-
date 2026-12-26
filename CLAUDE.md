@@ -35,3 +35,8 @@ These add-ons are enabled in `.claude/settings.json` and installed by the "Claud
 - **claude-mem** — runs by itself, recording each session. At the start of a task, check its injected context and use its search (`smart_search`, `smart_outline`) for past decisions before re-deriving them; save a note with `save_memory` when the user states a lasting preference or a decision. In cloud sessions its memory resets with the machine, so anything that must last also goes in this file or the repo. Its analytics are off; do not turn them on or sign in to cmem.ai.
 - **Anthropic example skills** — use the matching skill when a task fits: `webapp-testing` for quick Playwright checks of `dealbot/web` (gstack's `/gstack-qa` for full QA passes), `frontend-design` for new UI work, `mcp-builder` for MCP servers, `skill-creator` for new skills, `doc-coauthoring` for long docs. Skip the art, GIF, brand and theme skills unless asked.
 - **OpenMontage** — video production lives in its own private repo (`usernamedddddd/openmontage`) and the "OpenMontage" cloud environment, not here. If the user asks for a video, tell them to start a session on that repo in that environment.
+
+## Channel playbook
+
+`tiktok_studio/MONETIZE.md` is how every channel (TikTok, Facebook Reels, YouTube Shorts) is run, for every video
+format. The owner set it from reference videos. Follow it for any new video, format or posting change.

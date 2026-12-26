@@ -1,4 +1,8 @@
-# Monetization workflow (TikTok, Facebook Reels, YouTube Shorts)
+# Channel playbook (TikTok, Facebook Reels, YouTube Shorts)
+
+The owner's reference videos below define how every channel is run, for every format (mindset shorts, song
+stories, What If films). Each new format or change follows this playbook: hook in the first second, original
+content only, one video a day per lane, 61-120 s, titles people search, weekly numbers check.
 
 Mixed from the reference videos the owner picked:
 - A: "How I Monetized This YouTube Channel in 7 Days" (mr miro, youtu.be/xKDHbRca_gk). Transcript read.
