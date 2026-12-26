@@ -1,0 +1,136 @@
+{
+ "slug": "the_2027_reset",
+ "title": "The 2027 Reset",
+ "caption": "The calendar resets at midnight. You reset when you decide to.",
+ "hashtags": [
+  "2027reset",
+  "newyear",
+  "mindset",
+  "motivation",
+  "animation"
+ ],
+ "music_mood": "epic",
+ "beats": [
+  {
+   "text": "2026 is dragging you into *2027*.",
+   "scene": "road",
+   "action": "pull",
+   "foe": "rope",
+   "foe_label": "2026",
+   "labels": []
+  },
+  {
+   "text": "Same habits. Same excuses. Same you.",
+   "scene": "bedroom",
+   "action": "sit",
+   "foe": "",
+   "foe_label": "",
+   "labels": [
+    "SNOOZE",
+    "LATER"
+   ]
+  },
+  {
+   "text": "You promised this was your year.",
+   "scene": "void",
+   "action": "stand",
+   "foe": "",
+   "foe_label": "",
+   "labels": [
+    "JAN 1"
+   ]
+  },
+  {
+   "text": "Then February came.",
+   "scene": "storm",
+   "action": "kneel",
+   "foe": "shadow",
+   "foe_label": "FEB",
+   "labels": []
+  },
+  {
+   "text": "A new date changes nothing by itself.",
+   "scene": "void",
+   "action": "kneel",
+   "foe": "",
+   "foe_label": "",
+   "labels": [
+    "12:00 AM"
+   ]
+  },
+  {
+   "text": "So cut the rope tonight.",
+   "scene": "road",
+   "action": "pull",
+   "foe": "rope",
+   "foe_label": "OLD YOU",
+   "labels": []
+  },
+  {
+   "text": "Drop what you carried all year.",
+   "scene": "road",
+   "action": "walk",
+   "foe": "",
+   "foe_label": "",
+   "labels": [
+    "DOUBT",
+    "GRUDGES"
+   ]
+  },
+  {
+   "text": "Pick one thing. Just one.",
+   "scene": "office",
+   "action": "stand",
+   "foe": "",
+   "foe_label": "",
+   "labels": [
+    "ONE GOAL"
+   ]
+  },
+  {
+   "text": "Do it on day one. Then day two.",
+   "scene": "stairs",
+   "action": "climb",
+   "foe": "",
+   "foe_label": "",
+   "labels": [
+    "DAY 1",
+    "DAY 2"
+   ]
+  },
+  {
+   "text": "The wall shows up in week three.",
+   "scene": "city",
+   "action": "push",
+   "foe": "wall",
+   "foe_label": "WEEK 3",
+   "labels": []
+  },
+  {
+   "text": "Push through it anyway.",
+   "scene": "city",
+   "action": "push",
+   "foe": "wall",
+   "foe_label": "QUIT?",
+   "labels": []
+  },
+  {
+   "text": "Your reset was never the calendar.",
+   "scene": "cliff",
+   "action": "rise",
+   "foe": "",
+   "foe_label": "",
+   "labels": []
+  },
+  {
+   "text": "It was the day you kept going.",
+   "scene": "cliff",
+   "action": "jump",
+   "foe": "",
+   "foe_label": "",
+   "labels": [
+    "2027"
+   ]
+  }
+ ]
+}

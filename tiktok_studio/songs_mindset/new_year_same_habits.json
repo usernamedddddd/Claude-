@@ -1,0 +1,136 @@
+{
+ "slug": "new_year_same_habits",
+ "title": "Why New Year Resolutions Fail",
+ "caption": "Most resolutions are gone by February. Here is how yours survives.",
+ "hashtags": [
+  "newyearsresolution",
+  "newyear",
+  "habits",
+  "discipline",
+  "animation"
+ ],
+ "music_mood": "epic",
+ "beats": [
+  {
+   "text": "Everyone sprints on *January* first.",
+   "scene": "road",
+   "action": "run",
+   "foe": "crowd",
+   "foe_label": "EVERYONE",
+   "labels": []
+  },
+  {
+   "text": "New gym. New plan. New list.",
+   "scene": "city",
+   "action": "run",
+   "foe": "",
+   "foe_label": "",
+   "labels": [
+    "GYM",
+    "DIET",
+    "READ"
+   ]
+  },
+  {
+   "text": "By week two the crowd thins out.",
+   "scene": "road",
+   "action": "walk",
+   "foe": "",
+   "foe_label": "",
+   "labels": [
+    "WEEK 2"
+   ]
+  },
+  {
+   "text": "By February, it's just you.",
+   "scene": "storm",
+   "action": "walk",
+   "foe": "shadow",
+   "foe_label": "FEB",
+   "labels": []
+  },
+  {
+   "text": "Ten goals at once crush anyone.",
+   "scene": "road",
+   "action": "push",
+   "foe": "boulder",
+   "foe_label": "10 GOALS",
+   "labels": []
+  },
+  {
+   "text": "You don't lack willpower.",
+   "scene": "void",
+   "action": "kneel",
+   "foe": "",
+   "foe_label": "",
+   "labels": []
+  },
+  {
+   "text": "You started too big, too fast.",
+   "scene": "void",
+   "action": "kneel",
+   "foe": "",
+   "foe_label": "",
+   "labels": [
+    "ALL AT ONCE"
+   ]
+  },
+  {
+   "text": "Shrink the goal until it's easy.",
+   "scene": "office",
+   "action": "stand",
+   "foe": "",
+   "foe_label": "",
+   "labels": [
+    "10 MINUTES"
+   ]
+  },
+  {
+   "text": "Small enough to do on bad days.",
+   "scene": "bedroom",
+   "action": "rise",
+   "foe": "",
+   "foe_label": "",
+   "labels": [
+    "BAD DAY"
+   ]
+  },
+  {
+   "text": "Stack one tiny win on another.",
+   "scene": "stairs",
+   "action": "climb",
+   "foe": "",
+   "foe_label": "",
+   "labels": [
+    "WIN",
+    "WIN"
+   ]
+  },
+  {
+   "text": "The quitters pass you going back.",
+   "scene": "road",
+   "action": "walk",
+   "foe": "rivals",
+   "foe_label": "QUITTERS",
+   "labels": []
+  },
+  {
+   "text": "March comes. You're still here.",
+   "scene": "arena",
+   "action": "run",
+   "foe": "",
+   "foe_label": "",
+   "labels": [
+    "MARCH"
+   ]
+  },
+  {
+   "text": "That's the resolution that lasts.",
+   "scene": "cliff",
+   "action": "jump",
+   "foe": "",
+   "foe_label": "",
+   "labels": []
+  }
+ ]
+}

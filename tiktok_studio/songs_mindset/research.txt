@@ -1,3 +1,44 @@
+## Google Trends US (https://trends.google.com/trending/rss?geo=US)
+- sa-w vs indw (500+)
+- sports today (500+)
+- james maddison (200+)
+- anthropic ai biology hypotheses criticism (500+)
+- indonesia (200+)
+- simple flying (500+)
+- bill parcells (20000+)
+- ted danson (500+)
+- leicester city vs afc wimbledon (200+)
+- is the stock market open today (1000+)
+## Google News US (https://news.google.com/rss?hl=en-US&gl=US&ceid=US:en)
+- Russian strikes pummel Ukraine as Christmas ceasefire expires - NBC News
+- US warship seen near Cuba after Trump’s latest threat: What we know so far - Al Jazeera
+- Flights canceled and thousands without power as storms stretch into Christmas Day - NBC News
+- Ahead of 2028, Vance navigates the VP trap - NPR
+- G.O.P. Arrives at an Economic Crossroads as Vance Makes a Populist Push - The New York Times
+- Finland Says Missile It Shot Down Dec. 23 Was Likely Russian - Bloomberg.com
+- Brooklyn mom, dad, two brothers die in upstate NY crash before Christmas - Gothamist
+- Kwanzaa turns 60 amid renewed battles over Black history and identity - Axios
+- Northern California storm impacts: More rain and snow expected to impact travel Saturday - KCRA
+- Hollywood, labor unions and trade groups helped bankroll Raman’s inauguration events - Los Angeles Times
+- Chad President Deby says Boko Haram militants who killed 56 fled to Niger - Reuters
+- Christmas crowd crush kills at least 20 in northern Nigeria, governor says - Reuters
+- Pope Leo laments ‘darkness of wars’ and warns of AI risks in Christmas message - The Guardian
+- Thousands Set to Heed Netanyahu’s Call for New Antigovernment Rally in Israel - The New York Times
+- Trump Says He’ll Sign Chip Export Bill. China Warns of ‘Countermeasures’ - Gizmodo
+- I ranked the 5 most reliable SUVs of 2026. What's No. 1? - USA Today
+- Nexi Breach Exposes Card Data From About 42,000 Transactions, Including Some CVVs - The Hacker News
+- Mega Millions jackpot hits $100M for Tuesday, Dec. 29 - USA Today
+- Apple Stock: 2027 Will Be a Product-Heavy Year - Barron's
+- She sold her likeness to an AI firm — then watched her bot go viral - Yahoo
+## YouTube search suggestions (what people type, no volumes)
+- new year: new year song | new year | new year reset | new years music | new year's day | new year ambience | new year's resolutions | new year countdown
+- motivation: motivational speech | motivation | motivational video | motivational music | motivational songs | motivational | motivational podcasts | motivational speaker
+- discipline: discipline | discipline motivation | discipline meme | discipline trap mafia house | discipline vs motivation | discipline subliminal | discipline edit | discipline hellblade
+- what if: what if | what if naruto | what if i miss you for the rest of my life | what if your crush | what if deku | what if your crush could feel everything you do | what if you | what if god was one of us
+- 2027: 2027 | 2027 predictions | 2027 rebrand | 2027 chevy silverado | 2027 gmc sierra 1500 | 2027 reset | 2027 soca | 2027 bmw x5
+- life lesson: life lessons | life lessons with luis | life lessons with uramichi oniisan | life lessons with rj | life lesson baby kia | life lesson stories | life lessons gaming | life lessons i wish i knew earlier
+- glow up: glow up | glow up tips | glow up my icy ex begs for me back | glow up with me | glow up subliminal | glow up before school | glow up transformation | glow up tips for girls
+- habits: habits | habits tove lo | habits stay high | habits osamason | habits remix | habits jazz | habits karaoke | habits genevieve stokes
 ## @simplyanimatedvisuals: trending now (newest 12 by views)
   65,000,000  Don't Follow the Crowd
   64,000,000  Hard Work Beats Money
@@ -9,7 +50,7 @@
    2,300,000  A Boss Sends You. A Leader Goes First
    2,200,000  The Fortress of Discipline
      755,000  There is no tomorrow. Start now
-     281,000  You Were Never Alone
+     282,000  You Were Never Alone
       85,000  Discipline Will Protect You
 ## @simplyanimatedvisuals: all-time best
   65,000,000  Don't Follow the Crowd

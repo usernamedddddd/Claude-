@@ -110,3 +110,21 @@ def test_rising_ranks_only_the_newest_uploads():
     from studio.mindset.research import rising
     newest_first = [("New hit", 900_000), ("New flop", 2_000), ("Old giant", 60_000_000)]
     assert rising(newest_first, recent=2) == [("New hit", 900_000), ("New flop", 2_000)]
+
+
+def test_trend_score_weights_criteria_and_counts_risk_against():
+    from studio.mindset.score import CRITERIA, score
+    assert len(CRITERIA) == 10
+    best = dict.fromkeys(CRITERIA, 10) | {"risk": 1}
+    worst = dict.fromkeys(CRITERIA, 1) | {"risk": 10}
+    assert score(best) == 10.0 and score(worst) == 1.0
+    assert score(best | {"risk": 10}) < score(best)
+
+
+def test_scan_reads_google_trends_and_news_feeds():
+    from studio.mindset.research import parse_feed
+    gt = ('<rss><channel><item><title>bill parcells</title><ht:approx_traffic>20000+</ht:approx_traffic></item>'
+          '<item><title>ted &amp; danson</title><ht:approx_traffic>500+</ht:approx_traffic></item></channel></rss>')
+    assert parse_feed(gt) == ["bill parcells (20000+)", "ted & danson (500+)"]
+    gn = "<rss><channel><title>Top</title><item><title>Storm hits - NBC</title></item></channel></rss>"
+    assert parse_feed(gn) == ["Storm hits - NBC"]

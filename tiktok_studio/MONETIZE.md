@@ -53,6 +53,41 @@ content, and the clips belong to other creators. The vidIQ connector is replaced
 Not worth doing (his "myths"): exact posting times, posting several times a day, hashtag tricks, deleting and
 re-uploading. Title, thumbnail and description together decide the click; put the words people search in the title.
 
+## Trend-driven rules (owner's workflow file, Dec 26 2026; these win over anything above)
+
+The owner's file "Claude Trend-Driven Faceless YouTube Studio" sets these rules for every channel:
+
+- **No fixed niche.** Each video's topic comes from trend evidence, not a preset category. What stays the same is the
+  look and quality: the glowing figure, the two-line hook with a teal keyword, original music, honest titles.
+  After about 30 uploads, check the numbers for topic clusters that pull the right viewers; suggest a focus only
+  if the data shows one. (This replaces A's "pick one lane".)
+- **Scan.** Every daily run, and whenever the owner asks for ideas, gather signals from several free sources:
+  Google Trends daily RSS (US), Google News top stories, YouTube search suggestions, and the newest uploads of
+  channels in each area (`studio.mindset.research`). Reddit and TikTok trend pages block scripts, so they are
+  not used. Save a dated report with source links to `research/daily_scans/YYYY-MM-DD.md`. Never invent
+  statistics. One viral post is not a trend: look for two or more signals. Label each trend as emerging,
+  rising, at its peak or declining.
+- **Score.** Rate each idea 1-10 on momentum, demand, timing, competition, differentiation, faceless fit,
+  production speed, retention, monetization fit and risk. `studio/mindset/score.py` holds the weights; risk counts
+  against. List 10 ideas when the evidence supports it, pick the top three, and say so when nothing is strong.
+  A score ranks ideas; it never predicts views or income.
+- **Skip.** Deaths, wars, disasters and named real people: they are sensitive, need footage, and need
+  fact-checking that a faceless Short cannot carry. Skip anything that needs other people's clips, footage,
+  music or art.
+- **Timing.** A timely topic gets a queue date while it is still rising (New Year topics post before Jan 2).
+- **Free tools stand in for paid ones.** These replace the file's suggestions: local Kokoro TTS for ElevenLabs
+  (when narration is needed), the studio's Python renderer plus FFmpeg for Remotion, the studio's word aligner
+  for WhisperX, and the research script plus search suggestions for VidIQ. Nothing paid is used without the
+  owner's OK.
+- **Approval.** The owner asked for full automation, so topics and scripts are made without asking each time.
+  The owner is still the final check. Each video is posted by hand from the save page after the owner watches
+  it, and nothing is posted by the job itself. Skip or swap a video by commenting on the save page.
+- **Before posting:** the topic has current evidence, nothing is copied, the art and music are original, it is not
+  a repeat of an earlier template, the title matches the video, and the owner has watched it. YouTube's
+  altered-content label is not needed: the videos are plainly animated and show no real people or events.
+- **Learn.** Sunday numbers go next to each video's trend hypothesis in the scan reports, so the scoring learns
+  which signals were right.
+
 ## Lanes
 
 Recommended: YouTube Shorts and Facebook Reels carry the mindset shorts only (original music, so they can earn).
