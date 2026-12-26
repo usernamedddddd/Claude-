@@ -136,7 +136,7 @@ class Stage {
     let look = toward * 1.6, facing = toward as -1 | 0 | 1;
     const P: Pose = { x: m.x, y: 0, z: m.z, roll: 0, side: false, mirror: false, ground: true, draw: () => {} };
     if (c.action === "sleep") {
-      P.x = BED.x + 0.62; P.y = BED.top + 0.24; P.z = BED.z + 0.05; P.roll = Math.PI / 2; P.ground = false; blink = 0; expr = "asleep";
+      P.x = BED.x + 0.62; P.y = BED.top + 0.24; P.z = BED.z + 0.34; P.roll = Math.PI / 2; P.ground = false; blink = 0; expr = "asleep";
       P.y += 0.008 * Math.sin(t * 2.2);
       P.draw = (p, light) => bodyFront(p, o, { mode: "stand", expr, light, seed: ns, extra: ex }); return P;
     }
