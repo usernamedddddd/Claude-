@@ -104,3 +104,9 @@ def test_research_reads_titles_and_views_from_a_channel_page():
             '{"accessibilityText": "Rise, 830 views - play Short"}]};</script>')
     assert parse_shorts(page) == [("Hard Work Beats Money", 64_000_000), ("Be kind for no reason", 709_000),
                                   ("Rise", 830)]
+
+
+def test_rising_ranks_only_the_newest_uploads():
+    from studio.mindset.research import rising
+    newest_first = [("New hit", 900_000), ("New flop", 2_000), ("Old giant", 60_000_000)]
+    assert rising(newest_first, recent=2) == [("New hit", 900_000), ("New flop", 2_000)]

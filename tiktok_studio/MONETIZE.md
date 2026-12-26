@@ -17,8 +17,11 @@ Mixed from the reference videos the owner picked:
 
 ## The daily loop (all three platforms)
 
-1. **Research (weekly, from E):** `python -m studio.mindset.research <handle>` lists a niche channel's Shorts by
-   views. The themes that win (crowd, comfort, discipline, revenge-as-success) steer which ideas get made.
+1. **Trends (every day, owner's rule):** `python -m studio.mindset.research <handle> ...` lists what niche
+   channels posted most recently ranked by views (trending now) and their all-time best. Output goes to
+   `songs_mindset/research.txt`. Each new video takes its theme from what is trending now. Queued videos whose
+   theme has gone cold are moved back in the queue. (YouTube search returns nothing to scripts, so trends come
+   from the channels' newest uploads.) The themes that win (crowd, comfort, discipline, revenge-as-success) steer which ideas get made.
    Titles and lines are never copied.
 2. **Idea (from A):** owner ideas come first (comment one on the save page). Otherwise a fresh theme. A test fails
    if any title or line repeats across scripts.
