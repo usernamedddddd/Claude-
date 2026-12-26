@@ -42,10 +42,10 @@
         "repo": "bradautomates/claude-video"
       }
     },
-    "blotato-skills": {
+    "contentskills": {
       "source": {
         "source": "github",
-        "repo": "Blotato-Inc/blotato-skills"
+        "repo": "blotato/contentskills"
       }
     }
   },
@@ -57,7 +57,7 @@
     "example-skills@anthropic-agent-skills": true,
     "claude-mem@thedotmack": true,
     "watch@claude-video": true,
-    "blotato@blotato-skills": true
+    "contentskills@contentskills": true
   },
   "hooks": {
     "PreToolUse": [
@@ -89,6 +89,16 @@
           {
             "type": "command",
             "command": "command -v graphify >/dev/null 2>&1 || exit 0; graphify hook-guard compact",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "startup|resume",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -d \"$HOME/contentskills/.pipeline/.tools\" ] || exit 0; curl -s -o /dev/null -m 2 http://localhost:4100/mcp && exit 0; cd \"$HOME/contentskills\" || exit 0; nohup npm start >.server.log 2>&1 </dev/null &",
             "timeout": 10
           }
         ]
