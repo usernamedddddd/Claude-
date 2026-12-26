@@ -12,3 +12,4 @@ state*.json
 graphify-out/*
 !graphify-out/graph.json
 !graphify-out/GRAPH_REPORT.md
+tiktok_studio/graphify-out/cache/
