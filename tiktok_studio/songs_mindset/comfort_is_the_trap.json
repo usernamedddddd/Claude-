@@ -1,0 +1,18 @@
+{"slug": "comfort_is_the_trap", "title": "Comfort Is the Trap",
+ "caption": "Every morning the bed wins or you do.", "hashtags": ["discipline", "mindset", "morningroutine", "motivation", "animation"],
+ "music_mood": "mysterious",
+ "beats": [
+  {"text": "The alarm goes off.", "scene": "bedroom", "action": "sit"},
+  {"text": "Five more minutes, it says.", "scene": "bedroom", "action": "sit", "labels": ["COMFORT"]},
+  {"text": "Comfort never asks for much.", "scene": "bedroom", "action": "pull", "foe": "rope", "foe_label": "COMFORT"},
+  {"text": "Just a little more every day.", "scene": "bedroom", "action": "pull", "foe": "rope", "foe_label": "LAZINESS"},
+  {"text": "Until the days are gone.", "scene": "void", "action": "kneel", "foe": "chains", "foe_label": "HABITS"},
+  {"text": "Getting up is the first win.", "scene": "bedroom", "action": "rise", "labels": ["DISCIPLINE"]},
+  {"text": "Nobody claps for it.", "scene": "city", "action": "walk", "foe": "crowd", "foe_label": "NOBODY"},
+  {"text": "You do it anyway.", "scene": "road", "action": "walk", "labels": ["FOCUS"]},
+  {"text": "The work is heavy at first.", "scene": "storm", "action": "push", "foe": "boulder", "foe_label": "WORK"},
+  {"text": "Then it gets lighter.", "scene": "road", "action": "run", "labels": ["MOMENTUM"]},
+  {"text": "One day turns into a hundred.", "scene": "stairs", "action": "climb", "labels": ["CONSISTENCY"]},
+  {"text": "Comfort stops calling.", "scene": "void", "action": "fight", "foe": "shadow", "foe_label": "COMFORT"},
+  {"text": "Win the morning. Win the day.", "scene": "cliff", "action": "stand", "labels": ["YOU"]}
+ ]}

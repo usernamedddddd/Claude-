@@ -1,4 +1,4 @@
-"""Command line: ``studio serve | produce | film | song | plan | worker | research | keygen``."""
+"""Command line: ``studio serve | produce | film | song | mindset | plan | worker | research | keygen``."""
 from __future__ import annotations
 
 import argparse
@@ -28,6 +28,9 @@ def main(argv=None):
     g = sub.add_parser("song", help="Render a 2D story-behind-the-song video from a SongStory JSON")
     g.add_argument("script", help="SongStory JSON written by Claude")
     g.add_argument("--out", help="Output folder root (default: out_songs)")
+    m = sub.add_parser("mindset", help="Render a wordless mindset short from a MindsetShort JSON (music only)")
+    m.add_argument("script", help="MindsetShort JSON written by Claude")
+    m.add_argument("--out", help="Output folder root (default: out_mindset)")
     sub.add_parser("plan", help="Fill today's/tomorrow's slots with projects")
     sub.add_parser("research", help="Refresh trends and generate concepts")
     sub.add_parser("worker", help="Run only the background worker (no web UI)")
@@ -65,6 +68,12 @@ def main(argv=None):
         from .film.pipeline import produce_film
         clips = Path(a.clips_dir) if a.clips_dir else ctx.settings.data_dir / "film_clips"
         print(json.dumps(produce_film(ctx, orch, acct, a.script, clips, a.max_seconds, a.resume)))
+        return
+    if a.cmd == "mindset":
+        from pathlib import Path
+
+        from .mindset.render import produce_mindset
+        print(json.dumps(produce_mindset(a.script, Path(a.out or "out_mindset"))))
         return
     if a.cmd == "song":
         from pathlib import Path

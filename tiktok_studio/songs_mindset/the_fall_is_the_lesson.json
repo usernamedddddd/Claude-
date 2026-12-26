@@ -1,0 +1,19 @@
+{"slug": "the_fall_is_the_lesson", "title": "Every Fall Teaches Something",
+ "caption": "Falling isn't failing. Staying down is.", "hashtags": ["resilience", "mindset", "neverquit", "motivation", "animation"],
+ "music_mood": "emotional",
+ "beats": [
+  {"text": "You ran as fast as you could.", "scene": "road", "action": "run", "labels": ["DREAM"]},
+  {"text": "And you fell.", "scene": "storm", "action": "kneel", "labels": ["FAILURE"]},
+  {"text": "The crowd kept walking.", "scene": "city", "action": "kneel", "foe": "crowd", "foe_label": "NOBODY CARES"},
+  {"text": "Your doubt stood over you.", "scene": "void", "action": "kneel", "foe": "shadow", "foe_label": "DOUBT"},
+  {"text": "Stay down, it said.", "scene": "void", "action": "kneel", "foe": "chains", "foe_label": "STAY DOWN"},
+  {"text": "But the fall showed you something.", "scene": "void", "action": "kneel", "labels": ["LESSON"]},
+  {"text": "Where you were weak.", "scene": "void", "action": "kneel", "labels": ["WEAKNESS"]},
+  {"text": "What to fix.", "scene": "office", "action": "sit", "labels": ["FIX"]},
+  {"text": "So you got back up.", "scene": "void", "action": "rise", "labels": ["AGAIN"]},
+  {"text": "Stronger in the broken places.", "scene": "storm", "action": "push", "foe": "boulder", "foe_label": "PAIN"},
+  {"text": "Doubt is quieter now.", "scene": "void", "action": "fight", "foe": "shadow", "foe_label": "DOUBT"},
+  {"text": "You run again, smarter.", "scene": "arena", "action": "run", "labels": ["GROWTH"]},
+  {"text": "Every fall was a lesson.", "scene": "stairs", "action": "climb", "labels": ["EXPERIENCE"]},
+  {"text": "Get up.", "scene": "cliff", "action": "stand", "labels": ["YOU"]}
+ ]}
