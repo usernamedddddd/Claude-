@@ -450,9 +450,9 @@
     "semantic_hash": ""
   },
   "studio/render/compositor.py": {
-    "mtime": 1796457306.1984768,
-    "seen": 1798220590.5341969,
-    "ast_hash": "11f00ce5313e829ee7035882c7b924e2",
+    "mtime": 1798296430.769724,
+    "seen": 1798296870.222802,
+    "ast_hash": "84cb346256c0fd6206230336cb44f7e3",
     "semantic_hash": ""
   },
   "studio/render/effects.py": {
@@ -750,9 +750,9 @@
     "semantic_hash": ""
   },
   "studio/mindset/render.py": {
-    "mtime": 1798295253.3317306,
-    "seen": 1798296257.878713,
-    "ast_hash": "98cb8c31ec423756c4708fe82bedf845",
+    "mtime": 1798296430.7700768,
+    "seen": 1798296870.2227874,
+    "ast_hash": "b3b765971aea7681495fff241ce827a4",
     "semantic_hash": ""
   },
   "tests/test_mindset.py": {
