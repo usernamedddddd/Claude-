@@ -1,8 +1,8 @@
 {
  "title": "In This Town, Everybody Has the Same Dream",
- "series_id": "",
+ "series_id": "same_dream",
  "part": 1,
- "parts": 1,
+ "parts": 2,
  "hook": "In this town, everybody has the same dream.",
  "cast": [
   {
@@ -1055,7 +1055,7 @@
    ]
   }
  ],
- "caption": "Everybody in this town has the same dream. Except you. Would you open the door? (fictional story)",
+ "caption": "Everybody in this town has the same dream. Except you. Would you open the door? Part 1 (fictional story)",
  "hashtags": [
   "inthistown",
   "fiction",

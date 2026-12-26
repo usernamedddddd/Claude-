@@ -23,6 +23,15 @@ Live page: artifact slug `1bc91a09-2805-4c2b-8032-8396fdafe86f` (database collec
 - What If: "What if you could/never ...", easy wins, the first cost, the rule nobody told you, the hard choice, a warm
   or funny ending, a question. In This Town: "In this town, everybody ...", quick examples, "Except you.", the reason
   behind the rule, a twist, a last line people argue about.
+- Two-part stories: about every third In This Town story. Part 1 closes its plot but ends on one open question; part 2
+  goes out the next day. Same `title` and `series_id`, `part`/`parts` set; part 2 must list every set and keep every
+  character of part 1 exactly (`town_same_dream.py` and `town_same_dream_2.py`). The studio database is not in git, so
+  run part 1 through `studio film` first, or make both parts in the same run.
+- Returning cast: You, Mia, Ben, Doctor, Nora, Sam. Reuse their exact looks from `films/src`; add a new face only when
+  the story needs one.
+- Moving viewers: when Instagram is on in `routes`, part 2 goes there a day before the other apps, and part 1's text on
+  the others ends "Part 2 is already on our Instagram". Never claim it before it is true. No other app's logo in a video.
+- Every video also gets a one-line question for the owner to pin: live page `copy/pin-<slug>` {label, text, order}.
 - Original fiction. No real people, brands, games, places, tragedies, gore, self-harm, drink or drugs. Caption says
   "(fictional story)". Never repeat a premise, twist or opening from `films/`.
 - Write `films/src/<slug>.py` with `studio.film.dsl` (copy the shape of `town_same_dream.py`), run it with
@@ -53,7 +62,9 @@ frame, subtitles inside the panel); the story ends; nothing from the content rul
   songs_mindset/<slug>.json`), look at 5 frames, same upload, then Facebook 12:37 PM and TikTok 12:43 PM. On Dec 31 and
   Jan 1 it also takes the YouTube slot and the story skips YouTube that day. When fewer than 3 dated entries are left,
   write one more by the rules in `songs_mindset/README.md`.
-- Buffer holds 10 scheduled posts. No song stories: the owner removed that series on Dec 26 2026.
+- Instagram (only if connected in Buffer and on in `routes`): 6:30 PM, `{"instagram": {"type": "reel",
+  "shouldShareToFeed": true, "isAiGenerated": true}}`.
+- Buffer holds 10 scheduled posts per app. No song stories: the owner removed that series on Dec 26 2026.
 - Facebook reruns: while room is left and the page has nothing at 7 PM that day, use an older What If from Buffer's history.
 
 ## 5. Record

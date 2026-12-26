@@ -30,6 +30,6 @@ film('town_same_dream',[
  "street|Ben,talk,happy,You;You,idle,happy,Ben|wide,push_in,Ben|golden_hour","street|You,idle,happy|medium,push_in,You|golden_hour"]),
 ("Except Mia. She leans in and whispers. Who was that standing behind you?",["behind"],["boom"],[
  "street|Mia,talk,scared,You;You,idle,happy,Mia|medium,push_in,Mia|golden_hour","street|You,idle,shocked|extreme_close,push_in,You|golden_hour","hall|You,idle,scared|medium,push_in,You|horror_dark||thing"]),
-],title="In This Town, Everybody Has the Same Dream",hook="In this town, everybody has the same dream.",music_mood="mysterious",
+],title="In This Town, Everybody Has the Same Dream",series_id="same_dream",part=1,parts=2,hook="In this town, everybody has the same dream.",music_mood="mysterious",
 cast=[YOU,MIA,DOC,BEN],sets=dict(town='town_night',bed='bedroom',apt='apartment',street='street',hall='corridor',lab='lab'),monsters=[dict(id='thing',kind='shadow',scale=1.0)],
-caption="Everybody in this town has the same dream. Except you. Would you open the door? (fictional story)",hashtags=["inthistown","fiction","animation","storytime","dreams"])
+caption="Everybody in this town has the same dream. Except you. Would you open the door? Part 1 (fictional story)",hashtags=["inthistown","fiction","animation","storytime","dreams"])
