@@ -41,6 +41,12 @@
         "source": "github",
         "repo": "bradautomates/claude-video"
       }
+    },
+    "blotato-skills": {
+      "source": {
+        "source": "github",
+        "repo": "Blotato-Inc/blotato-skills"
+      }
     }
   },
   "enabledPlugins": {
@@ -50,7 +56,8 @@
     "caveman@caveman": true,
     "example-skills@anthropic-agent-skills": true,
     "claude-mem@thedotmack": true,
-    "watch@claude-video": true
+    "watch@claude-video": true,
+    "blotato@blotato-skills": true
   },
   "hooks": {
     "PreToolUse": [

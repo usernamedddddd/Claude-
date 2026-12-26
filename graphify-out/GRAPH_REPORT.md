@@ -1,7 +1,7 @@
-# Graph Report - Claude-  (2026-12-18)
+# Graph Report - Claude-  (2026-12-26)
 
 ## Corpus Check
-- 56 files · ~42,682 words
+- 56 files · ~42,902 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 5 file(s) not represented in the graph (top: (none) 2, .webmanifest 2, .toml 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `1f09111a`
+- Built from commit: `467a101d`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -30,7 +30,7 @@
 - package.json
 - CLAUDE.md
 - .claude/CLAUDE.md
-- sw.js
+- web/sw.js
 - dealbot
 - memebot
 - DealFinder
@@ -52,13 +52,13 @@
 ## God Nodes (most connected - your core abstractions)
 1. `num()` - 40 edges
 2. `Deal` - 34 edges
-3. `render()` - 27 edges
-4. `PairSnapshot` - 27 edges
-5. `Portfolio` - 23 edges
-6. `Position` - 23 edges
-7. `Http` - 22 edges
-8. `Config` - 22 edges
-9. `salesOf()` - 19 edges
+3. `PairSnapshot` - 27 edges
+4. `render()` - 27 edges
+5. `Position` - 23 edges
+6. `Portfolio` - 23 edges
+7. `Config` - 22 edges
+8. `Http` - 22 edges
+9. `parse_feed()` - 19 edges
 10. `Bot` - 19 edges
 
 ## Surprising Connections (you probably didn't know these)
@@ -70,8 +70,8 @@
   tests/test_jupiter.py → memebot/config.py
 - `pos()` --calls--> `Position`  [EXTRACTED]
   tests/test_strategy.py → memebot/models.py
-- `test_entry_filters_reject()` --calls--> `EntryConfig`  [EXTRACTED]
-  tests/test_strategy.py → memebot/config.py
+- `build()` --uses--> `Config`  [INFERRED]
+  dealbot/dealbot/export.py → dealbot/dealbot/config.py
 
 ## Import Cycles
 - None detected.
@@ -178,7 +178,7 @@ Nodes (4): build(), export(), is_store_deal(), test_export_keeps_store_deals_onl
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Deal` connect `Deal` to `sources.py`, `dealbot/cli.py`, `test_finder_cli.py`, `export.py`, `DealFinder`, `test_extract_pricing.py`?**
+- **Why does `Deal` connect `Deal` to `sources.py`, `dealbot/cli.py`, `test_finder_cli.py`, `DealFinder`, `test_extract_pricing.py`, `export.py`?**
   _High betweenness centrality (0.016) - this node is a cross-community bridge._
 - **Are the 9 inferred relationships involving `Deal` (e.g. with `build()` and `is_store_deal()`) actually correct?**
   _`Deal` has 9 INFERRED edges - model-reasoned connections that need verification._
