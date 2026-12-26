@@ -20,9 +20,11 @@
    "skin": "#6E4630",
    "hair": "#16110E",
    "hair_style": "locs",
+   "hair_tip": "",
    "outfit": "#1E1E26",
    "outfit_type": "hoodie",
    "pants": "#2B2B3A",
+   "shoes": "#F4F4F4",
    "accessory": "chain"
   },
   {
@@ -30,16 +32,13 @@
    "skin": "#A0704E",
    "hair": "#1E1814",
    "hair_style": "long",
+   "hair_tip": "",
    "outfit": "#C8A24A",
    "outfit_type": "dress",
-   "shoes": "#2B2B3A"
+   "pants": "#2F3A5A",
+   "shoes": "#2B2B3A",
+   "accessory": "none"
   }
- ],
- "sources": [
-  "https://en.wikipedia.org/wiki/Monster_(mixtape)",
-  "https://www.thefader.com/2014/09/24/future-announces-monster-mixtape",
-  "https://www.xxlmag.com/future-monster-mixtape-review/",
-  "https://www.complex.com/music/2014/10/stream-future-monster-mixtape"
  ],
  "beats": [
   {
@@ -50,7 +49,9 @@
      "name": "Future",
      "expr": "angry",
      "pose": "idle",
-     "x": 0.5
+     "x": 0.5,
+     "scale": 1.0,
+     "ghost": false
     }
    ],
    "prop": "broken_heart",
@@ -69,13 +70,17 @@
      "name": "Future",
      "expr": "happy",
      "pose": "idle",
-     "x": 0.32
+     "x": 0.32,
+     "scale": 1.0,
+     "ghost": false
     },
     {
      "name": "Her",
      "expr": "happy",
      "pose": "idle",
-     "x": 0.7
+     "x": 0.7,
+     "scale": 1.0,
+     "ghost": false
     }
    ],
    "prop": "heart",
@@ -94,13 +99,16 @@
      "name": "Future",
      "expr": "sad",
      "pose": "idle",
-     "x": 0.3
+     "x": 0.3,
+     "scale": 1.0,
+     "ghost": false
     },
     {
      "name": "Her",
      "expr": "neutral",
      "pose": "idle",
      "x": 0.72,
+     "scale": 1.0,
      "ghost": true
     }
    ],
@@ -120,7 +128,9 @@
      "name": "Future",
      "expr": "angry",
      "pose": "mic",
-     "x": 0.5
+     "x": 0.5,
+     "scale": 1.0,
+     "ghost": false
     }
    ],
    "prop": "mic",
@@ -157,6 +167,27 @@
    "rain": false
   },
   {
+   "text": "It was his thirteenth mixtape, out on his own label, Freebandz, with Metro as executive producer.",
+   "scene": "studio",
+   "actors": [
+    {
+     "name": "Future",
+     "expr": "smug",
+     "pose": "talk",
+     "x": 0.5,
+     "scale": 1.0,
+     "ghost": false
+    }
+   ],
+   "prop": "",
+   "prop_text": "",
+   "emphasis": [
+    "thirteenth"
+   ],
+   "mood": "dark",
+   "rain": false
+  },
+  {
    "text": "The title track, made by Metro Boomin and Southside, sounds cold, numb and mad.",
    "scene": "club",
    "actors": [
@@ -164,7 +195,9 @@
      "name": "Future",
      "expr": "angry",
      "pose": "talk",
-     "x": 0.5
+     "x": 0.5,
+     "scale": 1.0,
+     "ghost": false
     }
    ],
    "prop": "",
@@ -183,7 +216,9 @@
      "name": "Future",
      "expr": "smug",
      "pose": "celebrate",
-     "x": 0.5
+     "x": 0.5,
+     "scale": 1.0,
+     "ghost": false
     }
    ],
    "prop": "money",
@@ -202,13 +237,37 @@
      "name": "Future",
      "expr": "sad",
      "pose": "idle",
-     "x": 0.5
+     "x": 0.5,
+     "scale": 1.0,
+     "ghost": false
     }
    ],
    "prop": "broken_heart",
    "prop_text": "",
    "emphasis": [
     "armor"
+   ],
+   "mood": "dark",
+   "rain": true
+  },
+  {
+   "text": "Fans point to two songs most: Throw Away, and the nearly six minute closer, Codeine Crazy.",
+   "scene": "city_night",
+   "actors": [
+    {
+     "name": "Future",
+     "expr": "sad",
+     "pose": "idle",
+     "x": 0.5,
+     "scale": 1.0,
+     "ghost": false
+    }
+   ],
+   "prop": "",
+   "prop_text": "",
+   "emphasis": [
+    "Throw",
+    "Away"
    ],
    "mood": "dark",
    "rain": true
@@ -221,7 +280,9 @@
      "name": "Future",
      "expr": "happy",
      "pose": "celebrate",
-     "x": 0.5
+     "x": 0.5,
+     "scale": 1.0,
+     "ghost": false
     }
    ],
    "prop": "trophy",
@@ -234,6 +295,18 @@
    "rain": false
   },
   {
+   "text": "And in 2019, five years later, it finally hit streaming services.",
+   "scene": "plain",
+   "actors": [],
+   "prop": "phone",
+   "prop_text": "",
+   "emphasis": [
+    "2019"
+   ],
+   "mood": "dark",
+   "rain": false
+  },
+  {
    "text": "Heartbreak made the Monster. Is this his best era?",
    "scene": "city_night",
    "actors": [
@@ -241,7 +314,9 @@
      "name": "Future",
      "expr": "neutral",
      "pose": "idle",
-     "x": 0.5
+     "x": 0.5,
+     "scale": 1.0,
+     "ghost": false
     }
    ],
    "prop": "",
@@ -252,5 +327,13 @@
    "mood": "dark",
    "rain": true
   }
+ ],
+ "sources": [
+  "https://en.wikipedia.org/wiki/Monster_(mixtape)",
+  "https://www.thefader.com/2014/09/24/future-announces-monster-mixtape",
+  "https://www.xxlmag.com/future-monster-mixtape-review/",
+  "https://www.complex.com/music/2014/10/stream-future-monster-mixtape",
+  "https://hypebeast.com/2019/10/future-monster-mixtape-stream",
+  "https://music.apple.com/us/album/1484889814"
  ]
 }

@@ -259,6 +259,14 @@ def _probe(path: Path) -> dict:
     return {"width": vs["width"], "height": vs["height"], "duration": float(j["format"]["duration"])}
 
 
+MIN_SECONDS, MAX_SECONDS = 61, 120  # TikTok Creator Rewards pays only for videos over one minute
+
+
+def qa_checks(info: dict) -> list[str]:
+    return [k for k, ok in (("size", (info["width"], info["height"]) == (W, H)),
+                            ("duration", MIN_SECONDS <= info["duration"] <= MAX_SECONDS)) if not ok]
+
+
 def produce_song(ctx, script_path: str, out_root: Path) -> dict:
     story = SongStory.model_validate_json(Path(script_path).read_text())
     slug = re.sub(r"[^a-z0-9]+", "_", f"{story.song} {story.artist}".lower()).strip("_")
@@ -280,7 +288,6 @@ def produce_song(ctx, script_path: str, out_root: Path) -> dict:
     (d / "script.json").write_text(story.model_dump_json(indent=1))
     (d / "sources.txt").write_text("\n".join(story.sources) + "\n")
     info = _probe(yt)
-    failed = [k for k, ok in (("size", (info["width"], info["height"]) == (W, H)),
-                              ("duration", 20 <= info["duration"] <= 90)) if not ok]
+    failed = qa_checks(info)
     return {"youtube": str(yt), "tiktok": str(tt), "thumb": str(d / "thumb.jpg"), "duration": round(info["duration"], 2),
             "qa_passed": not failed, "failed_checks": failed}

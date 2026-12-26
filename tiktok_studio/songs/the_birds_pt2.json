@@ -20,26 +20,25 @@
    "skin": "#7A4E35",
    "hair": "#16110E",
    "hair_style": "locs",
+   "hair_tip": "",
    "outfit": "#1E1E26",
    "outfit_type": "jacket",
    "pants": "#1E1E26",
-   "shoes": "#1E1E26"
+   "shoes": "#1E1E26",
+   "accessory": "none"
   },
   {
    "name": "Her",
    "skin": "#E9C2A0",
    "hair": "#2A1E18",
    "hair_style": "long",
+   "hair_tip": "",
    "outfit": "#E8E0F0",
    "outfit_type": "dress",
-   "shoes": "#F4F4F4"
+   "pants": "#2F3A5A",
+   "shoes": "#F4F4F4",
+   "accessory": "none"
   }
- ],
- "sources": [
-  "https://www.complex.com/music/2011/06/listen-the-weeknd-the-birds-part-1",
-  "https://www.stereogum.com/731682/the-weeknd-the-birds-part-1/music",
-  "https://www.spinmagazine.com/2011/08/free-mixtape-canadian-rb-phenom-weeknd/",
-  "https://highsnobiety.com/p/25-best-the-weeknd-songs"
  ],
  "beats": [
   {
@@ -50,13 +49,17 @@
      "name": "The Weeknd",
      "expr": "sad",
      "pose": "talk",
-     "x": 0.3
+     "x": 0.3,
+     "scale": 1.0,
+     "ghost": false
     },
     {
      "name": "Her",
      "expr": "happy",
      "pose": "idle",
-     "x": 0.72
+     "x": 0.72,
+     "scale": 1.0,
+     "ghost": false
     }
    ],
    "prop": "heart",
@@ -92,6 +95,39 @@
    "rain": false
   },
   {
+   "text": "Thursday was his second free mixtape, out in August 2011.",
+   "scene": "plain",
+   "actors": [],
+   "prop": "calendar",
+   "prop_text": "AUG 2011",
+   "emphasis": [
+    "second"
+   ],
+   "mood": "dark",
+   "rain": false
+  },
+  {
+   "text": "He made it with the producers Doc McKinney and Illangelo.",
+   "scene": "studio",
+   "actors": [
+    {
+     "name": "The Weeknd",
+     "expr": "neutral",
+     "pose": "mic",
+     "x": 0.5,
+     "scale": 1.0,
+     "ghost": false
+    }
+   ],
+   "prop": "",
+   "prop_text": "",
+   "emphasis": [
+    "Illangelo"
+   ],
+   "mood": "dark",
+   "rain": false
+  },
+  {
    "text": "The beat is darker. Slower. Like the morning after a bad night.",
    "scene": "city_night",
    "actors": [
@@ -99,7 +135,9 @@
      "name": "The Weeknd",
      "expr": "sleepy",
      "pose": "idle",
-     "x": 0.5
+     "x": 0.5,
+     "scale": 1.0,
+     "ghost": false
     }
    ],
    "prop": "moon_dream",
@@ -111,6 +149,27 @@
    "rain": true
   },
   {
+   "text": "Spin said it adds echoing guitar and creepy samples to the hook from Part 1.",
+   "scene": "studio",
+   "actors": [
+    {
+     "name": "The Weeknd",
+     "expr": "sleepy",
+     "pose": "idle",
+     "x": 0.5,
+     "scale": 1.0,
+     "ghost": false
+    }
+   ],
+   "prop": "guitar",
+   "prop_text": "",
+   "emphasis": [
+    "creepy"
+   ],
+   "mood": "dark",
+   "rain": false
+  },
+  {
    "text": "He's still pleading with her not to fall for him.",
    "scene": "bedroom",
    "actors": [
@@ -118,13 +177,17 @@
      "name": "The Weeknd",
      "expr": "sad",
      "pose": "talk",
-     "x": 0.32
+     "x": 0.32,
+     "scale": 1.0,
+     "ghost": false
     },
     {
      "name": "Her",
      "expr": "sad",
      "pose": "idle",
-     "x": 0.72
+     "x": 0.72,
+     "scale": 1.0,
+     "ghost": false
     }
    ],
    "prop": "broken_heart",
@@ -143,13 +206,17 @@
      "name": "The Weeknd",
      "expr": "neutral",
      "pose": "idle",
-     "x": 0.4
+     "x": 0.4,
+     "scale": 1.0,
+     "ghost": false
     },
     {
      "name": "Her",
      "expr": "happy",
      "pose": "idle",
-     "x": 0.6
+     "x": 0.6,
+     "scale": 1.0,
+     "ghost": false
     }
    ],
    "prop": "heart",
@@ -161,6 +228,35 @@
    "rain": false
   },
   {
+   "text": "Fans hear it as a push and pull. He knows he's the problem, but he stays.",
+   "scene": "bedroom",
+   "actors": [
+    {
+     "name": "The Weeknd",
+     "expr": "sad",
+     "pose": "shrug",
+     "x": 0.32,
+     "scale": 1.0,
+     "ghost": false
+    },
+    {
+     "name": "Her",
+     "expr": "sad",
+     "pose": "idle",
+     "x": 0.72,
+     "scale": 1.0,
+     "ghost": false
+    }
+   ],
+   "prop": "",
+   "prop_text": "",
+   "emphasis": [
+    "problem"
+   ],
+   "mood": "dark",
+   "rain": true
+  },
+  {
    "text": "Critics called it the dramatic ending he warned us about.",
    "scene": "stage",
    "actors": [
@@ -168,7 +264,9 @@
      "name": "The Weeknd",
      "expr": "sad",
      "pose": "mic",
-     "x": 0.5
+     "x": 0.5,
+     "scale": 1.0,
+     "ghost": false
     }
    ],
    "prop": "bubble",
@@ -187,13 +285,17 @@
      "name": "The Weeknd",
      "expr": "neutral",
      "pose": "idle",
-     "x": 0.3
+     "x": 0.3,
+     "scale": 1.0,
+     "ghost": false
     },
     {
      "name": "Her",
      "expr": "crying",
      "pose": "idle",
-     "x": 0.72
+     "x": 0.72,
+     "scale": 1.0,
+     "ghost": false
     }
    ],
    "prop": "broken_heart",
@@ -218,6 +320,40 @@
    "rain": false
   },
   {
+   "text": "Trilogy collected all three of his 2011 mixtapes: House of Balloons, Thursday and Echoes of Silence.",
+   "scene": "plain",
+   "actors": [],
+   "prop": "record",
+   "prop_text": "",
+   "emphasis": [
+    "three"
+   ],
+   "mood": "dark",
+   "rain": false
+  },
+  {
+   "text": "Play them back to back. It sounds like one story split in two.",
+   "scene": "city_night",
+   "actors": [
+    {
+     "name": "The Weeknd",
+     "expr": "neutral",
+     "pose": "point",
+     "x": 0.5,
+     "scale": 1.0,
+     "ghost": false
+    }
+   ],
+   "prop": "",
+   "prop_text": "",
+   "emphasis": [
+    "one",
+    "story"
+   ],
+   "mood": "dark",
+   "rain": true
+  },
+  {
    "text": "Which part hits harder for you?",
    "scene": "city_night",
    "actors": [
@@ -225,7 +361,9 @@
      "name": "The Weeknd",
      "expr": "neutral",
      "pose": "idle",
-     "x": 0.5
+     "x": 0.5,
+     "scale": 1.0,
+     "ghost": false
     }
    ],
    "prop": "",
@@ -236,5 +374,12 @@
    "mood": "dark",
    "rain": true
   }
+ ],
+ "sources": [
+  "https://www.complex.com/music/2011/06/listen-the-weeknd-the-birds-part-1",
+  "https://www.stereogum.com/731682/the-weeknd-the-birds-part-1/music",
+  "https://www.spinmagazine.com/2011/08/free-mixtape-canadian-rb-phenom-weeknd/",
+  "https://highsnobiety.com/p/25-best-the-weeknd-songs",
+  "https://www.spinmagazine.com/2012/09/the-weeknd-debut-new-material-live-in-chicago/"
  ]
 }

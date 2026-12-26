@@ -1,22 +1,22 @@
-# Graph Report - tiktok_studio  (2026-12-25)
+# Graph Report - tiktok_studio  (2026-12-26)
 
 ## Corpus Check
-- 111 files · ~114,545 words
+- 111 files · ~115,168 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 2 file(s) not represented in the graph (top: .example 1, (none) 1)
 
 ## Summary
-- 1251 nodes · 3664 edges · 51 communities (42 shown, 9 thin omitted)
-- Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 228 edges (avg confidence: 0.89)
+- 1254 nodes · 3668 edges · 51 communities (40 shown, 11 thin omitted)
+- Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 218 edges (avg confidence: 0.89)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `3fdb15a9`
+- Built from commit: `ca3014f9`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- time
+- TikTokClient
 - render.py
 - pytest
 - test_film_blender.py
@@ -29,31 +29,31 @@
 - Renderer
 - rig.py
 - app.js
-- Context
+- conftest.py
 - Orchestrator
 - compositor.py
 - Script
 - CharacterSpec
-- test_units_and_api.py
-- film/pipeline.py
+- studio/pipeline.py
+- publishing.py
 - hex_rgb
-- studio/models.py
+- field_validator
 - numpy
 - DB
 - check_film
-- base.py
-- production.py
+- Settings
+- pathlib
 - canvas.py
 - test_story_bible.py
 - test_film_driver.py
-- agents/qa.py
+- world3d.py
 - subprocess
 - blender/sets.py
 - api.py
-- render/sets.py
+- Agent
 - pil
 - test_film_pipeline.py
-- media_url
+- time
 - test_film_audio.py
 - TikTok AI Studio
 - TrendResearcher
@@ -77,34 +77,34 @@
 ## Surprising Connections (you probably didn't know these)
 - `Architecture` --references--> `RenderPlan`  [INFERRED]
   README.md → studio/render/compositor.py
+- `test_camera_always_covers_the_frame()` --calls--> `camera()`  [EXTRACTED]
+  tests/test_songstory.py → studio/songstory/motion.py
 - `ctx()` --uses--> `Context`  [INFERRED]
   tests/conftest.py → studio/agents/base.py
-- `analytics()` --indirect_call--> `ctx()`  [INFERRED]
-  studio/api.py → tests/conftest.py
-- `tiktok_callback()` --indirect_call--> `ctx()`  [INFERRED]
-  studio/api.py → tests/conftest.py
-- `disconnect()` --indirect_call--> `ctx()`  [INFERRED]
-  studio/api.py → tests/conftest.py
+- `produced()` --uses--> `Context`  [INFERRED]
+  tests/conftest.py → studio/agents/base.py
+- `env()` --uses--> `Context`  [INFERRED]
+  tests/test_film_pipeline.py → studio/agents/base.py
 
 ## Import Cycles
 - None detected.
 
-## Communities (51 total, 9 thin omitted)
+## Communities (51 total, 11 thin omitted)
 
-### Community 0 - "time"
-Cohesion: 0.05
-Nodes (27): Agent, Accounts, AnalyticsManager, NotConnected, PublishingManager, analytics(), disconnect(), tiktok_callback() (+19 more)
+### Community 0 - "TikTokClient"
+Cohesion: 0.11
+Nodes (6): chunk_plan(), TikTokClient, TikTokError, total_chunks(), test_authorize_url_and_error_mapping(), test_chunk_plan_follows_tiktok_rules()
 
 ### Community 1 - "render.py"
-Cohesion: 0.06
-Nodes (54): _capsule(), _cel(), _char_sprite(), character(), _face(), _glow(), _grad(), _moon() (+46 more)
+Cohesion: 0.05
+Nodes (57): _capsule(), _cel(), _char_sprite(), character(), _face(), _glow(), _grad(), _moon() (+49 more)
 
 ### Community 2 - "pytest"
-Cohesion: 0.08
-Nodes (41): face_png(), face_set(), _rgb(), CameraSpec, CharInShot, FilmScript, FilmSet, Monster (+33 more)
+Cohesion: 0.11
+Nodes (33): CameraSpec, CharInShot, FilmScript, FilmSet, Monster, Shot, lock_series(), plan_shots() (+25 more)
 
 ### Community 3 - "test_film_blender.py"
-Cohesion: 0.08
+Cohesion: 0.07
 Nodes (45): blender_python(), run_shot(), _works(), _bpy(), cam_job(), char_job(), dark_fraction(), job() (+37 more)
 
 ### Community 4 - "math"
@@ -116,24 +116,24 @@ Cohesion: 0.15
 Nodes (41): material(), bed(), bench(), bush(), cabinet(), car(), clock(), cloud() (+33 more)
 
 ### Community 6 - "cinematic.py"
-Cohesion: 0.09
-Nodes (34): mouth_level(), _ambient(), blurred_set(), _camera(), clock(), _clock_face(), _count_up(), _dashboard() (+26 more)
+Cohesion: 0.08
+Nodes (39): is_blinking(), mouth_level(), _ambient(), blurred_set(), _camera(), clock(), _clock_face(), _dashboard() (+31 more)
 
 ### Community 7 - "tts.py"
-Cohesion: 0.08
-Nodes (19): VoiceActor, align_words(), _model(), _norm(), estimate_word_times(), kokoro_engine(), syllables(), TTS (+11 more)
+Cohesion: 0.10
+Nodes (13): VoiceActor, project_cost(), report(), estimate_word_times(), kokoro_engine(), syllables(), TTS, TTSResult (+5 more)
 
 ### Community 8 - "World"
-Cohesion: 0.11
-Nodes (9): mix(), Cam, camera_path(), clip_near(), fog(), self_check(), World, world_for() (+1 more)
+Cohesion: 0.12
+Nodes (10): draw_prop(), draw_set(), dress_set(), glow(), grad(), mix(), palette(), rgb() (+2 more)
 
 ### Community 9 - "create_app"
 Cohesion: 0.06
-Nodes (17): create_app(), add_account(), analytics_manual(), approve(), creator_info(), edit_character(), edit_script(), gen_concepts() (+9 more)
+Nodes (21): create_app(), approve(), calendar(), costs(), edit_character(), edit_script(), get_settings(), media_url() (+13 more)
 
 ### Community 10 - "Renderer"
 Cohesion: 0.14
-Nodes (6): clamp(), ease_out_back(), font(), spring(), captions(), Renderer
+Nodes (6): ease_out_back(), font(), spring(), captions(), Renderer, world_for()
 
 ### Community 11 - "rig.py"
 Cohesion: 0.10
@@ -143,77 +143,69 @@ Nodes (20): add_extras(), place_characters(), _accessory(), animate(), build_cha
 Cohesion: 0.12
 Nodes (34): act(), ago(), api(), askToken(), autoFoot(), board(), charCard(), closeModal() (+26 more)
 
-### Community 13 - "Context"
-Cohesion: 0.12
-Nodes (15): Context, _load_dotenv(), Settings, fake_tiktok(), FakeTikTok, make_settings(), orch(), produced() (+7 more)
+### Community 13 - "conftest.py"
+Cohesion: 0.16
+Nodes (9): add_account(), gen_concepts(), identity(), refresh_trends(), ctx(), fake_tiktok(), FakeTikTok, orch() (+1 more)
 
 ### Community 14 - "Orchestrator"
-Cohesion: 0.13
-Nodes (6): main(), Orchestrator, test_job_retry_backoff_and_stale_recovery(), test_paused_worker_does_not_produce(), test_plan_fills_future_slots_once(), test_script_edit_revalidates_and_requeues()
+Cohesion: 0.11
+Nodes (8): main(), produce_script(), Orchestrator, env(), test_job_retry_backoff_and_stale_recovery(), test_paused_worker_does_not_produce(), test_plan_fills_future_slots_once(), test_script_edit_revalidates_and_requeues()
 
 ### Community 15 - "compositor.py"
 Cohesion: 0.10
 Nodes (11): encode_frames(), _init_worker(), _render_block(), draw_particles(), _rect(), _star(), build_layers(), Camera (+3 more)
 
 ### Community 16 - "Script"
-Cohesion: 0.17
-Nodes (15): ArtDirector, cast_spec(), repair_bible(), Scriptwriter, match_topic(), niche_bank(), offline_concepts(), offline_script() (+7 more)
+Cohesion: 0.14
+Nodes (15): cast_spec(), Scriptwriter, match_topic(), niche_bank(), offline_concepts(), offline_script(), _rnd(), _short() (+7 more)
 
 ### Community 17 - "CharacterSpec"
 Cohesion: 0.13
-Nodes (17): build_plan(), VideoEditor, _bts_collage(), _slot_label(), StoryDesigner, video(), CharacterSpec, figure() (+9 more)
+Nodes (16): project_dir(), Animator, build_plan(), _srt(), VideoEditor, _bts_collage(), _slot_label(), StoryDesigner (+8 more)
 
-### Community 18 - "test_units_and_api.py"
-Cohesion: 0.16
-Nodes (9): ContentStrategist, hook_score(), hook_types(), novelty(), _terms(), test_learned_weights_change_scores(), test_research_and_strategy_offline(), test_api_settings_auth_and_flow() (+1 more)
+### Community 18 - "studio/pipeline.py"
+Cohesion: 0.09
+Nodes (19): bible_problems(), detect(), ffprobe(), flicker_jumps(), loudness(), ModerationVerdict, open_ending(), QualityAssurance (+11 more)
 
-### Community 19 - "film/pipeline.py"
-Cohesion: 0.19
-Nodes (11): project_dir(), film_mix(), _encode(), _kit_hash(), render_shots(), shot_key(), _jobs(), produce_film() (+3 more)
+### Community 19 - "publishing.py"
+Cohesion: 0.11
+Nodes (9): Accounts, NotConnected, creator_info(), disconnect(), tiktok_callback(), tiktok_connect(), expires_from(), SecretBox (+1 more)
 
 ### Community 20 - "hex_rgb"
-Cohesion: 0.17
-Nodes (18): char_preview(), hex_rgb(), shade(), _accessory(), arm_angles(), _blob(), _dot_face(), _face() (+10 more)
-
-### Community 21 - "studio/models.py"
-Cohesion: 0.17
-Nodes (11): Concept, ConceptBatch, _known(), _or(), Scene, SceneTiming, SetSpec, WordTiming (+3 more)
+Cohesion: 0.23
+Nodes (13): char_preview(), hex_rgb(), shade(), _accessory(), arm_angles(), _blob(), _dot_face(), _face() (+5 more)
 
 ### Community 22 - "numpy"
-Cohesion: 0.21
-Nodes (15): _add(), _adsr(), envelope(), generate_music(), _hat(), _kick(), _lowpass(), _midi() (+7 more)
+Cohesion: 0.22
+Nodes (14): _add(), _adsr(), envelope(), generate_music(), _hat(), _kick(), _lowpass(), _midi() (+6 more)
 
 ### Community 23 - "DB"
-Cohesion: 0.18
-Nodes (3): DB, _decode(), _encode()
+Cohesion: 0.11
+Nodes (6): DB, _decode(), _encode(), LLM, LLMError, make_llm()
 
 ### Community 24 - "check_film"
 Cohesion: 0.21
 Nodes (14): check_film(), _contact_sheet(), _loud_peak(), narration_length_ok(), _vdetect(), _by_name(), good(), test_black_second_fails() (+6 more)
 
-### Community 25 - "base.py"
-Cohesion: 0.15
-Nodes (3): LLM, LLMError, make_llm()
-
-### Community 26 - "production.py"
-Cohesion: 0.16
-Nodes (3): Animator, _srt(), ImageGen
+### Community 26 - "pathlib"
+Cohesion: 0.20
+Nodes (8): align_words(), _model(), _norm(), read_wav(), test_falls_back_to_estimate_without_whisper(), test_poor_match_falls_back(), test_whisper_words_mapped_onto_script_words(), wav()
 
 ### Community 27 - "canvas.py"
-Cohesion: 0.16
-Nodes (9): _draw_lines(), draw_text_block(), ease_in_out(), ease_out_cubic(), fit_text(), font_path(), rounded(), wrap() (+1 more)
+Cohesion: 0.13
+Nodes (13): clamp(), _draw_lines(), draw_text_block(), ease_in_out(), ease_out_cubic(), fit_text(), font_path(), rounded() (+5 more)
 
 ### Community 28 - "test_story_bible.py"
-Cohesion: 0.17
-Nodes (12): bible_problems(), story_ending(), _bible_renderer(), test_bible_problems_name_each_gap(), test_every_set_kind_shot_and_transition_renders(), test_first_frame_is_not_faded_in(), test_horror_look_is_dark_desaturated_and_alive(), test_like_subscribe_popup_in_last_seconds_only() (+4 more)
+Cohesion: 0.13
+Nodes (28): Context, ArtDirector, repair_bible(), story_ending(), Scene, Script, SetSpec, make_settings() (+20 more)
 
 ### Community 29 - "test_film_driver.py"
-Cohesion: 0.27
-Nodes (14): FakeRunner, jobs(), run(), test_all_jobs_produce_clips(), test_clip_keeps_the_job_frame_size(), test_clip_without_meta_is_rerendered(), test_failed_shot_retried_alone(), test_key_changes_with_blender_kit_source() (+6 more)
+Cohesion: 0.10
+Nodes (27): _encode(), _kit_hash(), render_shots(), shot_key(), face_png(), face_set(), _rgb(), FakeRunner (+19 more)
 
-### Community 30 - "agents/qa.py"
-Cohesion: 0.19
-Nodes (10): detect(), ffprobe(), flicker_jumps(), loudness(), ModerationVerdict, open_ending(), QualityAssurance, QAReport (+2 more)
+### Community 30 - "world3d.py"
+Cohesion: 0.16
+Nodes (8): mix(), base_sprite(), Cam, camera_path(), clip_near(), fog(), self_check(), test_every_environment_has_a_world()
 
 ### Community 31 - "subprocess"
 Cohesion: 0.29
@@ -224,28 +216,28 @@ Cohesion: 0.26
 Nodes (14): apartment(), bedroom(), _ceiling_lights(), control_room(), corridor(), _ground(), lab(), _pal() (+6 more)
 
 ### Community 33 - "api.py"
-Cohesion: 0.18
-Nodes (6): integrations(), _has(), _has_espeak(), project_cost(), report(), test_cost_tracking_and_tts_cache()
-
-### Community 34 - "render/sets.py"
 Cohesion: 0.24
-Nodes (9): draw_prop(), draw_set(), dress_set(), glow(), grad(), mix(), palette(), rgb() (+1 more)
+Nodes (3): integrations(), _has(), _has_espeak()
+
+### Community 34 - "Agent"
+Cohesion: 0.21
+Nodes (4): Agent, AnalyticsManager, analytics(), analytics_manual()
 
 ### Community 35 - "pil"
-Cohesion: 0.22
+Cohesion: 0.23
 Nodes (6): _paper(), paper_frame(), _wrap(), test_frame_labels_the_story_as_fiction(), test_paper_frame_has_title_box_and_warm_paper(), test_part_pill_only_when_given()
 
 ### Community 36 - "test_film_pipeline.py"
-Cohesion: 0.32
-Nodes (10): FakeRunner, script(), test_blocky_jobs_unchanged(), runner(), test_deadline_then_resume(), test_full_film_passes_qa(), test_short_narration_fails_before_render(), test_toon_film_renders_panel_jobs_in_paper_frame() (+2 more)
+Cohesion: 0.21
+Nodes (14): _jobs(), produce_film(), _thumb(), _voice(), FakeRunner, script(), test_blocky_jobs_unchanged(), runner() (+6 more)
 
-### Community 37 - "media_url"
-Cohesion: 0.20
-Nodes (11): calendar(), costs(), media_url(), overview(), present(), project(), projects(), publications() (+3 more)
+### Community 37 - "time"
+Cohesion: 0.42
+Nodes (11): PublishingManager, connect(), _ready_project(), test_approve_without_tiktok_connection(), test_direct_post_end_to_end(), test_duplicate_upload_prevented(), test_inbox_upload_is_not_reported_as_published(), test_privacy_must_be_allowed_and_is_not_retried() (+3 more)
 
 ### Community 38 - "test_film_audio.py"
-Cohesion: 0.39
-Nodes (6): film_cues(), Line, ShotTime, _shot(), test_cues_spread_over_shots_and_whoosh_on_set_change(), test_more_cues_than_shots_reuse_last_shot()
+Cohesion: 0.24
+Nodes (9): film_cues(), film_mix(), Line, ShotTime, write_wav(), _shot(), test_cues_spread_over_shots_and_whoosh_on_set_change(), test_film_mix_hits_minus_14_lufs() (+1 more)
 
 ### Community 39 - "TikTok AI Studio"
 Cohesion: 0.20
@@ -262,22 +254,22 @@ Nodes (5): Benchmarks (this container), Blocky film benchmark (2026-12-14), Cost
 ## Knowledge Gaps
 - **1 isolated node(s):** `tiktok-studio`
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 303 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **9 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **11 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `create_app()` connect `create_app` to `time`, `api.py`, `media_url`, `TrendResearcher`, `Context`, `Orchestrator`, `Script`, `CharacterSpec`, `test_units_and_api.py`, `hex_rgb`?**
-  _High betweenness centrality (0.094) - this node is a cross-community bridge._
+- **Why does `CharacterSpec` connect `CharacterSpec` to `api.py`, `pytest`, `test_film_blender.py`, `cinematic.py`, `tts.py`, `create_app`, `Renderer`, `compositor.py`, `Script`, `hex_rgb`, `field_validator`, `test_story_bible.py`, `test_film_driver.py`?**
+  _High betweenness centrality (0.085) - this node is a cross-community bridge._
 - **Are the 7 inferred relationships involving `create_app()` (e.g. with `Context` and `NotConnected`) actually correct?**
   _`create_app()` has 7 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `tiktok-studio` to the rest of the system?**
   _1 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `time` be split into smaller, more focused modules?**
-  _Cohesion score 0.050817160367722165 - nodes in this community are weakly interconnected._
-- **Why does `CharacterSpec` connect `CharacterSpec` to `api.py`, `pytest`, `test_film_blender.py`, `cinematic.py`, `create_app`, `Renderer`, `Context`, `compositor.py`, `Script`, `test_units_and_api.py`, `hex_rgb`, `studio/models.py`, `production.py`, `test_story_bible.py`?**
-  _High betweenness centrality (0.063) - this node is a cross-community bridge._
+- **Should `TikTokClient` be split into smaller, more focused modules?**
+  _Cohesion score 0.10984848484848485 - nodes in this community are weakly interconnected._
+- **Why does `create_app()` connect `create_app` to `TikTokClient`, `api.py`, `Agent`, `tts.py`, `TrendResearcher`, `conftest.py`, `Orchestrator`, `CharacterSpec`, `studio/pipeline.py`, `publishing.py`, `hex_rgb`, `Settings`, `test_story_bible.py`?**
+  _High betweenness centrality (0.076) - this node is a cross-community bridge._
 - **Are the 12 inferred relationships involving `CharacterSpec` (e.g. with `ArtDirector` and `StoryDesigner`) actually correct?**
   _`CharacterSpec` has 12 INFERRED edges - model-reasoned connections that need verification._
 - **Should `render.py` be split into smaller, more focused modules?**
-  _Cohesion score 0.05730238025271819 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.05417236662106703 - nodes in this community are weakly interconnected._

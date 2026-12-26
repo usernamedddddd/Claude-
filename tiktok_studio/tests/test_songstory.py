@@ -115,3 +115,10 @@ def test_lit_word_keeps_its_spaces():
     cols = img[100:200].max(axis=0) > 0
     runs = np.flatnonzero(np.diff(cols.astype(int)) == 1)  # starts of inked runs
     assert len(runs) >= 3  # three separate words, not one smeared block
+
+
+def test_qa_needs_over_a_minute_for_tiktok_rewards():
+    from studio.songstory.render import qa_checks
+    assert qa_checks({"width": 1080, "height": 1920, "duration": 61.5}) == []
+    assert qa_checks({"width": 1080, "height": 1920, "duration": 48.0}) == ["duration"]
+    assert qa_checks({"width": 1080, "height": 1920, "duration": 130.0}) == ["duration"]
