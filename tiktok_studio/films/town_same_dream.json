@@ -1,0 +1,1068 @@
+{
+ "title": "In This Town, Everybody Has the Same Dream",
+ "series_id": "",
+ "part": 1,
+ "parts": 1,
+ "hook": "In this town, everybody has the same dream.",
+ "cast": [
+  {
+   "name": "You",
+   "skin": "#EDEDED",
+   "hair": "#2B1B17",
+   "hair_style": "bald",
+   "outfit": "#5B5BF7",
+   "accent": "#FFD166",
+   "eye": "#1D1D2B",
+   "body": "round",
+   "accessory": "none",
+   "species": "human",
+   "face": "classic",
+   "outfit_type": "tee",
+   "role": "",
+   "personality": "",
+   "shirt": "#EDEDED",
+   "pants": "#E2E2E2",
+   "shoes": "#D8D8D8",
+   "head": "block"
+  },
+  {
+   "name": "Mia",
+   "skin": "#E8B48C",
+   "hair": "#3A1E14",
+   "hair_style": "long",
+   "outfit": "#5B5BF7",
+   "accent": "#FFD166",
+   "eye": "#1D1D2B",
+   "body": "round",
+   "accessory": "none",
+   "species": "human",
+   "face": "classic",
+   "outfit_type": "tee",
+   "role": "",
+   "personality": "",
+   "shirt": "#D94F70",
+   "pants": "#2B3A55",
+   "shoes": "#3B2A20",
+   "head": "block"
+  },
+  {
+   "name": "Doctor",
+   "skin": "#F0C9A8",
+   "hair": "#5A3A22",
+   "hair_style": "bun",
+   "outfit": "#5B5BF7",
+   "accent": "#FFD166",
+   "eye": "#1D1D2B",
+   "body": "tall",
+   "accessory": "lab_coat",
+   "species": "human",
+   "face": "classic",
+   "outfit_type": "tee",
+   "role": "",
+   "personality": "",
+   "shirt": "",
+   "pants": "#3A4A66",
+   "shoes": "",
+   "head": "block"
+  },
+  {
+   "name": "Ben",
+   "skin": "#8D5A3B",
+   "hair": "#111111",
+   "hair_style": "short",
+   "outfit": "#5B5BF7",
+   "accent": "#FFD166",
+   "eye": "#1D1D2B",
+   "body": "round",
+   "accessory": "none",
+   "species": "human",
+   "face": "classic",
+   "outfit_type": "tee",
+   "role": "",
+   "personality": "",
+   "shirt": "#E0A030",
+   "pants": "#4A3A2A",
+   "shoes": "#222222",
+   "head": "block"
+  }
+ ],
+ "sets": [
+  {
+   "id": "town",
+   "kind": "town_night",
+   "palette": [],
+   "props": []
+  },
+  {
+   "id": "bed",
+   "kind": "bedroom",
+   "palette": [],
+   "props": []
+  },
+  {
+   "id": "apt",
+   "kind": "apartment",
+   "palette": [],
+   "props": []
+  },
+  {
+   "id": "street",
+   "kind": "street",
+   "palette": [],
+   "props": []
+  },
+  {
+   "id": "hall",
+   "kind": "corridor",
+   "palette": [],
+   "props": []
+  },
+  {
+   "id": "lab",
+   "kind": "lab",
+   "palette": [],
+   "props": []
+  }
+ ],
+ "monsters": [
+  {
+   "id": "thing",
+   "kind": "shadow",
+   "color": "#3a2a20",
+   "glow": "#ffb020",
+   "scale": 1.0
+  }
+ ],
+ "lines": [
+  {
+   "narration": "In this town, everybody has the same dream. Every night. The exact same one.",
+   "shots": [
+    {
+     "set": "town",
+     "characters": [],
+     "camera": {
+      "type": "aerial",
+      "move": "push_in",
+      "subject": ""
+     },
+     "lighting": "night_blue",
+     "effects": [
+      "light_pillars"
+     ],
+     "beat": "",
+     "monster": ""
+    },
+    {
+     "set": "bed",
+     "characters": [
+      {
+       "name": "Ben",
+       "action": "sleep",
+       "expression": "sleeping",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": "Ben"
+     },
+     "lighting": "night_blue",
+     "effects": [],
+     "beat": "",
+     "monster": ""
+    },
+    {
+     "set": "bed",
+     "characters": [
+      {
+       "name": "Mia",
+       "action": "sleep",
+       "expression": "sleeping",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "close",
+      "move": "push_in",
+      "subject": "Mia"
+     },
+     "lighting": "night_blue",
+     "effects": [],
+     "beat": "",
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "same"
+   ],
+   "sfx": [
+    "boom"
+   ]
+  },
+  {
+   "narration": "At breakfast, nobody asks how you slept. They just argue about the ending.",
+   "shots": [
+    {
+     "set": "apt",
+     "characters": [
+      {
+       "name": "Mia",
+       "action": "talk",
+       "expression": "happy",
+       "look_at": "Ben"
+      },
+      {
+       "name": "Ben",
+       "action": "idle",
+       "expression": "neutral",
+       "look_at": "Mia"
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": "Mia"
+     },
+     "lighting": "warm_interior",
+     "effects": [],
+     "beat": "",
+     "monster": ""
+    },
+    {
+     "set": "apt",
+     "characters": [
+      {
+       "name": "Ben",
+       "action": "point",
+       "expression": "angry",
+       "look_at": "Mia"
+      },
+      {
+       "name": "Mia",
+       "action": "talk",
+       "expression": "angry",
+       "look_at": "Ben"
+      }
+     ],
+     "camera": {
+      "type": "wide",
+      "move": "pull_out",
+      "subject": "Ben"
+     },
+     "lighting": "warm_interior",
+     "effects": [],
+     "beat": "",
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "ending"
+   ],
+   "sfx": [
+    "pop"
+   ]
+  },
+  {
+   "narration": "Except you. You dream about nothing. Just black, and quiet, until morning.",
+   "shots": [
+    {
+     "set": "bed",
+     "characters": [
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "neutral",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "crash_zoom",
+      "subject": "You"
+     },
+     "lighting": "warm_interior",
+     "effects": [],
+     "beat": "",
+     "monster": ""
+    },
+    {
+     "set": "bed",
+     "characters": [
+      {
+       "name": "You",
+       "action": "sleep",
+       "expression": "sleeping",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "wide",
+      "move": "push_in",
+      "subject": "You"
+     },
+     "lighting": "night_blue",
+     "effects": [],
+     "beat": "",
+     "monster": ""
+    },
+    {
+     "set": "bed",
+     "characters": [
+      {
+       "name": "You",
+       "action": "sleep",
+       "expression": "sleeping",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "close",
+      "move": "hold",
+      "subject": "You"
+     },
+     "lighting": "night_blue",
+     "effects": [],
+     "beat": "",
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "Except"
+   ],
+   "sfx": [
+    "impact"
+   ]
+  },
+  {
+   "narration": "So Mia tells you the dream. There is a long hallway. At the end, a door. And every night, it opens a little more.",
+   "shots": [
+    {
+     "set": "street",
+     "characters": [
+      {
+       "name": "Mia",
+       "action": "talk",
+       "expression": "neutral",
+       "look_at": "You"
+      },
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "neutral",
+       "look_at": "Mia"
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": "Mia"
+     },
+     "lighting": "golden_hour",
+     "effects": [],
+     "beat": "",
+     "monster": ""
+    },
+    {
+     "set": "hall",
+     "characters": [],
+     "camera": {
+      "type": "medium",
+      "move": "dolly",
+      "subject": ""
+     },
+     "lighting": "night_blue",
+     "effects": [],
+     "beat": "",
+     "monster": ""
+    },
+    {
+     "set": "hall",
+     "characters": [
+      {
+       "name": "Mia",
+       "action": "walk",
+       "expression": "scared",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "track",
+      "subject": "Mia"
+     },
+     "lighting": "night_blue",
+     "effects": [
+      "fog"
+     ],
+     "beat": "",
+     "monster": ""
+    },
+    {
+     "set": "hall",
+     "characters": [
+      {
+       "name": "Mia",
+       "action": "idle",
+       "expression": "scared",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "close",
+      "move": "push_in",
+      "subject": "Mia"
+     },
+     "lighting": "portal_glow",
+     "effects": [],
+     "beat": "",
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "door"
+   ],
+   "sfx": [
+    "riser"
+   ]
+  },
+  {
+   "narration": "You ask what is behind it. She stops smiling. Nobody knows. They always wake up first.",
+   "shots": [
+    {
+     "set": "street",
+     "characters": [
+      {
+       "name": "You",
+       "action": "talk",
+       "expression": "neutral",
+       "look_at": "Mia"
+      },
+      {
+       "name": "Mia",
+       "action": "idle",
+       "expression": "sad",
+       "look_at": "You"
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": "You"
+     },
+     "lighting": "golden_hour",
+     "effects": [],
+     "beat": "",
+     "monster": ""
+    },
+    {
+     "set": "street",
+     "characters": [
+      {
+       "name": "Mia",
+       "action": "idle",
+       "expression": "scared",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "close",
+      "move": "push_in",
+      "subject": "Mia"
+     },
+     "lighting": "golden_hour",
+     "effects": [],
+     "beat": "",
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "behind"
+   ],
+   "sfx": [
+    "ding"
+   ]
+  },
+  {
+   "narration": "Then one morning, the whole town wakes up screaming. Last night, the door was wide open.",
+   "shots": [
+    {
+     "set": "bed",
+     "characters": [
+      {
+       "name": "Ben",
+       "action": "recoil",
+       "expression": "shocked",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "shake",
+      "subject": "Ben"
+     },
+     "lighting": "warm_interior",
+     "effects": [
+      "shake"
+     ],
+     "beat": "",
+     "monster": ""
+    },
+    {
+     "set": "street",
+     "characters": [
+      {
+       "name": "Mia",
+       "action": "run",
+       "expression": "scared",
+       "look_at": ""
+      },
+      {
+       "name": "Ben",
+       "action": "run",
+       "expression": "shocked",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "wide",
+      "move": "track",
+      "subject": "Mia"
+     },
+     "lighting": "golden_hour",
+     "effects": [],
+     "beat": "",
+     "monster": ""
+    },
+    {
+     "set": "hall",
+     "characters": [],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": ""
+     },
+     "lighting": "portal_glow",
+     "effects": [
+      "portal"
+     ],
+     "beat": "",
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "screaming"
+   ],
+   "sfx": [
+    "boom"
+   ]
+  },
+  {
+   "narration": "And the person standing behind it was you.",
+   "shots": [
+    {
+     "set": "hall",
+     "characters": [
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "neutral",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": "You"
+     },
+     "lighting": "portal_glow",
+     "effects": [
+      "portal"
+     ],
+     "beat": "",
+     "monster": ""
+    },
+    {
+     "set": "hall",
+     "characters": [
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "glowing",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "close",
+      "move": "crash_zoom",
+      "subject": "You"
+     },
+     "lighting": "portal_glow",
+     "effects": [],
+     "beat": "",
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "you"
+   ],
+   "sfx": [
+    "impact"
+   ]
+  },
+  {
+   "narration": "Now people cross the street when you walk by. So the doctor asks you to do one thing. Sleep.",
+   "shots": [
+    {
+     "set": "street",
+     "characters": [
+      {
+       "name": "You",
+       "action": "walk",
+       "expression": "sad",
+       "look_at": ""
+      },
+      {
+       "name": "Ben",
+       "action": "recoil",
+       "expression": "scared",
+       "look_at": "You"
+      }
+     ],
+     "camera": {
+      "type": "wide",
+      "move": "track",
+      "subject": "You"
+     },
+     "lighting": "golden_hour",
+     "effects": [],
+     "beat": "",
+     "monster": ""
+    },
+    {
+     "set": "lab",
+     "characters": [
+      {
+       "name": "Doctor",
+       "action": "talk",
+       "expression": "neutral",
+       "look_at": "You"
+      },
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "scared",
+       "look_at": "Doctor"
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": "Doctor"
+     },
+     "lighting": "lab_white",
+     "effects": [],
+     "beat": "",
+     "monster": ""
+    },
+    {
+     "set": "lab",
+     "characters": [
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "scared",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "close",
+      "move": "push_in",
+      "subject": "You"
+     },
+     "lighting": "lab_white",
+     "effects": [],
+     "beat": "",
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "Sleep"
+   ],
+   "sfx": [
+    "whoosh"
+   ]
+  },
+  {
+   "narration": "You close your eyes. And for the first time, it is not black. You see the hallway. From the other side.",
+   "shots": [
+    {
+     "set": "lab",
+     "characters": [
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "sleeping",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "close",
+      "move": "push_in",
+      "subject": "You"
+     },
+     "lighting": "night_blue",
+     "effects": [],
+     "beat": "",
+     "monster": ""
+    },
+    {
+     "set": "hall",
+     "characters": [
+      {
+       "name": "You",
+       "action": "look_around",
+       "expression": "shocked",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "pull_out",
+      "subject": "You"
+     },
+     "lighting": "portal_glow",
+     "effects": [
+      "fog"
+     ],
+     "beat": "",
+     "monster": ""
+    },
+    {
+     "set": "hall",
+     "characters": [
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "shocked",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": "You"
+     },
+     "lighting": "portal_glow",
+     "effects": [],
+     "beat": "",
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "other"
+   ],
+   "sfx": [
+    "riser"
+   ]
+  },
+  {
+   "narration": "The whole town is in there, sleepwalking. They were never dreaming. They were lost.",
+   "shots": [
+    {
+     "set": "hall",
+     "characters": [
+      {
+       "name": "Mia",
+       "action": "idle",
+       "expression": "sleeping",
+       "look_at": ""
+      },
+      {
+       "name": "Ben",
+       "action": "idle",
+       "expression": "sleeping",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": "Mia"
+     },
+     "lighting": "night_blue",
+     "effects": [
+      "fog"
+     ],
+     "beat": "",
+     "monster": ""
+    },
+    {
+     "set": "hall",
+     "characters": [
+      {
+       "name": "Doctor",
+       "action": "walk",
+       "expression": "sleeping",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "track",
+      "subject": "Doctor"
+     },
+     "lighting": "night_blue",
+     "effects": [
+      "fog"
+     ],
+     "beat": "",
+     "monster": ""
+    },
+    {
+     "set": "hall",
+     "characters": [
+      {
+       "name": "Mia",
+       "action": "idle",
+       "expression": "sleeping",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "close",
+      "move": "push_in",
+      "subject": "Mia"
+     },
+     "lighting": "night_blue",
+     "effects": [],
+     "beat": "",
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "lost"
+   ],
+   "sfx": [
+    "boom"
+   ]
+  },
+  {
+   "narration": "So you hold the door open. And one by one, you walk them home.",
+   "shots": [
+    {
+     "set": "hall",
+     "characters": [
+      {
+       "name": "You",
+       "action": "point",
+       "expression": "happy",
+       "look_at": "Mia"
+      },
+      {
+       "name": "Mia",
+       "action": "idle",
+       "expression": "sleeping",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": "You"
+     },
+     "lighting": "portal_glow",
+     "effects": [
+      "portal"
+     ],
+     "beat": "",
+     "monster": ""
+    },
+    {
+     "set": "town",
+     "characters": [
+      {
+       "name": "You",
+       "action": "walk",
+       "expression": "happy",
+       "look_at": ""
+      },
+      {
+       "name": "Mia",
+       "action": "walk",
+       "expression": "sleeping",
+       "look_at": ""
+      },
+      {
+       "name": "Ben",
+       "action": "walk",
+       "expression": "sleeping",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "wide",
+      "move": "track",
+      "subject": "You"
+     },
+     "lighting": "night_blue",
+     "effects": [
+      "light_pillars"
+     ],
+     "beat": "",
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "home"
+   ],
+   "sfx": [
+    "ding"
+   ]
+  },
+  {
+   "narration": "The next morning, nobody remembers a dream. They just smile, and say good morning.",
+   "shots": [
+    {
+     "set": "street",
+     "characters": [
+      {
+       "name": "Ben",
+       "action": "talk",
+       "expression": "happy",
+       "look_at": "You"
+      },
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "happy",
+       "look_at": "Ben"
+      }
+     ],
+     "camera": {
+      "type": "wide",
+      "move": "push_in",
+      "subject": "Ben"
+     },
+     "lighting": "golden_hour",
+     "effects": [],
+     "beat": "",
+     "monster": ""
+    },
+    {
+     "set": "street",
+     "characters": [
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "happy",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": "You"
+     },
+     "lighting": "golden_hour",
+     "effects": [],
+     "beat": "",
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "nobody"
+   ],
+   "sfx": [
+    "pop"
+   ]
+  },
+  {
+   "narration": "Except Mia. She leans in and whispers. Who was that standing behind you?",
+   "shots": [
+    {
+     "set": "street",
+     "characters": [
+      {
+       "name": "Mia",
+       "action": "talk",
+       "expression": "scared",
+       "look_at": "You"
+      },
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "happy",
+       "look_at": "Mia"
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": "Mia"
+     },
+     "lighting": "golden_hour",
+     "effects": [],
+     "beat": "",
+     "monster": ""
+    },
+    {
+     "set": "street",
+     "characters": [
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "shocked",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "extreme_close",
+      "move": "push_in",
+      "subject": "You"
+     },
+     "lighting": "golden_hour",
+     "effects": [],
+     "beat": "",
+     "monster": ""
+    },
+    {
+     "set": "hall",
+     "characters": [
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "scared",
+       "look_at": ""
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": "You"
+     },
+     "lighting": "horror_dark",
+     "effects": [],
+     "beat": "",
+     "monster": "thing"
+    }
+   ],
+   "emphasis": [
+    "behind"
+   ],
+   "sfx": [
+    "boom"
+   ]
+  }
+ ],
+ "caption": "Everybody in this town has the same dream. Except you. Would you open the door? (fictional story)",
+ "hashtags": [
+  "inthistown",
+  "fiction",
+  "animation",
+  "storytime",
+  "dreams"
+ ],
+ "music_mood": "mysterious",
+ "style": "toon"
+}

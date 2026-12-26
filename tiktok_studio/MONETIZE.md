@@ -1,5 +1,7 @@
 # Channel playbook (TikTok, Facebook Reels, YouTube Shorts)
 
+**`DAILY.md` is the current daily routine (Dec 26 2026): Claude makes, checks and posts every video. It wins over this file.**
+
 The owner's reference videos below define how every channel is run, for every format (mindset shorts, song
 stories, What If films). Each new format or change follows this playbook: hook in the first second, original
 content only, one video a day per lane, 61-120 s, titles people search, weekly numbers check.

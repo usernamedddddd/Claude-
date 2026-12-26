@@ -75,6 +75,11 @@ def place_camera(sc, cam_spec: dict, subject, others: list, frames: int, seed: i
         cam_z, look_z = base.z + H + 0.9, base.z + H * 0.9
     else:
         cam_z, look_z = base.z + ch * H, base.z + lh * H
+    if subject is not None and subject.get("lying"):  # asleep in bed: look down from the foot of the bed at the face
+        tight, dist = kind in ("close", "extreme_close"), min(dist, 5.0)
+        cam_z, look_z = base.z + (2.4 if tight else 3.0), base.z + 0.3
+        if tight:
+            base = Vector((head.x, head.y, base.z))
     direction = Vector((0.25, -1.0, 0)).normalized()  # slightly off-axis reads as cinematic
     if kind == "pov":
         direction = Vector((0, -1, 0))

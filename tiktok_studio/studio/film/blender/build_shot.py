@@ -15,6 +15,7 @@ from . import camera, effects, lighting, monsters, props, rig, sets, toon
 
 SET_KINDS = {"bedroom", "apartment", "corridor", "lab", "control_room", "silo", "street", "town_night", "plain"}
 SPACING = 2.2
+BED = (-2.2, 0.75, 0.85)  # feet of someone asleep on the bedroom set's bed, head on the pillow
 
 
 def main(job_path: str) -> None:
@@ -62,6 +63,7 @@ def place_characters(job: dict, shot: dict, frames: int) -> dict:
     cast = {c["name"]: c for c in job["cast"]}
     actors = {}
     n = len(shot["characters"])
+    in_bed = {s["id"] for s in job["sets"] if s["kind"] == "bedroom"} if n == 1 else set()  # the bed holds one
     for i, cs in enumerate(shot["characters"]):
         spec = cast[cs["name"]]
         if job.get("style") == "toon":
@@ -74,6 +76,8 @@ def place_characters(job: dict, shot: dict, frames: int) -> dict:
             root, parts, face_obj = rig.build_character(spec, faces, job["seed"])
         x = (i - (n - 1) / 2) * SPACING
         root.location = (x, 0, 0)
+        if cs["action"] == "sleep" and shot["set"] in in_bed:
+            root.location, root["lying"] = BED, True
         path = None
         if cs["action"] in ("walk", "run"):
             d = 0.9 if cs["action"] == "walk" else 1.8
@@ -141,6 +145,8 @@ def render(sc, job, out: Path) -> None:
     r.fps = 15
     sc.eevee.taa_render_samples = job.get("samples", 8)
     sc.frame_start, sc.frame_end = 1, job["frames"]
+    if job.get("only"):  # preview: a single frame of the shot
+        sc.frame_start = sc.frame_end = job["only"]
     r.image_settings.file_format = "PNG"
     r.filepath = str(out / "f_####")
     bpy.ops.render.render(animation=True)

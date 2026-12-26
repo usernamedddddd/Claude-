@@ -360,6 +360,7 @@ def toonify(sc, lighting: str = "") -> None:
         mod.material_offset = len(ob.data.materials) - 1
         if "ink" in ob.vertex_groups:
             mod.vertex_group, mod.thickness_vertex_group = "ink", 0.35
+    sc.eevee.use_shadows = False  # flat toon shading shows no visible shadow; they cost 2-7x the frame time and exhaust memory
     sc.view_settings.view_transform = "Standard"
     sc.view_settings.look = "None"
     if sc.world:  # haze greys the flat colours; the fog effect adds its own when a shot asks for it
