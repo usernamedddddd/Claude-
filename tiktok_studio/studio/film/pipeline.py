@@ -13,7 +13,7 @@ from studio.film.audio import film_cues, film_mix
 from studio.film.blender_env import run_shot
 from studio.film.driver import render_shots, shot_key
 from studio.film.faces import face_set
-from studio.film.layout import paper_frame
+from studio.film.layout import end_card, paper_frame
 from studio.film.models import FilmScript
 from studio.film.qa import check_film, narration_length_ok
 from studio.film.series import lock_series
@@ -21,6 +21,8 @@ from studio.film.timing import plan_shots
 from studio.integrations.tts import TTS
 
 LEAD, GAP, TAIL = 0.3, 0.25, 0.6  # seconds of air before, between and after narration lines
+CARD_S = 2.6  # seconds the end card with the channel names stays up (low poly films)
+ACCOUNTS = Path(__file__).resolve().parents[2] / "films" / "accounts.json"
 SIZE = {"blocky": (720, 1280, 8), "toon": (800, 450, 4), "lowpoly": (1080, 1920, 0)}  # width, height, Eevee samples per style
 
 
@@ -115,15 +117,19 @@ def produce_film(ctx, orch, acct: int, script_path: str, clips_dir: Path, max_se
         return base | {"status": "partial", "pending": len(res["pending"])}
 
     keys = [shot_key(j) for j in jobs]
+    hold = CARD_S if script.style == "lowpoly" else 0.0
     mix = film_mix([(s[0], Path(w)) for s, w in zip(v["spans"], v["wavs"])], film_cues(script.lines, times),
-                   script.music_mood, v["seconds"], pid, d / "mix.wav")
+                   script.music_mood, v["seconds"] + hold, pid, d / "mix.wav")
     emphasis = {w for ln in script.lines for w in ln.emphasis}
     ass = subtitles_ass(v["words"], emphasis, d / "subs.ass", style=script.style,
-                        title=script.title + (f" (part {script.part})" if script.parts > 1 else ""))
+                        title=script.title + (f" (part\u00a0{script.part})" if script.parts > 1 else ""))
     frame = None
     if script.style == "toon":
         frame = paper_frame(script.title, f"Part {script.part}" if script.parts > 1 else "", d / "frame.png")
-    video = assemble([clips_dir / f"{k}.mp4" for k in keys], mix, ass, d / "film.mp4", frame=frame)
+    video = assemble([clips_dir / f"{k}.mp4" for k in keys], mix, ass, d / "film.mp4", frame=frame, card_s=hold,
+                     card=end_card(json.loads(ACCOUNTS.read_text()),
+                                   f"Part {script.part + 1} is next" if script.part < script.parts else "Follow the story",
+                                   d / "card.png") if hold else None)
     sigs = [json.loads((clips_dir / f"{k}.json").read_text()).get("signatures", {}) for k in keys]
     for sig, job in zip(sigs, jobs):  # a character must look the same in every shot of the same look
         for c in job["shot"]["characters"]:

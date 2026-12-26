@@ -62,13 +62,21 @@ def subtitles_ass(words: list[dict], emphasis: set[str], out: Path, w: int = 108
     return out
 
 
-def assemble(clips: list[Path], audio: Path, ass: Path, out: Path, frame: Path | None = None) -> Path:
-    """frame: a 1080x1920 paper frame; the clips then fill its 16:9 panel instead of the whole screen."""
+def assemble(clips: list[Path], audio: Path, ass: Path, out: Path, frame: Path | None = None,
+             card: Path | None = None, card_s: float = 0.0) -> Path:
+    """card: full-frame PNG faded in over the held last frame for the final card_s seconds.
+    frame: a 1080x1920 paper frame; the clips then fill its 16:9 panel instead of the whole screen."""
     listing = out.with_suffix(".concat.txt")
     listing.write_text("".join(f"file '{Path(c).resolve()}'\n" for c in clips))
     secs = duration(audio)
     # pad with the last frame so a short clip set never cuts the audio; -t trims to the audio length
-    if frame is None:
+    if card is not None:
+        at = secs - card_s
+        inputs, vmap = ["-loop", "1", "-framerate", "30", "-i", str(Path(card).resolve())], "[v]"
+        filt = ["-filter_complex",
+                f"[0:v]fps=30,scale=1080:1920:flags=lanczos,tpad=stop_mode=clone:stop_duration={card_s + 2:.2f},ass={ass.name}[p];"
+                f"[2:v]format=rgba,fade=t=in:st={at:.2f}:d=0.3:alpha=1[c];[p][c]overlay=0:0:shortest=0[v]"]
+    elif frame is None:
         filt = ["-vf", f"fps=30,scale=1080:1920:flags=lanczos,tpad=stop_mode=clone:stop_duration=2,ass={ass.name}"]
         inputs, vmap = [], "0:v"
     else:

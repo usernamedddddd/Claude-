@@ -65,3 +65,22 @@ def paper_frame(title: str, part_label: str, out: Path) -> Path:
     d.text((W / 2, 1740), "FICTIONAL STORY", font=lf, fill=(28, 24, 22), anchor="mm")  # the story is labelled fiction on screen too
     bg.save(out)
     return Path(out)
+
+
+def end_card(accounts: dict[str, str], heading: str, out: Path) -> Path:
+    """Transparent full-frame PNG with a small panel naming the channel on each app; shown over the held last frame."""
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    big, app, user = (ImageFont.truetype(str(FONTS / f), n) for f, n in
+                      (("Inter-Black.otf", 54), ("Inter-ExtraBold.otf", 38), ("Inter-Black.otf", 42)))
+    x0, x1, row = 130, W - 130, 78
+    y0 = 1010
+    y1 = y0 + 130 + row * len(accounts) + 24
+    d.rounded_rectangle((x0, y0, x1, y1), 28, fill=(10, 8, 10, 236))
+    d.text((W / 2, y0 + 68), heading, font=big, fill=(255, 214, 10), anchor="mm")
+    for i, (name, handle) in enumerate(accounts.items()):
+        y = y0 + 130 + row * i + row / 2
+        d.text((x0 + 48, y), name, font=app, fill=(190, 182, 176), anchor="lm")
+        d.text((x1 - 48, y), handle, font=user, fill=(255, 255, 255), anchor="rm")
+    im.save(out)
+    return Path(out)

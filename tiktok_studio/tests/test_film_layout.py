@@ -26,3 +26,9 @@ def test_frame_labels_the_story_as_fiction(tmp_path):
     img = np.asarray(Image.open(paper_frame("T", "", tmp_path / "f.png")).convert("L")).astype(int)
     band = img[1690:1790, 240:840]
     assert (band < 40).mean() > 0.02  # dark "FICTIONAL STORY" label on the paper
+
+
+def test_end_card_is_a_small_panel_on_a_clear_frame(tmp_path):
+    from studio.film.layout import end_card
+    im = Image.open(end_card({"TikTok": "@afterthedoor", "YouTube": "Spider.e99"}, "Follow the story", tmp_path / "c.png"))
+    assert im.size == (1080, 1920) and im.getpixel((540, 300))[3] == 0 and im.getpixel((150, 1100))[3] > 200
