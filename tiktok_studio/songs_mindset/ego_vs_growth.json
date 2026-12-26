@@ -1,18 +1,114 @@
-{"slug": "ego_vs_growth", "title": "Your Ego Is Blocking the Door",
- "caption": "You can be right or you can grow.", "hashtags": ["ego", "mindset", "growth", "motivation", "animation"],
+{
+ "slug": "ego_vs_growth",
+ "title": "Your Ego Is Blocking the Door",
+ "caption": "You can be right or you can grow.",
+ "hashtags": [
+  "ego",
+  "mindset",
+  "growth",
+  "motivation",
+  "animation"
+ ],
  "music_mood": "mysterious",
  "beats": [
-  {"text": "Someone tells you you're wrong.", "scene": "office", "action": "stand", "labels": ["FEEDBACK"]},
-  {"text": "Something inside you gets loud.", "scene": "void", "action": "stand", "foe": "shadow", "foe_label": "EGO"},
-  {"text": "It wants to win the argument.", "scene": "void", "action": "fight", "foe": "shadow", "foe_label": "EGO"},
-  {"text": "It wants to look good.", "scene": "city", "action": "stand", "foe": "crowd", "foe_label": "APPROVAL"},
-  {"text": "But ego is a locked gate.", "scene": "road", "action": "push", "foe": "gate", "foe_label": "EGO"},
-  {"text": "Nothing new gets through.", "scene": "road", "action": "push", "foe": "gate", "foe_label": "PRIDE"},
-  {"text": "Growth asks one hard thing.", "scene": "void", "action": "kneel", "labels": ["HUMILITY"]},
-  {"text": "Admit you don't know yet.", "scene": "void", "action": "kneel", "labels": ["NOT YET"]},
-  {"text": "Then listen.", "scene": "office", "action": "sit", "labels": ["LEARN"]},
-  {"text": "Then try again.", "scene": "void", "action": "rise", "labels": ["AGAIN"]},
-  {"text": "The gate opens from the inside.", "scene": "road", "action": "walk", "labels": ["OPEN MIND"]},
-  {"text": "Every step after is yours.", "scene": "stairs", "action": "climb", "labels": ["GROWTH"]},
-  {"text": "Lose the ego. Keep the lesson.", "scene": "cliff", "action": "stand", "labels": ["YOU"]}
- ]}
+  {
+   "text": "Someone tells you you're wrong.",
+   "scene": "office",
+   "action": "stand",
+   "labels": [],
+   "foe": "crowd",
+   "foe_label": "FEEDBACK"
+  },
+  {
+   "text": "Something inside you gets loud.",
+   "scene": "void",
+   "action": "stand",
+   "foe": "shadow",
+   "foe_label": "EGO"
+  },
+  {
+   "text": "It wants to win the argument.",
+   "scene": "void",
+   "action": "fight",
+   "foe": "shadow",
+   "foe_label": "EGO"
+  },
+  {
+   "text": "It wants to look good.",
+   "scene": "city",
+   "action": "stand",
+   "foe": "crowd",
+   "foe_label": "APPROVAL"
+  },
+  {
+   "text": "But ego is a locked gate.",
+   "scene": "road",
+   "action": "push",
+   "foe": "gate",
+   "foe_label": "EGO"
+  },
+  {
+   "text": "Nothing new gets through.",
+   "scene": "road",
+   "action": "push",
+   "foe": "gate",
+   "foe_label": "PRIDE"
+  },
+  {
+   "text": "Growth asks one hard thing.",
+   "scene": "void",
+   "action": "kneel",
+   "labels": [
+    "HUMILITY"
+   ]
+  },
+  {
+   "text": "Admit you don't know yet.",
+   "scene": "void",
+   "action": "kneel",
+   "labels": [
+    "NOT YET"
+   ]
+  },
+  {
+   "text": "Then listen.",
+   "scene": "office",
+   "action": "sit",
+   "labels": [
+    "LEARN"
+   ]
+  },
+  {
+   "text": "Then try again.",
+   "scene": "void",
+   "action": "rise",
+   "labels": [
+    "AGAIN"
+   ]
+  },
+  {
+   "text": "The gate opens from the inside.",
+   "scene": "road",
+   "action": "walk",
+   "labels": [
+    "OPEN MIND"
+   ]
+  },
+  {
+   "text": "Every step after is yours.",
+   "scene": "stairs",
+   "action": "climb",
+   "labels": [
+    "GROWTH"
+   ]
+  },
+  {
+   "text": "Lose the ego. Keep the lesson.",
+   "scene": "cliff",
+   "action": "stand",
+   "labels": [
+    "YOU"
+   ]
+  }
+ ]
+}

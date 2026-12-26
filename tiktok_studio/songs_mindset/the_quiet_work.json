@@ -1,18 +1,115 @@
-{"slug": "the_quiet_work", "title": "Nobody Sees the Quiet Work",
- "caption": "Results are loud. The work that made them was silent.", "hashtags": ["grind", "mindset", "discipline", "motivation", "animation"],
+{
+ "slug": "the_quiet_work",
+ "title": "Nobody Sees the Quiet Work",
+ "caption": "Results are loud. The work that made them was silent.",
+ "hashtags": [
+  "grind",
+  "mindset",
+  "discipline",
+  "motivation",
+  "animation"
+ ],
  "music_mood": "emotional",
  "beats": [
-  {"text": "They only see the result.", "scene": "arena", "action": "stand", "labels": ["SUCCESS"]},
-  {"text": "They never saw the nights.", "scene": "bedroom", "action": "sit", "labels": ["2 AM"]},
-  {"text": "Working while others slept.", "scene": "office", "action": "sit", "labels": ["FOCUS"]},
-  {"text": "Failing where no one watched.", "scene": "void", "action": "kneel", "labels": ["FAIL", "AGAIN"]},
-  {"text": "Doubt sat right beside you.", "scene": "void", "action": "sit", "foe": "shadow", "foe_label": "DOUBT"},
-  {"text": "Friends went the easy way.", "scene": "city", "action": "walk", "foe": "crowd", "foe_label": "EASY ROAD"},
-  {"text": "You kept the hard road.", "scene": "road", "action": "walk", "labels": ["SACRIFICE"]},
-  {"text": "The wall didn't move for months.", "scene": "storm", "action": "push", "foe": "wall", "foe_label": "NO RESULTS"},
-  {"text": "Then one day it cracked.", "scene": "storm", "action": "fight", "foe": "wall", "foe_label": "NO RESULTS"},
-  {"text": "Now they call it luck.", "scene": "arena", "action": "run", "foe": "rivals", "foe_label": "THEM"},
-  {"text": "Let them.", "scene": "arena", "action": "run", "labels": ["SILENCE"]},
-  {"text": "You know what it took.", "scene": "stairs", "action": "climb", "labels": ["PROOF"]},
-  {"text": "Keep doing the quiet work.", "scene": "cliff", "action": "stand", "labels": ["YOU"]}
- ]}
+  {
+   "text": "They only see you winning.",
+   "scene": "arena",
+   "action": "run",
+   "labels": [],
+   "foe": "rivals",
+   "foe_label": "THEM"
+  },
+  {
+   "text": "They never saw the nights.",
+   "scene": "bedroom",
+   "action": "sit",
+   "labels": [
+    "2 AM"
+   ]
+  },
+  {
+   "text": "Working while others slept.",
+   "scene": "office",
+   "action": "sit",
+   "labels": [
+    "FOCUS"
+   ]
+  },
+  {
+   "text": "Failing where no one watched.",
+   "scene": "void",
+   "action": "kneel",
+   "labels": [
+    "FAIL",
+    "AGAIN"
+   ]
+  },
+  {
+   "text": "Doubt sat right beside you.",
+   "scene": "void",
+   "action": "sit",
+   "foe": "shadow",
+   "foe_label": "DOUBT"
+  },
+  {
+   "text": "Friends went the easy way.",
+   "scene": "city",
+   "action": "walk",
+   "foe": "crowd",
+   "foe_label": "EASY ROAD"
+  },
+  {
+   "text": "You kept the hard road.",
+   "scene": "road",
+   "action": "walk",
+   "labels": [
+    "SACRIFICE"
+   ]
+  },
+  {
+   "text": "The wall didn't move for months.",
+   "scene": "storm",
+   "action": "push",
+   "foe": "wall",
+   "foe_label": "NO RESULTS"
+  },
+  {
+   "text": "Then one day it cracked.",
+   "scene": "storm",
+   "action": "fight",
+   "foe": "wall",
+   "foe_label": "NO RESULTS"
+  },
+  {
+   "text": "Now they call it luck.",
+   "scene": "arena",
+   "action": "run",
+   "foe": "rivals",
+   "foe_label": "THEM"
+  },
+  {
+   "text": "Let them.",
+   "scene": "arena",
+   "action": "run",
+   "labels": [
+    "SILENCE"
+   ]
+  },
+  {
+   "text": "You know what it took.",
+   "scene": "stairs",
+   "action": "climb",
+   "labels": [
+    "PROOF"
+   ]
+  },
+  {
+   "text": "Keep doing the quiet work.",
+   "scene": "cliff",
+   "action": "stand",
+   "labels": [
+    "YOU"
+   ]
+  }
+ ]
+}

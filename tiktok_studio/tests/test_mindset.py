@@ -58,3 +58,11 @@ def test_every_script_in_the_repo_is_valid():
     assert files
     for f in files:
         MindsetShort.model_validate_json(f.read_text())
+
+
+def test_first_beat_must_hook_with_a_foe_or_motion():
+    # an opener of a figure standing still gets swiped away; open on the struggle instead
+    with pytest.raises(ValidationError):
+        MindsetShort.model_validate(_short(action="stand"))
+    MindsetShort.model_validate(_short(action="stand", foe="shadow"))
+    MindsetShort.model_validate(_short(action="run"))

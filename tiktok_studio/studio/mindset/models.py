@@ -9,6 +9,7 @@ Scene = Literal["void", "road", "stairs", "bedroom", "office", "arena", "cliff",
 Action = Literal["stand", "walk", "run", "push", "pull", "climb", "kneel", "rise", "jump", "fight", "sit"]
 Foe = Literal["", "crowd", "wall", "shadow", "rope", "boulder", "gate", "rivals", "chains"]
 
+STILL = ("stand", "sit", "kneel")
 MIN_SECONDS = 61  # TikTok Creator Rewards pays only for videos over one minute
 
 
@@ -32,6 +33,9 @@ class MindsetShort(BaseModel):
 
     @model_validator(mode="after")
     def _long_enough(self):
+        first = self.beats[0]
+        if first.action in STILL and not first.foe:  # a still opener gets swiped; open on the struggle
+            raise ValueError("first beat needs a foe or a moving action")
         if self.seconds < MIN_SECONDS:
             raise ValueError(f"runs {self.seconds:.1f}s; needs at least {MIN_SECONDS}s")
         return self

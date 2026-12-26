@@ -201,7 +201,7 @@ def _floating(img: Image.Image, labels: list[str], t: float) -> None:
         _label(img, w, (x, y), 50, a)
 
 
-def _headline(img: Image.Image, text: str, t: float) -> None:
+def _headline(img: Image.Image, text: str, t: float, instant: bool = False) -> None:
     words = text.split()
     f = font("Inter-Black", 74)
     d = ImageDraw.Draw(img)
@@ -214,14 +214,14 @@ def _headline(img: Image.Image, text: str, t: float) -> None:
         else:
             cur = nxt
     lines.append(cur)
-    shown = int(min(len(words), t / 0.22 + 1))  # words appear one at a time
+    shown = len(words) if instant else int(min(len(words), t / 0.22 + 1))  # words appear one at a time
     i = 0
     for n, line in enumerate(lines):
         y = 230 + n * 92
         x = (W - d.textlength(line, font=f)) / 2
         for w in line.split():
             if i < shown:
-                k = ease_out_cubic(min(1.0, (t - i * 0.22) / 0.25))
+                k = 1.0 if instant else ease_out_cubic(min(1.0, (t - i * 0.22) / 0.25))
                 d.text((x + 4, y + 4 + 20 * (1 - k)), w, font=f, fill=(0, 0, 0, int(140 * k)))
                 d.text((x, y + 20 * (1 - k)), w, font=f, fill=(255, 255, 255, int(255 * k)))
             x += d.textlength(w + " ", font=f)
@@ -258,7 +258,7 @@ def draw_frame(short: MindsetShort, i: int, bg: Image.Image, t_in_beat: float, t
     img.alpha_composite(spr, (int(hx - ax), int(hy - ay)))
     _floating(img, b.labels, t_in_beat)
     img.alpha_composite(_vignette())
-    _headline(img, b.text, t_in_beat)
+    _headline(img, b.text, t_in_beat, instant=i == 0)  # the hook line is on screen from frame one
     z = 1.0 + 0.05 * (t_in_beat / b.seconds)  # slow push-in
     if z > 1.001:
         cw, ch = int(W / z), int(H / z)

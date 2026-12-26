@@ -1,18 +1,117 @@
-{"slug": "start_before_ready", "title": "You Will Never Feel Ready",
- "caption": "Ready is a feeling that shows up after you start.", "hashtags": ["startnow", "mindset", "motivation", "selfimprovement", "animation"],
+{
+ "slug": "start_before_ready",
+ "title": "You Will Never Feel Ready",
+ "caption": "Ready is a feeling that shows up after you start.",
+ "hashtags": [
+  "startnow",
+  "mindset",
+  "motivation",
+  "selfimprovement",
+  "animation"
+ ],
  "music_mood": "epic",
  "beats": [
-  {"text": "You're waiting to feel ready.", "scene": "bedroom", "action": "sit", "labels": ["SOMEDAY"]},
-  {"text": "Waiting for the perfect plan.", "scene": "office", "action": "sit", "labels": ["PLAN", "PLAN B"]},
-  {"text": "The perfect moment.", "scene": "void", "action": "stand", "labels": ["TOMORROW"]},
-  {"text": "Fear is good at waiting too.", "scene": "void", "action": "stand", "foe": "shadow", "foe_label": "FEAR"},
-  {"text": "It holds you right where you are.", "scene": "void", "action": "pull", "foe": "chains", "foe_label": "FEAR"},
-  {"text": "Ready doesn't come first.", "scene": "road", "action": "stand", "labels": ["TRUTH"]},
-  {"text": "It comes after the first step.", "scene": "road", "action": "walk", "labels": ["STEP ONE"]},
-  {"text": "The first step is clumsy.", "scene": "stairs", "action": "climb", "labels": ["MISTAKES"]},
-  {"text": "The tenth one is easier.", "scene": "stairs", "action": "climb", "labels": ["PROGRESS"]},
-  {"text": "By the hundredth, you're running.", "scene": "arena", "action": "run", "foe": "rivals", "foe_label": "WAITERS"},
-  {"text": "They're still making plans.", "scene": "office", "action": "run", "labels": ["THEM"]},
-  {"text": "There is no perfect moment.", "scene": "cliff", "action": "stand", "labels": ["NOW"]},
-  {"text": "Start before you're ready.", "scene": "cliff", "action": "jump", "labels": ["GO"]}
- ]}
+  {
+   "text": "You're waiting to feel ready.",
+   "scene": "bedroom",
+   "action": "sit",
+   "labels": [],
+   "foe": "chains",
+   "foe_label": "SOMEDAY"
+  },
+  {
+   "text": "Waiting for the perfect plan.",
+   "scene": "office",
+   "action": "sit",
+   "labels": [
+    "PLAN",
+    "PLAN B"
+   ]
+  },
+  {
+   "text": "The perfect moment.",
+   "scene": "void",
+   "action": "stand",
+   "labels": [
+    "TOMORROW"
+   ]
+  },
+  {
+   "text": "Fear is good at waiting too.",
+   "scene": "void",
+   "action": "stand",
+   "foe": "shadow",
+   "foe_label": "FEAR"
+  },
+  {
+   "text": "It holds you right where you are.",
+   "scene": "void",
+   "action": "pull",
+   "foe": "chains",
+   "foe_label": "FEAR"
+  },
+  {
+   "text": "Ready doesn't come first.",
+   "scene": "road",
+   "action": "stand",
+   "labels": [
+    "TRUTH"
+   ]
+  },
+  {
+   "text": "It comes after the first step.",
+   "scene": "road",
+   "action": "walk",
+   "labels": [
+    "STEP ONE"
+   ]
+  },
+  {
+   "text": "The first step is clumsy.",
+   "scene": "stairs",
+   "action": "climb",
+   "labels": [
+    "MISTAKES"
+   ]
+  },
+  {
+   "text": "The tenth one is easier.",
+   "scene": "stairs",
+   "action": "climb",
+   "labels": [
+    "PROGRESS"
+   ]
+  },
+  {
+   "text": "By the hundredth, you're running.",
+   "scene": "arena",
+   "action": "run",
+   "foe": "rivals",
+   "foe_label": "WAITERS"
+  },
+  {
+   "text": "They're still making plans.",
+   "scene": "office",
+   "action": "run",
+   "labels": [
+    "THEM"
+   ]
+  },
+  {
+   "text": "There is no perfect moment.",
+   "scene": "cliff",
+   "action": "stand",
+   "labels": [
+    "NOW"
+   ]
+  },
+  {
+   "text": "Start before you're ready.",
+   "scene": "cliff",
+   "action": "jump",
+   "labels": [
+    "GO"
+   ]
+  }
+ ]
+}
