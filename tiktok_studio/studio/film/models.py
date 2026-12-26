@@ -77,7 +77,7 @@ class FilmScript(BaseModel):
     caption: str
     hashtags: list[str]
     music_mood: str = "mysterious"
-    style: Literal["blocky", "toon", "lowpoly"] = "blocky"  # lowpoly: faceted, full screen, 30 fps; toon: cel-shaded 16:9 panel in a torn-paper frame
+    style: Literal["blocky", "toon", "lowpoly", "cartoon"] = "blocky"  # cartoon: flat inked people in a painted 3D world (cartoon/); lowpoly: faceted, full screen, 30 fps; toon: cel-shaded 16:9 panel in a torn-paper frame
 
     def dressed(self, name: str, look: str = "") -> CharacterSpec:
         """The character as they look at this point of the story."""

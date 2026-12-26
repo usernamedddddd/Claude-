@@ -148,6 +148,14 @@
    "props": []
   },
   {
+   "id": "road",
+   "kind": "street",
+   "palette": [],
+   "props": [
+    "car"
+   ]
+  },
+  {
    "id": "town",
    "kind": "town_night",
    "palette": [],
@@ -549,7 +557,7 @@
      "monster": ""
     },
     {
-     "set": "street",
+     "set": "road",
      "characters": [
       {
        "name": "Sam",
@@ -626,7 +634,7 @@
      "monster": ""
     },
     {
-     "set": "street",
+     "set": "road",
      "characters": [
       {
        "name": "You",
@@ -839,6 +847,30 @@
      "characters": [
       {
        "name": "You",
+       "action": "look_around",
+       "expression": "scared",
+       "look_at": "",
+       "look": "worn",
+       "behind": false
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": "You"
+     },
+     "lighting": "night_blue",
+     "effects": [
+      "fog"
+     ],
+     "beat": "",
+     "monster": ""
+    },
+    {
+     "set": "street",
+     "characters": [
+      {
+       "name": "You",
        "action": "recoil",
        "expression": "shocked",
        "look_at": "",
@@ -847,7 +879,7 @@
       }
      ],
      "camera": {
-      "type": "medium",
+      "type": "close",
       "move": "shake",
       "subject": "You"
      },
@@ -1010,5 +1042,5 @@
   "storytime"
  ],
  "music_mood": "epic",
- "style": "lowpoly"
+ "style": "cartoon"
 }

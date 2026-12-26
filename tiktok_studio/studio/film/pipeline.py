@@ -11,6 +11,7 @@ from studio.film.align import align_words
 from studio.film.assemble import assemble, subtitles_ass
 from studio.film.audio import film_cues, film_mix
 from studio.film.blender_env import run_shot
+from studio.film.cartoon_env import run_cartoon
 from studio.film.driver import render_shots, shot_key
 from studio.film.faces import face_set
 from studio.film.layout import end_card, paper_frame
@@ -23,7 +24,10 @@ from studio.integrations.tts import TTS
 LEAD, GAP, TAIL = 0.3, 0.25, 0.6  # seconds of air before, between and after narration lines
 CARD_S = 2.6  # seconds the end card with the channel names stays up (low poly films)
 ACCOUNTS = Path(__file__).resolve().parents[2] / "films" / "accounts.json"
-SIZE = {"blocky": (720, 1280, 8), "toon": (800, 450, 4), "lowpoly": (1080, 1920, 0)}  # width, height, Eevee samples per style
+SIZE = {"blocky": (720, 1280, 8), "toon": (800, 450, 4), "lowpoly": (1080, 1920, 0), "cartoon": (1080, 1920, 0)}  # width, height, Eevee samples per style
+
+
+FULL = ("lowpoly", "cartoon")  # full screen, 30 fps, title and end cards
 
 
 def _safe(name: str) -> str:  # same rule as blender.rig.safe, which cannot be imported without bpy
@@ -63,8 +67,12 @@ def _jobs(script: FilmScript, times, faces_dir: Path) -> list[dict]:
         jobs.append({"shot": shot.model_dump(), "cast": [script.dressed(c.name, c.look).model_dump() for c in shot.characters], "sets": [sets[shot.set]],
                      "monsters": [mons[shot.monster]] if shot.monster else [], "faces_dir": str(faces_dir),
                      "frames": t.frames, "width": w, "height": h, "seed": seed, "samples": samples,
-                     "style": script.style} | ({"sub": 2} if script.style == "lowpoly" else {}))
+                     "style": script.style} | ({"sub": 2} if script.style in FULL else {}))
     return jobs
+
+
+def runner_for(style: str):
+    return run_cartoon if style == "cartoon" else run_shot
 
 
 def _thumb(video: Path, at: float, out: Path) -> Path:
@@ -74,8 +82,9 @@ def _thumb(video: Path, at: float, out: Path) -> Path:
 
 
 def produce_film(ctx, orch, acct: int, script_path: str, clips_dir: Path, max_seconds: float | None,
-                 resume: int | None = None, runner=run_shot) -> dict:
+                 resume: int | None = None, runner=None) -> dict:
     script = FilmScript.model_validate_json(Path(script_path).read_text())  # trust boundary
+    runner = runner or runner_for(script.style)
     script = lock_series(ctx.db, script)
     if resume:
         pid = resume
@@ -117,7 +126,7 @@ def produce_film(ctx, orch, acct: int, script_path: str, clips_dir: Path, max_se
         return base | {"status": "partial", "pending": len(res["pending"])}
 
     keys = [shot_key(j) for j in jobs]
-    hold = CARD_S if script.style == "lowpoly" else 0.0
+    hold = CARD_S if script.style in FULL else 0.0
     mix = film_mix([(s[0], Path(w)) for s, w in zip(v["spans"], v["wavs"])], film_cues(script.lines, times),
                    script.music_mood, v["seconds"] + hold, pid, d / "mix.wav")
     emphasis = {w for ln in script.lines for w in ln.emphasis}

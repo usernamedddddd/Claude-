@@ -24,7 +24,7 @@ STYLES = {  # Name, Fontname, Fontsize, Primary, Outline, Back, Bold, Italic, Bo
     "blocky": "Style: Word,Inter,96,&H00FFFFFF,&H00000000,&H00000000,-1,0,1,6,0,5",
     "toon": "Style: Word,Inter Display Black,92,&H000AD6FF,&H00000000,&H00000000,-1,-1,1,8,0,5",
 }
-STYLES["lowpoly"] = "\n".join((
+STYLES["cartoon"] = STYLES["lowpoly"] = "\n".join((
     STYLES["toon"],
     "Style: Title,Inter Black,62,&H00FFFFFF,&H000A0808,&H000A0808,-1,0,3,22,0,5",  # white on a solid dark box
     "Style: Tag,Inter ExtraBold,34,&H30FFFFFF,&H60000000,&H00000000,-1,0,1,2,0,5"))
@@ -44,8 +44,8 @@ def subtitles_ass(words: list[dict], emphasis: set[str], out: Path, w: int = 108
                   style: str = "blocky", title: str = "") -> Path:
     emph = {_norm(e) for e in emphasis}
     lines = [HEADER.format(w=w, h=h, style=STYLES[style])]
-    y = PANEL_Y + PANEL_H - 70 if style == "toon" else round((0.66 if style == "lowpoly" else 0.58) * h)
-    if style == "lowpoly":  # full screen: the title card and channel tag that the toon paper frame carries
+    y = PANEL_Y + PANEL_H - 70 if style == "toon" else round((0.66 if style in ("lowpoly", "cartoon") else 0.58) * h)
+    if style in ("lowpoly", "cartoon"):  # full screen: the title card and channel tag that the toon paper frame carries
         text = "\\N".join(textwrap.wrap(title, 24))
         end = max((wd["end"] for wd in words), default=TITLE_S)
         lines += [f"Dialogue: 1,{_ts(0)},{_ts(TITLE_S)},Title,{{\\pos({w // 2},340)}}{text}\n",

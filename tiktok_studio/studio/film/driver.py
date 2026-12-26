@@ -9,17 +9,19 @@ from pathlib import Path
 from studio.film.blender_env import run_shot
 
 KIT_DIR = Path(__file__).parent / "blender"  # kit source is part of the key, so a look change re-renders
+CARTOON = Path(__file__).resolve().parents[2] / "cartoon"
 
 
-def _kit_hash() -> str:
+def _kit_hash(style: str = "") -> str:
     h = hashlib.sha1()
-    for p in sorted(KIT_DIR.glob("*.py")):
+    kit = [*CARTOON.glob("src/**/*.ts*"), CARTOON / "render.mjs"] if style == "cartoon" else KIT_DIR.glob("*.py")
+    for p in sorted(kit):
         h.update(p.name.encode() + p.read_bytes())
     return h.hexdigest()
 
 
 def shot_key(job: dict) -> str:
-    blob = json.dumps(job, sort_keys=True, separators=(",", ":")) + _kit_hash()
+    blob = json.dumps(job, sort_keys=True, separators=(",", ":")) + _kit_hash(job.get("style", ""))
     return hashlib.sha1(blob.encode()).hexdigest()[:20]
 
 

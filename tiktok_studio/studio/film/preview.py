@@ -9,9 +9,8 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 from studio.config import Settings
-from studio.film.blender_env import run_shot
 from studio.film.models import FilmScript
-from studio.film.pipeline import _jobs
+from studio.film.pipeline import _jobs, runner_for
 from studio.film.timing import ShotTime
 
 FRAMES, PER_SHEET, COLS, W, H = 30, 20, 4, 400, 225  # landscape toon panels
@@ -28,7 +27,7 @@ def main(script_path: str, out_dir: str = "") -> None:
     times = [ShotTime(i, k, 0, 2, FRAMES) for i, ln in enumerate(script.lines) for k in range(len(ln.shots))]
     tiles = []
     for t, job in zip(times, _jobs(script, times, out)):
-        r = run_shot(SETTINGS, job | {"only": FRAMES // 2}, out / f"{t.line:02d}_{t.shot}")
+        r = runner_for(script.style)(SETTINGS, job | {"only": FRAMES // 2}, out / f"{t.line:02d}_{t.shot}")
         png = out / f"{t.line:02d}_{t.shot}" / f"f_{FRAMES // 2:04d}.png"
         im = Image.open(png).convert("RGB").resize((W, H)) if png.exists() else Image.new("RGB", (W, H), "red")
         if not png.exists():

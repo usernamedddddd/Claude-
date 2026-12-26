@@ -12,19 +12,19 @@ film('whatif_see_tomorrow',["You","Sam"],[
 ("Nothing surprises you anymore. You are living every day twice, and enjoying it zero times.",["twice"],["boom"],[
  "street|You:worn,walk,sad|wide,track,You|golden_hour","town|You:worn,idle,sad|wide,orbit,You|night_blue"]),
 ("Then one night, you look ahead and see Sam step off the curb. A car does not stop.",["Sam"],["riser"],[
- "bed|You:power,power,glowing|medium,push_in,You|night_blue|portal","street|Sam:cap,walk,happy|wide,track,Sam|night_blue","bed|You:pj,recoil,shocked|close,shake,You|night_blue"]),
+ "bed|You:power,power,glowing|medium,push_in,You|night_blue|portal","road|Sam:cap,walk,happy|wide,track,Sam|night_blue","bed|You:pj,recoil,shocked|close,shake,You|night_blue"]),
 ("So you run. You get there first. You grab his arm, and the car flies past.",["run"],["whoosh"],[
- "street|You,run,scared|wide,track,You|golden_hour","street|You,point,shocked,Sam;Sam:cap,recoil,shocked|medium,crash_zoom,You|golden_hour|shake"]),
+ "street|You,run,scared|wide,track,You|golden_hour","road|You,point,shocked,Sam;Sam:cap,recoil,shocked|medium,crash_zoom,You|golden_hour|shake"]),
 ("You saved him. But the next morning, you look ahead, and there is nothing there.",["nothing"],["impact"],[
  "street|Sam:cap,idle,happy,You;You,idle,happy,Sam|medium,push_in,Sam|golden_hour","bed|You,power,neutral|medium,push_in,You|warm_interior","sky|You,look_around,scared|wide,pull_out,You|horror_dark|fog"]),
 ("You changed tomorrow, so it cannot show itself to you anymore.",["changed"],["ding"],[
  "sky|You:worn,idle,shocked|close,push_in,You|night_blue","bed|You:worn,idle,sad|wide,push_in,You|warm_interior"]),
 ("So you walk outside with no idea what happens next. You take a wrong turn. You are late, and lost.",["lost"],["boom"],[
- "street|You:worn,walk,shocked|wide,track,You|night_blue|fog","street|You:worn,recoil,shocked|medium,shake,You|night_blue"]),
+ "street|You:worn,walk,shocked|wide,track,You|night_blue|fog","street|You:worn,look_around,scared|medium,push_in,You|night_blue|fog","street|You:worn,recoil,shocked|close,shake,You|night_blue"]),
 ("Then Sam tells a joke. A terrible one. And you laugh so hard you cannot breathe.",["laugh"],["pop"],[
  "street|Sam:after,talk,happy,You;You:free,idle,neutral,Sam|medium,push_in,Sam|golden_hour","street|You:free,recoil,happy;Sam:after,idle,happy,You|wide,push_in,You|golden_hour"]),
 ("Because you did not see it coming. So, would you want to know how tomorrow ends?",["tomorrow"],["riser"],[
  "town|You:free,idle,happy;Sam:after,idle,happy|wide,orbit,You|night_blue|light_pillars","town|You:free,idle,neutral|close,push_in,You|night_blue"]),
-],title="What If You Could See One Day Ahead?",hook="What If You Could See One Day Ahead?",music_mood="epic",
-sets=dict(bed='bedroom',apt='apartment',street='street',town='town_night',sky='plain'),
+],style="cartoon",title="What If You Could See One Day Ahead?",hook="What If You Could See One Day Ahead?",music_mood="epic",
+sets=dict(bed='bedroom',apt='apartment',street='street',road='street+car',town='town_night',sky='plain'),
 caption="You always know how today ends. Would you want to? (fictional story)",hashtags=["whatif","superpowers","fiction","animation","storytime"])

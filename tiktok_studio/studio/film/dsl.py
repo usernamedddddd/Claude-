@@ -68,11 +68,11 @@ def shot(s: str) -> dict:
 
 def film(slug: str, cast: list, lines: list, sets: dict, monsters=(), style="lowpoly", **meta) -> FilmScript:
     """cast: names from CAST, or a full dict for a one-off character.
-    lines: (narration, [emphasis words], [sfx], [shot strings]); sets: {id: kind}."""
+    lines: (narration, [emphasis words], [sfx], [shot strings]); sets: {id: kind}, or "street+car" for a set with a prop."""
     rows = [dict(narration=n, emphasis=e, sfx=x, shots=[shot(s) for s in ss]) for n, e, x, ss in lines]
     people = [CAST[c] if isinstance(c, str) else c for c in cast]
     f = FilmScript(style=style, cast=people, looks={p["name"]: LOOKS[p["name"]] for p in people if p["name"] in LOOKS},
-                   lines=rows, sets=[dict(id=i, kind=k) for i, k in sets.items()], monsters=list(monsters), **meta)
+                   lines=rows, sets=[dict(id=i, kind=k.split("+")[0], props=k.split("+")[1:]) for i, k in sets.items()], monsters=list(monsters), **meta)
     Path(f"films/{slug}.json").write_text(json.dumps(f.model_dump(), indent=1, ensure_ascii=False))
     print(slug, sum(len(r["narration"].split()) for r in rows), "words", sum(len(r["shots"]) for r in rows), "shots")
     return f
