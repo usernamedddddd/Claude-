@@ -1,1 +1,48 @@
-[]
+[
+ {
+  "slug": "town_same_dream",
+  "series": "town",
+  "title": "In This Town, Everybody Has the Same Dream (part 1)",
+  "date": "2026-12-26",
+  "posts": [
+   {
+    "channel": "tiktok",
+    "id": "6b2ff862eecc05c0d3979f9e",
+    "dueAt": "2026-12-26T23:58:00Z"
+   },
+   {
+    "channel": "youtube",
+    "id": "6b2ff863eecc05c0d397a038",
+    "dueAt": "2026-12-27T13:58:00Z"
+   },
+   {
+    "channel": "facebook",
+    "id": "6b2ff8642b0a8710745bdff4",
+    "dueAt": "2026-12-27T23:00:00Z"
+   }
+  ]
+ },
+ {
+  "slug": "town_same_dream_2",
+  "series": "town",
+  "title": "In This Town, Everybody Has the Same Dream (part 2)",
+  "date": "2026-12-27",
+  "posts": [
+   {
+    "channel": "tiktok",
+    "id": "6b300e32b240e18b8711d10b",
+    "dueAt": "2026-12-27T23:58:00Z"
+   },
+   {
+    "channel": "youtube",
+    "id": "6b300e3308ffecf39e969def",
+    "dueAt": "2026-12-28T14:43:00Z"
+   },
+   {
+    "channel": "facebook",
+    "id": "6b300e346a8dfd2bf75880ec",
+    "dueAt": "2026-12-28T23:00:00Z"
+   }
+  ]
+ }
+]

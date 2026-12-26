@@ -40,8 +40,11 @@ Live page: artifact slug `1bc91a09-2805-4c2b-8032-8396fdafe86f` (database collec
   `PYTHONPATH=. python3 films/src/<slug>.py`. 185-200 words, 11-13 lines, one shot per 2.5 s of speech (no shot over
   3.5 s). Only say what the pictures can show: no rain, no small objects.
 
-- Look (owner, Dec 26 2026): low poly 3D, full screen, 30 fps. It is the default of `studio.film.dsl`. The older paper
-  frame look (`style="toon"`) is retired; do not mix looks inside a two-part story.
+- Look (owner, Dec 26 2026): In This Town is low poly 3D, full screen, 30 fps (the default of `studio.film.dsl`). Every
+  other story uses the `cartoon-3d-short` skill (flat inked people in a painted 3D world, from mromidev's
+  claude-animated-shorts). If that skill is not in `.claude/skills`, make an In This Town story instead: never put a
+  What If in the low poly look. `films/src/whatif_see_tomorrow.py` is a finished script waiting for that skill.
+- End card: low poly films close on a card with the names in `films/accounts.json`. Add Instagram there once it exists.
 
 ## 2. Preview, then render
 - `python3 -m studio.film.preview films/<slug>.json`, look at every sheet, fix, repeat. Known traps: three people do not
