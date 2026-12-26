@@ -702,9 +702,9 @@
     "semantic_hash": ""
   },
   "songs_mindset/queue.json": {
-    "mtime": 1798295824.7516017,
-    "seen": 1798296257.8786664,
-    "ast_hash": "3135dd30598bd7c499799fcb4df4a9ee",
+    "mtime": 1798300120.5658562,
+    "seen": 1798300195.609614,
+    "ast_hash": "1d28e7faba9af27f7c07e79fc9eac726",
     "semantic_hash": ""
   },
   "songs_mindset/start_before_ready.json": {
@@ -756,9 +756,9 @@
     "semantic_hash": ""
   },
   "tests/test_mindset.py": {
-    "mtime": 1798299655.5555954,
-    "seen": 1798299702.9709172,
-    "ast_hash": "ec533e40d8a0f87718b2adfd38b78d03",
+    "mtime": 1798300155.4676132,
+    "seen": 1798300195.60972,
+    "ast_hash": "984ec67013a4b558658292669de6a45c",
     "semantic_hash": ""
   },
   "songs_mindset/README.md": {
@@ -768,21 +768,51 @@
     "semantic_hash": ""
   },
   "studio/mindset/research.py": {
-    "mtime": 1798299656.134495,
-    "seen": 1798299702.9708772,
-    "ast_hash": "edfa3caa31a5c5ce761862f8b5468a68",
+    "mtime": 1798300156.0556133,
+    "seen": 1798300195.6096838,
+    "ast_hash": "6879262265d2ddd9c971f29873c1162b",
     "semantic_hash": ""
   },
   "MONETIZE.md": {
-    "mtime": 1798299669.011036,
-    "seen": 1798299702.9709232,
-    "ast_hash": "89c7c76945fa1811f222db0f45682285",
+    "mtime": 1798300138.5650055,
+    "seen": 1798300195.609726,
+    "ast_hash": "db63bc970c4fc87f1c1652a6a15bde5b",
     "semantic_hash": ""
   },
   "songs_mindset/research.txt": {
-    "mtime": 1798299668.975596,
-    "seen": 1798299702.9709291,
-    "ast_hash": "b44857e32e77bd7a6247ae21eedbf979",
+    "mtime": 1798300158.8116133,
+    "seen": 1798300195.6097322,
+    "ast_hash": "42e1643323ba46feb0306f56d06d4780",
+    "semantic_hash": ""
+  },
+  "songs_mindset/discipline_vs_motivation.json": {
+    "mtime": 1798300107.545067,
+    "seen": 1798300195.6096056,
+    "ast_hash": "fd059946edd3842c61a1b760ab7b2327",
+    "semantic_hash": ""
+  },
+  "songs_mindset/new_year_same_habits.json": {
+    "mtime": 1798300107.5450015,
+    "seen": 1798300195.6096115,
+    "ast_hash": "68c47f27d8019ac696302083caa63206",
+    "semantic_hash": ""
+  },
+  "songs_mindset/the_2027_reset.json": {
+    "mtime": 1798300107.5448778,
+    "seen": 1798300195.6096168,
+    "ast_hash": "489d2b67e7282b127b3c2013c9e8e43b",
+    "semantic_hash": ""
+  },
+  "studio/mindset/score.py": {
+    "mtime": 1798300066.704354,
+    "seen": 1798300195.6096847,
+    "ast_hash": "a83e7a0642e982fb3b79c6c32e3b53b9",
+    "semantic_hash": ""
+  },
+  "research/daily_scans/2026-12-26.md": {
+    "mtime": 1798300087.1590931,
+    "seen": 1798300195.6097298,
+    "ast_hash": "f18e8a1ff14022231acc074c8f9da228",
     "semantic_hash": ""
   }
 }
