@@ -63,8 +63,8 @@ def _angles(action: str, t: float, prog: float) -> dict:
     return dict(lean=2 + b, tl=4, tr=-4, kl=4, kr=4, al=-10 - 2 * b, ar=10 + 2 * b, bl=14, br=14, lift=0)
 
 
-def skeleton(action: str, t: float, prog: float = 0.0, height: float = 1.0) -> dict[str, tuple[float, float]]:
-    a = _angles(action, t, prog)
+def skeleton(action: str | dict, t: float, prog: float = 0.0, height: float = 1.0) -> dict[str, tuple[float, float]]:
+    a = action if isinstance(action, dict) else _angles(action, t, prog)  # a dict is a custom pose
     v = lambda deg, ln: (math.sin(math.radians(deg)) * ln, math.cos(math.radians(deg)) * ln)  # noqa: E731
     add = lambda p, d: (p[0] + d[0], p[1] + d[1])  # noqa: E731
     hip = (0.0, -(SHIN + THIGH))

@@ -23,12 +23,13 @@ llm = ["anthropic>=0.70"]
 voice = ["kokoro-onnx>=0.4", "soundfile>=0.12"]
 dev = ["pytest>=8"]
 film = ["faster-whisper>=1.0", "av<16"]  # newer av dropped an argument faster-whisper 1.2 passes
+stick = ["skia-python>=138"]  # widescreen stick-figure stories
 
 [project.scripts]
 studio = "studio.cli:main"
 
 [tool.setuptools]
-packages = ["studio", "studio.agents", "studio.render", "studio.integrations"]
+packages = ["studio", "studio.stick", "studio.agents", "studio.render", "studio.integrations"]
 
 [tool.setuptools.package-data]
 studio = ["web/*"]
