@@ -256,9 +256,9 @@ def draw_frame(short: MindsetShort, i: int, bg: Image.Image, t_in_beat: float, t
     spr, (ax, ay) = glow_figure(skeleton(b.action, t, prog), HERO_H)
     hx, hy = HERO_X, GROUND
     if b.scene == "stairs" and b.action == "climb":  # step up the flight one stair at a time
-        k = int(prog * 8) - 1
+        k = int(prog * 6) - 1  # six stairs: higher ones are at the edge of the frame
         if k >= 0:
-            hx, hy = 520 + min(k, 8) * 70 + 35, GROUND - (min(k, 8) + 1) * 90
+            hx, hy = 520 + k * 70 + 35, GROUND - (k + 1) * 90
     img.alpha_composite(spr, (int(hx - ax), int(hy - ay)))
     _floating(img, b.labels, t_in_beat)
     img.alpha_composite(_vignette())

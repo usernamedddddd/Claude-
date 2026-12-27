@@ -67,5 +67,23 @@
     "dueAt": "2026-12-29T16:30:00Z"
    }
   ]
+ },
+ {
+  "slug": "dont_follow_the_crowd",
+  "series": "mindset",
+  "title": "Everyone Walks the Other Way",
+  "date": "2026-12-27",
+  "posts": [
+   {
+    "channel": "facebook",
+    "id": "6b30d9497b4f623d925a39e6",
+    "dueAt": "2026-12-27T16:37:00Z"
+   },
+   {
+    "channel": "tiktok",
+    "id": "6b30d9537b4f623d925a3dd6",
+    "dueAt": "2026-12-27T16:43:00Z"
+   }
+  ]
  }
 ]
