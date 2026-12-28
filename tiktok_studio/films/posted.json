@@ -85,5 +85,23 @@
     "dueAt": "2026-12-27T16:43:00Z"
    }
   ]
+ },
+ {
+  "slug": "comfort_is_the_trap",
+  "series": "mindset",
+  "title": "Comfort Is the Trap",
+  "date": "2026-12-28",
+  "posts": [
+   {
+    "channel": "facebook",
+    "id": "6b322aaa5e47106afe5b4ff9",
+    "dueAt": "2026-12-28T16:37:00Z"
+   },
+   {
+    "channel": "tiktok",
+    "id": "6b322aabf9cc51f51ec851a9",
+    "dueAt": "2026-12-28T16:43:00Z"
+   }
+  ]
  }
 ]

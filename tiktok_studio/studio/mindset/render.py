@@ -167,7 +167,7 @@ def _foe(img: Image.Image, b, t: float) -> None:
         hand = (HERO_X + j["hand_l"][0] * HERO_H, GROUND + j["hand_l"][1] * HERO_H)
         d.line([hand, (W + 20, hand[1] + 30)], fill=(170, 140, 100), width=9)
         _crowd(d, t, 3, W - 330, W - 20, "pull", 0.9, 3, flip=True)
-        _label(img, lab, (W - 180, GROUND - HERO_H - 120))
+        _label(img, lab, (W - 270, GROUND - HERO_H - 120))
     elif b.foe == "boulder":
         cx, cy, r = HERO_X + 330, GROUND - 230, 230
         d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=(58, 56, 66), outline=(96, 94, 110), width=6)

@@ -61,7 +61,8 @@ frame, title card up for the first 3.5 s, subtitles clear of faces); the story e
 ## 4. Post
 - Public link: Higgsfield `media_upload` (`<slug>.mp4`), curl PUT with `Content-Type: video/mp4` and `If-None-Match: *`,
   `media_confirm`. Uploading a file is free; never spend Higgsfield credits.
-- Buffer `create_post`, `automatic`, `customScheduled`, assets `[{"video": {"url": link}}]`, to each app that is on:
+- Buffer `create_post`, `automatic`, `customScheduled`, assets `[{"video": {"id": id}}]` with the
+  id from Buffer `upload_asset` (`url` = the link; wait for `ready`), to each app that is on:
   - Facebook 7:00 PM, `{"facebook": {"type": "reel"}}`; TikTok 7:58 PM, `{"tiktok": {"isAiGenerated": true, "title": title}}`.
   - YouTube: at least 24 h 30 min after the latest YouTube post, sent or scheduled, next time between 9 AM and 10 PM;
     `{"youtube": {"type": "short", "title": title + " #shorts", "categoryId": "24", "privacy": "public",
