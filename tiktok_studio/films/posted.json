@@ -103,5 +103,23 @@
     "dueAt": "2026-12-28T16:43:00Z"
    }
   ]
+ },
+ {
+  "slug": "discipline_vs_motivation",
+  "series": "mindset",
+  "title": "Discipline vs Motivation",
+  "date": "2026-12-29",
+  "posts": [
+   {
+    "channel": "facebook",
+    "id": "6b337cab13c76ae06234e6fd",
+    "dueAt": "2026-12-29T16:37:00Z"
+   },
+   {
+    "channel": "tiktok",
+    "id": "6b337cac28d8733306fba9cc",
+    "dueAt": "2026-12-29T16:43:00Z"
+   }
+  ]
  }
 ]

@@ -19,7 +19,9 @@ CAST = {c["name"]: c for c in (
     dict(name="Nora", skin="#F0C9A8", hair="#D8D8D8", hair_style="bun", shirt="#7B5EA7", pants="#3A3A4A", shoes="#222222",
          accent="#F2C14E", long_sleeves=True, wear=["scarf"]),
     dict(name="Sam", skin="#C68E62", hair="#2A1A12", hair_style="curly", shirt="#2F9E6E", pants="#2B3A55", shoes="#3B2A20",
-         accent="#3B6FD4", wear=["backpack"]))}
+         accent="#3B6FD4", wear=["backpack"]),
+    dict(name="Ava", skin="#A86B45", hair="#1E1410", hair_style="long", shirt="#3FA7A0", pants="#2C4A6E", shoes="#EDE8DE",
+         accent="#D7263D", long_sleeves=True, wear=["scarf"]))}  # your sister: same skin and hair, same red scarf
 _PJ = dict(accessory="none", long_sleeves=True, wear=["stripes"])
 LOOKS = {
     "You": {
@@ -29,11 +31,14 @@ LOOKS = {
         "guide": dict(shirt="#FFD766", pants="#3C6FB5", accent="#FF3B4E"),
         "marked": dict(accent="#15151C"),  # the scarf has gone dark: something came back with you
         "sharp": dict(shirt="#24385C", pants="#1C2536", hair_style="short", wear=["scarf", "glasses"]),
+        "faded": dict(skin="#8E847E", hair="#3A3836", shirt="#A09A90", pants="#5C6068", shoes="#8E8B86"),  # only the scarf keeps its color
+        "gray": dict(skin="#4A484C", hair="#1E1D20", shirt="#4E4C52", pants="#2C2C32", shoes="#3A393E"),
         "power": dict(eye="#9FE8FF", shirt="#FFE08A"),
         "free": dict(shirt="#F3EEE2", pants="#2C4A6E", wear=["hood"])},  # gave the scarf away
     "Mia": {
         "pj": _PJ | dict(shirt="#8ED1B8", pants="#8ED1B8", accent="#FFFFFF"),
         "worn": dict(shirt="#7E6A78", hair_style="bun", long_sleeves=True, wear=["tired"]),
+        "gray": dict(skin="#8F8A88", hair="#3C3A3A", shirt="#77747A", pants="#44464C", shoes="#3A393C", accent="#A5A29E"),
         "after": dict(shirt="#2F8F83", pants="#5A4632", long_sleeves=True, wear=["scarf"])},
     "Ben": {
         "pj": _PJ | dict(shirt="#C9A0DC", pants="#C9A0DC", accent="#6B4C8A"),
@@ -45,6 +50,8 @@ LOOKS = {
                        eye="#EAF6FF", hair_style="long"),
         "fading": dict(skin="#6E6480", hair="#77728C", shirt="#33294A", pants="#1D1930", shoes="#14121F", accent="#8C7440",
                        eye="#EAF6FF", hair_style="long")},
+    "Ava": {
+        "shadow": dict(skin="#0B0B12", hair="#0B0B12", shirt="#0B0B12", pants="#0B0B12", shoes="#0B0B12", eye="#EAF6FF")},
     "Sam": {
         "cap": dict(shirt="#4FB3D9", accessory="cap", wear=[]),
         "after": dict(shirt="#2F9E6E", accent="#D7263D", wear=["scarf"])}}  # wearing the scarf You gave him
