@@ -20,8 +20,8 @@ import { BED, LIGHT, buildSet, car, isIndoor } from "./sets";
 
 type InShot = { name: string; action: string; expression: string; look_at: string; look: string; behind: boolean };
 export type Job = {
-  shot: { set: string; characters: InShot[]; camera: { type: string; move: string; subject: string }; lighting: string; effects: string[] };
-  cast: Spec[]; sets: { id: string; kind: string; palette: string[]; props: string[] }[]; frames: number; sub?: number; seed: number;
+  shot: { set: string; characters: InShot[]; camera: { type: string; move: string; subject: string }; lighting: string; effects: string[]; card?: string };
+  cast: Spec[]; sets: { id: string; kind: string; palette: string[]; props: string[] }[]; frames: number; sub?: number; seed: number; width: number; height: number;
 };
 const FPS = 30, FOV = 36, HEAD = 1.44, clamp = THREE.MathUtils.clamp, lerp = THREE.MathUtils.lerp;
 const ease = (x: number) => { const u = clamp(x, 0, 1); return u * u * u * (u * (6 * u - 15) + 10); };
@@ -53,7 +53,7 @@ class Stage {
     buildSet(R, set.kind, set.palette, this.L);
     const { p, k, night } = this.L;
     // marks: front row spread on z = 0, "behind" people further back in the gaps
-    const gap = this.kind === "corridor" ? 0.72 : 0.86, front = C.filter((c) => !c.behind), back = C.filter((c) => c.behind);
+    const gap = this.kind === "corridor" ? 0.72 : j.width > j.height ? 1.12 : 0.86, front = C.filter((c) => !c.behind), back = C.filter((c) => c.behind);
     this.marks = C.map((c) => {
       const row = c.behind ? back : front, i = row.indexOf(c);
       return { x: (i - (row.length - 1) / 2) * gap * (c.behind ? 1.25 : 1) + (c.behind ? 0.42 : 0), z: c.behind ? -1.5 : i % 2 ? -0.12 : 0 };
@@ -172,10 +172,11 @@ class Stage {
     // ---- framing: H = metres of world the frame shows top to bottom at the subject ----
     const tight = cs.type === "close" || cs.type === "extreme_close" || cs.type === "insert";
     let H = { wide: 4.3, medium: 2.7, close: 1.5, extreme_close: 1.0, over_shoulder: 2.5, low_angle: 3.0, aerial: 7.5, pov: 2.4, insert: 1.6 }[cs.type] ?? 2.7;
+    if (cs.type === "wide" && this.j.width > this.j.height) H = 3.3;  // the panel is small on a phone
     const xs = poses.map((p) => p.x), mid = xs.length ? (Math.min(...xs) + Math.max(...xs)) / 2 : 0, follow = this.v.length > 0 && this.v.every((q) => q > 0);
     const marksX = this.marks.map((m) => m.x), sub = si >= 0 ? poses[si] : null;
     let cx = tight && sub ? sub.x : follow ? mid : marksX.length ? (Math.min(...marksX) + Math.max(...marksX)) / 2 : 0;
-    if (!tight && marksX.length > 1) H = Math.max(H, ((Math.max(...marksX) - Math.min(...marksX) + 0.95) * 16) / 9);
+    if (!tight && marksX.length > 1) H = Math.max(H, ((Math.max(...marksX) - Math.min(...marksX) + 0.95) * this.j.height) / this.j.width);
     const kid = si >= 0 && this.j.cast[si].body === "small";
     let head = (kid ? 1.12 : HEAD) + (sub ? sub.y : 0), cz = sub ? sub.z : 0;
     if (this.sleeping && (!sub || C[si].action === "sleep")) { cx = BED.x - (tight ? 0.72 : 0.45); cz = BED.z; head = BED.top + 0.35; H = tight ? 1.7 : cs.type === "wide" ? 4.0 : 3.0; }
@@ -201,7 +202,8 @@ class Stage {
     this.clouds.forEach((c) => c.lookAt(cam.position.x, c.position.y, cam.position.z));
     if (this.car) this.car.position.set(lerp(-15, 17, u), 0, -2.6);
     // ---- people ----
-    const d0 = dist < 3 ? 3 : dist < 6 ? 1.8 : 1.2, lightA = Math.round(Math.atan2(-this.sunDir.y, this.sunDir.x) / (Math.PI / 4)) * (Math.PI / 4);
+    const d0 = (dist < 3 ? 3 : dist < 6 ? 1.8 : 1.2) * (this.j.width > this.j.height ? 0.6 : 1),  // a wide panel shows people smaller
+      lightA = Math.round(Math.atan2(-this.sunDir.y, this.sunDir.x) / (Math.PI / 4)) * (Math.PI / 4);
     poses.forEach((q, i) => {
       const a = this.actors[i], b = 1 + (q.side || q.roll ? 0 : 0.006 * Math.sin(t * 2.6 + i));
       a.r = this.pool.req(`${i}|${f}`, Math.round(600 * d0), Math.round(1000 * d0), d0, (pen) => q.draw(pen, lightA));
@@ -249,10 +251,27 @@ const Inner: React.FC<{ job: Job }> = ({ job }) => {
   return <><primitive object={stage.root} dispose={null} />{post}</>;
 };
 
-const Shot: React.FC<{ job: Job }> = ({ job }) => (
+/** a paper, phone or screen filling the frame: "paper: heading / line / !STAMP" */
+const Card: React.FC<{ job: Job }> = ({ job }) => {
+  const f = useCurrentFrame(), N = total(job), [, kind, text] = job.shot.card!.match(/^(\w+): (.*)$/)!, [head, ...rows] = text.split(" / ");
+  const paper = kind === "paper", ink = paper ? "#2a2130" : "#eaf6ff", stampAt = Math.min(12, N / 3), k = ease((f - stampAt) / 5);
+  return (
+    <AbsoluteFill style={{ background: paper ? "radial-gradient(#a8683e, #5d3623)" : "radial-gradient(#3b4a86, #141a36)", fontFamily: "Inter", alignItems: "center", justifyContent: "center" }}>
+      <div style={{ position: "relative", width: kind === "phone" ? 620 : 800, minHeight: 330, boxSizing: "border-box", padding: "34px 48px 84px", color: ink, border: "7px solid #241726",
+        borderRadius: paper ? 6 : kind === "phone" ? 44 : 18, background: paper ? "#fbf3df" : kind === "phone" ? "#26315f" : "#123a4d", boxShadow: "0 18px 0 rgba(20,10,30,.35)",
+        transform: `scale(${lerp(0.94, 1.06, f / Math.max(1, N - 1))}) rotate(${paper ? -2.5 : 0}deg)` }}>
+        <div style={{ fontSize: 50, fontWeight: 900, borderBottom: `5px solid ${paper ? "#d7263d" : "#58d6c9"}`, paddingBottom: 12, marginBottom: 16 }}>{head}</div>
+        {rows.filter((r) => r[0] !== "!").map((r) => <div key={r} style={{ fontSize: 40, fontWeight: 700, lineHeight: 1.35 }}>{r}</div>)}
+        {rows.filter((r) => r[0] === "!" && f >= stampAt).map((r) => <div key={r} style={{ position: "absolute", right: 30, top: 130, fontSize: 64, fontWeight: 900, color: "#d7263d", border: "8px solid #d7263d",
+          padding: "2px 22px", borderRadius: 12, background: "rgba(251,243,223,.85)", transform: `rotate(-12deg) scale(${lerp(1.8, 1, k)})` }}>{r.slice(1)}</div>)}
+      </div>
+    </AbsoluteFill>);
+};
+
+const Shot: React.FC<{ job: Job }> = ({ job }) => job.shot.card ? <Card job={job} /> : (
   <AbsoluteFill style={{ background: "#20283f" }}>
-    <ThreeCanvas width={1080} height={1920} shadows gl={{ antialias: false, stencil: false, toneMappingExposure: 1.0 }} camera={{ fov: FOV, near: 0.15, far: 1500 }}><Inner job={job} /></ThreeCanvas>
+    <ThreeCanvas width={job.width} height={job.height} shadows gl={{ antialias: false, stencil: false, toneMappingExposure: 1.0 }} camera={{ fov: FOV, near: 0.15, far: 1500 }}><Inner job={job} /></ThreeCanvas>
   </AbsoluteFill>
 );
 registerRoot(() => <Composition id="Shot" component={Shot} width={1080} height={1920} fps={FPS} durationInFrames={1} defaultProps={{ job: null as unknown as Job }}
-  calculateMetadata={({ props }) => ({ durationInFrames: props.job ? total(props.job) : 1 })} />);
+  calculateMetadata={({ props }) => ({ durationInFrames: props.job ? total(props.job) : 1, width: props.job?.width ?? 1080, height: props.job?.height ?? 1920 })} />);

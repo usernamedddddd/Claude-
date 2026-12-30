@@ -45,6 +45,10 @@ Live page: artifact slug `1bc91a09-2805-4c2b-8032-8396fdafe86f` (database collec
   `cartoon/src/skill`). Never put a What If in the low poly look. Copy the shape of `films/src/whatif_see_tomorrow.py`.
 - Cartoon limits: no monsters, at most two people in front plus one behind, sets as in `studio/film/models.py`. A set can
   carry a passing car: `road='street+car'`. Lines over 7 s need three shots.
+- Drama episodes (owner's reference video, Dec 30 2026; not part of the daily run until he says so): `style="drama"`, the cartoon
+  people in a 16:9 panel on a purple sunburst, 60-175 s, told in parts. `"Ben: Hi."` is spoken in Ben's own voice from `voices=`,
+  `"lab|[paper] PAGE 4 / text / !SOLD"` is a close-up of a paper, phone or screen, `bedroom#c98fb0` repaints a wall. Up to three people
+  in front. Short spoken lines, a proof or a turn every 15 s, end on a reveal. Copy the shape of `films/src/whatif_sell_days.py`.
 - End card: both looks close on a card with the names in `films/accounts.json`. Add Instagram there once it exists.
 
 ## 2. Preview, then render

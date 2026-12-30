@@ -14,7 +14,7 @@ CARTOON = Path(__file__).resolve().parents[2] / "cartoon"
 
 def _kit_hash(style: str = "") -> str:
     h = hashlib.sha1()
-    kit = [*CARTOON.glob("src/**/*.ts*"), CARTOON / "render.mjs"] if style == "cartoon" else KIT_DIR.glob("*.py")
+    kit = [*CARTOON.glob("src/**/*.ts*"), CARTOON / "render.mjs"] if style in ("cartoon", "drama") else KIT_DIR.glob("*.py")
     for p in sorted(kit):
         h.update(p.name.encode() + p.read_bytes())
     return h.hexdigest()

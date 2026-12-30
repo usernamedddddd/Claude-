@@ -28,6 +28,7 @@ STYLES["cartoon"] = STYLES["lowpoly"] = "\n".join((
     STYLES["toon"],
     "Style: Title,Inter Black,62,&H00FFFFFF,&H000A0808,&H000A0808,-1,0,3,22,0,5",  # white on a solid dark box
     "Style: Tag,Inter ExtraBold,34,&H30FFFFFF,&H60000000,&H00000000,-1,0,1,2,0,5"))
+STYLES["drama"] = STYLES["toon"]
 TITLE_S = 3.5  # seconds the title stays up
 
 
@@ -44,7 +45,7 @@ def subtitles_ass(words: list[dict], emphasis: set[str], out: Path, w: int = 108
                   style: str = "blocky", title: str = "") -> Path:
     emph = {_norm(e) for e in emphasis}
     lines = [HEADER.format(w=w, h=h, style=STYLES[style])]
-    y = PANEL_Y + PANEL_H - 70 if style == "toon" else round((0.66 if style in ("lowpoly", "cartoon") else 0.58) * h)
+    y = PANEL_Y + PANEL_H - 70 if style in ("toon", "drama") else round((0.66 if style in ("lowpoly", "cartoon") else 0.58) * h)
     if style in ("lowpoly", "cartoon"):  # full screen: the title card and channel tag that the toon paper frame carries
         text = "\\N".join(textwrap.wrap(title, 24))
         end = max((wd["end"] for wd in words), default=TITLE_S)

@@ -3,6 +3,7 @@
 CAST is the channel's returning cast. LOOKS is how each of them changes: pick the look that fits the moment, and let
 clothes, hair and details follow the story (night clothes in bed, tired after a bad night, something kept from a friend)."""
 import json
+import re
 from pathlib import Path
 
 from studio.film.models import FilmScript
@@ -21,7 +22,9 @@ CAST = {c["name"]: c for c in (
     dict(name="Sam", skin="#C68E62", hair="#2A1A12", hair_style="curly", shirt="#2F9E6E", pants="#2B3A55", shoes="#3B2A20",
          accent="#3B6FD4", wear=["backpack"]),
     dict(name="Ava", skin="#A86B45", hair="#1E1410", hair_style="long", shirt="#3FA7A0", pants="#2C4A6E", shoes="#EDE8DE",
-         accent="#D7263D", long_sleeves=True, wear=["scarf"]))}  # your sister: same skin and hair, same red scarf
+         accent="#D7263D", long_sleeves=True, wear=["scarf"]),  # your sister: same skin and hair, same red scarf
+    dict(name="Other", skin="#A86B45", hair="#1E1410", hair_style="curly", shirt="#4B4F6B", pants="#23263A", shoes="#EDE8DE",
+         accent="#15151C", long_sleeves=True, wear=["scarf", "hood"]))}  # the one who lives the days You sold: your face, a black scarf
 _PJ = dict(accessory="none", long_sleeves=True, wear=["stripes"])
 LOOKS = {
     "You": {
@@ -46,10 +49,12 @@ LOOKS = {
         "after": dict(shirt="#F0E6D2", pants="#35506B", accessory="none", wear=["headphones"])},
     "Doctor": {"pj": _PJ | dict(shirt="#B8D8E8", pants="#B8D8E8", accent="#5C8FA8", hair_style="long")},
     "Nora": {
+        "pj": _PJ | dict(shirt="#BFD9CF", pants="#BFD9CF", accent="#FFFFFF"),
         "shadow": dict(skin="#0B0B12", hair="#0B0B12", shirt="#0B0B12", pants="#0B0B12", shoes="#0B0B12", accent="#0B0B12",
                        eye="#EAF6FF", hair_style="long"),
         "fading": dict(skin="#6E6480", hair="#77728C", shirt="#33294A", pants="#1D1930", shoes="#14121F", accent="#8C7440",
                        eye="#EAF6FF", hair_style="long")},
+    "Other": {"swapped": dict(shirt="#F2A93B", pants="#2C4A6E", accent="#D7263D")},  # now he has your clothes and your red scarf
     "Ava": {
         "shadow": dict(skin="#0B0B12", hair="#0B0B12", shirt="#0B0B12", pants="#0B0B12", shoes="#0B0B12", eye="#EAF6FF")},
     "Sam": {
@@ -60,7 +65,10 @@ LOOKS = {
 def shot(s: str) -> dict:
     """"set|Name:look,action,expression,look_at;^Name2...|type,move,subject|lighting|effect,effect|monster"
 
-    ^ puts a character behind the others; look, effects and monster are optional."""
+    ^ puts a character behind the others; look, effects and monster are optional.
+    "set|[paper] heading / line / !STAMP" is a close-up of a paper, phone or screen (style="drama")."""
+    if m := re.match(r"(\w+)\|\[(\w+)\] (.+)", s):
+        return dict(set=m[1], card=f"{m[2]}: {m[3]}")
     st, ch, cam, light, *rest = s.split("|")
     chars = []
     for c in filter(None, ch.split(";")):
@@ -75,11 +83,15 @@ def shot(s: str) -> dict:
 
 def film(slug: str, cast: list, lines: list, sets: dict, monsters=(), style="lowpoly", **meta) -> FilmScript:
     """cast: names from CAST, or a full dict for a one-off character.
-    lines: (narration, [emphasis words], [sfx], [shot strings]); sets: {id: kind}, or "street+car" for a set with a prop."""
-    rows = [dict(narration=n, emphasis=e, sfx=x, shots=[shot(s) for s in ss]) for n, e, x, ss in lines]
+    A line "Ben: Hi." is spoken by Ben when ``voices`` has him.
+    lines: (narration, [emphasis words], [sfx], [shot strings]); sets: {id: kind}, "street+car" for a set with a prop, "bedroom#7a5c8f" for another wall color."""
+    said = lambda n: re.match(r"(\w+): (.+)", n) if n.partition(":")[0] in meta.get("voices", {}) else None  # noqa: E731
+    rows = [dict(narration=m[2] if (m := said(n)) else n, speaker=m[1] if m else "", emphasis=e, sfx=x, shots=[shot(s) for s in ss])
+            for n, e, x, ss in lines]
     people = [CAST[c] if isinstance(c, str) else c for c in cast]
     f = FilmScript(style=style, cast=people, looks={p["name"]: LOOKS[p["name"]] for p in people if p["name"] in LOOKS},
-                   lines=rows, sets=[dict(id=i, kind=k.split("+")[0], props=k.split("+")[1:]) for i, k in sets.items()], monsters=list(monsters), **meta)
+                   lines=rows, sets=[dict(id=i, kind=k.split("+")[0].split("#")[0], palette=["#" + c for c in k.split("+")[0].split("#")[1:]],
+                                           props=k.split("+")[1:]) for i, k in sets.items()], monsters=list(monsters), **meta)
     Path(f"films/{slug}.json").write_text(json.dumps(f.model_dump(), indent=1, ensure_ascii=False))
     print(slug, sum(len(r["narration"].split()) for r in rows), "words", sum(len(r["shots"]) for r in rows), "shots")
     return f

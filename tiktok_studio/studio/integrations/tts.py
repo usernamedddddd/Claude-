@@ -43,7 +43,7 @@ STYLES = {  # espeak speed (wpm), openai instructions
     "funny": (178, "Playful, comedic, expressive."),
 }
 ESPEAK_VOICES = ["en-us+m3", "en-us+f3", "en-us+m7", "en-us+f4"]
-KOKORO_VOICES = ["am_michael", "af_heart", "am_puck", "bf_emma", "am_adam", "af_bella", "bm_george", "af_nova"]  # host, sidekick, … (most natural first)
+KOKORO_VOICES = ["am_michael", "af_heart", "am_puck", "bf_emma", "am_adam", "af_bella", "bm_george", "af_nova", "am_fenrir"]  # host, sidekick, … (most natural first)
 KOKORO_SPEED = {"energetic": 1.08, "calm": 0.95, "dramatic": 0.92, "funny": 1.1}
 KOKORO_DIR = Path(os.environ.get("STUDIO_KOKORO_DIR", Path.home() / ".cache" / "kokoro"))
 KOKORO_FILES = {"kokoro-v1.0.int8.onnx": "model", "voices-v1.0.bin": "voices"}

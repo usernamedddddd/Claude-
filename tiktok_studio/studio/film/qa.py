@@ -8,8 +8,8 @@ from studio.agents.qa import ffprobe
 MIN_S, MAX_S = 60.0, 90.0
 
 
-def narration_length_ok(seconds: float) -> bool:
-    return MIN_S <= seconds <= MAX_S
+def narration_length_ok(seconds: float, style: str = "") -> bool:
+    return MIN_S <= seconds <= (175.0 if style == "drama" else MAX_S)  # a Short may run 3 minutes
 
 
 def _vdetect(path: Path, filt: str, key: str) -> list[float]:
@@ -53,7 +53,7 @@ def check_film(video: Path, script, words: list[dict], render: dict, audio_secon
     checks = [
         ("format", (v["width"], v["height"], v["r_frame_rate"]) == (1080, 1920, "30/1"),
          f"{v['width']}x{v['height']} @ {v['r_frame_rate']}"),
-        ("duration", narration_length_ok(dur), f"{dur:.1f} s"),
+        ("duration", narration_length_ok(dur, getattr(script, "style", "")), f"{dur:.1f} s"),
         ("shots_complete", not render.get("failed") and not render.get("pending"),
          f"failed {len(render.get('failed', {}))}, pending {len(render.get('pending', []))}"),
         ("black", not blacks, f"black stretches {blacks}"),
