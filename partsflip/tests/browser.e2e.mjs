@@ -36,9 +36,9 @@ async function open(seed = {}, { gyd = 210, ctxOpts = {} } = {}) {
   const errs = [];
   p.on("pageerror", (e) => errs.push(e.message));
   p.on("console", (m) => m.type() === "error" && errs.push(m.text()));
-  await p.goto(url);
+  await p.goto(url + "manifest.webmanifest"); // same storage, but no app running that could save over the seed
   await p.evaluate((seed) => { for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, JSON.stringify(v)); }, seed);
-  await p.reload();
+  await p.goto(url);
   return { p, ctx, errs, rate };
 }
 const shot = (p, name) => process.env.SHOTS && p.screenshot({ path: path.join(process.env.SHOTS, name), fullPage: true });
