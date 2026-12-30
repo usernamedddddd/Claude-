@@ -131,14 +131,14 @@ class CharacterSpec(BaseModel):
     name: str
     skin: str = "#F2C7A5"
     hair: str = "#2B1B17"
-    hair_style: Literal["short", "long", "spiky", "bun", "bald", "curly"] = "short"
+    hair_style: Literal["short", "long", "spiky", "bun", "bald", "curly", "locs", "swoop"] = "short"  # locs, swoop: music style only
     outfit: str = "#5B5BF7"
     accent: str = "#FFD166"
     eye: str = "#1D1D2B"
     body: Literal["round", "tall", "small"] = "round"
-    accessory: Literal["none", "glasses", "cap", "headphones", "crown", "bow", "shako", "lab_coat", "hard_hat", "backpack"] = "none"
+    accessory: Literal["none", "glasses", "cap", "headphones", "crown", "bow", "shako", "lab_coat", "hard_hat", "backpack", "beanie", "chain"] = "none"
     species: Literal["human", "robot", "blob", "cat"] = "human"
-    face: Literal["classic", "dots"] = "classic"  # "dots": storybook look, black dot eyes
+    face: Literal["classic", "dots", "beard"] = "classic"  # "dots": storybook look, black dot eyes
     outfit_type: OutfitType = "tee"
     role: str = ""
     personality: str = ""
@@ -148,7 +148,7 @@ class CharacterSpec(BaseModel):
     shoes: str = ""
     head: Literal["block", "round"] = "block"
     # Film characters (studio.film.blender.toon): things worn, so a look can change as the story moves on.
-    wear: list[Literal["scarf", "glasses", "headphones", "backpack", "hood", "stripes", "tired"]] = Field(default_factory=list)
+    wear: list[Literal["scarf", "glasses", "headphones", "backpack", "hood", "stripes", "tired", "chain"]] = Field(default_factory=list)
     long_sleeves: bool = False
 
     @field_validator("outfit_type", mode="before")

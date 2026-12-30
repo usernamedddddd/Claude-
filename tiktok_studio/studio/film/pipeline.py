@@ -19,15 +19,16 @@ from studio.film.models import FilmScript
 from studio.film.qa import check_film, narration_length_ok
 from studio.film.series import lock_series
 from studio.film.timing import plan_shots
+from studio.render.audio import MOODS
 from studio.integrations.tts import KOKORO_VOICES, TTS
 
 LEAD, GAP, TAIL = 0.3, 0.25, 0.6  # seconds of air before, between and after narration lines
 CARD_S = 2.6  # seconds the end card with the channel names stays up (low poly films)
 ACCOUNTS = Path(__file__).resolve().parents[2] / "films" / "accounts.json"
-SIZE = {"blocky": (720, 1280, 8), "toon": (800, 450, 4), "lowpoly": (1080, 1920, 0), "cartoon": (1080, 1920, 0), "drama": (1080, 608, 0)}  # width, height, Eevee samples per style
+SIZE = {"blocky": (720, 1280, 8), "toon": (800, 450, 4), "lowpoly": (1080, 1920, 0), "cartoon": (1080, 1920, 0), "drama": (1080, 608, 0), "music": (1080, 1920, 0)}  # width, height, Eevee samples per style
 
 
-FULL = ("lowpoly", "cartoon")  # full screen, 30 fps, title and end cards
+FULL = ("lowpoly", "cartoon", "music")  # full screen, 30 fps, title and end cards
 
 
 def _safe(name: str) -> str:  # same rule as blender.rig.safe, which cannot be imported without bpy
@@ -70,11 +71,19 @@ def _jobs(script: FilmScript, times, faces_dir: Path) -> list[dict]:
                      "monsters": [mons[shot.monster]] if shot.monster else [], "faces_dir": str(faces_dir),
                      "frames": t.frames, "width": w, "height": h, "seed": seed, "samples": samples,
                      "style": script.style} | ({"sub": 2} if script.style in (*FULL, "drama") else {}))
+    if script.style == "music":  # the sets move with the song's own beat, and a new place comes in with a whip or a flash
+        ids = [(t.line, script.lines[t.line].shots[t.shot].set) for t in times]
+        for i, (j, t) in enumerate(zip(jobs, times)):
+            j |= {"bpm": MOODS[script.music_mood][0], "t0": round(t.start, 3)}
+            for side, k in (("cut_in", i - 1), ("cut_out", i + 1)):
+                if 0 <= k < len(jobs) and ids[k][1] != ids[i][1]:
+                    new = script.lines[ids[max(i, k)][0]]  # the line that opens in the new place
+                    j[side] = "flash" if {"boom", "impact"} & set(new.sfx) else "whip"
     return jobs
 
 
 def runner_for(style: str):
-    return run_cartoon if style in ("cartoon", "drama") else run_shot
+    return run_cartoon if style in ("cartoon", "drama", "music") else run_shot
 
 
 def _thumb(video: Path, at: float, out: Path) -> Path:
@@ -132,7 +141,8 @@ def produce_film(ctx, orch, acct: int, script_path: str, clips_dir: Path, max_se
     mix = film_mix([(s[0], Path(w)) for s, w in zip(v["spans"], v["wavs"])], film_cues(script.lines, times),
                    script.music_mood, v["seconds"] + hold, pid, d / "mix.wav")
     emphasis = {w for ln in script.lines for w in ln.emphasis}
-    ass = subtitles_ass(v["words"], emphasis, d / "subs.ass", style=script.style,
+    ass = subtitles_ass(v["words"], emphasis, d / "subs.ass", style=script.style, song=(script.song, script.artist),
+                        labels=[(a, b, ln.claim) for ln, (a, b) in zip(script.lines, v["spans"]) if ln.claim != "fact"],
                         title=script.title + (f" (part\u00a0{script.part})" if script.parts > 1 else ""))
     frame = None
     if script.style in ("toon", "drama"):
@@ -141,6 +151,10 @@ def produce_film(ctx, orch, acct: int, script_path: str, clips_dir: Path, max_se
                      card=end_card(json.loads(ACCOUNTS.read_text()),
                                    f"Part {script.part + 1} is next" if script.part < script.parts else "Follow the story",
                                    d / "card.png") if hold else None)
+    if script.style == "music":  # the same pictures with the voice alone, for the owner to add the real song in the app
+        voice = film_mix([(s[0], Path(w)) for s, w in zip(v["spans"], v["wavs"])], [], script.music_mood, v["seconds"] + hold, pid, d / "voice_only.wav", music=False)
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(video), "-i", str(voice), "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac",
+                        "-b:a", "192k", "-shortest", "-movflags", "+faststart", str(d / "film_voice.mp4")], check=True, capture_output=True)
     sigs = [json.loads((clips_dir / f"{k}.json").read_text()).get("signatures", {}) for k in keys]
     for sig, job in zip(sigs, jobs):  # a character must look the same in every shot of the same look
         for c in job["shot"]["characters"]:

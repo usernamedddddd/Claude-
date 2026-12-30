@@ -9,7 +9,7 @@ MIN_S, MAX_S = 60.0, 90.0
 
 
 def narration_length_ok(seconds: float, style: str = "") -> bool:
-    return MIN_S <= seconds <= (175.0 if style == "drama" else MAX_S)  # a Short may run 3 minutes
+    return (45.0 if style == "music" else MIN_S) <= seconds <= (175.0 if style == "drama" else MAX_S)  # a Short may run 3 minutes
 
 
 def _vdetect(path: Path, filt: str, key: str) -> list[float]:

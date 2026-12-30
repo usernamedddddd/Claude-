@@ -11,10 +11,14 @@ from ..models import CharacterSpec
 ShotType = Literal["wide", "medium", "close", "extreme_close", "over_shoulder", "low_angle", "aerial", "pov", "insert"]
 CameraMove = Literal["hold", "push_in", "pull_out", "dolly", "orbit", "track", "tilt_reveal", "crash_zoom", "shake"]
 LightingPreset = Literal["night_blue", "warm_interior", "lab_white", "alarm_red", "golden_hour", "horror_dark", "portal_glow"]
-Effect = Literal["fog", "light_pillars", "portal", "glowing_eyes", "sparks", "smoke", "explosion", "shake", "aura", "energy_beam"]
-FilmAction = Literal["idle", "walk", "run", "talk", "point", "look_around", "recoil", "fall", "sleep", "type", "carried", "fly", "power"]
-FilmExpression = Literal["neutral", "happy", "scared", "shocked", "angry", "sad", "sleeping", "glowing"]
-SetKind = Literal["bedroom", "apartment", "corridor", "lab", "control_room", "silo", "street", "town_night", "plain"]
+Effect = Literal["fog", "light_pillars", "portal", "glowing_eyes", "sparks", "smoke", "explosion", "shake", "aura", "energy_beam",
+                 "rain", "confetti", "money", "dust"]  # this row: music style only
+FilmAction = Literal["idle", "walk", "run", "talk", "point", "look_around", "recoil", "fall", "sleep", "type", "carried", "fly", "power",
+                     "hips", "sing", "rap", "faders", "headphones", "sad", "sit", "phone", "reach", "unmask", "cover", "celebrate", "dance"]  # music style only
+FilmExpression = Literal["neutral", "happy", "scared", "shocked", "angry", "sad", "sleeping", "glowing", "smug"]
+SetKind = Literal["bedroom", "apartment", "corridor", "lab", "control_room", "silo", "street", "town_night", "plain",
+                  "studio", "stage", "penthouse", "vinyl", "dream"]  # this row: music style only
+HERO = ("record", "split", "tape", "heart", "broken", "bin", "ring", "mask", "paper", "question", "big")  # cartoon/src/music.ts
 
 
 class CharInShot(BaseModel):
@@ -40,11 +44,13 @@ class Shot(BaseModel):
     effects: list[Effect] = Field(default_factory=list)
     beat: Literal["", "hold", "reveal", "slow_mo"] = ""
     monster: str = ""
+    hero: str = ""  # music only: a 3D thing that carries the story, "tape: MONSTER / 2014"
     card: str = ""  # drama only: a close-up instead of a scene, "paper|phone|screen: heading / line / !STAMP"
 
 
 class Line(BaseModel):
     narration: str = Field(min_length=1)
+    claim: Literal["fact", "theory", "take"] = "fact"  # music: theory = critics or fans say so, take = our own reading; both are labelled on screen
     speaker: str = ""  # a cast member with an entry in FilmScript.voices; "" = the narrator
     shots: list[Shot] = Field(min_length=1, max_length=4)
     emphasis: list[str] = Field(default_factory=list)
@@ -80,8 +86,11 @@ class FilmScript(BaseModel):
     caption: str
     hashtags: list[str]
     music_mood: str = "mysterious"
+    song: str = ""
+    artist: str = ""
+    sources: list[str] = Field(default_factory=list)  # music: where every fact comes from, at least two
     voices: dict[str, str] = Field(default_factory=dict)  # cast name -> Kokoro voice, for spoken lines
-    style: Literal["blocky", "toon", "lowpoly", "cartoon", "drama"] = "blocky"  # drama: the cartoon people in a 16:9 panel on a sunburst sheet, with spoken dialogue, up to 3 minutes; cartoon: flat inked people in a painted 3D world (cartoon/); lowpoly: faceted, full screen, 30 fps; toon: cel-shaded 16:9 panel in a torn-paper frame
+    style: Literal["blocky", "toon", "lowpoly", "cartoon", "drama", "music"] = "blocky"  # music: song breakdowns with 3D cartoon people (cartoon/src/music.ts), sources required; drama: the cartoon people in a 16:9 panel on a sunburst sheet, with spoken dialogue, up to 3 minutes; cartoon: flat inked people in a painted 3D world (cartoon/); lowpoly: faceted, full screen, 30 fps; toon: cel-shaded 16:9 panel in a torn-paper frame
 
     def dressed(self, name: str, look: str = "") -> CharacterSpec:
         """The character as they look at this point of the story."""
@@ -93,6 +102,8 @@ class FilmScript(BaseModel):
         if self.part > self.parts:
             raise ValueError(f"part {self.part} > parts {self.parts}")
         chars = {c.name for c in self.cast}
+        if self.style == "music" and not (self.song and self.artist and len(set(self.sources)) >= 2):
+            raise ValueError("a song breakdown needs song, artist and at least two sources")
         sets = {s.id for s in self.sets}
         mons = {m.id for m in self.monsters}
         for li, line in enumerate(self.lines):
@@ -100,6 +111,8 @@ class FilmScript(BaseModel):
                 raise ValueError(f"line {li}: speaker '{line.speaker}' needs a cast entry and a voice")
             for si, shot in enumerate(line.shots):
                 where = f"line {li} shot {si}"
+                if shot.hero and (self.style != "music" or shot.hero.split(":")[0] not in HERO):
+                    raise ValueError(f"{where}: unknown hero prop '{shot.hero}'")
                 if shot.card and (self.style != "drama" or not re.match(r"(paper|phone|screen): .", shot.card)):
                     raise ValueError(f"{where}: a card needs style drama and 'paper|phone|screen: text'")
                 if shot.set not in sets:

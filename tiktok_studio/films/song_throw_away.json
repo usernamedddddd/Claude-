@@ -1,0 +1,1057 @@
+{
+ "title": "The Future song that is secretly two songs",
+ "series_id": "",
+ "part": 1,
+ "parts": 1,
+ "hook": "This Future song is really two songs.",
+ "cast": [
+  {
+   "name": "Future",
+   "skin": "#7A4A30",
+   "hair": "#1C120E",
+   "hair_style": "locs",
+   "outfit": "#26222F",
+   "accent": "#D9D3E6",
+   "eye": "#1D1D2B",
+   "body": "round",
+   "accessory": "none",
+   "species": "human",
+   "face": "beard",
+   "outfit_type": "jacket",
+   "role": "",
+   "personality": "",
+   "shirt": "#26222F",
+   "pants": "#23283A",
+   "shoes": "#F4F0E6",
+   "head": "block",
+   "wear": [
+    "glasses",
+    "chain"
+   ],
+   "long_sleeves": true
+  },
+  {
+   "name": "Her",
+   "skin": "#A66F4C",
+   "hair": "#2A1712",
+   "hair_style": "long",
+   "outfit": "#C8324F",
+   "accent": "#F2C14E",
+   "eye": "#1D1D2B",
+   "body": "round",
+   "accessory": "none",
+   "species": "human",
+   "face": "classic",
+   "outfit_type": "dress",
+   "role": "",
+   "personality": "",
+   "shirt": "#C8324F",
+   "pants": "",
+   "shoes": "",
+   "head": "block",
+   "wear": [],
+   "long_sleeves": false
+  },
+  {
+   "name": "Producer",
+   "skin": "#9A623F",
+   "hair": "#1A1210",
+   "hair_style": "short",
+   "outfit": "#F2A93B",
+   "accent": "#E8503A",
+   "eye": "#1D1D2B",
+   "body": "round",
+   "accessory": "headphones",
+   "species": "human",
+   "face": "classic",
+   "outfit_type": "hoodie",
+   "role": "",
+   "personality": "",
+   "shirt": "#F2A93B",
+   "pants": "#2C4A6E",
+   "shoes": "#EDE8DE",
+   "head": "block",
+   "wear": [],
+   "long_sleeves": true
+  },
+  {
+   "name": "Future2",
+   "skin": "#7A4A30",
+   "hair": "#1C120E",
+   "hair_style": "locs",
+   "outfit": "#3A5470",
+   "accent": "#D9D3E6",
+   "eye": "#1D1D2B",
+   "body": "round",
+   "accessory": "none",
+   "species": "human",
+   "face": "beard",
+   "outfit_type": "hoodie",
+   "role": "",
+   "personality": "",
+   "shirt": "#3A5470",
+   "pants": "#2B2F42",
+   "shoes": "#F4F0E6",
+   "head": "block",
+   "wear": [],
+   "long_sleeves": true
+  }
+ ],
+ "looks": {
+  "Future": {
+   "bare": {
+    "outfit": "#3A5470",
+    "shirt": "#3A5470",
+    "outfit_type": "hoodie",
+    "wear": [],
+    "pants": "#2B2F42"
+   },
+   "star": {
+    "outfit": "#7A2BD0",
+    "shirt": "#7A2BD0",
+    "accent": "#F4EFFF"
+   }
+  }
+ },
+ "sets": [
+  {
+   "id": "vinyl",
+   "kind": "vinyl",
+   "palette": [],
+   "props": []
+  },
+  {
+   "id": "dream",
+   "kind": "dream",
+   "palette": [],
+   "props": []
+  },
+  {
+   "id": "studio",
+   "kind": "studio",
+   "palette": [],
+   "props": []
+  },
+  {
+   "id": "stage",
+   "kind": "stage",
+   "palette": [],
+   "props": []
+  },
+  {
+   "id": "penthouse",
+   "kind": "penthouse",
+   "palette": [],
+   "props": []
+  },
+  {
+   "id": "street",
+   "kind": "street",
+   "palette": [],
+   "props": []
+  }
+ ],
+ "monsters": [],
+ "lines": [
+  {
+   "narration": "This Future song is really two songs. And the second one gives him away.",
+   "claim": "fact",
+   "speaker": "",
+   "shots": [
+    {
+     "set": "vinyl",
+     "characters": [
+      {
+       "name": "Future",
+       "action": "hips",
+       "expression": "smug",
+       "look_at": "",
+       "look": "",
+       "behind": false
+      }
+     ],
+     "camera": {
+      "type": "low_angle",
+      "move": "crash_zoom",
+      "subject": "Future"
+     },
+     "lighting": "portal_glow",
+     "effects": [
+      "dust"
+     ],
+     "beat": "",
+     "monster": "",
+     "hero": "",
+     "card": ""
+    },
+    {
+     "set": "vinyl",
+     "characters": [],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": ""
+     },
+     "lighting": "portal_glow",
+     "effects": [
+      "dust"
+     ],
+     "beat": "",
+     "monster": "",
+     "hero": "split",
+     "card": ""
+    },
+    {
+     "set": "vinyl",
+     "characters": [
+      {
+       "name": "Future",
+       "action": "sad",
+       "expression": "sad",
+       "look_at": "",
+       "look": "bare",
+       "behind": false
+      }
+     ],
+     "camera": {
+      "type": "close",
+      "move": "push_in",
+      "subject": "Future"
+     },
+     "lighting": "night_blue",
+     "effects": [
+      "dust"
+     ],
+     "beat": "",
+     "monster": "",
+     "hero": "",
+     "card": ""
+    }
+   ],
+   "emphasis": [
+    "two",
+    "second"
+   ],
+   "sfx": [
+    "boom"
+   ]
+  },
+  {
+   "narration": "It's called Throw Away. October 2014, on the mixtape Monster.",
+   "claim": "fact",
+   "speaker": "",
+   "shots": [
+    {
+     "set": "dream",
+     "characters": [],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": ""
+     },
+     "lighting": "portal_glow",
+     "effects": [
+      "dust"
+     ],
+     "beat": "",
+     "monster": "",
+     "hero": "bin",
+     "card": ""
+    },
+    {
+     "set": "dream",
+     "characters": [],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": ""
+     },
+     "lighting": "portal_glow",
+     "effects": [
+      "dust"
+     ],
+     "beat": "",
+     "monster": "",
+     "hero": "tape: MONSTER/2014",
+     "card": ""
+    }
+   ],
+   "emphasis": [
+    "Throw",
+    "Away"
+   ],
+   "sfx": [
+    "pop"
+   ]
+  },
+  {
+   "narration": "Nard and B made the beat. Metro Boomin was executive producer of the whole tape.",
+   "claim": "fact",
+   "speaker": "",
+   "shots": [
+    {
+     "set": "studio",
+     "characters": [
+      {
+       "name": "Producer",
+       "action": "faders",
+       "expression": "happy",
+       "look_at": "",
+       "look": "",
+       "behind": false
+      },
+      {
+       "name": "Future",
+       "action": "headphones",
+       "expression": "smug",
+       "look_at": "",
+       "look": "",
+       "behind": true
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": "Producer"
+     },
+     "lighting": "warm_interior",
+     "effects": [],
+     "beat": "",
+     "monster": "",
+     "hero": "",
+     "card": ""
+    },
+    {
+     "set": "studio",
+     "characters": [
+      {
+       "name": "Producer",
+       "action": "headphones",
+       "expression": "happy",
+       "look_at": "",
+       "look": "",
+       "behind": false
+      }
+     ],
+     "camera": {
+      "type": "close",
+      "move": "orbit",
+      "subject": "Producer"
+     },
+     "lighting": "warm_interior",
+     "effects": [],
+     "beat": "",
+     "monster": "",
+     "hero": "",
+     "card": ""
+    }
+   ],
+   "emphasis": [
+    "beat"
+   ],
+   "sfx": [
+    "ding"
+   ]
+  },
+  {
+   "narration": "Part one is all ego. He talks about women like they mean nothing to him.",
+   "claim": "fact",
+   "speaker": "",
+   "shots": [
+    {
+     "set": "stage",
+     "characters": [
+      {
+       "name": "Future",
+       "action": "rap",
+       "expression": "smug",
+       "look_at": "",
+       "look": "star",
+       "behind": false
+      }
+     ],
+     "camera": {
+      "type": "low_angle",
+      "move": "push_in",
+      "subject": "Future"
+     },
+     "lighting": "portal_glow",
+     "effects": [
+      "confetti"
+     ],
+     "beat": "",
+     "monster": "",
+     "hero": "",
+     "card": ""
+    },
+    {
+     "set": "penthouse",
+     "characters": [
+      {
+       "name": "Future",
+       "action": "sit",
+       "expression": "smug",
+       "look_at": "",
+       "look": "star",
+       "behind": false
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "orbit",
+      "subject": "Future"
+     },
+     "lighting": "warm_interior",
+     "effects": [
+      "money"
+     ],
+     "beat": "",
+     "monster": "",
+     "hero": "",
+     "card": ""
+    },
+    {
+     "set": "penthouse",
+     "characters": [
+      {
+       "name": "Future",
+       "action": "hips",
+       "expression": "smug",
+       "look_at": "",
+       "look": "star",
+       "behind": false
+      }
+     ],
+     "camera": {
+      "type": "close",
+      "move": "push_in",
+      "subject": "Future"
+     },
+     "lighting": "warm_interior",
+     "effects": [],
+     "beat": "",
+     "monster": "",
+     "hero": "",
+     "card": ""
+    }
+   ],
+   "emphasis": [
+    "ego"
+   ],
+   "sfx": [
+    "impact"
+   ]
+  },
+  {
+   "narration": "Big talk. Steady drums. A man with his guard all the way up.",
+   "claim": "fact",
+   "speaker": "",
+   "shots": [
+    {
+     "set": "stage",
+     "characters": [
+      {
+       "name": "Future",
+       "action": "rap",
+       "expression": "angry",
+       "look_at": "",
+       "look": "star",
+       "behind": false
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "orbit",
+      "subject": "Future"
+     },
+     "lighting": "alarm_red",
+     "effects": [
+      "sparks"
+     ],
+     "beat": "",
+     "monster": "",
+     "hero": "",
+     "card": ""
+    },
+    {
+     "set": "penthouse",
+     "characters": [
+      {
+       "name": "Future",
+       "action": "dance",
+       "expression": "smug",
+       "look_at": "",
+       "look": "star",
+       "behind": false
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "dolly",
+      "subject": "Future"
+     },
+     "lighting": "portal_glow",
+     "effects": [
+      "money"
+     ],
+     "beat": "",
+     "monster": "",
+     "hero": "",
+     "card": ""
+    }
+   ],
+   "emphasis": [
+    "guard"
+   ],
+   "sfx": [
+    "pop"
+   ]
+  },
+  {
+   "narration": "Then, about halfway in, the beat switches.",
+   "claim": "fact",
+   "speaker": "",
+   "shots": [
+    {
+     "set": "vinyl",
+     "characters": [
+      {
+       "name": "Future",
+       "action": "look_around",
+       "expression": "shocked",
+       "look_at": "",
+       "look": "",
+       "behind": false
+      }
+     ],
+     "camera": {
+      "type": "wide",
+      "move": "orbit",
+      "subject": "Future"
+     },
+     "lighting": "alarm_red",
+     "effects": [
+      "shake",
+      "dust"
+     ],
+     "beat": "",
+     "monster": "",
+     "hero": "big: BEAT/SWITCH",
+     "card": ""
+    }
+   ],
+   "emphasis": [
+    "switches"
+   ],
+   "sfx": [
+    "silence"
+   ]
+  },
+  {
+   "narration": "Everything slows down. He stops rapping, and starts to sing.",
+   "claim": "fact",
+   "speaker": "",
+   "shots": [
+    {
+     "set": "street",
+     "characters": [
+      {
+       "name": "Future",
+       "action": "walk",
+       "expression": "sad",
+       "look_at": "",
+       "look": "bare",
+       "behind": false
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "track",
+      "subject": "Future"
+     },
+     "lighting": "night_blue",
+     "effects": [
+      "rain"
+     ],
+     "beat": "",
+     "monster": "",
+     "hero": "",
+     "card": ""
+    },
+    {
+     "set": "studio",
+     "characters": [
+      {
+       "name": "Future",
+       "action": "sing",
+       "expression": "sad",
+       "look_at": "",
+       "look": "bare",
+       "behind": false
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": "Future"
+     },
+     "lighting": "night_blue",
+     "effects": [
+      "dust"
+     ],
+     "beat": "",
+     "monster": "",
+     "hero": "",
+     "card": ""
+    }
+   ],
+   "emphasis": [
+    "slows",
+    "sing"
+   ],
+   "sfx": [
+    "boom"
+   ]
+  },
+  {
+   "narration": "The big talk is gone. He sounds angry at himself. He wants her back.",
+   "claim": "fact",
+   "speaker": "",
+   "shots": [
+    {
+     "set": "studio",
+     "characters": [
+      {
+       "name": "Future",
+       "action": "cover",
+       "expression": "sad",
+       "look_at": "",
+       "look": "bare",
+       "behind": false
+      }
+     ],
+     "camera": {
+      "type": "close",
+      "move": "push_in",
+      "subject": "Future"
+     },
+     "lighting": "night_blue",
+     "effects": [
+      "dust"
+     ],
+     "beat": "",
+     "monster": "",
+     "hero": "",
+     "card": ""
+    },
+    {
+     "set": "street",
+     "characters": [
+      {
+       "name": "Future",
+       "action": "reach",
+       "expression": "sad",
+       "look_at": "",
+       "look": "bare",
+       "behind": false
+      },
+      {
+       "name": "Her",
+       "action": "idle",
+       "expression": "sad",
+       "look_at": "",
+       "look": "",
+       "behind": true
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "dolly",
+      "subject": "Future"
+     },
+     "lighting": "night_blue",
+     "effects": [
+      "rain"
+     ],
+     "beat": "",
+     "monster": "",
+     "hero": "",
+     "card": ""
+    },
+    {
+     "set": "dream",
+     "characters": [],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": ""
+     },
+     "lighting": "night_blue",
+     "effects": [
+      "dust"
+     ],
+     "beat": "",
+     "monster": "",
+     "hero": "broken",
+     "card": ""
+    }
+   ],
+   "emphasis": [
+    "himself",
+    "back"
+   ],
+   "sfx": [
+    "riser"
+   ]
+  },
+  {
+   "narration": "So who is she? That year, his engagement to Ciara had ended.",
+   "claim": "fact",
+   "speaker": "",
+   "shots": [
+    {
+     "set": "dream",
+     "characters": [],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": ""
+     },
+     "lighting": "portal_glow",
+     "effects": [
+      "dust"
+     ],
+     "beat": "",
+     "monster": "",
+     "hero": "question",
+     "card": ""
+    },
+    {
+     "set": "dream",
+     "characters": [],
+     "camera": {
+      "type": "medium",
+      "move": "orbit",
+      "subject": ""
+     },
+     "lighting": "night_blue",
+     "effects": [
+      "dust"
+     ],
+     "beat": "",
+     "monster": "",
+     "hero": "ring",
+     "card": ""
+    }
+   ],
+   "emphasis": [
+    "who"
+   ],
+   "sfx": [
+    "ding"
+   ]
+  },
+  {
+   "narration": "Critics connected the two right away. But the magazine XXL noted it was never confirmed.",
+   "claim": "theory",
+   "speaker": "",
+   "shots": [
+    {
+     "set": "dream",
+     "characters": [],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": ""
+     },
+     "lighting": "warm_interior",
+     "effects": [
+      "dust"
+     ],
+     "beat": "",
+     "monster": "",
+     "hero": "paper: REVIEW/Is it/her?",
+     "card": ""
+    },
+    {
+     "set": "penthouse",
+     "characters": [
+      {
+       "name": "Future",
+       "action": "phone",
+       "expression": "sad",
+       "look_at": "",
+       "look": "bare",
+       "behind": false
+      }
+     ],
+     "camera": {
+      "type": "close",
+      "move": "push_in",
+      "subject": "Future"
+     },
+     "lighting": "night_blue",
+     "effects": [],
+     "beat": "",
+     "monster": "",
+     "hero": "",
+     "card": ""
+    }
+   ],
+   "emphasis": [
+    "never"
+   ],
+   "sfx": [
+    "pop"
+   ]
+  },
+  {
+   "narration": "Now look at the title again. At first, it sounds like he's throwing her away.",
+   "claim": "take",
+   "speaker": "",
+   "shots": [
+    {
+     "set": "vinyl",
+     "characters": [
+      {
+       "name": "Future",
+       "action": "point",
+       "expression": "smug",
+       "look_at": "",
+       "look": "",
+       "behind": false
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "dolly",
+      "subject": "Future"
+     },
+     "lighting": "portal_glow",
+     "effects": [
+      "dust"
+     ],
+     "beat": "",
+     "monster": "",
+     "hero": "big: THROW/AWAY",
+     "card": ""
+    },
+    {
+     "set": "vinyl",
+     "characters": [
+      {
+       "name": "Future",
+       "action": "hips",
+       "expression": "smug",
+       "look_at": "",
+       "look": "",
+       "behind": false
+      }
+     ],
+     "camera": {
+      "type": "close",
+      "move": "push_in",
+      "subject": "Future"
+     },
+     "lighting": "portal_glow",
+     "effects": [],
+     "beat": "",
+     "monster": "",
+     "hero": "",
+     "card": ""
+    }
+   ],
+   "emphasis": [
+    "title"
+   ],
+   "sfx": [
+    "whoosh"
+   ]
+  },
+  {
+   "narration": "By the end, it sounds like he threw away the best thing he had.",
+   "claim": "take",
+   "speaker": "",
+   "shots": [
+    {
+     "set": "street",
+     "characters": [
+      {
+       "name": "Future",
+       "action": "sad",
+       "expression": "sad",
+       "look_at": "",
+       "look": "bare",
+       "behind": false
+      }
+     ],
+     "camera": {
+      "type": "wide",
+      "move": "pull_out",
+      "subject": "Future"
+     },
+     "lighting": "night_blue",
+     "effects": [
+      "rain"
+     ],
+     "beat": "",
+     "monster": "",
+     "hero": "",
+     "card": ""
+    },
+    {
+     "set": "dream",
+     "characters": [],
+     "camera": {
+      "type": "close",
+      "move": "push_in",
+      "subject": ""
+     },
+     "lighting": "night_blue",
+     "effects": [
+      "dust"
+     ],
+     "beat": "",
+     "monster": "",
+     "hero": "bin",
+     "card": ""
+    }
+   ],
+   "emphasis": [
+    "best"
+   ],
+   "sfx": [
+    "silence"
+   ]
+  },
+  {
+   "narration": "Part one is the mask. Part two is the man under it.",
+   "claim": "take",
+   "speaker": "",
+   "shots": [
+    {
+     "set": "dream",
+     "characters": [],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": ""
+     },
+     "lighting": "portal_glow",
+     "effects": [
+      "dust"
+     ],
+     "beat": "",
+     "monster": "",
+     "hero": "mask",
+     "card": ""
+    },
+    {
+     "set": "vinyl",
+     "characters": [
+      {
+       "name": "Future",
+       "action": "unmask",
+       "expression": "sad",
+       "look_at": "",
+       "look": "bare",
+       "behind": false
+      }
+     ],
+     "camera": {
+      "type": "close",
+      "move": "push_in",
+      "subject": "Future"
+     },
+     "lighting": "portal_glow",
+     "effects": [
+      "dust"
+     ],
+     "beat": "",
+     "monster": "",
+     "hero": "",
+     "card": ""
+    }
+   ],
+   "emphasis": [
+    "mask",
+    "man"
+   ],
+   "sfx": [
+    "boom"
+   ]
+  },
+  {
+   "narration": "So, which half do you believe?",
+   "claim": "fact",
+   "speaker": "",
+   "shots": [
+    {
+     "set": "vinyl",
+     "characters": [
+      {
+       "name": "Future",
+       "action": "hips",
+       "expression": "smug",
+       "look_at": "",
+       "look": "",
+       "behind": false
+      },
+      {
+       "name": "Future2",
+       "action": "sad",
+       "expression": "sad",
+       "look_at": "",
+       "look": "",
+       "behind": false
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "orbit",
+      "subject": ""
+     },
+     "lighting": "portal_glow",
+     "effects": [
+      "dust"
+     ],
+     "beat": "",
+     "monster": "",
+     "hero": "split",
+     "card": ""
+    }
+   ],
+   "emphasis": [
+    "which"
+   ],
+   "sfx": [
+    "riser"
+   ]
+  }
+ ],
+ "caption": "Throw Away by Future starts as ego and ends as a confession. Which half do you believe?",
+ "hashtags": [
+  "future",
+  "throwaway",
+  "monster",
+  "metroboomin",
+  "behindthesong",
+  "songstory",
+  "songbreakdown",
+  "rap",
+  "musicfacts"
+ ],
+ "music_mood": "emotional",
+ "song": "Throw Away",
+ "artist": "Future",
+ "sources": [
+  "https://en.wikipedia.org/wiki/Monster_(mixtape)",
+  "https://www.xxlmag.com/future-monster-mixtape-review/",
+  "https://www.slantmagazine.com/music/future-monster/",
+  "https://www.billboard.com/articles/columns/the-juice/6297000/future-monster-mixtape-listen",
+  "https://www.hotnewhiphop.com/24918-review-future-s-monster-news",
+  "https://www.georgetownindy.com/post/toxic-drake-future-and-the-male-rap-persona"
+ ],
+ "voices": {},
+ "style": "music"
+}

@@ -29,6 +29,41 @@ STYLES["cartoon"] = STYLES["lowpoly"] = "\n".join((
     "Style: Title,Inter Black,62,&H00FFFFFF,&H000A0808,&H000A0808,-1,0,3,22,0,5",  # white on a solid dark box
     "Style: Tag,Inter ExtraBold,34,&H30FFFFFF,&H60000000,&H00000000,-1,0,1,2,0,5"))
 STYLES["drama"] = STYLES["toon"]
+STYLES["music"] = "\n".join((
+    "Style: Word,Inter Display Black,84,&H00FFFFFF,&H00140A10,&H96000000,-1,0,1,8,3,5", STYLES["cartoon"].split("\n")[1],
+    "Style: Tag,Inter ExtraBold,34,&H30FFFFFF,&H60000000,&H00000000,-1,0,1,2,0,5",
+    "Style: Song,Inter ExtraBold,32,&H00FFFFFF,&H50140A10,&H50140A10,-1,0,3,14,0,5",
+    "Style: Label,Inter Black,38,&H00140A10,&H0033D3FF,&H0033D3FF,-1,0,3,14,0,5"))
+LABEL = {"theory": "THEORY, NOT CONFIRMED", "take": "OUR TAKE"}
+
+
+def _groups(words: list[dict]) -> list[list[dict]]:
+    """Up to three words that are read together: a group ends at punctuation, a pause or 17 letters."""
+    out: list[list[dict]] = []
+    for w in words:
+        g = out[-1] if out else None
+        if g and len(g) < 3 and g[-1]["word"][-1:] not in ".,!?:" and w["start"] - g[-1]["end"] < 0.35 and sum(len(x["word"]) for x in g) + len(w["word"]) <= 17:
+            g.append(w)
+        else:
+            out.append([w])
+    return out
+
+
+def _music_ass(words: list[dict], emph: set[str], w: int, y: int, song: tuple, labels: list) -> list[str]:
+    """Groups of words with the one being said lit and popped; the song's name and any theory label on top."""
+    end = max((x["end"] for x in words), default=TITLE_S)
+    esc = lambda s: s.replace("{", "(").replace("}", ")")  # noqa: E731
+    rows = [f"Dialogue: 0,{_ts(TITLE_S)},{_ts(end + 1)},Song,{{\\pos({w // 2},150)}}{esc(song[0])}  |  {esc(song[1])}\n"] if song[0] else []
+    rows += [f"Dialogue: 2,{_ts(a)},{_ts(b + 0.2)},Label,{{\\pos({w // 2},235)\\fscx70\\fscy70\\t(0,140,\\fscx100\\fscy100)}}{LABEL[k]}\n" for a, b, k in labels]
+    for g in _groups(words):
+        for i, x in enumerate(g):
+            to = g[i + 1]["start"] if i + 1 < len(g) else x["end"] + 0.08
+            hot = "\\c&H0014D6FF&" if _norm(x["word"]) not in emph else "\\c&H004F5BFF&"
+            text = " ".join(f"{{{hot}\\fscx112\\fscy112}}{esc(q['word']).upper()}{{\\r}}" if k == i else esc(q["word"]).upper() for k, q in enumerate(g))
+            rows.append(f"Dialogue: 1,{_ts(x['start'])},{_ts(max(to, x['start'] + 0.05))},Word,{{\\pos({w // 2},{y})}}{text}\n")
+    return rows
+
+
 TITLE_S = 3.5  # seconds the title stays up
 
 
@@ -42,15 +77,17 @@ def _norm(w: str) -> str:
 
 
 def subtitles_ass(words: list[dict], emphasis: set[str], out: Path, w: int = 1080, h: int = 1920,
-                  style: str = "blocky", title: str = "") -> Path:
+                  style: str = "blocky", title: str = "", song: tuple = ("", ""), labels: list = ()) -> Path:
     emph = {_norm(e) for e in emphasis}
     lines = [HEADER.format(w=w, h=h, style=STYLES[style])]
-    y = PANEL_Y + PANEL_H - 70 if style in ("toon", "drama") else round((0.66 if style in ("lowpoly", "cartoon") else 0.58) * h)
-    if style in ("lowpoly", "cartoon"):  # full screen: the title card and channel tag that the toon paper frame carries
+    y = PANEL_Y + PANEL_H - 70 if style in ("toon", "drama") else round((0.71 if style == "music" else 0.66 if style in ("lowpoly", "cartoon") else 0.58) * h)
+    if style in ("lowpoly", "cartoon", "music"):  # full screen: the title card and channel tag that the toon paper frame carries
         text = "\\N".join(textwrap.wrap(title, 24))
         end = max((wd["end"] for wd in words), default=TITLE_S)
         lines += [f"Dialogue: 1,{_ts(0)},{_ts(TITLE_S)},Title,{{\\pos({w // 2},340)}}{text}\n",
-                  f"Dialogue: 0,{_ts(0)},{_ts(end + 1)},Tag,{{\\pos({w // 2},1450)}}After The Door | fictional story\n"]
+                  f"Dialogue: 0,{_ts(0)},{_ts(end + 1)},Tag,{{\\pos({w // 2},1450)}}After The Door{"" if style == "music" else " | fictional story"}\n"]
+    if style == "music":
+        words = lines.extend(_music_ass(words, emph, w, y, song, labels)) or []
     for wd in words:
         text = wd["word"].replace("{", "(").replace("}", ")")  # braces would open ASS override tags
         if style != "blocky":

@@ -6,7 +6,7 @@ import json
 import re
 from pathlib import Path
 
-from studio.film.models import FilmScript
+from studio.film.models import HERO, FilmScript
 
 CAST = {c["name"]: c for c in (
     dict(name="You", skin="#A86B45", hair="#1E1410", hair_style="curly", shirt="#F2A93B", pants="#2C4A6E", shoes="#EDE8DE",
@@ -66,7 +66,8 @@ def shot(s: str) -> dict:
     """"set|Name:look,action,expression,look_at;^Name2...|type,move,subject|lighting|effect,effect|monster"
 
     ^ puts a character behind the others; look, effects and monster are optional.
-    "set|[paper] heading / line / !STAMP" is a close-up of a paper, phone or screen (style="drama")."""
+    "set|[paper] heading / line / !STAMP" is a close-up of a paper, phone or screen (style="drama").
+    style="music": the last field is a story prop instead of a monster, "...|dust|tape: MONSTER / 2014"."""
     if m := re.match(r"(\w+)\|\[(\w+)\] (.+)", s):
         return dict(set=m[1], card=f"{m[2]}: {m[3]}")
     st, ch, cam, light, *rest = s.split("|")
@@ -78,18 +79,24 @@ def shot(s: str) -> dict:
                           expression=expr or "neutral", look_at=at))
     kind, move, subject = (cam.split(",") + [""])[:3]
     return dict(set=st, characters=chars, camera=dict(type=kind, move=move, subject=subject), lighting=light,
-                effects=rest[0].split(",") if rest and rest[0] else [], monster=rest[1] if len(rest) > 1 else "")
+                effects=rest[0].split(",") if rest and rest[0] else [],
+                **{"hero" if len(rest) > 1 and rest[1].split(":")[0] in HERO else "monster": rest[1].replace(" / ", "/") if len(rest) > 1 else ""})
 
 
-def film(slug: str, cast: list, lines: list, sets: dict, monsters=(), style="lowpoly", **meta) -> FilmScript:
+def film(slug: str, cast: list, lines: list, sets: dict, monsters=(), style="lowpoly", looks=None, **meta) -> FilmScript:
     """cast: names from CAST, or a full dict for a one-off character.
+    A line "[theory] ..." or "[take] ..." gets a label on screen (style="music").
     A line "Ben: Hi." is spoken by Ben when ``voices`` has him.
     lines: (narration, [emphasis words], [sfx], [shot strings]); sets: {id: kind}, "street+car" for a set with a prop, "bedroom#7a5c8f" for another wall color."""
     said = lambda n: re.match(r"(\w+): (.+)", n) if n.partition(":")[0] in meta.get("voices", {}) else None  # noqa: E731
-    rows = [dict(narration=m[2] if (m := said(n)) else n, speaker=m[1] if m else "", emphasis=e, sfx=x, shots=[shot(s) for s in ss])
-            for n, e, x, ss in lines]
+    tag = lambda n: re.match(r"\[(theory|take)\] (.+)", n)  # noqa: E731
+    claims = [m[1] if (m := tag(n)) else "fact" for n, *_ in lines]
+    lines = [((tag(n)[2] if tag(n) else n), *r) for n, *r in lines]
+    rows = [dict(narration=m[2] if (m := said(n)) else n, speaker=m[1] if m else "", emphasis=e, sfx=x, shots=[shot(s) for s in ss], claim=c)
+            for (n, e, x, ss), c in zip(lines, claims)]
+    all_looks = LOOKS | (looks or {})
     people = [CAST[c] if isinstance(c, str) else c for c in cast]
-    f = FilmScript(style=style, cast=people, looks={p["name"]: LOOKS[p["name"]] for p in people if p["name"] in LOOKS},
+    f = FilmScript(style=style, cast=people, looks={p["name"]: all_looks[p["name"]] for p in people if p["name"] in all_looks},
                    lines=rows, sets=[dict(id=i, kind=k.split("+")[0].split("#")[0], palette=["#" + c for c in k.split("+")[0].split("#")[1:]],
                                            props=k.split("+")[1:]) for i, k in sets.items()], monsters=list(monsters), **meta)
     Path(f"films/{slug}.json").write_text(json.dumps(f.model_dump(), indent=1, ensure_ascii=False))

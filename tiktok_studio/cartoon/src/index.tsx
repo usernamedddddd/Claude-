@@ -16,12 +16,13 @@ import { V, boxGeo, lam } from "./skill/build";
 import { cloudHD, ctex } from "./skill/paint";
 import { Expr, Pen, bodyFront, bodySide, fxBurst, fxContact, fxPuff, fxShadow, fxStars } from "./skill/toon";
 import { EXPR, Spec, extras, outfit } from "./cast";
+import { MJob, MusicStage } from "./music";
 import { BED, LIGHT, buildSet, car, isIndoor } from "./sets";
 
 type InShot = { name: string; action: string; expression: string; look_at: string; look: string; behind: boolean };
 export type Job = {
   shot: { set: string; characters: InShot[]; camera: { type: string; move: string; subject: string }; lighting: string; effects: string[]; card?: string };
-  cast: Spec[]; sets: { id: string; kind: string; palette: string[]; props: string[] }[]; frames: number; sub?: number; seed: number; width: number; height: number;
+  cast: Spec[]; sets: { id: string; kind: string; palette: string[]; props: string[] }[]; frames: number; sub?: number; seed: number; width: number; height: number; bpm?: number; cut_in?: string; cut_out?: string;
 };
 const FPS = 30, FOV = 36, HEAD = 1.44, clamp = THREE.MathUtils.clamp, lerp = THREE.MathUtils.lerp;
 const ease = (x: number) => { const u = clamp(x, 0, 1); return u * u * u * (u * (6 * u - 15) + 10); };
@@ -238,7 +239,7 @@ class Stage {
 const makeBloom = () => new BloomEffect({ blendFunction: BlendFunction.ADD, intensity: 0.5, luminanceThreshold: 1.0, luminanceSmoothing: 0.2, mipmapBlur: true, levels: 6, radius: 0.6 });
 
 const Inner: React.FC<{ job: Job }> = ({ job }) => {
-  const f = useCurrentFrame(), { camera, scene } = useThree(), stage = useMemo(() => new Stage(job), [job]);
+  const f = useCurrentFrame(), { camera, scene } = useThree(), stage = useMemo(() => (job.bpm ? new MusicStage(job as unknown as MJob) : new Stage(job)), [job]);
   const fx = useMemo(() => ({ ink: new InkPass(scene, camera as THREE.PerspectiveCamera), lens: new LensBlur({ maxCoC: 24, nearScale: 1.2 }), bloom: makeBloom(),
     tone: new ToneMappingEffect({ mode: ToneMappingMode.NEUTRAL }), grade: new GradeEffect(GRADES.day, GRADE_STRENGTH.day) }), [camera, scene]);
   const post = useMemo(() => (
@@ -268,10 +269,19 @@ const Card: React.FC<{ job: Job }> = ({ job }) => {
     </AbsoluteFill>);
 };
 
+/** the first and last frames of a shot: "whip" smears sideways, "flash" burns out to white, "zoom" punches in */
+const Cut: React.FC<{ job: Job; children: React.ReactNode }> = ({ job, children }) => {
+  const f = useCurrentFrame(), N = total(job), n = 5, a = job.cut_in && f < n ? 1 - f / n : 0, b = job.cut_out && f >= N - n ? (f - (N - n - 1)) / n : 0;
+  const kind = a ? job.cut_in : b ? job.cut_out : "", k = (a || b) ** 1.6, dir = a ? 1 : -1;
+  return <AbsoluteFill style={{ background: "#0d0a18" }}><svg width="0" height="0" style={{ position: "absolute" }}><filter id="whip" x="-20%" width="140%"><feGaussianBlur stdDeviation={`${70 * k} 0`} /></filter></svg>
+    <AbsoluteFill style={kind === "whip" ? { filter: "url(#whip)", transform: `translateX(${dir * 26 * k}%) scale(${1 + 0.6 * k})` } : kind === "zoom" ? { transform: `scale(${1 + 0.7 * k})`, filter: `blur(${10 * k}px)` } : {}}>{children}</AbsoluteFill>
+    {kind === "flash" && <AbsoluteFill style={{ background: "#fff", opacity: k }} />}</AbsoluteFill>;
+};
+
 const Shot: React.FC<{ job: Job }> = ({ job }) => job.shot.card ? <Card job={job} /> : (
-  <AbsoluteFill style={{ background: "#20283f" }}>
+  <Cut job={job}>
     <ThreeCanvas width={job.width} height={job.height} shadows gl={{ antialias: false, stencil: false, toneMappingExposure: 1.0 }} camera={{ fov: FOV, near: 0.15, far: 1500 }}><Inner job={job} /></ThreeCanvas>
-  </AbsoluteFill>
+  </Cut>
 );
 registerRoot(() => <Composition id="Shot" component={Shot} width={1080} height={1920} fps={FPS} durationInFrames={1} defaultProps={{ job: null as unknown as Job }}
   calculateMetadata={({ props }) => ({ durationInFrames: props.job ? total(props.job) : 1, width: props.job?.width ?? 1080, height: props.job?.height ?? 1920 })} />);

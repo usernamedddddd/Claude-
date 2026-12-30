@@ -16,10 +16,13 @@ for (const file of jobs) {
   try {
     const composition = await selectComposition({ ...o, id: "Shot" });
     const only = job.only === undefined ? null : job.only * (job.sub ?? 1);
+    const want = only === null ? composition.durationInFrames : 1;
     await renderFrames({ ...o, composition, frameRange: only === null ? null : [only, only], concurrency: only === null ? 2 : 1, imageFormat: "png", outputDir: tmp,
-      onStart: () => {}, onFrameUpdate: () => {}, onBrowserLog: (l) => l.type === "error" && errs.push(l.text) });
+      onStart: () => {}, onFrameUpdate: () => {}, onBrowserLog: (l) => l.type === "error" && errs.push(l.text) })
+      .catch((e) => { if (!/No target with given id/.test(String(e)) || fs.readdirSync(tmp).length !== want) throw e; });  // Chrome closing a tab twice after the last frame is harmless
+    const names = fs.readdirSync(tmp);
     // Remotion pads numbers to the clip length; the pipeline wants f_%04d
-    for (const n of fs.readdirSync(tmp)) fs.renameSync(path.join(tmp, n), path.join(dir, `f_${String(only === null ? +n.match(/\d+/)[0] : job.only).padStart(4, "0")}.png`));
+    for (const n of names) fs.renameSync(path.join(tmp, n), path.join(dir, `f_${String(only === null ? +n.match(/\d+/)[0] : job.only).padStart(4, "0")}.png`));
     if (errs.length) throw new Error(errs.join("\n"));
   } catch (e) { failed++; console.error(`${file}: ${(e.stack ?? e).toString().slice(0, 1500)}`); }
   fs.rmSync(tmp, { recursive: true, force: true });

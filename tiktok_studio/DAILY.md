@@ -25,14 +25,15 @@ What If, In This Town and drama episodes are paused: make none until the owner a
 - Facts: look every one up with web search and open the pages. Each needs two reliable sources, listed in `sources`. Only what the
   artist said in public or what is on record; "fans think" when it is a theory. No rumors about private life, no health, death or
   crime stories, no invented quotes or thoughts. Never quote lyrics: say what the song is about in your own words.
-- Write `songs/<slug>.json` (allowed values in `studio/songstory/models.py`, copy the shape of `old_town_road.json`): 11-13 beats,
-  61-120 s, the first line is the surprise in under 12 words, a new scene or prop each beat, end on a question people answer.
-- Render, about 5 minutes: `python3 -m studio.cli song songs/<slug>.json`. Needs only ffmpeg, espeak-ng, fonts-inter and
-  `pip install -e '.[voice,film]'`: skip Blender and npm. `qa_passed` must be true; look at 14 frames (words readable, right people,
-  nothing cut off) and check the narration once more against the sources.
-- Post `*_youtube.mp4` (original beat) everywhere, `automatic`, at the story times in step 4. Never put the real song in a file.
+- Make it by `SONGS.md`: the 3D cartoon look, `style="music"`, one a day. Setup needs npm and Chrome, not Blender. The older flat look
+  (`songs/<slug>.json`, `python3 -m studio.cli song`, 5 minutes) is only the fallback when the new one cannot render that day.
+- Two files come out: `film.mp4` (original beat) and `film_voice.mp4` (voice only, for the owner to add the real song).
+- Post the original-beat file everywhere, `automatic`, at the story times in step 4. Never put the real song in a file.
   Text: caption, "Music: original beat, not the song.", hashtags. YouTube: also the sources, `categoryId` "10".
   Facebook at 7 PM: when that day is taken, the next free 7 PM.
+- Phone section (owner, Dec 30 2026): every song video gets a card on the live page. Add the voice-only file as `song_<slug>.mp4`
+  (under 25 MB) with `publish_files`, and `songs/<slug>` {song, artist, file, caption with hashtags, order: highest + 1, posted: false}.
+  Set `posted` true once the owner or Buffer has posted it. The page holds 256 MB: when full, remove the oldest posted song's file and card.
 - Record it in `films/posted.json` with `"series": "song"`; the live page and pinned question work as for stories. Then go to step 4.
 
 ## 1b. Stories (paused)
