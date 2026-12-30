@@ -1,0 +1,37 @@
+name: Input Delay app
+
+on:
+  pull_request:
+    paths: ["inputdelay/**", ".github/workflows/inputdelay.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: inputdelay
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      # Changes real Windows settings on the runner, then puts them back.
+      - run: dotnet test tests --logger "console;verbosity=detailed"
+      - run: dotnet publish -c Release -o publish
+      - name: The app opens
+        shell: pwsh
+        run: |
+          $p = Start-Process publish/InputDelay.exe -PassThru
+          foreach ($i in 1..30) { Start-Sleep 1; $p.Refresh(); if ($p.HasExited -or $p.MainWindowTitle) { break } }
+          Start-Sleep 3; $p.Refresh()
+          if ($p.HasExited -or $p.MainWindowTitle -ne "Input Delay") { throw "The window did not open" }
+          Stop-Process $p
+      - uses: actions/upload-artifact@v4
+        with:
+          name: InputDelay
+          path: inputdelay/publish/InputDelay.exe
