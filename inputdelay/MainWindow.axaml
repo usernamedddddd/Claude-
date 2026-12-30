@@ -1,0 +1,113 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="InputDelay.MainWindow" Title="Input Delay"
+        Width="1040" Height="900" MinWidth="960" MinHeight="560" WindowStartupLocation="CenterScreen"
+        FontFamily="Bahnschrift, fonts:Inter#Inter" FontSize="14"
+        Background="{DynamicResource Ground}" Foreground="#FFF6F5">
+  <Window.Styles>
+    <Style Selector="TextBlock.title"><Setter Property="FontSize" Value="17" /><Setter Property="FontWeight" Value="SemiBold" /></Style>
+    <Style Selector="TextBlock.soft"><Setter Property="Foreground" Value="{DynamicResource Soft}" /><Setter Property="TextWrapping" Value="Wrap" /></Style>
+    <Style Selector="Border.panel">
+      <Setter Property="Background" Value="{DynamicResource Panel}" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="Padding" Value="18,14" />
+    </Style>
+    <Style Selector="Button">
+      <Setter Property="Background" Value="{DynamicResource Raised}" />
+      <Setter Property="Foreground" Value="#FFF6F5" />
+      <Setter Property="BorderThickness" Value="2" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="CornerRadius" Value="7" />
+      <Setter Property="Padding" Value="16,8" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button:pointerover /template/ ContentPresenter"><Setter Property="BorderBrush" Value="{DynamicResource Accent}" /></Style>
+    <Style Selector="Button:focus-visible"><Setter Property="BorderBrush" Value="#FFF6F5" /></Style>
+    <Style Selector="Button.main"><Setter Property="Background" Value="{DynamicResource Accent}" /><Setter Property="Foreground" Value="{DynamicResource OnAccent}" /><Setter Property="FontWeight" Value="SemiBold" /></Style>
+    <Style Selector="Button:disabled"><Setter Property="Opacity" Value="0.5" /></Style>
+    <Style Selector="RadioButton.swatch">
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <StackPanel Spacing="4" Background="Transparent" Width="58">
+            <Border Name="ring" Width="30" Height="30" CornerRadius="15" BorderThickness="2" BorderBrush="Transparent">
+              <Ellipse Width="20" Height="20" Fill="{TemplateBinding Background}" />
+            </Border>
+            <TextBlock Text="{TemplateBinding Content}" FontSize="12" HorizontalAlignment="Center" />
+          </StackPanel>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="RadioButton.swatch:checked /template/ Border#ring"><Setter Property="BorderBrush" Value="#FFF6F5" /></Style>
+    <Style Selector="RadioButton.swatch:focus-visible /template/ Border#ring"><Setter Property="BorderBrush" Value="{DynamicResource Soft}" /></Style>
+    <Style Selector="Slider:horizontal">
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Grid Height="28" Background="Transparent">
+            <Border Height="4" CornerRadius="2" Background="{DynamicResource Raised}" VerticalAlignment="Center" />
+            <Track Name="PART_Track" Orientation="Horizontal" Minimum="{TemplateBinding Minimum}" Maximum="{TemplateBinding Maximum}"
+                   Value="{TemplateBinding Value, Mode=TwoWay}" IsDirectionReversed="{TemplateBinding IsDirectionReversed}">
+              <Track.DecreaseButton>
+                <RepeatButton Name="PART_DecreaseButton" Focusable="False">
+                  <RepeatButton.Template><ControlTemplate><Grid Background="Transparent"><Border Height="4" CornerRadius="2" Background="{DynamicResource Accent}" VerticalAlignment="Center" /></Grid></ControlTemplate></RepeatButton.Template>
+                </RepeatButton>
+              </Track.DecreaseButton>
+              <Track.IncreaseButton>
+                <RepeatButton Name="PART_IncreaseButton" Focusable="False">
+                  <RepeatButton.Template><ControlTemplate><Border Background="Transparent" /></ControlTemplate></RepeatButton.Template>
+                </RepeatButton>
+              </Track.IncreaseButton>
+              <Thumb Width="20" Height="20">
+                <Thumb.Template><ControlTemplate><Ellipse Fill="#FFF6F5" Stroke="{DynamicResource Accent}" StrokeThickness="4" /></ControlTemplate></Thumb.Template>
+              </Thumb>
+            </Track>
+          </Grid>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="Slider:focus-visible"><Setter Property="Opacity" Value="0.8" /></Style>
+  </Window.Styles>
+
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+    <StackPanel>
+      <Panel Height="352">
+        <Border Name="Glow" />
+        <StackPanel Margin="32,22,32,0" Spacing="2">
+          <TextBlock Text="Input Delay" FontSize="26" FontWeight="Bold" />
+          <TextBlock Name="Hint" Text="Press any key or mouse button to see it light up." />
+        </StackPanel>
+        <Canvas Name="Desk" Width="880" Height="236" VerticalAlignment="Bottom" Margin="0,0,0,18" />
+      </Panel>
+
+      <StackPanel Margin="32,14,32,28" Spacing="14">
+        <Border Classes="panel">
+          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="24">
+            <StackPanel Name="Swatches" Orientation="Horizontal" />
+            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+              <Slider Name="GlowAmount" Minimum="0" Maximum="100" Value="70" AutomationProperties.Name="Glow" />
+              <TextBlock Classes="soft" FontSize="12" Text="Glow. Only changes the colors in this app." />
+            </StackPanel>
+          </Grid>
+        </Border>
+
+        <Border Classes="panel">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24">
+            <StackPanel Spacing="3">
+              <TextBlock Classes="title" Text="Mouse polling test" />
+              <TextBlock Name="PollText" Classes="soft" Text="Finds how often your mouse sends its position. Slow polling is the most common real delay." />
+            </StackPanel>
+            <Button Name="PollButton" Grid.Column="1" Classes="main" Content="Start test" VerticalAlignment="Center" />
+          </Grid>
+        </Border>
+
+        <UniformGrid Name="Cards" Columns="2" ColumnSpacing="14" RowSpacing="14" />
+        <UniformGrid Name="Sliders" Columns="2" ColumnSpacing="14" />
+
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24">
+          <TextBlock Name="Status" Classes="soft" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite"
+                     Text="Your original settings are saved before each change." />
+          <Button Name="UndoAll" Grid.Column="1" Content="Undo all" />
+        </Grid>
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</Window>
