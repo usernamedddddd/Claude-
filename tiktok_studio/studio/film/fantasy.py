@@ -379,12 +379,12 @@ def _ts(s: float) -> str:
 
 def captions(ep: Episode, words: list[dict], out: Path, end: float = 600, cuts: list[dict] = ()) -> Path:
     """One bold word at a time that pops in, held until the next word so the eye never loses it."""
-    t, spans = 0.0, []  # (from, to, is a face filling the picture)
+    t, film, spans = 0.0, end, []  # (from, to, is a face filling the picture)
     for c in cuts:
         t0, t = t, t + c["frames"] / FPS
         spans.append((t0, t, ep.lines[c["line"]].shots[c["shot"]].cam.size in ("close", "extreme")))
     spans = spans or [(0.0, end, False)]
-    face = lambda at: next((f for a, b, f in spans if a <= at < b), spans[-1][2])  # noqa: E731
+    spans[-1] = (*spans[-1][:1], 1e9, spans[-1][2])  # the last word may outlast the last shot by a hair
     norm = lambda w: re.sub(r"[^\w']", "", w).lower()  # noqa: E731
     hot = {norm(w) for ln in ep.lines for w in ln.emphasis}
     label = re.sub(r"[{}\\]", "", f"{ep.label} \u00b7 PART {ep.part}" if ep.label else "").upper()
@@ -393,14 +393,16 @@ def captions(ep: Episode, words: list[dict], out: Path, end: float = 600, cuts: 
             "Style: Word,Anton,140,&H00FFFFFF,&H00000000,&H78000000,0,0,1,9,4,5\n"
             "Style: Tag,Anton,46,&H00FFFFFF,&H00000000,&H78000000,0,0,1,5,2,5\n\n[Events]\nFormat: Layer, Start, End, Style, Text\n"]
     if label:  # which series and which part, for viewers who land in the middle
-        rows += [f"Dialogue: 1,{_ts(a)},{_ts(min(b, end))},Tag,{{\\pos(540,1475)}}{label}\n" for a, b, f in spans if not f and a < end]
+        rows += [f"Dialogue: 1,{_ts(a)},{_ts(min(b, film))},Tag,{{\\pos(540,1475)}}{label}\n" for a, b, f in spans if not f and a < film]
     for i, w in enumerate(words):
         nxt = words[i + 1]["start"] if i + 1 < len(words) else w["end"] + 0.3
         end = nxt if nxt - w["end"] < 0.35 else w["end"] + 0.12
         text = re.sub(r"[{}\\]", "", w["word"]).upper().rstrip(".,;:")
         big, col = (118, "\\c&H002FD8FF&") if norm(w["word"]) in hot else (100, "")
-        rows.append(f"Dialogue: 0,{_ts(w['start'])},{_ts(max(end, w['start'] + 0.05))},Word,"
-                    f"{{\\pos(540,{CAPTION_Y_FACE if face(w['start']) else CAPTION_Y})\\fscx72\\fscy72{col}\\t(0,70,\\fscx{big + 10}\\fscy{big + 10})\\t(70,130,\\fscx{big}\\fscy{big})}}{text}\n")
+        t0, t1 = w["start"], max(end, w["start"] + 0.05)
+        for a, b, f in [(max(a, t0), min(b, t1), f) for a, b, f in spans if a < t1 and t0 < b]:  # a word that hangs over a cut moves with it
+            pop = f"\\fscx72\\fscy72{col}\\t(0,70,\\fscx{big + 10}\\fscy{big + 10})\\t(70,130,\\fscx{big}\\fscy{big})" if a == t0 else f"\\fscx{big}\\fscy{big}{col}"
+            rows.append(f"Dialogue: 0,{_ts(a)},{_ts(b)},Word,{{\\pos(540,{CAPTION_Y_FACE if f else CAPTION_Y}){pop}}}{text}\n")
     out.write_text("".join(rows), encoding="utf-8")
     return out
 
