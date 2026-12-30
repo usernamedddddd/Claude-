@@ -1,17 +1,17 @@
 # Graph Report - Claude-  (2026-12-30)
 
 ## Corpus Check
-- 289 files · ~347,827 words
+- 289 files · ~347,876 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 13 file(s) not represented in the graph (top: (none) 7, .webmanifest 2, .toml 1)
 
 ## Summary
-- 3602 nodes · 9908 edges · 141 communities (111 shown, 30 thin omitted)
+- 3602 nodes · 9908 edges · 142 communities (112 shown, 30 thin omitted)
 - Extraction: 91% EXTRACTED · 9% INFERRED · 0% AMBIGUOUS · INFERRED: 894 edges (avg confidence: 0.88)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `8ad0ae51`
+- Built from commit: `6d5eebb2`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -146,6 +146,7 @@
 - Draft: Clip Factory render worker prompt for blocky 3D films
 - film/models.py
 - Pool
+- film/audio.py
 
 ## God Nodes (most connected - your core abstractions)
 1. `create_app()` - 79 edges
@@ -160,21 +161,21 @@
 10. `mat()` - 40 edges
 
 ## Surprising Connections (you probably didn't know these)
+- `Task 3: Shot timing` --references--> `Line`  [INFERRED]
+  docs/superpowers/plans/2026-12-14-blocky-cinematic-pipeline.md → tiktok_studio/studio/film/models.py
+- `Task 1: Story bible models` --references--> `Prop`  [INFERRED]
+  docs/superpowers/plans/2026-12-03-story-bible.md → tiktok_studio/cartoon/src/skill/toon.ts
 - `Task 16: Worker hand-off (owner approval needed)` --references--> `FilmScript`  [INFERRED]
   docs/superpowers/plans/2026-12-14-blocky-cinematic-pipeline.md → tiktok_studio/studio/film/models.py
 - `Proposed prompt` --references--> `FilmScript`  [INFERRED]
   docs/superpowers/plans/2026-12-14-worker-prompt-draft.md → tiktok_studio/studio/film/models.py
-- `Task 1: Story bible models` --references--> `Prop`  [INFERRED]
-  docs/superpowers/plans/2026-12-03-story-bible.md → tiktok_studio/cartoon/src/skill/toon.ts
 - `Characters` --references--> `CharacterSpec`  [INFERRED]
   docs/superpowers/specs/2026-12-14-blocky-cinematic-pipeline-design.md → tiktok_studio/studio/models.py
-- `Task 3: Shot timing` --references--> `Line`  [INFERRED]
-  docs/superpowers/plans/2026-12-14-blocky-cinematic-pipeline.md → tiktok_studio/studio/film/models.py
 
 ## Import Cycles
 - None detected.
 
-## Communities (141 total, 30 thin omitted)
+## Communities (142 total, 30 thin omitted)
 
 ### Community 0 - "test_strategy.py"
 Cohesion: 0.33
@@ -297,8 +298,8 @@ Cohesion: 0.35
 Nodes (9): lock_series(), script(), test_no_series_is_noop(), test_part1_rerun_may_change_its_cast(), test_part1_stores_and_part2_identical_passes(), test_part2_dropping_a_set_rejected(), test_part2_recolouring_a_character_rejected(), test_part2_redefining_a_set_rejected() (+1 more)
 
 ### Community 39 - "subprocess"
-Cohesion: 0.13
-Nodes (20): assemble(), _groups(), _music_ass(), _norm(), subtitles_ass(), _ts(), _works(), duration() (+12 more)
+Cohesion: 0.18
+Nodes (16): assemble(), _groups(), _music_ass(), _norm(), subtitles_ass(), _ts(), _works(), duration() (+8 more)
 
 ### Community 40 - "story.ts"
 Cohesion: 0.05
@@ -517,8 +518,8 @@ Cohesion: 0.14
 Nodes (16): day(), feeOf(), fillSettings(), load(), openSale(), renderSales(), save(), setDutyPlaceholders() (+8 more)
 
 ### Community 107 - "numpy"
-Cohesion: 0.12
-Nodes (26): Task 11: Audio mix, film_cues(), film_mix(), Line, ShotTime, _add(), _adsr(), envelope() (+18 more)
+Cohesion: 0.16
+Nodes (20): Task 11: Audio mix, film_mix(), _add(), _adsr(), envelope(), generate_music(), _hat(), _kick() (+12 more)
 
 ### Community 108 - "hero.js"
 Cohesion: 0.11
@@ -620,6 +621,10 @@ Nodes (5): Draft: Clip Factory render worker prompt for blocky 3D films, Known r
 Cohesion: 0.39
 Nodes (5): CameraSpec, CharInShot, FilmSet, Monster, Shot
 
+### Community 141 - "film/audio.py"
+Cohesion: 0.22
+Nodes (10): film_cues(), Line, ShotTime, _shot(), test_cues_spread_over_shots_and_whoosh_on_set_change(), test_more_cues_than_shots_reuse_last_shot(), _films_dir(), make() (+2 more)
+
 ## Knowledge Gaps
 - **19 isolated node(s):** `Scope`, `WriteScoped`, `Avalonia.Fonts.Inter (11.3.24)`, `Avalonia.Skia (11.3.24)`, `Avalonia.Themes.Simple (11.3.24)` (+14 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1005 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
@@ -629,7 +634,7 @@ Nodes (5): CameraSpec, CharInShot, FilmSet, Monster, Shot
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Task 1: Story bible models` connect `CharacterSpec` to `toon.ts`, `studio/pipeline.py`?**
-  _High betweenness centrality (0.317) - this node is a cross-community bridge._
+  _High betweenness centrality (0.329) - this node is a cross-community bridge._
 - **Are the 9 inferred relationships involving `create_app()` (e.g. with `Context` and `Accounts`) actually correct?**
   _`create_app()` has 9 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `Scope`, `WriteScoped`, `Avalonia.Fonts.Inter (11.3.24)` to the rest of the system?**
@@ -637,8 +642,8 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `re` be split into smaller, more focused modules?**
   _Cohesion score 0.11954022988505747 - nodes in this community are weakly interconnected._
 - **Why does `Prop` connect `toon.ts` to `CharacterSpec`?**
-  _High betweenness centrality (0.317) - this node is a cross-community bridge._
+  _High betweenness centrality (0.329) - this node is a cross-community bridge._
 - **Should `dealbot/web/app.js` be split into smaller, more focused modules?**
   _Cohesion score 0.14285714285714285 - nodes in this community are weakly interconnected._
 - **Why does `CharacterSpec` connect `studio/pipeline.py` to `create_app`, `cinematic.py`, `pytest`, `Renderer`, `test_film_blender.py`, `CharacterSpec`, `canvas.py`, `test_film_dsl.py`, `Blocky cinematic story pipeline — design`, `Orchestrator`, `test_units_and_api.py`, `test_film_faces.py`, `compositor.py`, `Review Focus`, `film/models.py`?**
-  _High betweenness centrality (0.237) - this node is a cross-community bridge._
+  _High betweenness centrality (0.228) - this node is a cross-community bridge._
