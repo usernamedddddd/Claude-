@@ -1,0 +1,697 @@
+{
+ "title": "The Hum Under Birch Lane",
+ "hook": "Every night at three, the floor of Nia's bedroom started to hum.",
+ "cast": [
+  {
+   "name": "Nia",
+   "hair": "#1b1310",
+   "hair_style": "curly",
+   "skin": "#8d5a3b",
+   "shirt": "#e2533a",
+   "pants": "#2c3e66",
+   "shoes": "#f2f2f2",
+   "accessory": "backpack"
+  },
+  {
+   "name": "Dr Okafor",
+   "hair": "#222222",
+   "hair_style": "short",
+   "skin": "#5c3a26",
+   "shirt": "#dfe6ee",
+   "pants": "#3a3a44",
+   "accessory": "lab_coat",
+   "head": "block"
+  }
+ ],
+ "sets": [
+  {
+   "id": "room",
+   "kind": "bedroom",
+   "props": [
+    "lamp"
+   ]
+  },
+  {
+   "id": "hall",
+   "kind": "corridor",
+   "props": [
+    "door"
+   ]
+  },
+  {
+   "id": "lab",
+   "kind": "lab",
+   "props": [
+    "console"
+   ]
+  },
+  {
+   "id": "silo",
+   "kind": "silo"
+  }
+ ],
+ "monsters": [
+  {
+   "id": "giant",
+   "kind": "giant",
+   "color": "#2a2420",
+   "glow": "#ffb020",
+   "scale": 1.0
+  }
+ ],
+ "lines": [
+  {
+   "narration": "Every night at three, the floor of Nia's bedroom started to hum.",
+   "emphasis": [],
+   "sfx": [
+    "drone"
+   ],
+   "shots": [
+    {
+     "set": "room",
+     "camera": {
+      "type": "wide",
+      "move": "push_in",
+      "subject": ""
+     },
+     "lighting": "night_blue",
+     "characters": [
+      {
+       "name": "Nia",
+       "action": "sleep",
+       "expression": "sleeping"
+      }
+     ],
+     "effects": []
+    },
+    {
+     "set": "room",
+     "camera": {
+      "type": "close",
+      "move": "push_in",
+      "subject": "Nia"
+     },
+     "lighting": "night_blue",
+     "characters": [
+      {
+       "name": "Nia",
+       "action": "idle",
+       "expression": "shocked"
+      }
+     ],
+     "effects": []
+    }
+   ]
+  },
+  {
+   "narration": "Tonight the hum was louder, and her lamp flickered on by itself.",
+   "emphasis": [
+    "louder"
+   ],
+   "sfx": [
+    "machine_hum"
+   ],
+   "shots": [
+    {
+     "set": "room",
+     "camera": {
+      "type": "insert",
+      "move": "crash_zoom",
+      "subject": "lamp"
+     },
+     "lighting": "night_blue",
+     "characters": [],
+     "effects": []
+    },
+    {
+     "set": "room",
+     "camera": {
+      "type": "medium",
+      "move": "hold",
+      "subject": "Nia"
+     },
+     "lighting": "night_blue",
+     "characters": [
+      {
+       "name": "Nia",
+       "action": "look_around",
+       "expression": "scared"
+      }
+     ],
+     "effects": []
+    }
+   ]
+  },
+  {
+   "narration": "She followed the sound down the hall to the basement door.",
+   "emphasis": [],
+   "sfx": [
+    "footsteps"
+   ],
+   "shots": [
+    {
+     "set": "hall",
+     "camera": {
+      "type": "wide",
+      "move": "dolly",
+      "subject": "Nia"
+     },
+     "lighting": "horror_dark",
+     "characters": [
+      {
+       "name": "Nia",
+       "action": "walk",
+       "expression": "scared"
+      }
+     ],
+     "effects": []
+    },
+    {
+     "set": "hall",
+     "camera": {
+      "type": "over_shoulder",
+      "move": "push_in",
+      "subject": "door"
+     },
+     "lighting": "horror_dark",
+     "characters": [
+      {
+       "name": "Nia",
+       "action": "idle",
+       "expression": "scared",
+       "look_at": ""
+      }
+     ],
+     "effects": []
+    }
+   ]
+  },
+  {
+   "narration": "Behind it stood her neighbour, Doctor Okafor, typing at a glowing console.",
+   "emphasis": [
+    "Okafor"
+   ],
+   "sfx": [
+    "door"
+   ],
+   "shots": [
+    {
+     "set": "lab",
+     "camera": {
+      "type": "wide",
+      "move": "pull_out",
+      "subject": "Dr Okafor"
+     },
+     "lighting": "lab_white",
+     "characters": [
+      {
+       "name": "Dr Okafor",
+       "action": "type",
+       "expression": "neutral"
+      }
+     ],
+     "effects": []
+    },
+    {
+     "set": "lab",
+     "camera": {
+      "type": "close",
+      "move": "hold",
+      "subject": "Dr Okafor"
+     },
+     "lighting": "lab_white",
+     "characters": [
+      {
+       "name": "Dr Okafor",
+       "action": "type",
+       "expression": "neutral"
+      }
+     ],
+     "effects": []
+    }
+   ]
+  },
+  {
+   "narration": "You should not be down here, he whispered, without turning around.",
+   "emphasis": [],
+   "sfx": [],
+   "shots": [
+    {
+     "set": "lab",
+     "camera": {
+      "type": "over_shoulder",
+      "move": "push_in",
+      "subject": "Dr Okafor"
+     },
+     "lighting": "lab_white",
+     "characters": [
+      {
+       "name": "Dr Okafor",
+       "action": "talk",
+       "expression": "angry",
+       "look_at": "Nia"
+      },
+      {
+       "name": "Nia",
+       "action": "idle",
+       "expression": "shocked",
+       "look_at": "Dr Okafor"
+      }
+     ],
+     "effects": []
+    },
+    {
+     "set": "lab",
+     "camera": {
+      "type": "close",
+      "move": "hold",
+      "subject": "Nia"
+     },
+     "lighting": "lab_white",
+     "characters": [
+      {
+       "name": "Nia",
+       "action": "idle",
+       "expression": "shocked",
+       "look_at": "Dr Okafor"
+      }
+     ],
+     "effects": []
+    }
+   ]
+  },
+  {
+   "narration": "Under our street is a silo, and something inside it is waking up.",
+   "emphasis": [
+    "silo",
+    "waking"
+   ],
+   "sfx": [
+    "riser"
+   ],
+   "shots": [
+    {
+     "set": "lab",
+     "camera": {
+      "type": "medium",
+      "move": "orbit",
+      "subject": "Dr Okafor"
+     },
+     "lighting": "lab_white",
+     "characters": [
+      {
+       "name": "Dr Okafor",
+       "action": "point",
+       "expression": "scared"
+      }
+     ],
+     "effects": []
+    },
+    {
+     "set": "silo",
+     "camera": {
+      "type": "aerial",
+      "move": "tilt_reveal",
+      "subject": ""
+     },
+     "lighting": "night_blue",
+     "characters": [],
+     "effects": [
+      "fog"
+     ]
+    }
+   ]
+  },
+  {
+   "narration": "The hum is its heartbeat, and every night it beats a little faster.",
+   "emphasis": [
+    "heartbeat"
+   ],
+   "sfx": [
+    "drone"
+   ],
+   "shots": [
+    {
+     "set": "silo",
+     "camera": {
+      "type": "wide",
+      "move": "push_in",
+      "subject": ""
+     },
+     "lighting": "horror_dark",
+     "characters": [],
+     "effects": [
+      "fog",
+      "light_pillars"
+     ]
+    },
+    {
+     "set": "lab",
+     "camera": {
+      "type": "close",
+      "move": "push_in",
+      "subject": "Nia"
+     },
+     "lighting": "lab_white",
+     "characters": [
+      {
+       "name": "Nia",
+       "action": "idle",
+       "expression": "scared"
+      }
+     ],
+     "effects": []
+    }
+   ]
+  },
+  {
+   "narration": "Then every alarm in the lab went red at once.",
+   "emphasis": [
+    "red"
+   ],
+   "sfx": [
+    "impact"
+   ],
+   "shots": [
+    {
+     "set": "lab",
+     "camera": {
+      "type": "wide",
+      "move": "shake",
+      "subject": ""
+     },
+     "lighting": "alarm_red",
+     "characters": [
+      {
+       "name": "Dr Okafor",
+       "action": "recoil",
+       "expression": "shocked"
+      },
+      {
+       "name": "Nia",
+       "action": "recoil",
+       "expression": "shocked"
+      }
+     ],
+     "effects": [
+      "shake"
+     ]
+    },
+    {
+     "set": "lab",
+     "camera": {
+      "type": "close",
+      "move": "hold",
+      "subject": "Dr Okafor"
+     },
+     "lighting": "alarm_red",
+     "characters": [
+      {
+       "name": "Dr Okafor",
+       "action": "idle",
+       "expression": "shocked"
+      }
+     ],
+     "effects": []
+    }
+   ]
+  },
+  {
+   "narration": "They ran to the silo hatch as the ground started to shake.",
+   "emphasis": [
+    "ran"
+   ],
+   "sfx": [
+    "footsteps",
+    "whoosh"
+   ],
+   "shots": [
+    {
+     "set": "hall",
+     "camera": {
+      "type": "medium",
+      "move": "dolly",
+      "subject": "Nia"
+     },
+     "lighting": "alarm_red",
+     "characters": [
+      {
+       "name": "Nia",
+       "action": "run",
+       "expression": "scared"
+      },
+      {
+       "name": "Dr Okafor",
+       "action": "run",
+       "expression": "scared"
+      }
+     ],
+     "effects": []
+    },
+    {
+     "set": "silo",
+     "camera": {
+      "type": "wide",
+      "move": "shake",
+      "subject": ""
+     },
+     "lighting": "alarm_red",
+     "characters": [
+      {
+       "name": "Nia",
+       "action": "run",
+       "expression": "scared"
+      }
+     ],
+     "effects": [
+      "shake",
+      "smoke"
+     ]
+    }
+   ]
+  },
+  {
+   "narration": "Far below, two huge amber eyes opened in the dark.",
+   "emphasis": [
+    "eyes"
+   ],
+   "sfx": [
+    "growl"
+   ],
+   "shots": [
+    {
+     "set": "silo",
+     "camera": {
+      "type": "low_angle",
+      "move": "tilt_reveal",
+      "subject": "giant"
+     },
+     "lighting": "horror_dark",
+     "characters": [],
+     "effects": [
+      "fog",
+      "glowing_eyes"
+     ],
+     "monster": "giant",
+     "beat": "reveal"
+    },
+    {
+     "set": "silo",
+     "camera": {
+      "type": "close",
+      "move": "hold",
+      "subject": "Nia"
+     },
+     "lighting": "horror_dark",
+     "characters": [
+      {
+       "name": "Nia",
+       "action": "idle",
+       "expression": "shocked"
+      }
+     ],
+     "effects": []
+    }
+   ]
+  },
+  {
+   "narration": "Nia remembered the console, and the one switch nobody had touched.",
+   "emphasis": [
+    "switch"
+   ],
+   "sfx": [],
+   "shots": [
+    {
+     "set": "lab",
+     "camera": {
+      "type": "insert",
+      "move": "push_in",
+      "subject": "console"
+     },
+     "lighting": "alarm_red",
+     "characters": [],
+     "effects": []
+    },
+    {
+     "set": "lab",
+     "camera": {
+      "type": "close",
+      "move": "push_in",
+      "subject": "Nia"
+     },
+     "lighting": "alarm_red",
+     "characters": [
+      {
+       "name": "Nia",
+       "action": "idle",
+       "expression": "angry"
+      }
+     ],
+     "effects": []
+    }
+   ]
+  },
+  {
+   "narration": "She sprinted back, slammed it down, and the whole silo went silent.",
+   "emphasis": [
+    "silent"
+   ],
+   "sfx": [
+    "explosion"
+   ],
+   "shots": [
+    {
+     "set": "lab",
+     "camera": {
+      "type": "medium",
+      "move": "crash_zoom",
+      "subject": "Nia"
+     },
+     "lighting": "alarm_red",
+     "characters": [
+      {
+       "name": "Nia",
+       "action": "point",
+       "expression": "angry"
+      }
+     ],
+     "effects": []
+    },
+    {
+     "set": "silo",
+     "camera": {
+      "type": "wide",
+      "move": "pull_out",
+      "subject": ""
+     },
+     "lighting": "portal_glow",
+     "characters": [],
+     "effects": [
+      "sparks",
+      "light_pillars"
+     ]
+    }
+   ]
+  },
+  {
+   "narration": "The eyes closed slowly, and the giant sank back into its long sleep.",
+   "emphasis": [
+    "sleep"
+   ],
+   "sfx": [
+    "drone"
+   ],
+   "shots": [
+    {
+     "set": "silo",
+     "camera": {
+      "type": "low_angle",
+      "move": "pull_out",
+      "subject": "giant"
+     },
+     "lighting": "night_blue",
+     "characters": [],
+     "effects": [
+      "fog"
+     ],
+     "monster": "giant"
+    },
+    {
+     "set": "lab",
+     "camera": {
+      "type": "medium",
+      "move": "hold",
+      "subject": "Dr Okafor"
+     },
+     "lighting": "warm_interior",
+     "characters": [
+      {
+       "name": "Dr Okafor",
+       "action": "idle",
+       "expression": "happy",
+       "look_at": "Nia"
+      },
+      {
+       "name": "Nia",
+       "action": "idle",
+       "expression": "happy",
+       "look_at": "Dr Okafor"
+      }
+     ],
+     "effects": []
+    }
+   ]
+  },
+  {
+   "narration": "Nia slept fine after that, but now she checks the switch every night.",
+   "emphasis": [
+    "every"
+   ],
+   "sfx": [],
+   "shots": [
+    {
+     "set": "room",
+     "camera": {
+      "type": "wide",
+      "move": "push_in",
+      "subject": ""
+     },
+     "lighting": "golden_hour",
+     "characters": [
+      {
+       "name": "Nia",
+       "action": "sleep",
+       "expression": "sleeping"
+      }
+     ],
+     "effects": []
+    },
+    {
+     "set": "room",
+     "camera": {
+      "type": "close",
+      "move": "hold",
+      "subject": "Nia"
+     },
+     "lighting": "golden_hour",
+     "characters": [
+      {
+       "name": "Nia",
+       "action": "idle",
+       "expression": "happy"
+      }
+     ],
+     "effects": []
+    }
+   ]
+  }
+ ],
+ "caption": "She found what was humming under her street. (fictional story)",
+ "hashtags": [
+  "animation",
+  "story",
+  "fiction",
+  "scifi"
+ ],
+ "music_mood": "mysterious"
+}

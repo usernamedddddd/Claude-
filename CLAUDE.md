@@ -42,3 +42,8 @@ These add-ons are enabled in `.claude/settings.json` and installed by the "Claud
   - Scheduling needs the separate Blotato connector (`https://mcp.blotato.com/mcp`, paid plan). Publish or schedule only when the user asks.
   - `/contentskills:generate` makes paid kie.ai clips and needs `KIE_API_KEY`; quote the cost and get a yes before every paid run.
 - **OpenMontage** — video production lives in its own private repo (`usernamedddddd/openmontage`) and the "OpenMontage" cloud environment, not here. If the user asks for a video, tell them to start a session on that repo in that environment.
+
+## Channel playbook
+
+`tiktok_studio/MONETIZE.md` is how every channel (TikTok, Facebook Reels, YouTube Shorts) is run, for every video
+format. The owner set it from reference videos. Follow it for any new video, format or posting change.

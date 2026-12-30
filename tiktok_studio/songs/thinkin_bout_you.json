@@ -1,0 +1,248 @@
+{
+ "song": "Thinkin Bout You",
+ "artist": "Frank Ocean",
+ "title": "The letter behind Thinkin Bout You",
+ "caption": "The letter Frank Ocean wrote right before Thinkin Bout You took off",
+ "hashtags": [
+  "frankocean",
+  "thinkinboutyou",
+  "channelorange",
+  "behindthesong",
+  "songstory",
+  "heartbreak",
+  "rnb",
+  "musicfacts"
+ ],
+ "music_mood": "chill",
+ "cast": [
+  {
+   "name": "Frank Ocean",
+   "skin": "#8A5A3C",
+   "hair": "#16110E",
+   "hair_style": "buzz",
+   "outfit": "#F28C28",
+   "outfit_type": "tee",
+   "pants": "#2F3A5A"
+  }
+ ],
+ "sources": [
+  "https://www.thefader.com/2012/07/04/frank-ocean-says-his-first-love-was-a-man/",
+  "https://www.mtv.com/news/pwf1jn/frank-ocean-comes-out-tumblr",
+  "https://www.rollingstone.com/music/music-features/frank-ocean-channel-orange-1379934/",
+  "https://djbooth.net/features/2020-01-29-frank-ocean-thinkin-bout-you-nostalgia-forever"
+ ],
+ "beats": [
+  {
+   "text": "Thinkin Bout You sounds like a simple love song. The story around it isn't.",
+   "scene": "sunset",
+   "actors": [
+    {
+     "name": "Frank Ocean",
+     "expr": "neutral",
+     "pose": "idle",
+     "x": 0.5
+    }
+   ],
+   "prop": "heart",
+   "prop_text": "",
+   "emphasis": [
+    "isn't"
+   ],
+   "mood": "warm",
+   "rain": false
+  },
+  {
+   "text": "It was the lead single from Frank Ocean's first album, Channel Orange.",
+   "scene": "sunset",
+   "actors": [
+    {
+     "name": "Frank Ocean",
+     "expr": "neutral",
+     "pose": "mic",
+     "x": 0.5
+    }
+   ],
+   "prop": "record",
+   "prop_text": "",
+   "emphasis": [
+    "Channel",
+    "Orange"
+   ],
+   "mood": "warm",
+   "rain": false
+  },
+  {
+   "text": "On July 4th, 2012, days before the album came out, he posted a letter online.",
+   "scene": "bedroom",
+   "actors": [
+    {
+     "name": "Frank Ocean",
+     "expr": "neutral",
+     "pose": "phone",
+     "x": 0.5
+    }
+   ],
+   "prop": "calendar",
+   "prop_text": "JULY 4",
+   "emphasis": [
+    "letter"
+   ],
+   "mood": "dark",
+   "rain": false
+  },
+  {
+   "text": "He wrote that his first love was a man.",
+   "scene": "bedroom",
+   "actors": [
+    {
+     "name": "Frank Ocean",
+     "expr": "sad",
+     "pose": "sit",
+     "x": 0.5
+    }
+   ],
+   "prop": "heart",
+   "prop_text": "",
+   "emphasis": [
+    "first",
+    "love"
+   ],
+   "mood": "dark",
+   "rain": false
+  },
+  {
+   "text": "They met when Frank was nineteen and spent summers together.",
+   "scene": "sunset",
+   "actors": [
+    {
+     "name": "Frank Ocean",
+     "expr": "happy",
+     "pose": "idle",
+     "x": 0.5
+    }
+   ],
+   "prop": "",
+   "prop_text": "",
+   "emphasis": [
+    "nineteen",
+    "summers"
+   ],
+   "mood": "warm",
+   "rain": false
+  },
+  {
+   "text": "But the other man had a girlfriend, and never admitted he felt the same.",
+   "scene": "city_night",
+   "actors": [
+    {
+     "name": "Frank Ocean",
+     "expr": "sad",
+     "pose": "idle",
+     "x": 0.5
+    }
+   ],
+   "prop": "broken_heart",
+   "prop_text": "",
+   "emphasis": [
+    "never"
+   ],
+   "mood": "dark",
+   "rain": true
+  },
+  {
+   "text": "So Frank was left with a love he couldn't say out loud.",
+   "scene": "bedroom",
+   "actors": [
+    {
+     "name": "Frank Ocean",
+     "expr": "crying",
+     "pose": "sit",
+     "x": 0.5
+    }
+   ],
+   "prop": "moon_dream",
+   "prop_text": "",
+   "emphasis": [
+    "couldn't"
+   ],
+   "mood": "dark",
+   "rain": true
+  },
+  {
+   "text": "Many fans hear Thinkin Bout You as being about him. Frank never confirmed it.",
+   "scene": "plain",
+   "actors": [
+    {
+     "name": "Frank Ocean",
+     "expr": "neutral",
+     "pose": "idle",
+     "x": 0.5
+    }
+   ],
+   "prop": "bubble",
+   "prop_text": "ABOUT HIM?",
+   "emphasis": [
+    "never"
+   ],
+   "mood": "dark",
+   "rain": false
+  },
+  {
+   "text": "In 2012, a male R and B singer saying this was almost unheard of.",
+   "scene": "stage",
+   "actors": [
+    {
+     "name": "Frank Ocean",
+     "expr": "neutral",
+     "pose": "mic",
+     "x": 0.5
+    }
+   ],
+   "prop": "",
+   "prop_text": "",
+   "emphasis": [
+    "unheard"
+   ],
+   "mood": "dark",
+   "rain": false
+  },
+  {
+   "text": "The letter made the song feel even more honest.",
+   "scene": "sunset",
+   "actors": [
+    {
+     "name": "Frank Ocean",
+     "expr": "neutral",
+     "pose": "mic",
+     "x": 0.5
+    }
+   ],
+   "prop": "heart",
+   "prop_text": "",
+   "emphasis": [
+    "honest"
+   ],
+   "mood": "warm",
+   "rain": false
+  },
+  {
+   "text": "Who's the person you still think about?",
+   "scene": "sunset",
+   "actors": [
+    {
+     "name": "Frank Ocean",
+     "expr": "neutral",
+     "pose": "point",
+     "x": 0.5
+    }
+   ],
+   "prop": "",
+   "prop_text": "",
+   "emphasis": [
+    "still"
+   ],
+   "mood": "warm",
+   "rain": false
+  }
+ ]
+}

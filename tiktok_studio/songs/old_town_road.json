@@ -1,0 +1,311 @@
+{
+ "song": "Old Town Road",
+ "artist": "Lil Nas X",
+ "title": "The $30 beat behind Old Town Road",
+ "caption": "Old Town Road started with a $30 beat",
+ "hashtags": [
+  "oldtownroad",
+  "lilnasx",
+  "behindthesong",
+  "songstory",
+  "musicfacts",
+  "music"
+ ],
+ "music_mood": "chill",
+ "cast": [
+  {
+   "name": "Lil Nas X",
+   "skin": "#8A5A3C",
+   "hair": "#1B1512",
+   "hair_style": "buzz",
+   "outfit": "#E8457A",
+   "outfit_type": "jacket",
+   "pants": "#2B2B3A",
+   "shoes": "#F4F4F4",
+   "accessory": "cowboy_hat"
+  },
+  {
+   "name": "YoungKio",
+   "skin": "#E9C2A0",
+   "hair": "#3A2A20",
+   "hair_style": "short",
+   "outfit": "#3A6FD8",
+   "outfit_type": "hoodie",
+   "pants": "#2B2B3A",
+   "accessory": "headphones"
+  },
+  {
+   "name": "Billy Ray Cyrus",
+   "skin": "#EBC3A3",
+   "hair": "#5A4030",
+   "hair_style": "long",
+   "outfit": "#6B4A32",
+   "outfit_type": "jacket",
+   "pants": "#2F3A5A",
+   "shoes": "#5A3A24",
+   "accessory": "cowboy_hat"
+  }
+ ],
+ "sources": [
+  "https://en.wikipedia.org/wiki/Old_Town_Road",
+  "https://splice.com/blog/youngkio-q-and-a/",
+  "https://www.rollingstone.com/music/music-features/beatstars-lil-nas-x-old-town-road-826936/",
+  "https://www.cbsnews.com/news/old-town-road-lil-nas-x-billboard-removes-song-from-hot-country-critics-question-race-factor",
+  "https://www.cbc.ca/1.5087685",
+  "https://stereogum.com/2054382/old-town-road-number-1-19-weeks/news"
+ ],
+ "beats": [
+  {
+   "text": "Old Town Road started with a thirty dollar beat.",
+   "scene": "burst",
+   "actors": [],
+   "prop": "money",
+   "prop_text": "$30",
+   "emphasis": [
+    "thirty",
+    "dollar"
+   ],
+   "mood": "warm",
+   "rain": false
+  },
+  {
+   "text": "In 2018, a Dutch producer called YoungKio made the instrumental and put it up for sale online.",
+   "scene": "studio",
+   "actors": [
+    {
+     "name": "YoungKio",
+     "expr": "happy",
+     "pose": "talk",
+     "x": 0.5
+    }
+   ],
+   "prop": "laptop",
+   "prop_text": "FOR SALE",
+   "emphasis": [
+    "YoungKio",
+    "sale"
+   ],
+   "mood": "warm",
+   "rain": false
+  },
+  {
+   "text": "He built it around a Nine Inch Nails track he found on YouTube. He had never even heard of the band.",
+   "scene": "studio",
+   "actors": [
+    {
+     "name": "YoungKio",
+     "expr": "shocked",
+     "pose": "shrug",
+     "x": 0.5
+    }
+   ],
+   "prop": "record",
+   "prop_text": "",
+   "emphasis": [
+    "YouTube",
+    "never"
+   ],
+   "mood": "warm",
+   "rain": false
+  },
+  {
+   "text": "Lil Nas X bought it for thirty dollars. Not exclusive. Just the cheapest lease.",
+   "scene": "stoop",
+   "actors": [
+    {
+     "name": "Lil Nas X",
+     "expr": "smug",
+     "pose": "phone",
+     "x": 0.5
+    }
+   ],
+   "prop": "money",
+   "prop_text": "$30",
+   "emphasis": [
+    "thirty",
+    "cheapest"
+   ],
+   "mood": "warm",
+   "rain": false
+  },
+  {
+   "text": "Then he recorded Old Town Road in one day.",
+   "scene": "studio",
+   "actors": [
+    {
+     "name": "Lil Nas X",
+     "expr": "happy",
+     "pose": "mic",
+     "x": 0.5
+    }
+   ],
+   "prop": "calendar",
+   "prop_text": "1 DAY",
+   "emphasis": [
+    "one",
+    "day"
+   ],
+   "mood": "warm",
+   "rain": false
+  },
+  {
+   "text": "YoungKio had no idea who bought it, until he saw the song in an Instagram meme.",
+   "scene": "bedroom",
+   "actors": [
+    {
+     "name": "YoungKio",
+     "expr": "shocked",
+     "pose": "phone",
+     "x": 0.5
+    }
+   ],
+   "prop": "",
+   "prop_text": "",
+   "emphasis": [
+    "meme"
+   ],
+   "mood": "dark",
+   "rain": false
+  },
+  {
+   "text": "The song blew up, and it landed on Billboard's country chart.",
+   "scene": "ranch",
+   "actors": [
+    {
+     "name": "Lil Nas X",
+     "expr": "happy",
+     "pose": "celebrate",
+     "x": 0.5
+    }
+   ],
+   "prop": "chart",
+   "prop_text": "COUNTRY",
+   "emphasis": [
+    "country"
+   ],
+   "mood": "warm",
+   "rain": false
+  },
+  {
+   "text": "Then Billboard pulled it. They said it didn't have enough elements of today's country music.",
+   "scene": "plain",
+   "actors": [
+    {
+     "name": "Lil Nas X",
+     "expr": "sad",
+     "pose": "idle",
+     "x": 0.5
+    }
+   ],
+   "prop": "crossed",
+   "prop_text": "COUNTRY",
+   "emphasis": [
+    "pulled"
+   ],
+   "mood": "dark",
+   "rain": false
+  },
+  {
+   "text": "Lil Nas X said it's country trap. Not one or the other. It's both.",
+   "scene": "ranch",
+   "actors": [
+    {
+     "name": "Lil Nas X",
+     "expr": "smug",
+     "pose": "point",
+     "x": 0.5
+    }
+   ],
+   "prop": "bubble",
+   "prop_text": "COUNTRY TRAP",
+   "emphasis": [
+    "both"
+   ],
+   "mood": "warm",
+   "rain": false
+  },
+  {
+   "text": "Then country star Billy Ray Cyrus jumped on a remix.",
+   "scene": "ranch",
+   "actors": [
+    {
+     "name": "Lil Nas X",
+     "expr": "happy",
+     "pose": "idle",
+     "x": 0.3
+    },
+    {
+     "name": "Billy Ray Cyrus",
+     "expr": "happy",
+     "pose": "guitar",
+     "x": 0.72
+    }
+   ],
+   "prop": "",
+   "prop_text": "",
+   "emphasis": [
+    "remix"
+   ],
+   "mood": "warm",
+   "rain": false
+  },
+  {
+   "text": "It hit number one on the Billboard Hot 100 and stayed there for nineteen weeks, a record at the time.",
+   "scene": "burst",
+   "actors": [
+    {
+     "name": "Lil Nas X",
+     "expr": "happy",
+     "pose": "celebrate",
+     "x": 0.3
+    },
+    {
+     "name": "Billy Ray Cyrus",
+     "expr": "happy",
+     "pose": "celebrate",
+     "x": 0.72
+    }
+   ],
+   "prop": "big_text",
+   "prop_text": "19 WEEKS",
+   "emphasis": [
+    "nineteen",
+    "record"
+   ],
+   "mood": "warm",
+   "rain": false
+  },
+  {
+   "text": "Nine Inch Nails cleared the sample, and Trent Reznor and Atticus Ross got writing credits.",
+   "scene": "plain",
+   "actors": [],
+   "prop": "contract",
+   "prop_text": "CLEARED",
+   "emphasis": [
+    "cleared"
+   ],
+   "mood": "warm",
+   "rain": false
+  },
+  {
+   "text": "All from a thirty dollar beat. Would you have bought it?",
+   "scene": "stage",
+   "actors": [
+    {
+     "name": "Lil Nas X",
+     "expr": "happy",
+     "pose": "point",
+     "x": 0.5
+    }
+   ],
+   "prop": "money",
+   "prop_text": "$30",
+   "emphasis": [
+    "thirty",
+    "you"
+   ],
+   "mood": "warm",
+   "rain": false
+  }
+ ]
+}

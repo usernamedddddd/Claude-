@@ -1,0 +1,1187 @@
+{
+ "title": "In This Town, Everybody Has the Same Dream",
+ "series_id": "same_dream",
+ "part": 2,
+ "parts": 2,
+ "hook": "Something followed you out of the dream.",
+ "cast": [
+  {
+   "name": "You",
+   "skin": "#A86B45",
+   "hair": "#1E1410",
+   "hair_style": "curly",
+   "outfit": "#5B5BF7",
+   "accent": "#D7263D",
+   "eye": "#1D1D2B",
+   "body": "round",
+   "accessory": "none",
+   "species": "human",
+   "face": "classic",
+   "outfit_type": "tee",
+   "role": "",
+   "personality": "",
+   "shirt": "#F2A93B",
+   "pants": "#2C4A6E",
+   "shoes": "#EDE8DE",
+   "head": "block",
+   "wear": [
+    "scarf",
+    "hood"
+   ],
+   "long_sleeves": true
+  },
+  {
+   "name": "Mia",
+   "skin": "#E8B48C",
+   "hair": "#3A1E14",
+   "hair_style": "long",
+   "outfit": "#5B5BF7",
+   "accent": "#F4E3C1",
+   "eye": "#1D1D2B",
+   "body": "round",
+   "accessory": "none",
+   "species": "human",
+   "face": "classic",
+   "outfit_type": "tee",
+   "role": "",
+   "personality": "",
+   "shirt": "#D94F70",
+   "pants": "#2B3A55",
+   "shoes": "#3B2A20",
+   "head": "block",
+   "wear": [],
+   "long_sleeves": false
+  },
+  {
+   "name": "Ben",
+   "skin": "#7A4A2E",
+   "hair": "#111111",
+   "hair_style": "short",
+   "outfit": "#5B5BF7",
+   "accent": "#2F6FB0",
+   "eye": "#1D1D2B",
+   "body": "round",
+   "accessory": "cap",
+   "species": "human",
+   "face": "classic",
+   "outfit_type": "tee",
+   "role": "",
+   "personality": "",
+   "shirt": "#E07A30",
+   "pants": "#4A3A2A",
+   "shoes": "#222222",
+   "head": "block",
+   "wear": [],
+   "long_sleeves": false
+  },
+  {
+   "name": "Doctor",
+   "skin": "#F0C9A8",
+   "hair": "#5A3A22",
+   "hair_style": "bun",
+   "outfit": "#5B5BF7",
+   "accent": "#3FA7A0",
+   "eye": "#1D1D2B",
+   "body": "tall",
+   "accessory": "lab_coat",
+   "species": "human",
+   "face": "classic",
+   "outfit_type": "tee",
+   "role": "",
+   "personality": "",
+   "shirt": "",
+   "pants": "#3A4A66",
+   "shoes": "",
+   "head": "block",
+   "wear": [
+    "glasses"
+   ],
+   "long_sleeves": false
+  },
+  {
+   "name": "Nora",
+   "skin": "#F0C9A8",
+   "hair": "#D8D8D8",
+   "hair_style": "bun",
+   "outfit": "#5B5BF7",
+   "accent": "#F2C14E",
+   "eye": "#1D1D2B",
+   "body": "round",
+   "accessory": "none",
+   "species": "human",
+   "face": "classic",
+   "outfit_type": "tee",
+   "role": "",
+   "personality": "",
+   "shirt": "#7B5EA7",
+   "pants": "#3A3A4A",
+   "shoes": "#222222",
+   "head": "block",
+   "wear": [
+    "scarf"
+   ],
+   "long_sleeves": true
+  }
+ ],
+ "looks": {
+  "You": {
+   "pj": {
+    "accessory": "none",
+    "long_sleeves": true,
+    "wear": [
+     "stripes"
+    ],
+    "shirt": "#5E86C1",
+    "pants": "#5E86C1",
+    "accent": "#E9EEF7",
+    "shoes": "#A86B45"
+   },
+   "worn": {
+    "shirt": "#8A8478",
+    "pants": "#4B4F58",
+    "hair_style": "spiky",
+    "wear": [
+     "scarf",
+     "hood",
+     "tired"
+    ]
+   },
+   "dream": {
+    "shirt": "#CFE3FF",
+    "pants": "#8FB0E8",
+    "shoes": "#CFE3FF",
+    "accent": "#FF4D5E"
+   },
+   "guide": {
+    "shirt": "#FFD766",
+    "pants": "#3C6FB5",
+    "accent": "#FF3B4E"
+   },
+   "marked": {
+    "accent": "#15151C"
+   },
+   "sharp": {
+    "shirt": "#24385C",
+    "pants": "#1C2536",
+    "hair_style": "short",
+    "wear": [
+     "scarf",
+     "glasses"
+    ]
+   },
+   "power": {
+    "eye": "#9FE8FF",
+    "shirt": "#FFE08A"
+   },
+   "free": {
+    "shirt": "#F3EEE2",
+    "pants": "#2C4A6E",
+    "wear": [
+     "hood"
+    ]
+   }
+  },
+  "Mia": {
+   "pj": {
+    "accessory": "none",
+    "long_sleeves": true,
+    "wear": [
+     "stripes"
+    ],
+    "shirt": "#8ED1B8",
+    "pants": "#8ED1B8",
+    "accent": "#FFFFFF"
+   },
+   "worn": {
+    "shirt": "#7E6A78",
+    "hair_style": "bun",
+    "long_sleeves": true,
+    "wear": [
+     "tired"
+    ]
+   },
+   "after": {
+    "shirt": "#2F8F83",
+    "pants": "#5A4632",
+    "long_sleeves": true,
+    "wear": [
+     "scarf"
+    ]
+   }
+  },
+  "Ben": {
+   "pj": {
+    "accessory": "none",
+    "long_sleeves": true,
+    "wear": [
+     "stripes"
+    ],
+    "shirt": "#C9A0DC",
+    "pants": "#C9A0DC",
+    "accent": "#6B4C8A"
+   },
+   "worn": {
+    "shirt": "#6E6258",
+    "accessory": "none",
+    "wear": [
+     "tired"
+    ]
+   },
+   "after": {
+    "shirt": "#F0E6D2",
+    "pants": "#35506B",
+    "accessory": "none",
+    "wear": [
+     "headphones"
+    ]
+   }
+  },
+  "Doctor": {
+   "pj": {
+    "accessory": "none",
+    "long_sleeves": true,
+    "wear": [
+     "stripes"
+    ],
+    "shirt": "#B8D8E8",
+    "pants": "#B8D8E8",
+    "accent": "#5C8FA8",
+    "hair_style": "long"
+   }
+  },
+  "Nora": {
+   "shadow": {
+    "skin": "#0B0B12",
+    "hair": "#0B0B12",
+    "shirt": "#0B0B12",
+    "pants": "#0B0B12",
+    "shoes": "#0B0B12",
+    "accent": "#0B0B12",
+    "eye": "#EAF6FF",
+    "hair_style": "long"
+   },
+   "fading": {
+    "skin": "#6E6480",
+    "hair": "#77728C",
+    "shirt": "#33294A",
+    "pants": "#1D1930",
+    "shoes": "#14121F",
+    "accent": "#8C7440",
+    "eye": "#EAF6FF",
+    "hair_style": "long"
+   }
+  }
+ },
+ "sets": [
+  {
+   "id": "town",
+   "kind": "town_night",
+   "palette": [],
+   "props": []
+  },
+  {
+   "id": "bed",
+   "kind": "bedroom",
+   "palette": [],
+   "props": []
+  },
+  {
+   "id": "apt",
+   "kind": "apartment",
+   "palette": [],
+   "props": []
+  },
+  {
+   "id": "street",
+   "kind": "street",
+   "palette": [],
+   "props": []
+  },
+  {
+   "id": "hall",
+   "kind": "corridor",
+   "palette": [],
+   "props": []
+  },
+  {
+   "id": "lab",
+   "kind": "lab",
+   "palette": [],
+   "props": []
+  }
+ ],
+ "monsters": [],
+ "lines": [
+  {
+   "narration": "Something followed you out of the dream. And only Mia can see it.",
+   "shots": [
+    {
+     "set": "hall",
+     "characters": [
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "scared",
+       "look_at": "",
+       "look": "marked",
+       "behind": false
+      },
+      {
+       "name": "Nora",
+       "action": "idle",
+       "expression": "neutral",
+       "look_at": "",
+       "look": "shadow",
+       "behind": true
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": "You"
+     },
+     "lighting": "horror_dark",
+     "effects": [],
+     "beat": "",
+     "monster": ""
+    },
+    {
+     "set": "street",
+     "characters": [
+      {
+       "name": "Mia",
+       "action": "recoil",
+       "expression": "scared",
+       "look_at": "",
+       "look": "after",
+       "behind": false
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "crash_zoom",
+      "subject": "Mia"
+     },
+     "lighting": "golden_hour",
+     "effects": [],
+     "beat": "",
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "followed"
+   ],
+   "sfx": [
+    "boom"
+   ]
+  },
+  {
+   "narration": "You turn around. Nothing. Just the street. But Mia keeps backing away.",
+   "shots": [
+    {
+     "set": "street",
+     "characters": [
+      {
+       "name": "You",
+       "action": "look_around",
+       "expression": "shocked",
+       "look_at": "",
+       "look": "marked",
+       "behind": false
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": "You"
+     },
+     "lighting": "golden_hour",
+     "effects": [],
+     "beat": "",
+     "monster": ""
+    },
+    {
+     "set": "street",
+     "characters": [
+      {
+       "name": "Mia",
+       "action": "walk",
+       "expression": "scared",
+       "look_at": "",
+       "look": "after",
+       "behind": false
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "track",
+      "subject": "Mia"
+     },
+     "lighting": "golden_hour",
+     "effects": [],
+     "beat": "",
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "Nothing"
+   ],
+   "sfx": [
+    "impact"
+   ]
+  },
+  {
+   "narration": "That night, for the first time in your life, you are scared to fall asleep.",
+   "shots": [
+    {
+     "set": "bed",
+     "characters": [
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "scared",
+       "look_at": "",
+       "look": "pj",
+       "behind": false
+      }
+     ],
+     "camera": {
+      "type": "wide",
+      "move": "push_in",
+      "subject": "You"
+     },
+     "lighting": "night_blue",
+     "effects": [],
+     "beat": "",
+     "monster": ""
+    },
+    {
+     "set": "bed",
+     "characters": [
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "scared",
+       "look_at": "",
+       "look": "pj",
+       "behind": false
+      }
+     ],
+     "camera": {
+      "type": "close",
+      "move": "push_in",
+      "subject": "You"
+     },
+     "lighting": "night_blue",
+     "effects": [],
+     "beat": "",
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "scared"
+   ],
+   "sfx": [
+    "riser"
+   ]
+  },
+  {
+   "narration": "So you stay awake. And at three in the morning, a door opens. Just a little.",
+   "shots": [
+    {
+     "set": "bed",
+     "characters": [
+      {
+       "name": "You",
+       "action": "look_around",
+       "expression": "scared",
+       "look_at": "",
+       "look": "pj",
+       "behind": false
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": "You"
+     },
+     "lighting": "night_blue",
+     "effects": [],
+     "beat": "",
+     "monster": ""
+    },
+    {
+     "set": "hall",
+     "characters": [
+      {
+       "name": "Nora",
+       "action": "idle",
+       "expression": "neutral",
+       "look_at": "",
+       "look": "shadow",
+       "behind": false
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": "Nora"
+     },
+     "lighting": "horror_dark",
+     "effects": [
+      "fog"
+     ],
+     "beat": "",
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "door"
+   ],
+   "sfx": [
+    "ding"
+   ]
+  },
+  {
+   "narration": "The next night, it opens a little more. You know this part. The whole town told you.",
+   "shots": [
+    {
+     "set": "hall",
+     "characters": [],
+     "camera": {
+      "type": "medium",
+      "move": "dolly",
+      "subject": ""
+     },
+     "lighting": "portal_glow",
+     "effects": [
+      "portal"
+     ],
+     "beat": "",
+     "monster": ""
+    },
+    {
+     "set": "street",
+     "characters": [
+      {
+       "name": "Ben",
+       "action": "talk",
+       "expression": "scared",
+       "look_at": "You",
+       "look": "worn",
+       "behind": false
+      },
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "scared",
+       "look_at": "Ben",
+       "look": "worn",
+       "behind": false
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": "Ben"
+     },
+     "lighting": "golden_hour",
+     "effects": [],
+     "beat": "",
+     "monster": ""
+    },
+    {
+     "set": "bed",
+     "characters": [
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "shocked",
+       "look_at": "",
+       "look": "worn",
+       "behind": false
+      }
+     ],
+     "camera": {
+      "type": "close",
+      "move": "push_in",
+      "subject": "You"
+     },
+     "lighting": "night_blue",
+     "effects": [],
+     "beat": "",
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "more"
+   ],
+   "sfx": [
+    "riser"
+   ]
+  },
+  {
+   "narration": "You ask Mia what it looks like. She says, it looks tired. Like it has been waiting.",
+   "shots": [
+    {
+     "set": "apt",
+     "characters": [
+      {
+       "name": "You",
+       "action": "talk",
+       "expression": "scared",
+       "look_at": "Mia",
+       "look": "worn",
+       "behind": false
+      },
+      {
+       "name": "Mia",
+       "action": "idle",
+       "expression": "sad",
+       "look_at": "You",
+       "look": "worn",
+       "behind": false
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": "You"
+     },
+     "lighting": "warm_interior",
+     "effects": [],
+     "beat": "",
+     "monster": ""
+    },
+    {
+     "set": "apt",
+     "characters": [
+      {
+       "name": "Mia",
+       "action": "talk",
+       "expression": "sad",
+       "look_at": "",
+       "look": "worn",
+       "behind": false
+      }
+     ],
+     "camera": {
+      "type": "close",
+      "move": "push_in",
+      "subject": "Mia"
+     },
+     "lighting": "warm_interior",
+     "effects": [],
+     "beat": "",
+     "monster": ""
+    },
+    {
+     "set": "hall",
+     "characters": [
+      {
+       "name": "Nora",
+       "action": "idle",
+       "expression": "sad",
+       "look_at": "",
+       "look": "shadow",
+       "behind": false
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": "Nora"
+     },
+     "lighting": "night_blue",
+     "effects": [],
+     "beat": "",
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "tired"
+   ],
+   "sfx": [
+    "pop"
+   ]
+  },
+  {
+   "narration": "And then you get it. You walked everyone home. Everyone you knew.",
+   "shots": [
+    {
+     "set": "apt",
+     "characters": [
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "shocked",
+       "look_at": "",
+       "look": "worn",
+       "behind": false
+      }
+     ],
+     "camera": {
+      "type": "close",
+      "move": "crash_zoom",
+      "subject": "You"
+     },
+     "lighting": "warm_interior",
+     "effects": [],
+     "beat": "",
+     "monster": ""
+    },
+    {
+     "set": "town",
+     "characters": [
+      {
+       "name": "You",
+       "action": "walk",
+       "expression": "happy",
+       "look_at": "",
+       "look": "guide",
+       "behind": false
+      },
+      {
+       "name": "Mia",
+       "action": "walk",
+       "expression": "sleeping",
+       "look_at": "",
+       "look": "pj",
+       "behind": false
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "track",
+      "subject": "You"
+     },
+     "lighting": "night_blue",
+     "effects": [
+      "light_pillars"
+     ],
+     "beat": "",
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "knew"
+   ],
+   "sfx": [
+    "impact"
+   ]
+  },
+  {
+   "narration": "But there was one more person in that hallway. And you closed the door on them.",
+   "shots": [
+    {
+     "set": "hall",
+     "characters": [
+      {
+       "name": "Nora",
+       "action": "idle",
+       "expression": "sad",
+       "look_at": "",
+       "look": "fading",
+       "behind": false
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": "Nora"
+     },
+     "lighting": "night_blue",
+     "effects": [
+      "fog"
+     ],
+     "beat": "",
+     "monster": ""
+    },
+    {
+     "set": "hall",
+     "characters": [
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "sad",
+       "look_at": "",
+       "look": "dream",
+       "behind": false
+      }
+     ],
+     "camera": {
+      "type": "close",
+      "move": "push_in",
+      "subject": "You"
+     },
+     "lighting": "night_blue",
+     "effects": [],
+     "beat": "",
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "one"
+   ],
+   "sfx": [
+    "boom"
+   ]
+  },
+  {
+   "narration": "So you do the one thing nobody in this town would do. You go back in. On purpose.",
+   "shots": [
+    {
+     "set": "bed",
+     "characters": [
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "neutral",
+       "look_at": "",
+       "look": "pj",
+       "behind": false
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": "You"
+     },
+     "lighting": "night_blue",
+     "effects": [],
+     "beat": "",
+     "monster": ""
+    },
+    {
+     "set": "bed",
+     "characters": [
+      {
+       "name": "You",
+       "action": "sleep",
+       "expression": "sleeping",
+       "look_at": "",
+       "look": "pj",
+       "behind": false
+      }
+     ],
+     "camera": {
+      "type": "wide",
+      "move": "push_in",
+      "subject": "You"
+     },
+     "lighting": "night_blue",
+     "effects": [],
+     "beat": "",
+     "monster": ""
+    },
+    {
+     "set": "hall",
+     "characters": [
+      {
+       "name": "You",
+       "action": "walk",
+       "expression": "neutral",
+       "look_at": "",
+       "look": "guide",
+       "behind": false
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "track",
+      "subject": "You"
+     },
+     "lighting": "portal_glow",
+     "effects": [
+      "fog"
+     ],
+     "beat": "",
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "back"
+   ],
+   "sfx": [
+    "riser"
+   ]
+  },
+  {
+   "narration": "The hallway is empty now. Except for one shape, standing in the dark.",
+   "shots": [
+    {
+     "set": "hall",
+     "characters": [],
+     "camera": {
+      "type": "medium",
+      "move": "dolly",
+      "subject": ""
+     },
+     "lighting": "night_blue",
+     "effects": [],
+     "beat": "",
+     "monster": ""
+    },
+    {
+     "set": "hall",
+     "characters": [
+      {
+       "name": "Nora",
+       "action": "idle",
+       "expression": "sad",
+       "look_at": "",
+       "look": "fading",
+       "behind": false
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": "Nora"
+     },
+     "lighting": "night_blue",
+     "effects": [],
+     "beat": "",
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "Except"
+   ],
+   "sfx": [
+    "boom"
+   ]
+  },
+  {
+   "narration": "You hold out your hand. And you say, sorry. I counted wrong.",
+   "shots": [
+    {
+     "set": "hall",
+     "characters": [
+      {
+       "name": "You",
+       "action": "point",
+       "expression": "sad",
+       "look_at": "Nora",
+       "look": "guide",
+       "behind": false
+      },
+      {
+       "name": "Nora",
+       "action": "idle",
+       "expression": "sad",
+       "look_at": "You",
+       "look": "fading",
+       "behind": false
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": "You"
+     },
+     "lighting": "portal_glow",
+     "effects": [
+      "portal"
+     ],
+     "beat": "",
+     "monster": ""
+    },
+    {
+     "set": "hall",
+     "characters": [
+      {
+       "name": "Nora",
+       "action": "idle",
+       "expression": "happy",
+       "look_at": "",
+       "look": "",
+       "behind": false
+      }
+     ],
+     "camera": {
+      "type": "close",
+      "move": "push_in",
+      "subject": "Nora"
+     },
+     "lighting": "portal_glow",
+     "effects": [],
+     "beat": "",
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "sorry"
+   ],
+   "sfx": [
+    "ding"
+   ]
+  },
+  {
+   "narration": "In the morning, the town has a new neighbor. Nobody remembers her moving in.",
+   "shots": [
+    {
+     "set": "street",
+     "characters": [
+      {
+       "name": "Nora",
+       "action": "idle",
+       "expression": "happy",
+       "look_at": "",
+       "look": "",
+       "behind": false
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": "Nora"
+     },
+     "lighting": "golden_hour",
+     "effects": [],
+     "beat": "",
+     "monster": ""
+    },
+    {
+     "set": "street",
+     "characters": [
+      {
+       "name": "Ben",
+       "action": "talk",
+       "expression": "neutral",
+       "look_at": "Mia",
+       "look": "after",
+       "behind": false
+      },
+      {
+       "name": "Mia",
+       "action": "idle",
+       "expression": "neutral",
+       "look_at": "Ben",
+       "look": "after",
+       "behind": false
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": "Ben"
+     },
+     "lighting": "golden_hour",
+     "effects": [],
+     "beat": "",
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "new"
+   ],
+   "sfx": [
+    "pop"
+   ]
+  },
+  {
+   "narration": "She waves at you. And that night, you finally have a dream of your own. Would you have gone back?",
+   "shots": [
+    {
+     "set": "street",
+     "characters": [
+      {
+       "name": "Nora",
+       "action": "talk",
+       "expression": "happy",
+       "look_at": "You",
+       "look": "",
+       "behind": false
+      },
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "happy",
+       "look_at": "Nora",
+       "look": "",
+       "behind": false
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": "Nora"
+     },
+     "lighting": "golden_hour",
+     "effects": [],
+     "beat": "",
+     "monster": ""
+    },
+    {
+     "set": "bed",
+     "characters": [
+      {
+       "name": "You",
+       "action": "sleep",
+       "expression": "sleeping",
+       "look_at": "",
+       "look": "pj",
+       "behind": false
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": "You"
+     },
+     "lighting": "warm_interior",
+     "effects": [],
+     "beat": "",
+     "monster": ""
+    },
+    {
+     "set": "street",
+     "characters": [
+      {
+       "name": "You",
+       "action": "idle",
+       "expression": "happy",
+       "look_at": "",
+       "look": "",
+       "behind": false
+      },
+      {
+       "name": "Nora",
+       "action": "idle",
+       "expression": "happy",
+       "look_at": "",
+       "look": "",
+       "behind": false
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "pull_out",
+      "subject": "You"
+     },
+     "lighting": "golden_hour",
+     "effects": [],
+     "beat": "",
+     "monster": ""
+    }
+   ],
+   "emphasis": [
+    "own"
+   ],
+   "sfx": [
+    "whoosh"
+   ]
+  }
+ ],
+ "caption": "Something followed you out of the dream. Would you have gone back? Part 2 (fictional story)",
+ "hashtags": [
+  "inthistown",
+  "fiction",
+  "animation",
+  "storytime",
+  "part2"
+ ],
+ "music_mood": "mysterious",
+ "style": "lowpoly"
+}

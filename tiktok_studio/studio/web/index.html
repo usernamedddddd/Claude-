@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TikTok AI Studio</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side">
+    <div class="logo"><div class="mark"></div><div>AI Studio<small>TikTok content engine</small></div></div>
+    <nav class="nav" id="nav"></nav>
+    <div class="foot" id="autoFoot"></div>
+  </aside>
+  <main class="main">
+    <div class="top">
+      <button class="btn hamb" onclick="document.getElementById('side').classList.toggle('open')">☰</button>
+      <div><h1 id="title">Overview</h1><div class="sub" id="subtitle"></div></div>
+      <div class="actions" id="actions"></div>
+    </div>
+    <div id="view"></div>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>

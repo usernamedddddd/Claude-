@@ -1,0 +1,133 @@
+{
+ "slug": "discipline_vs_motivation",
+ "title": "Discipline vs Motivation",
+ "caption": "Motivation starts it. Discipline is what shows up when motivation doesn't.",
+ "hashtags": [
+  "discipline",
+  "motivation",
+  "disciplinevsmotivation",
+  "mindset",
+  "animation"
+ ],
+ "music_mood": "epic",
+ "beats": [
+  {
+   "text": "*Motivation* runs out of fuel fast.",
+   "scene": "arena",
+   "action": "run",
+   "foe": "rivals",
+   "foe_label": "LAZY DAY",
+   "labels": []
+  },
+  {
+   "text": "It feels amazing for one day.",
+   "scene": "city",
+   "action": "jump",
+   "foe": "",
+   "foe_label": "",
+   "labels": [
+    "HYPE"
+   ]
+  },
+  {
+   "text": "Then the feeling leaves.",
+   "scene": "void",
+   "action": "stand",
+   "foe": "",
+   "foe_label": "",
+   "labels": [
+    "MOOD"
+   ]
+  },
+  {
+   "text": "And the bed pulls you back.",
+   "scene": "bedroom",
+   "action": "pull",
+   "foe": "rope",
+   "foe_label": "COMFORT",
+   "labels": []
+  },
+  {
+   "text": "Waiting to feel it again.",
+   "scene": "bedroom",
+   "action": "sit",
+   "foe": "",
+   "foe_label": "",
+   "labels": [
+    "WAITING"
+   ]
+  },
+  {
+   "text": "Discipline doesn't wait.",
+   "scene": "bedroom",
+   "action": "rise",
+   "foe": "",
+   "foe_label": "",
+   "labels": []
+  },
+  {
+   "text": "It moves when you don't feel like it.",
+   "scene": "storm",
+   "action": "walk",
+   "foe": "",
+   "foe_label": "",
+   "labels": [
+    "TIRED"
+   ]
+  },
+  {
+   "text": "Rain, cold, a bad day. Still moves.",
+   "scene": "storm",
+   "action": "run",
+   "foe": "shadow",
+   "foe_label": "EXCUSES",
+   "labels": []
+  },
+  {
+   "text": "The gate only opens for the ones who stay.",
+   "scene": "city",
+   "action": "push",
+   "foe": "gate",
+   "foe_label": "LIMITS",
+   "labels": []
+  },
+  {
+   "text": "Step after boring step.",
+   "scene": "stairs",
+   "action": "climb",
+   "foe": "",
+   "foe_label": "",
+   "labels": [
+    "REPS"
+   ]
+  },
+  {
+   "text": "Until the habit carries you.",
+   "scene": "stairs",
+   "action": "climb",
+   "foe": "",
+   "foe_label": "",
+   "labels": [
+    "HABIT"
+   ]
+  },
+  {
+   "text": "Motivation gets you started.",
+   "scene": "cliff",
+   "action": "stand",
+   "foe": "",
+   "foe_label": "",
+   "labels": []
+  },
+  {
+   "text": "Discipline gets you there.",
+   "scene": "cliff",
+   "action": "rise",
+   "foe": "",
+   "foe_label": "",
+   "labels": [
+    "THERE"
+   ]
+  }
+ ]
+}

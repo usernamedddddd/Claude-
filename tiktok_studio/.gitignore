@@ -1,0 +1,9 @@
+studio_data/
+.env
+*.mp4
+*.wav
+out_films/
+out_songs/
+out_mindset/
+out_longform/
+out_roblox/

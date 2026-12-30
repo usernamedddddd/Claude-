@@ -1,0 +1,299 @@
+{
+ "song": "Marvins Room",
+ "artist": "Drake",
+ "title": "The drunk call behind Marvins Room",
+ "caption": "The real phone call fight behind Drake's Marvins Room",
+ "hashtags": [
+  "drake",
+  "marvinsroom",
+  "takecare",
+  "behindthesong",
+  "songstory",
+  "heartbreak",
+  "rnb",
+  "musicfacts"
+ ],
+ "music_mood": "emotional",
+ "cast": [
+  {
+   "name": "Drake",
+   "skin": "#A0704E",
+   "hair": "#16110E",
+   "hair_style": "buzz",
+   "outfit": "#1E1E26",
+   "outfit_type": "hoodie",
+   "pants": "#2B2B3A",
+   "accessory": "chain"
+  },
+  {
+   "name": "Ericka",
+   "skin": "#B07850",
+   "hair": "#1E1814",
+   "hair_style": "long",
+   "outfit": "#7A4FD8",
+   "outfit_type": "dress",
+   "shoes": "#2B2B3A"
+  }
+ ],
+ "sources": [
+  "https://en.wikipedia.org/wiki/Marvins_Room",
+  "https://www.thefader.com/2012/02/03/drake-sued-over-marvins-room-by-alleged-ex",
+  "https://www.complex.com/music/2012/02/drake-sued-by-alleged-ex-over-marvins-room-voicemails",
+  "https://hypebeast.com/2013/02/drake-settles-marvins-room-lawsuit/",
+  "https://www.billboard.com/?p=7801076"
+ ],
+ "beats": [
+  {
+   "text": "Marvins Room is basically a drunk phone call to an ex.",
+   "scene": "bedroom",
+   "actors": [
+    {
+     "name": "Drake",
+     "expr": "sad",
+     "pose": "phone",
+     "x": 0.5
+    }
+   ],
+   "prop": "phone",
+   "prop_text": "",
+   "emphasis": [
+    "drunk",
+    "ex"
+   ],
+   "mood": "dark",
+   "rain": true
+  },
+  {
+   "text": "Drake recorded it in April 2011, at a studio literally called Marvin's Room.",
+   "scene": "studio",
+   "actors": [
+    {
+     "name": "Drake",
+     "expr": "neutral",
+     "pose": "mic",
+     "x": 0.5
+    }
+   ],
+   "prop": "calendar",
+   "prop_text": "APRIL 2011",
+   "emphasis": [
+    "Marvin's",
+    "Room"
+   ],
+   "mood": "dark",
+   "rain": false
+  },
+  {
+   "text": "Over a slow, foggy beat from his producer 40, he calls a girl who has moved on.",
+   "scene": "city_night",
+   "actors": [
+    {
+     "name": "Drake",
+     "expr": "sad",
+     "pose": "phone",
+     "x": 0.5
+    }
+   ],
+   "prop": "broken_heart",
+   "prop_text": "",
+   "emphasis": [
+    "moved",
+    "on"
+   ],
+   "mood": "dark",
+   "rain": true
+  },
+  {
+   "text": "He's lonely, he's jealous, and he's saying everything you should never say at 3 a.m.",
+   "scene": "bedroom",
+   "actors": [
+    {
+     "name": "Drake",
+     "expr": "crying",
+     "pose": "sit",
+     "x": 0.5
+    }
+   ],
+   "prop": "moon_dream",
+   "prop_text": "",
+   "emphasis": [
+    "never",
+    "3"
+   ],
+   "mood": "dark",
+   "rain": true
+  },
+  {
+   "text": "It dropped in June 2011 and became the first single from Take Care.",
+   "scene": "plain",
+   "actors": [],
+   "prop": "record",
+   "prop_text": "",
+   "emphasis": [
+    "Take",
+    "Care"
+   ],
+   "mood": "dark",
+   "rain": false
+  },
+  {
+   "text": "But the woman's voice on the phone? A singer named Ericka Lee said it was hers.",
+   "scene": "studio",
+   "actors": [
+    {
+     "name": "Ericka",
+     "expr": "neutral",
+     "pose": "mic",
+     "x": 0.5
+    }
+   ],
+   "prop": "phone",
+   "prop_text": "",
+   "emphasis": [
+    "hers"
+   ],
+   "mood": "dark",
+   "rain": false
+  },
+  {
+   "text": "She said she dated Drake, and helped write the intro and the hook.",
+   "scene": "stoop",
+   "actors": [
+    {
+     "name": "Drake",
+     "expr": "neutral",
+     "pose": "idle",
+     "x": 0.28
+    },
+    {
+     "name": "Ericka",
+     "expr": "angry",
+     "pose": "point",
+     "x": 0.72
+    }
+   ],
+   "prop": "bubble",
+   "prop_text": "I HELPED WRITE IT",
+   "emphasis": [
+    "write"
+   ],
+   "mood": "dark",
+   "rain": false
+  },
+  {
+   "text": "In 2012 she sued for writing credit and royalties.",
+   "scene": "plain",
+   "actors": [
+    {
+     "name": "Ericka",
+     "expr": "angry",
+     "pose": "talk",
+     "x": 0.5
+    }
+   ],
+   "prop": "contract",
+   "prop_text": "LAWSUIT",
+   "emphasis": [
+    "sued"
+   ],
+   "mood": "dark",
+   "rain": false
+  },
+  {
+   "text": "Drake's team said she agreed to be on it for free.",
+   "scene": "plain",
+   "actors": [
+    {
+     "name": "Drake",
+     "expr": "smug",
+     "pose": "shrug",
+     "x": 0.5
+    }
+   ],
+   "prop": "bubble",
+   "prop_text": "NO PAY",
+   "emphasis": [
+    "free"
+   ],
+   "mood": "dark",
+   "rain": false
+  },
+  {
+   "text": "The album only thanked her under a nickname, Syren Lyric Muse.",
+   "scene": "plain",
+   "actors": [],
+   "prop": "record",
+   "prop_text": "",
+   "emphasis": [
+    "Syren",
+    "Lyric",
+    "Muse"
+   ],
+   "mood": "dark",
+   "rain": false
+  },
+  {
+   "text": "In 2013, they settled. The terms were never made public.",
+   "scene": "plain",
+   "actors": [
+    {
+     "name": "Drake",
+     "expr": "neutral",
+     "pose": "idle",
+     "x": 0.28
+    },
+    {
+     "name": "Ericka",
+     "expr": "neutral",
+     "pose": "idle",
+     "x": 0.72
+    }
+   ],
+   "prop": "contract",
+   "prop_text": "SETTLED",
+   "emphasis": [
+    "settled"
+   ],
+   "mood": "dark",
+   "rain": false
+  },
+  {
+   "text": "So the most famous drunk call in rap came with a real breakup and a real lawsuit.",
+   "scene": "city_night",
+   "actors": [
+    {
+     "name": "Drake",
+     "expr": "sad",
+     "pose": "phone",
+     "x": 0.5
+    }
+   ],
+   "prop": "broken_heart",
+   "prop_text": "",
+   "emphasis": [
+    "real"
+   ],
+   "mood": "dark",
+   "rain": true
+  },
+  {
+   "text": "Ever sent a text like this at 3 a.m.?",
+   "scene": "bedroom",
+   "actors": [
+    {
+     "name": "Drake",
+     "expr": "smug",
+     "pose": "point",
+     "x": 0.5
+    }
+   ],
+   "prop": "phone",
+   "prop_text": "",
+   "emphasis": [
+    "3"
+   ],
+   "mood": "dark",
+   "rain": true
+  }
+ ]
+}
