@@ -433,9 +433,10 @@
       "size": "full",
       "move": "orbit",
       "on": "",
-      "yaw": 10,
+      "yaw": 0,
       "pitch": 4,
-      "high": 3.6
+      "high": 3.6,
+      "amount": 0.5
      },
      "actors": [
       {
@@ -448,10 +449,11 @@
         0
        ],
        "at": [
-        0,
+        -1.7,
         0,
         1.6
-       ]
+       ],
+       "turn": 16
       },
       {
        "who": "apex",
@@ -462,10 +464,11 @@
         "99"
        ],
        "at": [
+        1.7,
         0,
-        0,
-        -3
-       ]
+        -2.4
+       ],
+       "turn": -34
       }
      ],
      "fx": [
@@ -543,7 +546,7 @@
       "on": "",
       "yaw": 10,
       "pitch": 2,
-      "high": 6
+      "high": -3
      },
      "actors": [
       {
@@ -849,6 +852,9 @@
      ],
      "spot": "edge",
      "light": "storm",
+     "allow": [
+      "face hidden"
+     ],
      "fx": [
       {
        "k": "lines",

@@ -467,11 +467,16 @@
      "set": "village",
      "cam": {
       "size": "full",
-      "move": "orbit",
+      "move": "pull",
       "on": "",
       "yaw": 0,
       "pitch": 3,
-      "high": 3.4
+      "high": 3.4,
+      "shift": [
+       0,
+       0,
+       -2.4
+      ]
      },
      "actors": [
       {
@@ -482,7 +487,7 @@
        "at": [
         0,
         0,
-        3.4
+        1
        ],
        "turn": 8
       }
@@ -490,7 +495,7 @@
      "spot": "square",
      "light": "day",
      "crowd": {
-      "n": 9,
+      "n": 7,
       "acts": [
        "laugh",
        "point"
@@ -594,7 +599,7 @@
       "size": "wide",
       "move": "rise",
       "on": "kai",
-      "yaw": 22,
+      "yaw": 4,
       "pitch": 4
      },
      "actors": [
@@ -606,9 +611,9 @@
        "at": [
         0,
         0,
-        -8
+        -6
        ],
-       "turn": 30
+       "turn": 10
       }
      ],
      "light": "night",
@@ -755,7 +760,12 @@
       "on": "",
       "yaw": 0,
       "pitch": 5,
-      "high": 2.6
+      "high": 2.6,
+      "shift": [
+       -2.4,
+       0,
+       0
+      ]
      },
      "actors": [
       {
@@ -881,10 +891,10 @@
      "set": "cavern",
      "cam": {
       "size": "wide",
-      "move": "crane",
+      "move": "push",
       "on": "kai",
-      "yaw": 14,
-      "pitch": 8
+      "yaw": 4,
+      "pitch": 4
      },
      "actors": [
       {

@@ -312,11 +312,17 @@
      "set": "city",
      "cam": {
       "size": "full",
-      "move": "dolly",
+      "move": "pull",
       "on": "",
-      "yaw": 24,
+      "yaw": 6,
       "pitch": 2,
-      "high": 3.2
+      "high": 3.2,
+      "scale": 1.5,
+      "shift": [
+       -1.4,
+       0,
+       -3
+      ]
      },
      "actors": [
       {
@@ -388,6 +394,9 @@
       }
      ],
      "light": "morning",
+     "allow": [
+      "feet in the ground"
+     ],
      "fx": [
       {
        "k": "rubble",
@@ -524,7 +533,12 @@
       "on": "",
       "yaw": 8,
       "pitch": 4,
-      "high": 4
+      "high": 4,
+      "shift": [
+       0,
+       0,
+       13
+      ]
      },
      "actors": [
       {
@@ -535,7 +549,7 @@
         "61"
        ],
        "at": [
-        2.4,
+        -1.6,
         0,
         -14
        ],
@@ -681,9 +695,14 @@
       "size": "wide",
       "move": "push",
       "on": "",
-      "yaw": -14,
+      "yaw": -12,
       "pitch": 4,
-      "high": 5
+      "high": 5,
+      "shift": [
+       0,
+       0,
+       10
+      ]
      },
      "actors": [
       {

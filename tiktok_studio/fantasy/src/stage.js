@@ -1,12 +1,13 @@
 // Runs inside the page: loadShot(job) builds a shot, draw(i) paints frame i. The same job always gives the same picture.
 import * as T from 'three';
 import { rng, hash, mat, makeCanvas } from './kit.js';
-import { buildHero, poseHero, hold, weapon, ACTIONS } from './hero.js';
+import { buildHero, poseHero, hold, weapon, ACTIONS, GO } from './hero.js';
 import { EXPRESSIONS } from './face.js';
 import { buildSet, makeSky, LIGHTS, SETS, setWind } from './sets.js';
 import { makeFx, FX } from './fx.js';
 import { buildThing, THINGS } from './city.js';
 import { Post } from './post.js';
+import { checker } from './check.js';
 
 const cast = await (await fetch('/cast.json')).json();
 export const design = (who, look) => { const { looks, ...base } = cast[who]; return { id: who, ...base, ...(look ? looks[look] : {}) }; };
@@ -51,11 +52,11 @@ async function loadShot(job) {
   sun.color.set(L.sun[0]); sun.intensity = L.sun[1]; hemi.color.set(L.hemi[0]); hemi.groundColor.set(L.hemi[1]); hemi.intensity = L.hemi[2]; rim.color.set(L.sun[0]);
   const spot = new T.Vector3(...set.spots[job.spot ?? Object.keys(set.spots)[0]]), actors = [], temp = [set.group, skies[lightName].dome];
   const used = {};
-  const place = (key, make, a) => { const n = (used[key] = (used[key] ?? 0) + 1), H = hero(key + '#' + n, make); actors.push({ h: H, a: { x: spot.x + (a.at?.[0] ?? 0), y: spot.y + (a.at?.[1] ?? 0), z: spot.z + (a.at?.[2] ?? 0), ry: ((a.turn ?? 0) * Math.PI) / 180, act: a.act ?? 'idle', expr: a.expr ?? 'neutral', phase: a.phase ?? (hash(key + n) % 100) / 37, move: a.move ?? 1, to: a.to, num: a.num, count: a.count, wind: a.wind, talk: a.talk, swap: a.swap, extra: a.extra }, name: a.who }); if (a.num || a.count) { const g = numberTag(); actors.at(-1).tag = g; temp.push(g.o); } temp.push(H.root); return H; };
+  const place = (key, make, a) => { const n = (used[key] = (used[key] ?? 0) + 1), H = hero(key + '#' + n, make); actors.push({ h: H, a: { x: spot.x + (a.at?.[0] ?? 0), y: spot.y + (a.at?.[1] ?? 0), z: spot.z + (a.at?.[2] ?? 0), ry: ((a.turn ?? 0) * Math.PI) / 180, act: a.act ?? 'idle', expr: a.expr ?? 'neutral', phase: a.phase ?? (hash(key + n) % 100) / 37, move: a.move ?? 1, to: a.to, num: a.num, count: a.count, lifted: (a.at?.[1] ?? 0) !== 0, wind: a.wind, talk: a.talk, swap: a.swap, extra: a.extra }, name: a.who }); if (a.num || a.count) { const g = numberTag(); actors.at(-1).tag = g; temp.push(g.o); } temp.push(H.root); return H; };
   for (const a of job.actors ?? []) hold(place(a.who + ':' + (a.look ?? ''), () => design(a.who, a.look), a), a.weapon);
   if (job.crowd) { // an arc of townspeople around a point, all turned toward it
-    const c = job.crowd, r = rng(hash(JSON.stringify(c))), n = c.n ?? 8;
-    for (let i = 0; i < n; i++) { const row = i % 2, k = n > 1 ? i / (n - 1) : 0.5, a = (((c.from ?? -70) + k * ((c.to ?? 70) - (c.from ?? -70)) + (r() - 0.5) * 5) * Math.PI) / 180, q = (c.radius ?? 9) + row * 2.7 + r() * 0.6, x = (c.at?.[0] ?? 0) + Math.sin(a) * q, z = (c.at?.[1] ?? 0) - Math.cos(a) * q; const id = c.guards ? 'knight:' : (job.set in CITY ? 'm' : 'v') + ((c.first ?? 0) + i); hold(place(id, () => (c.guards ? design('knight') : villager((c.first ?? 0) + i, job.set in CITY)), { num: c.nums ? [c.nums[i % c.nums.length]] : null, at: [x, 0, z], turn: (Math.atan2((c.at?.[0] ?? 0) - x, (c.at?.[1] ?? 0) - z) * 180) / Math.PI, act: c.acts ? c.acts[i % c.acts.length] : c.act, expr: c.exprs ? c.exprs[i % c.exprs.length] : c.expr, phase: r() * 3, extra: true }), c.guards ? 'steel' : null); }
+    const c = job.crowd, r = rng(hash(JSON.stringify(c))), n = c.n ?? 8, step = (((c.to ?? 70) - (c.from ?? -70)) * Math.PI) / 180 / Math.max(n - 1, 1), rows = n >= 9 ? 3 : 2, wide = Math.max(c.radius ?? 9, 5.1 / (rows * step)); // room for swinging arms between neighbours of a row
+    for (let i = 0; i < n; i++) { const row = i % rows, k = n > 1 ? i / (n - 1) : 0.5, a = (((c.from ?? -70) + k * ((c.to ?? 70) - (c.from ?? -70)) + (r() - 0.5) * 2) * Math.PI) / 180, q = wide + row * 3.4 + r() * 0.3, x = (c.at?.[0] ?? 0) + Math.sin(a) * q, z = (c.at?.[1] ?? 0) - Math.cos(a) * q; const id = c.guards ? 'knight:' : (job.set in CITY ? 'm' : 'v') + ((c.first ?? 0) + i); hold(place(id, () => (c.guards ? design('knight') : villager((c.first ?? 0) + i, job.set in CITY)), { num: c.nums ? [c.nums[i % c.nums.length]] : null, at: [x, 0, z], turn: (Math.atan2((c.at?.[0] ?? 0) - x, (c.at?.[1] ?? 0) - z) * 180) / Math.PI, act: c.acts ? c.acts[i % c.acts.length] : c.act, expr: c.exprs ? c.exprs[i % c.exprs.length] : c.expr, phase: r() * 3, extra: true }), c.guards ? 'steel' : null); }
   }
   const fx = (job.fx ?? []).map((f, i) => { const m = makeFx(f, job.seed + i * 31); if (m) { const who = actors.find((q) => q.name === f.on), p = who ? new T.Vector3(who.a.x, who.a.y, who.a.z) : spot.clone(); if (f.at) p.add(new T.Vector3(...f.at)); m.o.position.copy(p); if (who) m.o.rotation.y = who.a.ry; if (f.water && set.water !== undefined) m.o.position.y = set.water + 0.1; m.o.visible = false; temp.push(m.o); } return { ...f, m }; });
   const props = (job.props ?? []).map((p) => { const o = p.kind ? buildThing(p.kind) : weapon(p.weapon); if (!p.kind) o.rotation.x = -Math.PI / 2 * (p.down ? -1 : 1); const g = new T.Group(); g.add(o); g.scale.setScalar(p.scale ?? 1); temp.push(g); return { ...p, g }; });
@@ -70,17 +71,34 @@ async function loadShot(job) {
   const centre = t.clone(); if (reach > 40) centre.z -= 22; sun.target.position.copy(centre); sun.position.copy(centre).addScaledVector(dir, 150);
   const view = new T.Vector3(Math.sin((C.yaw * Math.PI) / 180), 0, Math.cos((C.yaw * Math.PI) / 180)); // rim light from behind the subject, on the side away from the sun
   rim.target.position.copy(t); rim.position.copy(t).addScaledVector(view, -30).add(new T.Vector3(dir.x > 0 ? -16 : 16, 18, 0)); rim.intensity = L.sun[1] * 0.42;
+  scene.updateMatrixWorld(true); // people of a crowd who would stand in a tree, a car or a wall stay away
+  for (const o of [...actors]) if (o.a.extra) {
+    const { x, y, z } = o.a, s = o.h.d.size ?? 1, near = (u, v, up) => { down.set(new T.Vector3(x, y + up, z), new T.Vector3(u, 0, v).normalize()); down.far = 1.7 * s; down.camera = cam; return down.intersectObject(set.group, true).some((q) => !q.object.isSprite && !q.object.isPoints); };
+    const flat = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].every(([u, v]) => { down.set(new T.Vector3(x + u, y + 9, z + v), DOWN); down.far = 60; const q = down.intersectObject(set.group, true).find((k) => !k.object.isSprite && !k.object.isPoints); return q && Math.abs(q.point.y - y) < 0.5; });
+    if (!flat || [1, 3.2].some((up) => [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]].some(([u, v]) => near(u, v, up)))) { scene.remove(o.h.root); if (o.tag) scene.remove(o.tag.o); actors.splice(actors.indexOf(o), 1); }
+  }
+  for (const o of actors) o.floor = undefined;
   shot = { job, L, set, actors, fx, props, spot, temp, main, C, t, dome: skies[lightName].dome, noise: rng(job.seed)() * 90 };
   return true;
 }
 
-function draw(i) {
+// the ground under someone who stands or walks: a kerb or a step lifts them instead of cutting their feet off
+const down = new T.Raycaster(), DOWN = new T.Vector3(0, -1, 0);
+function floorAt(x, y, z) { down.set(new T.Vector3(x, y + 1.6, z), DOWN); down.far = 2.6; down.camera = cam; const h = down.intersectObject(shot.set.group, true).find((q) => q.object.visible && !q.object.isSprite && !q.object.isPoints); return h ? h.point.y : y; }
+
+function draw(i, paint = true) {
   const { job, L, set, actors, fx, C, t: T0 } = shot, dur = job.frames / job.fps, t = i / job.fps, k = job.frames > 1 ? i / (job.frames - 1) : 0;
   setWind(t + shot.noise); set.update(t + shot.noise); shot.dome.rotation.y = 0.004 * t;
-  for (const { h, a: base, tag } of actors) {
+  for (const one of actors) {
+    const { h, a: base } = one;
     let a = base; if (base.to) { const q = base.to[3] ? k : smooth(k); a = Object.assign(Object.create(base), { x: base.x + base.to[0] * q, y: base.y + base.to[1] * q, z: base.z + base.to[2] * q }); for (const n in base) if (!(n in a)) a[n] = base[n]; a = { ...base, x: a.x, y: a.y, z: a.z }; }
+    if (!base.lifted && !base.to?.[1]) { const go = (GO[a.act] ?? 0) * a.move * t, want = floorAt(a.x + Math.sin(a.ry) * go, a.y, a.z + Math.cos(a.ry) * go); one.floor = one.floor === undefined ? want : one.floor + (want - one.floor) * 0.35; a = { ...a, y: one.floor }; }
     const f = a.talk ? a.talk[Math.min(i, a.talk.length - 1)] : null, sw = a.swap && k >= a.swap.t ? a.swap : null; // swap: a change of act or face part-way through
-    if (a.extra && h.face && i % 3 && shot.seen) { const face = h.face; h.face = null; poseHero(h, sw?.act ?? a.act, t, a); h.face = face; } else poseHero(h, sw?.act ?? a.act, sw?.act ? t - sw.t * dur : t, { ...a, expr: sw?.expr ?? a.expr, talk: f });
+    const act = one.now = sw?.act ?? a.act, far = base.to ? Math.hypot(base.to[0], base.to[2]) * (base.to[3] ? k : smooth(k)) * (h.d.size ? 1 / h.d.size : 1) : 0;
+    const stride = (w) => (GO[w] && (far || base.move !== 1) ? Math.min(far / GO[w], t * 1.8) + t * base.move : undefined); // legs turn over with the ground covered, so feet do not slide
+    const from = sw?.act ? { act: a.act, t, stride: stride(a.act), w: (t - sw.t * dur) / 0.16 } : null, since = sw?.act ? t - sw.t * dur : t;
+    const face = h.face; if (!paint || (a.extra && i % 3 && shot.seen)) h.face = null;
+    poseHero(h, act, since, { ...a, expr: sw?.expr ?? a.expr, talk: f, stride: stride(act), from }); h.face = face;
   }
   shot.seen = true;
   scene.updateMatrixWorld();
@@ -106,8 +124,17 @@ function draw(i) {
   cam.fov = C.fov ?? 44; cam.updateProjectionMatrix(); cam.lookAt(target); cam.rotateZ(((C.roll ?? 0) * Math.PI) / 180 + n(9) * shake * 0.014);
   // lift the picture so faces sit above the captions
   cam.setViewOffset(post.w, post.h, 0, post.h * (C.lift ?? 0.05), post.w, post.h);
-  R.setRenderTarget(null); scene.updateMatrixWorld();
+  cam.updateMatrixWorld();
+  for (const { tag, h } of actors) if (tag?.o.visible) { // a number never leaves the picture while its owner is in it
+    const p = tag.o.position, r = tag.o.scale.x * 0.36, face = new T.Vector3().setFromMatrixPosition(h.head.matrixWorld), n = face.clone().project(cam); if (n.z > 1 || Math.abs(n.x) > 1 || Math.abs(n.y) > 1) continue;
+    const far = -p.clone().applyMatrix4(cam.matrixWorldInverse).z, tall = Math.tan((cam.fov * Math.PI) / 360) * far, q = p.clone().project(cam), up = Math.min(0.93 - r / tall - q.y, 0), room = 0.95 - r / (tall * cam.aspect), over = Math.min(Math.max(q.x, -room), room) - q.x;
+    p.addScaledVector(new T.Vector3(0, 1, 0).applyQuaternion(cam.quaternion), up * tall).addScaledVector(new T.Vector3(1, 0, 0).applyQuaternion(cam.quaternion), over * tall * cam.aspect);
+    if (up || over) { const near = Math.max(far - 1.6 * (h.d.size ?? 1), far * 0.5) / far; p.sub(cam.position).multiplyScalar(near).add(cam.position); tag.o.scale.multiplyScalar(near); } // pushed down onto the hair: stand in front of it
+  }
+  scene.updateMatrixWorld(); if (!paint) return; R.setRenderTarget(null);
   post.render(scene, cam, { focus: D, blur: C.blur ?? (C.size === 'epic' || C.size === 'wide' ? 0.0035 : 0.0085), exposure: L.exp * (job.exposure ?? 1), flash: Math.min(flash, 1), flashCol, lines, time: t });
 }
 async function shoot(i, q = 0.95) { draw(i); const c = R.domElement, b = await new Promise((ok) => c.toBlob(ok, 'image/jpeg', q)); await fetch('/frame', { method: 'POST', body: b }); }
-window.stage = { loadShot, shoot, words: { sets: SETS, lights: Object.keys(LIGHTS), acts: ACTIONS, exprs: EXPRESSIONS, fx: FX, things: THINGS, sizes: Object.keys(size), cast } };
+// every frame of the shot, without drawing it: what is wrong and from which frame to which
+async function check(job) { await loadShot(job); const c = checker(shot, cam); for (let i = 0; i < job.frames; i++) { draw(i, false); c.look(i); } return c.result(); }
+window.stage = { loadShot, shoot, check, words: { sets: SETS, lights: Object.keys(LIGHTS), acts: ACTIONS, exprs: EXPRESSIONS, fx: FX, things: THINGS, sizes: Object.keys(size), cast } };

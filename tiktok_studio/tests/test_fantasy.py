@@ -96,3 +96,14 @@ def test_only_a_checked_and_unchanged_video_can_be_approved(tmp_path):
 def test_batch_knows_each_kind_of_script():
     got = {kind_of(ROOT / p) for p in ("films/fantasy/hero_zero_1.json", "songs/dont.json", "songs_mindset/ego_vs_growth.json", "films/town_no_secrets.json")}
     assert got == {"fantasy", "song", "mindset", "film"}
+
+
+def test_frame_check_reports_faults_except_the_contact_a_shot_allows(tmp_path, monkeypatch):
+    ep = F.Episode.model_validate_json((ROOT / "films" / "fantasy" / "hero_zero_1.json").read_text())
+    ep.lines[0].shots[0].allow = ["feet in the ground"]
+    cuts = [{"line": 0, "shot": 0}, {"line": 0, "shot": 1}]
+    fault = [{"kind": "feet in the ground"}, {"kind": "floats"}]
+    monkeypatch.setattr(F, "_spread", lambda jobs, workers, d: [{"ok": True, "shot": j["check"], "frames": 10, "found": fault} for j in jobs])
+    rep = F.check_motion(ep, cuts, [{"cast": {}}, {"cast": {}}], 1, tmp_path)
+    assert rep["frames"] == 20
+    assert [(f["shot"], f["kind"]) for f in rep["found"]] == [(0, "floats"), (1, "feet in the ground"), (1, "floats")]

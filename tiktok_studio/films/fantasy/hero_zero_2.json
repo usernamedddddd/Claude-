@@ -150,7 +150,7 @@
       "size": "epic",
       "move": "crash",
       "on": "",
-      "yaw": 20,
+      "yaw": 8,
       "pitch": 2,
       "high": 9,
       "scale": 0.7
@@ -396,7 +396,7 @@
       "size": "full",
       "move": "push",
       "on": "theo",
-      "yaw": 40,
+      "yaw": 22,
       "pitch": 2
      },
      "actors": [
@@ -435,9 +435,9 @@
      "set": "city",
      "cam": {
       "size": "full",
-      "move": "crash",
+      "move": "push",
       "on": "theo",
-      "yaw": 32,
+      "yaw": 14,
       "pitch": 2
      },
      "actors": [
@@ -455,9 +455,9 @@
         2
        ],
        "to": [
+        1.2,
         2,
-        3,
-        2
+        1
        ]
       }
      ],
@@ -756,7 +756,7 @@
       "on": "",
       "yaw": 10,
       "pitch": 0,
-      "high": 7
+      "high": -3
      },
      "actors": [
       {
@@ -966,9 +966,10 @@
       "size": "full",
       "move": "orbit",
       "on": "",
-      "yaw": 0,
+      "yaw": 14,
       "pitch": 2,
-      "high": 3.6
+      "high": 3.6,
+      "amount": 0.4
      },
      "actors": [
       {

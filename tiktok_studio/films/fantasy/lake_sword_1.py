@@ -26,20 +26,20 @@ lines = [
  dict(text="That's not a sword! That's a spoon!", speaker="leon", emphasis=["spoon"], sfx=[[0.8, "pop"]], shots=[
   S("village", C("close", "push", "leon", 28, 0), A("leon", "point", "laugh", at=[0, 0, -2], turn=20), light="day")]),
  dict(text="And everybody laughed.", pause=0.5, sfx=[[0.4, "gasp_sting"]], shots=[
-  S("village", C("full", "orbit", "", 0, 3, high=3.4), A("kai", "slump", "cry", weapon="broken", at=[0, 0, 3.4], turn=8), spot="square", light="day", crowd=dict(n=9, acts=["laugh", "point"], expr="laugh", radius=5.5, first=3, **{"from": -72, "to": 72}))]),
+  S("village", C("full", "pull", "", 0, 3, high=3.4, shift=[0, 0, -2.4]), A("kai", "slump", "cry", weapon="broken", at=[0, 0, 1], turn=8), spot="square", light="day", crowd=dict(n=7, acts=["laugh", "point"], expr="laugh", radius=5.5, first=3, **{"from": -72, "to": 72}))]),
  dict(text="No sword, no home. Be gone by sunrise!", speaker="captain", mood="dramatic", emphasis=["gone"], sfx=[[0, "impact"]], shots=[
   S("village", C("medium", "push", "captain", 20, -8), A("captain", "point", "angry", at=[0, 0, 0], turn=12), spot="square", light="golden", crowd=dict(n=4, guards=True, act="idle", radius=5, **{"from": -50, "to": 50})),
   S("village", C("close", "push", "kai", -12, -14), A("kai", "slump", "cry", weapon="broken", at=[0, 0, 4]), spot="square", light="golden")]),
  dict(text="So that night, I made a promise.", mood="mystery", sfx=[[0.1, "heartbeat"]], shots=[
-  S("village", C("wide", "rise", "kai", 22, 4), A("kai", "kneel", "sad", weapon="broken", at=[0, 0, -8], turn=30), light="night", fx=[F("motes", color="#9fd0ff", size=0.26)])]),
+  S("village", C("wide", "rise", "kai", 4, 4), A("kai", "kneel", "sad", weapon="broken", at=[0, 0, -6], turn=10), light="night", fx=[F("motes", color="#9fd0ff", size=0.26)])]),
  dict(text="One day, this town will beg for me.", speaker="kai", emphasis=["beg"], sfx=[[0.75, "boom"]], shots=[
   S("village", C("close", "push", "kai", 22, 0), A("kai", "idle", "determined", weapon="broken", at=[0, 0, -8], turn=16, wind=0.8), light="night", fx=[F("motes", color="#9fd0ff", size=0.26)])]),
  dict(text="I trained with that handle every single day. And every time I lost a fight, it grew.", mood="epic", emphasis=["lost", "grew"], sfx=[[0.05, "sword_clash"], [0.24, "sword_clash"], [0.55, "impact"], [0.82, "sparkle"], [0.86, "vine_boom"]], shots=[
   S("meadow", C("full", "orbit", "kai", 42, 4), A("kai", "slash", "determined", weapon="broken", at=[1.6, 0, -3.6], turn=95), light="morning", fx=[F("sparks", at=[4, 3.4, -4], t=0.32, color="#fff0c0"), F("sparks", at=[4, 3.4, -4], t=0.85, color="#fff0c0")]),
-  S("meadow", C("wide", "shake", "", 0, 5, high=2.6), A("kai", "fall", "pain", look="beaten", weapon="broken", at=[0.2, 0, 1], turn=62), A("knight", "slash", weapon="steel", at=[3.4, 0, -0.6], turn=-70), light="day", fx=[F("sparks", at=[1.6, 3.4, 0.5], t=0.05), F("dust", at=[-2.6, 0, 0], t=0.16), F("lines", len=0.4)]),
+  S("meadow", C("wide", "shake", "", 0, 5, high=2.6, shift=[-2.4, 0, 0]), A("kai", "fall", "pain", look="beaten", weapon="broken", at=[0.2, 0, 1], turn=62), A("knight", "slash", weapon="steel", at=[3.4, 0, -0.6], turn=-70), light="day", fx=[F("sparks", at=[1.6, 3.4, 0.5], t=0.05), F("dust", at=[-2.6, 0, 0], t=0.16), F("lines", len=0.4)]),
   S("meadow", C("medium", "push", "kai", 14, 3), A("kai", "look", "sparkle", look="beaten", weapon="half", at=[0, 0, 1], turn=6), light="golden", fx=[F("flash", t=0.12, color="#c8f8ff"), F("runes", on="kai", t=0.1, size=8), F("motes", color="#6cecff")])]),
  dict(text="Then, deep in the crystal cave, it woke up.", pause=0.6, mood="mystery", emphasis=["woke"], sfx=[[0.1, "drone"], [0.7, "riser"], [0.85, "explosion"]], shots=[
-  S("cavern", C("wide", "crane", "kai", 14, 8), A("kai", "walk", "neutral", look="beaten", weapon="half", at=[0, 0, 8], turn=180, move=0.6), fx=[F("motes", color="#6cecff", size=0.26)]),
+  S("cavern", C("wide", "push", "kai", 4, 4), A("kai", "walk", "neutral", look="beaten", weapon="half", at=[0, 0, 8], turn=180, move=0.6), fx=[F("motes", color="#6cecff", size=0.26)]),
   S("cavern", C("full", "push", "kai", 8, 0), A("kai", "power", "shocked", look="scarred", weapon="awakened", at=[0, 0, 0]), fx=[F("flash", color="#d8fbff", len=0.35), F("aura", on="kai"), F("runes", on="kai"), F("shake", a=0.6)])]),
  dict(text="It carved a scar across my eye, and told me the rule nobody tells you.", emphasis=["scar", "nobody"], sfx=[[0.1, "sword_clash"], [0.55, "heartbeat"]], shots=[
   S("cavern", C("extreme", "crash", "kai", 10, 0), A("kai", "stance", "angry", look="scarred", weapon="awakened", turn=6), fx=[F("flash", color="#d8fbff"), F("motes", color="#6cecff")]),

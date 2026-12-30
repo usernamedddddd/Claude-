@@ -155,6 +155,7 @@ class EpShot(Strict):
     cam: Cam = Field(default_factory=Cam)
     exposure: float = 1
     weight: float = Field(1, gt=0)  # share of the line's time
+    allow: list[str] = Field(default_factory=list)  # checker findings that are meant here, for example "hand in" for a grab
     flashback: bool = False  # an older outfit is right here, so the continuity check skips this shot
     clip: str = ""  # your own (for example AI-made) video for this shot, beside the episode file; replaces the 3D render
 
@@ -297,7 +298,7 @@ def build_jobs(ep: Episode, cuts: list[dict], v: dict, scale: int = 1) -> list[d
     jobs, curves = [], {}
     for n, c in enumerate(cuts):
         ln = ep.lines[c["line"]]
-        job = ln.shots[c["shot"]].model_dump(exclude_none=True, exclude={"weight", "clip", "flashback"}, by_alias=True)
+        job = ln.shots[c["shot"]].model_dump(exclude_none=True, exclude={"weight", "clip", "flashback", "allow"}, by_alias=True)
         for k in ("spot",):
             if not job[k]:
                 del job[k]
@@ -461,7 +462,23 @@ def _sha(p: Path) -> str:
     return hashlib.sha256(p.read_bytes()).hexdigest()
 
 
-def produce_episode(ctx, script: Path, out_root: Path, workers: int = 2, preview: bool = False, draft: bool = False) -> dict:
+def check_motion(ep: Episode, cuts: list[dict], jobs: list[dict], workers: int, d: Path) -> dict:
+    """Every frame of every shot, tested in 3D before anything is drawn: clipping, sinking, floating, jumps, blocked or cut-off faces."""
+    todo = [{k: q for k, q in j.items() if k != "cast"} | {"check": str(n)} for n, j in enumerate(jobs) if not ep.lines[cuts[n]["line"]].shots[cuts[n]["shot"]].clip]
+    res = _spread(todo, workers, d) if todo else []
+    if bad := [r for r in res if not r["ok"]]:
+        raise RuntimeError(bad[0]["error"])
+    out = []
+    for r in sorted(res, key=lambda r: int(r["shot"])):
+        n, c = int(r["shot"]), cuts[int(r["shot"])]
+        allow = ep.lines[c["line"]].shots[c["shot"]].allow
+        out += [{"shot": n, "line": c["line"], "of": c["shot"]} | f for f in r["found"] if not any(a in f["kind"] for a in allow)]
+    rep = {"frames": sum(r["frames"] for r in res), "shots": len(res), "found": out}
+    (d / "motion_report.json").write_text(json.dumps(rep, indent=1))
+    return rep
+
+
+def produce_episode(ctx, script: Path, out_root: Path, workers: int = 2, preview: bool = False, draft: bool = False, check: bool = False) -> dict:
     ep = Episode.model_validate_json(script.read_text())  # trust boundary
     if not (KIT / "node_modules").exists():
         raise RuntimeError("run `npm ci --ignore-scripts` in tiktok_studio/fantasy first")
@@ -472,6 +489,8 @@ def produce_episode(ctx, script: Path, out_root: Path, workers: int = 2, preview
     cuts = cut(ep, v["spans"], v["seconds"])
     say(f"voice: {v['provider']}, {v['seconds']:.1f} s, {len(cuts)} shots")
     jobs = build_jobs(ep, cuts, v, 2 if draft or preview else 1)
+    if check:
+        return {"ok": True} | check_motion(ep, cuts, jobs, workers, d)
     if preview:
         stills = d / "stills"
         stills.mkdir(exist_ok=True)
@@ -483,6 +502,10 @@ def produce_episode(ctx, script: Path, out_root: Path, workers: int = 2, preview
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(stills / "%03d.jpg"), "-vf", f"scale=270:-1,tile=8x{-(-len(jobs) // 8)}", "-frames:v", "1", str(d / "preview.jpg")], check=True)
         return {"ok": True, "preview": str(d / "preview.jpg"), "seconds": round(v["seconds"], 1), "shots": len(jobs)}
 
+    say("testing every frame in 3D")
+    motion = check_motion(ep, cuts, jobs, workers, d)
+    if motion["found"] and not draft:  # drawing takes half an hour: do not start it on a scene that is known to be wrong
+        return {"ok": False, "failed_checks": [{"name": "motion", "ok": False, "detail": motion["found"]}], "fix": f"see {d / 'motion_report.json'}; contact that is meant goes in the shot's `allow`"}
     clips = render_clips(ep, script.parent, jobs, cuts, ctx.settings.data_dir / "fantasy_clips", d, workers, say)
     end = sum(c["frames"] for c in cuts) / FPS
     total = end + CARD_S
@@ -516,6 +539,7 @@ def produce_episode(ctx, script: Path, out_root: Path, workers: int = 2, preview
     qc["checks"] += [
         {"name": "codecs", "ok": codecs == ["h264", "aac"] and streams[0]["pix_fmt"] == "yuv420p", "detail": f"{codecs} {streams[0].get('pix_fmt')}"},
         {"name": "shots_complete", "ok": not gone, "detail": f"wrong length: {gone}" if gone else f"{len(clips)} shots, every frame present"},
+        {"name": "motion", "ok": not motion["found"], "detail": f"{motion['frames']} frames in {motion['shots']} shots tested in 3D: nothing passes through, sinks, floats, jumps or is cut off"},
         {"name": "pacing", "ok": max(lens) <= MAX_CUT, "detail": f"cut every {np.mean(lens):.2f} s on average, {min(lens):.2f}-{max(lens):.2f} s"},
         {"name": "look_continuity", "ok": not back, "detail": f"goes back to an earlier outfit: {back}" if back else "each outfit is worn in one unbroken stretch"},
         {"name": "captions", "ok": len(v["words"]) == sum(len(ln.text.split()) for ln in ep.lines), "detail": f"{len(v['words'])} words, centre y={CAPTION_Y} of {H}"},

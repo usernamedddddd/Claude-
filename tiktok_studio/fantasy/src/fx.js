@@ -53,7 +53,7 @@ const MAKE = {
     const p = cloud(80, f.color ?? '#ffd070', 0.3), v = [...Array(80)].map(() => { const a = r() * 6.283, b = (r() - 0.35) * 2.6, q = 4 + r() * 11; return [Math.cos(a) * Math.cos(b) * q, Math.sin(b) * q, Math.sin(a) * Math.cos(b) * q]; });
     const star = new T.Sprite(new T.SpriteMaterial({ map: soft(), color: new T.Color('#fff4d8').multiplyScalar(4), blending: T.AdditiveBlending, depthWrite: false })), o = new T.Group(); o.add(p, star);
     const l = new T.PointLight(f.color ?? '#ffd070', 0, 26, 1.6); o.add(l);
-    return { o, tick(t) { move(p, (i) => { const q = 1 - Math.exp(-t * 3.4); return [v[i][0] * q * 0.4, v[i][1] * q * 0.4 - 6 * t * t, v[i][2] * q * 0.4]; }); const e = Math.max(1 - t / 0.55, 0); p.material.opacity = Math.max(1 - t / 0.9, 0); star.scale.setScalar(6.5 * e + 0.01); star.material.opacity = e; l.intensity = 340 * e; } };
+    return { o, tick(t) { move(p, (i) => { const q = 1 - Math.exp(-t * 3.4); return [v[i][0] * q * 0.4, v[i][1] * q * 0.4 - 6 * t * t, v[i][2] * q * 0.4]; }); const e = Math.max(1 - t / 0.55, 0); p.material.opacity = Math.max(1 - t / 0.9, 0); star.scale.setScalar(4 * e + 0.01); star.material.opacity = e; l.intensity = 170 * e; } };
   },
   motes(r, f) { // floating dust, embers or fireflies through the whole shot
     const n = f.n ?? 110, p = cloud(n, f.color ?? '#fff0c0', f.size ?? 0.2, T.AdditiveBlending, 0.8), v = [...Array(n)].map(() => [(r() - 0.5) * 34, r() * 15, (r() - 0.5) * 34, 0.3 + r() * 0.8, r() * 6]);

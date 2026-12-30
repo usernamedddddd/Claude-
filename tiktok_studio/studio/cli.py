@@ -30,6 +30,7 @@ def main(argv=None):
     t.add_argument("--out", help="Output folder root (default: out_fantasy)")
     t.add_argument("--workers", type=int, default=2, help="Shots drawn at the same time")
     t.add_argument("--preview", action="store_true", help="Only one still per shot, on a contact sheet")
+    t.add_argument("--check", action="store_true", help="Test every frame in 3D for clipping, floating, jumps and blocked faces, without drawing")
     t.add_argument("--draft", action="store_true", help="Half size, for a quick look at motion and timing")
     t.add_argument("--approve", action="store_true", help="Mark a finished, checked episode as approved for posting")
     b = sub.add_parser("batch", help="Render several stories, songs, films and mindset shorts at the same time")
@@ -100,7 +101,7 @@ def main(argv=None):
         if a.approve:
             print(json.dumps(approve(Path(a.script))))
             return
-        res = produce_episode(ctx, Path(a.script), Path(a.out or "out_fantasy"), a.workers, a.preview, a.draft)
+        res = produce_episode(ctx, Path(a.script), Path(a.out or "out_fantasy"), a.workers, a.preview, a.draft, a.check)
         print(json.dumps(res))
         if not res["ok"]:
             raise SystemExit(1)

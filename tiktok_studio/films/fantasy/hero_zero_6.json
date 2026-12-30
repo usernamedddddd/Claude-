@@ -128,6 +128,10 @@
       }
      ],
      "light": "night",
+     "allow": [
+      "feet in the ground",
+      "face hidden"
+     ],
      "fx": [
       {
        "k": "rubble",
@@ -456,9 +460,9 @@
         -4
        ],
        "to": [
-        4,
-        6,
-        -20
+        2.5,
+        5,
+        -18
        ]
       }
      ],

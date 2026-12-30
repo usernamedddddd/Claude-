@@ -10,6 +10,7 @@ a video, a thumbnail, a check report and a publish package come out. Nothing is 
 | 1 | Idea and season plan | One rule the whole story turns on, a hero who starts with nothing, one twist per part, a cliffhanger per part | |
 | 2 | Write | `films/fantasy/<series>.py` writes one JSON per part. Copy the shape of `hero_zero.py` | Written |
 | 3 | Preview | `python3 -m studio.cli fantasy films/fantasy/<slug>.json --preview` draws one still per shot. Look at every one, fix, repeat | Previewed |
+| 3b | Test every frame | `python3 -m studio.cli fantasy films/fantasy/<slug>.json --check` tests each frame in 3D (clipping, sinking, floating, jumps, hidden or cut-off faces and numbers) and writes `motion_report.json`. A full render runs it first and refuses to draw while anything is found. Contact that is meant goes in the shot's `allow` | Checked |
 | 4 | Draw | `python3 -m studio.cli batch films/fantasy/hero_zero_*.json songs/dont.json --at-once 3` | Drawn |
 | 5 | Check | Read `qc_report.json`, then look at the frames yourself: faces, framing, captions, story | Checked |
 | 6 | Approve (a person) | `python3 -m studio.cli fantasy out_fantasy/<slug> --approve` | Approved |
@@ -56,3 +57,5 @@ nothing here calls one.
 ## Adding to the world
 Sets are in `fantasy/src/sets.js` and `city.js`, poses in `hero.js`, effects in `fx.js`. A new name must also go in the lists at the top
 of `studio/film/fantasy.py`; `tests/test_fantasy.py` fails if the two differ.
+
+Open point: the owner's master prompt ended with an architecture listing that did not arrive with it, so this layout is our own.

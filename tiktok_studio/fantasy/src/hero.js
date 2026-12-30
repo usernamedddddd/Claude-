@@ -113,9 +113,9 @@ function flutter(x, t, wind, flare) {
 
 export function buildHero(d) {
   const r = rng(hash(d.id ?? 'x')), root = new T.Group(), hips = joint(root, 0, 2, 0), body = joint(hips, 0, 0, 0);
-  const skin = mat('skin', d.skin ?? '#f0bd92', { roughness: 0.62 }), top = d.beast ? mat('rock', d.top) : d.armor ? mat('metal', d.armor, { roughness: 0.34 }) : mat('cloth', d.top ?? '#4a7bd0');
-  const trim = d.trimMetal ? mat('metal', d.trim) : mat('cloth', d.trim ?? '#e8dcc0'), pants = d.beast ? mat('rock', d.pants) : d.armor ? mat('metal', d.armor2 ?? d.armor, { roughness: 0.42 }) : mat('cloth', d.pants ?? '#4a3a30'), boots = d.armor ? pants : mat('leather', d.boots ?? '#4a2c1c');
-  const leather = mat('leather', d.belt ?? '#5a3520'), brass = mat('metal', '#e8b23c');
+  const skin = mat('skin', d.skin ?? '#f0bd92', { roughness: 0.62 }), top = d.beast ? mat('rock', d.top) : d.armor ? mat('metal', d.armor, { roughness: 0.56 }) : mat('cloth', d.top ?? '#4a7bd0');
+  const trim = d.trimMetal ? mat('metal', d.trim) : mat('cloth', d.trim ?? '#e8dcc0'), pants = d.beast ? mat('rock', d.pants) : d.armor ? mat('metal', d.armor2 ?? d.armor, { roughness: 0.56 }) : mat('cloth', d.pants ?? '#4a3a30'), boots = d.armor ? pants : mat('leather', d.boots ?? '#4a2c1c');
+  const leather = mat('leather', d.belt ?? '#5a3520'), brass = mat('metal', d.ghost ? '#a9c2d6' : '#e8b23c');
   add(body, rbox(2, 2, 1.04, 0.16), top, [0, 1, 0]);
   if (d.armor) { add(body, rbox(1.72, 1.1, 0.4, 0.2), top, [0, 1.34, 0.42]); add(body, rbox(1.5, 0.3, 0.3, 0.1), trim, [0, 0.66, 0.46]); }
   else { add(body, rbox(1.02, 0.5, 0.2, 0.08), trim, [0, 1.8, 0.47]); }
@@ -188,44 +188,54 @@ export function hold(h, kind) {
 const S = Math.sin, ease = (x) => { x = Math.min(Math.max(x, 0), 1); return x * x * (3 - 2 * x); };
 const POSE = {
   idle: (t) => ({ ra: [0.05 + S(t * 1.8) * 0.04, 0, -0.09], la: [-0.03, 0, 0.09], body: [0.02 * S(t * 1.8), 0, 0], head: [S(t * 1.1) * 0.03, S(t * 0.7) * 0.1, 0] }),
-  walk: (t) => { const s = S(t * 9); return { ra: [s * 0.75, 0, -0.08], la: [-s * 0.75, 0, 0.08], rl: [-s * 0.7, 0, 0], ll: [s * 0.7, 0, 0], y: Math.abs(S(t * 9 + 1.57)) * 0.14, body: [0.06, s * 0.08, 0], go: 7 }; },
-  run: (t) => { const s = S(t * 15); return { ra: [s * 1.25, 0, -0.12], la: [-s * 1.25, 0, 0.12], rl: [-s * 1.05, 0, 0], ll: [s * 1.05, 0, 0], y: Math.abs(S(t * 15 + 1.57)) * 0.34, body: [0.24, s * 0.12, 0], head: [-0.16, 0, 0], go: 15 }; },
+  walk: (t) => { const s = S(t * 9); return { ra: [s * 0.75, 0, -0.08], la: [-s * 0.75, 0, 0.08], rl: [-s * 0.7, 0, 0], ll: [s * 0.7, 0, 0], body: [0.06, s * 0.08, 0], go: 7 }; },
+  run: (t) => { const s = S(t * 15); return { ra: [s * 1.25, 0, -0.12], la: [-s * 1.25, 0, 0.12], rl: [-s * 1.05, 0, 0], ll: [s * 1.05, 0, 0], y: Math.abs(s) * 0.16, body: [0.24, s * 0.12, 0], head: [-0.16, 0, 0], go: 15 }; },
   talk: (t) => ({ ra: [-0.75 + S(t * 5) * 0.24, 0, -0.32 + S(t * 3.4) * 0.14], la: [-0.4 + S(t * 4.1 + 2) * 0.24, 0, 0.26], body: [0.03, S(t * 2.4) * 0.07, 0], head: [S(t * 6) * 0.06, S(t * 2.9) * 0.12, S(t * 2.2) * 0.05] }),
-  point: (t) => ({ ra: [-1.52 + S(t * 14) * 0.03, 0.16, 0], la: [0.25, 0, 0.5], body: [0.1, 0.2, 0], head: [0.03 + S(t * 9) * 0.04, -0.12, 0], ll: [0.18, 0, 0], rl: [-0.18, 0, 0] }),
+  point: (t) => ({ ra: [-1.52 + S(t * 14) * 0.03, 0.16, 0], la: [0.25, 0, 0.3], body: [0.1, 0.2, 0], head: [0.03 + S(t * 9) * 0.04, -0.12, 0], ll: [0.18, 0, 0], rl: [-0.18, 0, 0] }),
   laugh: (t) => { const s = S(t * 22); return { ra: [-1.12, 0, 0.6], la: [-1.02, 0, -0.62], body: [-0.2 + s * 0.05, 0, S(t * 5) * 0.05], head: [-0.26 + s * 0.06, 0, S(t * 5) * 0.09], y: Math.abs(s) * 0.07 }; },
-  cheer: (t) => { const s = Math.abs(S(t * 8)); return { ra: [-2.85, 0, -0.62 + S(t * 16) * 0.14], la: [-2.85, 0, 0.62 - S(t * 16) * 0.14], y: s * 0.75, rl: [s * 0.24, 0, 0], ll: [-s * 0.18, 0, 0], head: [-0.16, 0, 0] }; },
-  reach: (t) => ({ ra: [-1.02 + S(t * 26) * 0.05, 0.3, 0], la: [-1.02 + S(t * 26 + 1) * 0.05, -0.3, 0], body: [0.72, 0, S(t * 26) * 0.02], rl: [-0.5, 0, -0.14], ll: [0.35, 0, 0.14], head: [-0.4, 0, 0], y: -0.24 }),
-  pull: (t) => { const k = ease((t - 0.35) / 0.35), sh = S(t * 40) * 0.03 * (1 - k); return { ra: [-0.95 - 1.95 * k + sh, 0.2 * (1 - k), -0.05], la: [-0.95 - 0.1 * k + sh, -0.3 * (1 - k), 0.1 + 0.5 * k], body: [0.62 - 0.74 * k, 0, 0], head: [-0.2 - 0.12 * k, 0, 0], rl: [-0.4 * (1 - k) - 0.1, 0, -0.1], ll: [0.3 * (1 - k) + 0.1, 0, 0.1], y: -0.22 * (1 - k) + 0.5 * S(k * Math.PI) }; },
+  cheer: (t) => { const s = Math.abs(S(t * 8)); return { ra: [-2.85, 0, -0.3 + S(t * 16) * 0.1], la: [-2.85, 0, 0.3 - S(t * 16) * 0.1], y: s * 0.75, rl: [s * 0.24, 0, 0], ll: [-s * 0.18, 0, 0], head: [-0.16, 0, 0] }; },
+  reach: (t) => ({ ra: [-1.02 + S(t * 26) * 0.05, 0.3, 0], la: [-1.02 + S(t * 26 + 1) * 0.05, -0.3, 0], body: [0.72, 0, S(t * 26) * 0.02], rl: [-0.5, 0, -0.14], ll: [0.35, 0, 0.14], head: [-0.4, 0, 0] }),
+  pull: (t) => { const k = ease((t - 0.35) / 0.35), sh = S(t * 40) * 0.03 * (1 - k); return { ra: [-0.95 - 1.95 * k + sh, 0.2 * (1 - k), -0.05], la: [-0.95 - 0.1 * k + sh, -0.3 * (1 - k), 0.1 + 0.5 * k], body: [0.62 - 0.74 * k, 0, 0], head: [-0.2 - 0.12 * k, 0, 0], rl: [-0.4 * (1 - k) - 0.1, 0, -0.1], ll: [0.3 * (1 - k) + 0.1, 0, 0.1], y: 0.5 * S(k * Math.PI) }; },
   raise: (t) => ({ ra: [-2.92 + S(t * 2) * 0.03, 0, -0.1], la: [0.15, 0, 0.42], body: [-0.1, 0.1, 0], head: [-0.2, 0, 0], rl: [0, 0, -0.14], ll: [0, 0, 0.14] }),
   look: (t) => ({ ra: [-1.22 + S(t * 3) * 0.03, 0.42, 0.1], la: [-1.05, -0.3, -0.12], body: [0.08, 0, 0], head: [0.36, S(t * 1.6) * 0.06, 0] }),
-  shock: (t) => { const k = ease(t / 0.16); return { ra: [-2.2 * k, 0, -0.62], la: [-2.2 * k, 0, 0.62], body: [-0.22 * k, 0, S(t * 38) * 0.02], head: [-0.12, 0, 0], y: 0.4 * S(Math.min(t / 0.3, 1) * Math.PI), rl: [-0.18, 0, -0.14], ll: [0.18, 0, 0.14] }; },
+  shock: (t) => { const k = ease(t / 0.16); return { ra: [-2.2 * k, 0, -0.4], la: [-2.2 * k, 0, 0.4], body: [-0.22 * k, 0, S(t * 38) * 0.02], head: [-0.12, 0, 0], y: 0.4 * S(Math.min(t / 0.3, 1) * Math.PI), rl: [-0.18, 0, -0.14], ll: [0.18, 0, 0.14] }; },
   slump: (t) => ({ ra: [-0.12, 0, 0.02], la: [-0.12, 0, -0.02], body: [0.2 + S(t * 1.6) * 0.03, 0, 0], head: [0.12, S(t) * 0.05, 0.08] }),
-  kneel: (t) => ({ ra: [-0.55, 0, -0.1], la: [-0.75, 0, 0.1], body: [0.34 + S(t * 3) * 0.03, 0, 0], head: [-0.05, 0, 0], rl: [0.95, 0, 0], ll: [-1.35, 0, 0], y: -0.86 }),
+  kneel: (t) => ({ ra: [-0.55, 0, -0.1], la: [-0.75, 0, 0.1], body: [0.34 + S(t * 3) * 0.03, 0, 0], head: [-0.05, 0, 0], rl: [0.95, 0, 0], ll: [-1.35, 0, 0] }),
   fall: (t) => { const k = ease(t / 0.4); return { ra: [-2.3, 0, -0.9], la: [-2.1, 0, 0.9], rl: [-0.6, 0, -0.2], ll: [-0.2, 0, 0.2], root: [-1.45 * k, 0, 0], y: 0.9 * S(k * Math.PI) - 1.35 * k, slide: -3.2 * k, head: [0.2, 0, 0] }; },
-  stance: (t) => ({ ra: [-1.12 + S(t * 2.4) * 0.04, 0.3, 0.1], la: [-0.55, -0.2, 0.34], body: [0.16, 0.42, 0], head: [-0.1, -0.4, 0], rl: [0.42, 0, -0.12], ll: [-0.46, 0, 0.12], y: -0.18 }),
-  slash: (t) => { const c = (t % 0.95) / 0.95, k = ease((c - 0.18) / 0.22), b = ease((c - 0.72) / 0.28); return { ra: [-2.75 + 2.3 * k * (1 - b), 0, -0.6 + 1.15 * k * (1 - b)], la: [-0.3 + 0.7 * k, 0, 0.5], body: [0.05 + 0.3 * k * (1 - b), -0.6 + 1.15 * k * (1 - b), 0], head: [-0.05, 0.2, 0], rl: [0.4, 0, -0.1], ll: [-0.62 * k, 0, 0.1], y: -0.12 }; },
-  power: (t) => ({ ra: [-0.45, 0, -0.85 + S(t * 30) * 0.03], la: [-0.45, 0, 0.85 + S(t * 30) * 0.03], body: [-0.16, 0, 0], head: [-0.36, 0, 0], y: 0.5 * ease(t / 0.8) + S(t * 3) * 0.08, rl: [0.1, 0, -0.16], ll: [-0.1, 0, 0.16] }),
-  punch: (t) => { const c = (t % 0.8) / 0.8, k = ease((c - 0.15) / 0.16), b = ease((c - 0.62) / 0.38), p = k * (1 - b); return { ra: [0.75 - 2.3 * p, 0.1, -0.3 + 0.3 * p], la: [-1.2 + 0.9 * p, -0.4, 0.2], body: [0.06 + 0.22 * p, -0.75 + 1.4 * p, 0], head: [0, 0.55 - 1.1 * p, 0], rl: [0.5, 0, -0.1], ll: [-0.6, 0, 0.1], y: -0.2 }; },
-  hit: (t) => { const k = ease(t / 0.12), e = Math.exp(-t * 3); return { ra: [-0.5 * k, 0, -0.9 * k], la: [-0.5 * k, 0, 0.9 * k], body: [-0.4 * e * k, 0.3 * e, 0], head: [-0.5 * e * k, 0.3 * e, 0], rl: [0.4, 0, -0.1], ll: [-0.4, 0, 0.1], y: -0.15, slide: -2.2 * (1 - Math.exp(-t * 6)) }; },
-  block: (t) => ({ ra: [-1.75, 0.62, 0.2], la: [-1.75, -0.62, -0.2], body: [0.18 + S(t * 40) * 0.012, 0, 0], head: [0.12, 0, 0], rl: [0.5, 0, -0.12], ll: [-0.45, 0, 0.12], y: -0.24 }),
-  lift: (t) => ({ ra: [-2.95 + S(t * 30) * 0.02, 0, -0.16], la: [-2.95 + S(t * 31) * 0.02, 0, 0.16], body: [0.05, 0, S(t * 27) * 0.01], head: [-0.1, 0, 0], rl: [0.2, 0, -0.2], ll: [-0.2, 0, 0.2], y: -0.12 }),
+  stance: (t) => ({ ra: [-1.12 + S(t * 2.4) * 0.04, 0.3, 0.1], la: [-0.55, -0.2, 0.34], body: [0.16, 0.42, 0], head: [-0.1, -0.4, 0], rl: [0.42, 0, -0.12], ll: [-0.46, 0, 0.12] }),
+  slash: (t) => { const c = (t % 0.95) / 0.95, k = ease((c - 0.18) / 0.22), b = ease((c - 0.72) / 0.28); return { ra: [-2.75 + 2.3 * k * (1 - b), 0, -0.6 + 0.7 * k * (1 - b)], la: [-0.3 + 0.7 * k * (1 - b), 0, 0.5], body: [0.05 + 0.3 * k * (1 - b), -0.6 + 1.15 * k * (1 - b), 0], head: [-0.05, 0.2, 0], rl: [0.4, 0, -0.1], ll: [-0.62 * k * (1 - b), 0, 0.1] }; },
+  power: (t) => ({ ra: [-0.45, 0, -0.85 + S(t * 30) * 0.03], la: [-0.45, 0, 0.85 + S(t * 30) * 0.03], body: [-0.16, 0, 0], head: [-0.36, 0, 0], y: 0.5 * ease(t / 0.8) + (0.08 + S(t * 3) * 0.08) * ease(t / 0.8), rl: [0.1, 0, -0.16], ll: [-0.1, 0, 0.16] }),
+  punch: (t) => { const c = (t % 0.8) / 0.8, k = ease((c - 0.15) / 0.16), b = ease((c - 0.62) / 0.38), p = k * (1 - b); return { ra: [0.75 - 2.3 * p, 0.1, -0.3 + 0.3 * p], la: [-1.2 + 0.9 * p, -0.4, 0.2], body: [0.06 + 0.22 * p, -0.75 + 1.4 * p, 0], head: [0, 0.55 - 1.1 * p, 0], rl: [0.5, 0, -0.1], ll: [-0.6, 0, 0.1] }; },
+  hit: (t) => { const k = ease(t / 0.12), e = Math.exp(-t * 3); return { ra: [-0.5 * k, 0, -0.9 * k], la: [-0.5 * k, 0, 0.9 * k], body: [-0.4 * e * k, 0.3 * e, 0], head: [-0.5 * e * k, 0.3 * e, 0], rl: [0.4, 0, -0.1], ll: [-0.4, 0, 0.1], slide: -2.2 * (1 - Math.exp(-t * 6)) }; },
+  block: (t) => ({ ra: [-1.75, 0.62, 0.2], la: [-1.75, -0.62, -0.2], body: [0.18 + S(t * 40) * 0.012, 0, 0], head: [0.12, 0, 0], rl: [0.5, 0, -0.12], ll: [-0.45, 0, 0.12] }),
+  lift: (t) => ({ ra: [-2.95 + S(t * 30) * 0.02, 0, -0.16], la: [-2.95 + S(t * 31) * 0.02, 0, 0.16], body: [0.05, 0, S(t * 27) * 0.01], head: [-0.1, 0, 0], rl: [0.2, 0, -0.2], ll: [-0.2, 0, 0.2] }),
   fly: (t) => ({ ra: [-3.0, 0, -0.1], la: [0.25, 0, 0.2], root: [1.15, 0, S(t * 2) * 0.08], head: [-0.85, 0, 0], rl: [0.12 + S(t * 7) * 0.06, 0, 0], ll: [-0.05 - S(t * 7) * 0.06, 0, 0], y: 0.4 }),
-  hover: (t) => ({ ra: [0.1, 0, -0.28], la: [0.1, 0, 0.28], body: [-0.04, 0, 0], head: [0.16, 0, 0], rl: [0.2, 0, 0], ll: [-0.12, 0, 0], y: S(t * 2.2) * 0.2 }),
+  hover: (t) => ({ ra: [0.1, 0, -0.28], la: [0.1, 0, 0.28], body: [-0.04, 0, 0], head: [0.16, 0, 0], rl: [0.2, 0, 0], ll: [-0.12, 0, 0], y: 0.3 + S(t * 2.2) * 0.2 }),
   drop: (t) => ({ ra: [-2.4 + S(t * 13) * 0.5, 0, -0.7], la: [-2.4 + S(t * 12 + 2) * 0.5, 0, 0.7], rl: [-0.6 + S(t * 11) * 0.4, 0, -0.2], ll: [-0.3 + S(t * 12 + 1) * 0.4, 0, 0.2], root: [-1.2, 0, S(t * 3) * 0.3], head: [0.2, 0, 0] }),
   shake: (t) => ({ ra: [-1.15 + S(t * 9) * 0.12, 0.1, 0], la: [0, 0, 0.1], body: [0.08, 0.1, 0], head: [0.03, 0, 0] }),
   arms: (t) => ({ ra: [-1.25, 0.75, 0.32], la: [-1.05, -0.75, -0.32], body: [-0.04, 0, 0], head: [-0.06, S(t * 1.2) * 0.08, 0.04] }),
-  march: (t) => { const s = S(t * 7); return { ra: [-2.9, 0, -0.08], la: [-s * 0.4, 0, 0.1], rl: [-s * 0.6, 0, 0], ll: [s * 0.6, 0, 0], y: Math.abs(s) * 0.1, go: 2.5 }; },
+  march: (t) => { const s = S(t * 7); return { ra: [-2.9, 0, -0.08], la: [-s * 0.4, 0, 0.1], rl: [-s * 0.6, 0, 0], ll: [s * 0.6, 0, 0], go: 2.5 }; },
 };
 // how far the blade folds from 'square to the arm' (0) to 'straight along it' (1.57)
 const WRIST = { idle: 0.45, walk: 0.4, run: 0.3, raise: 1.5, pull: 1.45, cheer: 1.4, march: 1.45, reach: 1.3, slash: 0.8, fall: 1.2, slump: 0.9, kneel: 1.1, laugh: 1.2, shock: 1, power: 0.9, point: 1.35, stance: 0.35, look: 0.15, arms: 2.7, talk: 0.6 };
 export const ACTIONS = Object.keys(POSE);
 
+// Standing poses put the lowest edge of a boot exactly on the ground, so nobody floats or sinks; y is then a jump on top of that.
+const FREE = new Set(['fly', 'hover', 'drop', 'fall']), foot = new T.Vector3(), bend = new T.Euler();
+function solve(act, t) {
+  const p = (POSE[act] ?? POSE.idle)(t), q = { ra: [0, 0, 0], la: [0, 0, 0], rl: [0, 0, 0], ll: [0, 0, 0], body: [0, 0, 0], head: [0, 0, 0], root: [0, 0, 0], ...p, wrist: [WRIST[act] ?? 0.4], slide: [p.slide ?? 0], hip: [2 + (p.y ?? 0)] };
+  const air = S(t * 2.1) * 0.02; q.body = [q.body[0] + air, ...q.body.slice(1)]; q.ra = [q.ra[0] - air, q.ra[1], q.ra[2] - air * 0.8]; q.la = [q.la[0] - air, q.la[1], q.la[2] + air * 0.8]; // everyone breathes
+  if (!FREE.has(act)) { let low = 9; for (const v of [q.rl, q.ll]) for (const x of [-0.54, 0.54]) for (const z of [-0.5, 0.62]) low = Math.min(low, foot.set(x, -1.98, z).applyEuler(bend.set(...v)).y); q.hip[0] = -low + (p.y ?? 0); }
+  return q;
+}
+export const GO = { walk: 7, run: 15, march: 2.5 }; // ground covered in a second at a normal stride
 export function poseHero(h, act, t, o = {}) {
-  const p = (POSE[act] ?? POSE.idle)(t + (o.phase ?? 0));
+  const p = solve(act, (o.stride ?? t) + (o.phase ?? 0));
+  if (o.from && o.from.w < 1) { const q = solve(o.from.act, (o.from.stride ?? o.from.t) + (o.phase ?? 0)), w = ease(o.from.w); for (const k in p) if (Array.isArray(p[k])) p[k] = p[k].map((v, i) => q[k][i] + (v - q[k][i]) * w); } // a change of pose is a movement, never a jump
   const set = (j, v) => j.rotation.set(...(v ?? [0, 0, 0]));
   set(h.arms.r, p.ra); set(h.arms.l, p.la); set(h.legs.r, p.rl); set(h.legs.l, p.ll); set(h.body, p.body); set(h.head, p.head);
-  h.arms.r.userData.hand.rotation.x = WRIST[act] ?? 0.4;
-  h.hips.position.y = 2 + (p.y ?? 0); h.hips.rotation.set(...(p.root ?? [0, 0, 0])); h.hips.position.z = p.slide ?? 0;
+  h.arms.r.userData.hand.rotation.x = p.wrist[0];
+  h.hips.position.y = p.hip[0]; h.hips.rotation.set(...p.root); h.hips.position.z = p.slide[0];
   const go = (o.move ?? 1) * (p.go ?? 0) * t;
   h.root.position.set(o.x + Math.sin(o.ry) * go, o.y ?? 0, o.z + Math.cos(o.ry) * go); h.root.rotation.y = o.ry;
   for (const [x, flare] of h.cloth) flutter(x, t + (o.phase ?? 0), (o.wind ?? 0.35) + (p.go ? 0.7 : 0), flare);

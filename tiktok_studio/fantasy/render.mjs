@@ -27,8 +27,9 @@ await page.waitForFunction('window.stage', null, { timeout: 60000 }).catch(() =>
 if (jobs === 'words') { console.log(JSON.stringify(await page.evaluate('stage.words'))); await browser.close(); process.exit(0); }
 let failed = 0;
 for (const job of jobs) {
-  const t0 = Date.now(), { out, still, ...shot } = job; errs.length = 0;
+  const t0 = Date.now(), { out, still, check, ...shot } = job; errs.length = 0;
   try {
+    if (check) { const found = await page.evaluate((j) => stage.check(j), shot); if (errs.length) throw new Error(errs.join('\n')); console.log(JSON.stringify({ ok: true, shot: check, found, frames: shot.frames })); continue; }
     await page.evaluate((j) => stage.loadShot(j), shot);
     if (still) { sink = (b) => fs.writeFileSync(still[1], b); await page.evaluate((i) => stage.shoot(i), still[0]); if (errs.length) throw new Error(errs.join('\n')); }
     else {
