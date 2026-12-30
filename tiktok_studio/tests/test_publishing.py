@@ -28,7 +28,7 @@ def test_authorize_url_and_error_mapping():
 
 def connect(ctx, account_id=1, expired=False):
     acc = Accounts(ctx)
-    acc.store_tokens(account_id, {"access_token": "AT", "refresh_token": "RT", "expires_in": -10 if expired else 86400,
+    acc.store_tokens(account_id, {"access_token": "A.T", "refresh_token": "RT", "expires_in": -10 if expired else 86400,
                                   "refresh_expires_in": 1e7, "open_id": "oid", "scope": "video.publish"})
     return acc
 
@@ -36,7 +36,7 @@ def connect(ctx, account_id=1, expired=False):
 def test_tokens_encrypted_and_refreshed(ctx, orch, fake_tiktok):
     connect(ctx, expired=True)
     row = ctx.db.get("accounts", 1)
-    assert "AT" not in row["access_token_enc"]  # encrypted at rest
+    assert "A.T" not in row["access_token_enc"]  # encrypted at rest; encrypted text never holds a dot, so this cannot match by chance
     assert Accounts(ctx).token(1) == "AT-refresh_token"
     assert ("POST", "/v2/oauth/token/") in fake_tiktok.calls
 

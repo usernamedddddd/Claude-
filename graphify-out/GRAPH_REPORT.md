@@ -1,7 +1,7 @@
 # Graph Report - Claude-  (2026-12-30)
 
 ## Corpus Check
-- 289 files · ~348,054 words
+- 289 files · ~348,066 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 13 file(s) not represented in the graph (top: (none) 7, .webmanifest 2, .toml 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `84c3d10c`
+- Built from commit: `4e59584b`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -658,7 +658,7 @@ Nodes (3): _animal(), make(), f()
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Task 1: Story bible models` connect `Orchestrator` to `toon.ts`, `studio/pipeline.py`, `Review Focus`?**
-  _High betweenness centrality (0.290) - this node is a cross-community bridge._
+  _High betweenness centrality (0.322) - this node is a cross-community bridge._
 - **Are the 9 inferred relationships involving `create_app()` (e.g. with `Context` and `Accounts`) actually correct?**
   _`create_app()` has 9 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `Scope`, `WriteScoped`, `Avalonia.Fonts.Inter (11.3.24)` to the rest of the system?**
@@ -666,8 +666,8 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `re` be split into smaller, more focused modules?**
   _Cohesion score 0.12121212121212122 - nodes in this community are weakly interconnected._
 - **Why does `Prop` connect `toon.ts` to `Orchestrator`?**
-  _High betweenness centrality (0.290) - this node is a cross-community bridge._
+  _High betweenness centrality (0.320) - this node is a cross-community bridge._
 - **Should `dealbot/web/app.js` be split into smaller, more focused modules?**
   _Cohesion score 0.12012012012012012 - nodes in this community are weakly interconnected._
 - **Why does `CharacterSpec` connect `studio/pipeline.py` to `create_app`, `cinematic.py`, `pytest`, `Renderer`, `test_film_blender.py`, `studio/models.py`, `test_film_dsl.py`, `Blocky cinematic story pipeline — design`, `Orchestrator`, `test_units_and_api.py`, `test_film_faces.py`, `hex_rgb`, `Review Focus`, `film/models.py`?**
-  _High betweenness centrality (0.198) - this node is a cross-community bridge._
+  _High betweenness centrality (0.207) - this node is a cross-community bridge._
