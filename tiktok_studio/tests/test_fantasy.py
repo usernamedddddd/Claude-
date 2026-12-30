@@ -1,0 +1,98 @@
+"""The fantasy studio's rules: scripts only use what the renderer can draw, cuts stay fast, and nothing is approved unchecked."""
+import json
+import re
+from pathlib import Path
+from typing import get_args
+
+import pytest
+from pydantic import ValidationError
+
+from studio.batch import kind_of
+from studio.film import fantasy as F
+from studio.render.audio import SFX_KINDS
+
+ROOT = Path(__file__).resolve().parents[1]
+SCRIPTS = sorted((ROOT / "films" / "fantasy").glob("*.json"))
+SRC = {p.stem: p.read_text() for p in (ROOT / "fantasy" / "src").glob("*.js")}
+
+
+@pytest.mark.parametrize("path", SCRIPTS, ids=lambda p: p.stem)
+def test_every_script_is_valid_and_hooks_and_ends_open(path):
+    ep = F.Episode.model_validate_json(path.read_text())
+    assert ep.end_card and ep.pinned_comment and ep.series
+    assert len(ep.lines[0].text.split()) <= 20, "the hook must be said in the first seconds"
+
+
+def test_hero_zero_has_six_parts_and_each_ends_by_naming_the_next():
+    eps = [F.Episode.model_validate_json((ROOT / "films" / "fantasy" / f"hero_zero_{i}.json").read_text()) for i in range(1, 7)]
+    words = "zero one two three four five six".split()
+    for i, ep in enumerate(eps[:-1], 1):
+        assert ep.part == i and f"part {words[i + 1]}" in ep.lines[-1].text.lower()
+    lines = [ln.text for ep in eps for ln in ep.lines]
+    assert len(lines) == len(set(lines)), "a line is said twice in the series"
+
+
+def test_script_words_match_the_renderer():
+    poses = SRC["hero"].split("const POSE = {")[1].split("\n};")[0]
+    for act in get_args(F.Act):
+        assert re.search(rf"\b{act}: ", poses), act
+    for fx in get_args(F.FxKind):
+        assert re.search(rf"^  {fx}\(", SRC["fx"], re.M) or f"'{fx}'" in SRC["fx"], fx
+    for name in get_args(F.SetName):
+        assert f"function {name}(" in SRC["sets"] + SRC["city"], name
+        assert all(re.search(rf"\b{s}: \[", SRC["sets"] + SRC["city"]) for s in F.SPOTS[name]), name
+    for light in get_args(F.Light):
+        assert re.search(rf"^  {light}: \{{ sun", SRC["sets"], re.M), light
+    for thing in get_args(F.Thing):
+        assert re.search(rf"\b{thing}\b", SRC["city"].split("const THING = {")[1].split("};")[0]), thing
+
+
+def test_scripts_only_ask_for_sounds_that_exist():
+    for path in SCRIPTS:
+        for ln in F.Episode.model_validate_json(path.read_text()).lines:
+            assert all(k in SFX_KINDS or k == "silence" for _, k in ln.sfx), (path.stem, ln.sfx)
+
+
+def test_a_prop_is_a_weapon_or_a_thing_and_nothing_unknown_gets_in():
+    F.Prop(kind="bus", at=[0, 0, 0])
+    for bad in ({"at": [0, 0, 0]}, {"kind": "bus", "weapon": "sword", "at": [0, 0, 0]}, {"kind": "rocket", "at": [0, 0, 0]}):
+        with pytest.raises(ValidationError):
+            F.Prop(**bad)
+
+
+def test_cuts_fill_the_voice_and_never_drag():
+    ep = F.Episode.model_validate_json(SCRIPTS[0].read_text())
+    spans = [(i * 5.0, i * 5.0 + 4.8) for i in range(len(ep.lines))]
+    with pytest.raises(ValueError, match="shots must last"):
+        F.cut(ep, spans, len(ep.lines) * 5.0)  # a five second line on one shot is too slow
+
+
+def test_status_reads_progress_from_files(tmp_path):
+    assert F.status(tmp_path) is None
+    clips = [str(tmp_path / f"{i}.mp4") for i in range(3)]
+    Path(clips[0]).touch()
+    Path(clips[1] + ".part.mp4").touch()
+    (tmp_path / "plan.json").write_text(json.dumps({"title": "T", "part": 1, "sections": [{"name": "a", "clips": clips[:1]}, {"name": "b", "clips": clips[1:2]}, {"name": "c", "clips": clips[2:]}]}))
+    st = F.status(tmp_path)
+    assert [s["state"] for s in st["sections"]] == ["done", "now", "wait"] and (st["done"], st["total"]) == (1, 3)
+
+
+def test_only_a_checked_and_unchanged_video_can_be_approved(tmp_path):
+    (tmp_path / "v.mp4").write_bytes(b"video")
+    pack = {"status": "awaiting_approval", "video": "v.mp4", "video_sha256": F._sha(tmp_path / "v.mp4"), "qc_passed": False}
+    save = lambda: (tmp_path / "publish_package.json").write_text(json.dumps(pack))  # noqa: E731
+    save()
+    with pytest.raises(SystemExit, match="failed its checks"):
+        F.approve(tmp_path)
+    pack["qc_passed"] = True
+    save()
+    assert F.approve(tmp_path)["status"] == "approved"
+    save()
+    (tmp_path / "v.mp4").write_bytes(b"other")
+    with pytest.raises(SystemExit, match="changed"):
+        F.approve(tmp_path)
+
+
+def test_batch_knows_each_kind_of_script():
+    got = {kind_of(ROOT / p) for p in ("films/fantasy/hero_zero_1.json", "songs/dont.json", "songs_mindset/ego_vs_growth.json", "films/town_no_secrets.json")}
+    assert got == {"fantasy", "song", "mindset", "film"}

@@ -1,0 +1,1401 @@
+{
+ "slug": "hero_zero_6",
+ "title": "Hero Zero, Part 6: Hero",
+ "series": "hero_zero",
+ "label": "Hero Zero",
+ "part": 6,
+ "mood": "dramatic",
+ "lines": [
+  {
+   "text": "Every number in the city is falling to zero. And his is past a thousand.",
+   "shots": [
+    {
+     "set": "city",
+     "cam": {
+      "size": "full",
+      "move": "dolly",
+      "on": "",
+      "yaw": 4,
+      "pitch": 3,
+      "high": 3.4
+     },
+     "actors": [],
+     "crowd": {
+      "n": 9,
+      "act": "slump",
+      "expr": "cry",
+      "radius": 5,
+      "nums": [
+       "41",
+       "12",
+       "0",
+       "0"
+      ]
+     },
+     "light": "night"
+    },
+    {
+     "set": "city",
+     "cam": {
+      "size": "full",
+      "move": "crash",
+      "on": "apex",
+      "yaw": 10,
+      "pitch": -14
+     },
+     "actors": [
+      {
+       "who": "apex",
+       "act": "power",
+       "expr": "evil",
+       "look": "dark",
+       "count": [
+        720,
+        1004
+       ],
+       "at": [
+        0,
+        3,
+        -8
+       ],
+       "wind": 1.4
+      }
+     ],
+     "light": "night",
+     "fx": [
+      {
+       "k": "aura",
+       "on": "apex",
+       "color": "#ff5a2a"
+      },
+      {
+       "k": "orbs",
+       "on": "apex",
+       "size": -1
+      }
+     ]
+    }
+   ],
+   "mood": "suspense",
+   "emphasis": [
+    "zero",
+    "thousand"
+   ],
+   "sfx": [
+    [
+     0,
+     "vine_boom"
+    ],
+    [
+     0.7,
+     "riser"
+    ]
+   ]
+  },
+  {
+   "text": "Then the street cracks open. And you walk out.",
+   "shots": [
+    {
+     "set": "city",
+     "cam": {
+      "size": "wide",
+      "move": "push",
+      "on": "",
+      "yaw": 8,
+      "pitch": 3,
+      "high": 10.5
+     },
+     "actors": [
+      {
+       "who": "theo",
+       "act": "power",
+       "expr": "determined",
+       "look": "hero",
+       "num": [
+        "999"
+       ],
+       "at": [
+        0,
+        -7,
+        -2
+       ],
+       "to": [
+        0,
+        7,
+        0
+       ],
+       "wind": 1.4
+      }
+     ],
+     "light": "night",
+     "fx": [
+      {
+       "k": "rubble",
+       "at": [
+        0,
+        0,
+        -2
+       ]
+      },
+      {
+       "k": "aura",
+       "at": [
+        0,
+        0,
+        -2
+       ]
+      },
+      {
+       "k": "shock",
+       "at": [
+        0,
+        0,
+        -2
+       ]
+      },
+      {
+       "k": "shake",
+       "a": 1
+      }
+     ]
+    },
+    {
+     "set": "city",
+     "cam": {
+      "size": "medium",
+      "move": "push",
+      "on": "theo",
+      "yaw": -8,
+      "pitch": -4,
+      "scale": 1.2,
+      "high": 5
+     },
+     "actors": [
+      {
+       "who": "theo",
+       "act": "walk",
+       "expr": "determined",
+       "look": "hero",
+       "num": [
+        "999"
+       ],
+       "at": [
+        0,
+        0,
+        -4
+       ],
+       "move": 0.4,
+       "wind": 1.2
+      }
+     ],
+     "light": "night",
+     "fx": [
+      {
+       "k": "motes",
+       "color": "#5ff2ff",
+       "rise": 2
+      }
+     ]
+    }
+   ],
+   "mood": "epic",
+   "emphasis": [
+    "you"
+   ],
+   "pause": 0.4,
+   "sfx": [
+    [
+     0.3,
+     "explosion"
+    ],
+    [
+     0.8,
+     "boom"
+    ]
+   ]
+  },
+  {
+   "text": "You? You're nothing! You're a zero!",
+   "shots": [
+    {
+     "set": "city",
+     "cam": {
+      "size": "medium",
+      "move": "crash",
+      "on": "apex",
+      "yaw": 12,
+      "pitch": -8
+     },
+     "actors": [
+      {
+       "who": "apex",
+       "act": "point",
+       "expr": "angry",
+       "look": "dark",
+       "num": [
+        "1004"
+       ],
+       "at": [
+        0,
+        0,
+        0
+       ],
+       "wind": 1.4
+      }
+     ],
+     "light": "night",
+     "fx": [
+      {
+       "k": "motes",
+       "color": "#ff7a4a",
+       "rise": 3
+      }
+     ]
+    }
+   ],
+   "speaker": "apex",
+   "emphasis": [
+    "nothing",
+    "zero"
+   ],
+   "pause": 0.3
+  },
+  {
+   "text": "Yeah. So were you.",
+   "shots": [
+    {
+     "set": "city",
+     "cam": {
+      "size": "close",
+      "move": "push",
+      "on": "theo",
+      "yaw": -8,
+      "pitch": 0
+     },
+     "actors": [
+      {
+       "who": "theo",
+       "act": "idle",
+       "expr": "determined",
+       "look": "hero",
+       "num": [
+        "999"
+       ],
+       "wind": 1.2
+      }
+     ],
+     "light": "night",
+     "fx": [
+      {
+       "k": "motes",
+       "color": "#5ff2ff",
+       "rise": 2
+      }
+     ]
+    }
+   ],
+   "speaker": "theo",
+   "emphasis": [
+    "you"
+   ],
+   "pause": 0.7,
+   "sfx": [
+    [
+     0.95,
+     "vine_boom"
+    ]
+   ]
+  },
+  {
+   "text": "He hits you through a car. You stand up.",
+   "shots": [
+    {
+     "set": "city",
+     "cam": {
+      "size": "wide",
+      "move": "crash",
+      "on": "",
+      "yaw": -14,
+      "pitch": 2,
+      "high": 4.4
+     },
+     "actors": [
+      {
+       "who": "apex",
+       "act": "punch",
+       "expr": "angry",
+       "look": "dark",
+       "num": [
+        "900"
+       ],
+       "at": [
+        2,
+        0,
+        0.5
+       ],
+       "turn": 196
+      },
+      {
+       "who": "theo",
+       "act": "hit",
+       "expr": "pain",
+       "look": "hero",
+       "num": [
+        "999"
+       ],
+       "at": [
+        -1.2,
+        0,
+        -4
+       ],
+       "to": [
+        0,
+        1,
+        -8
+       ]
+      }
+     ],
+     "props": [
+      {
+       "kind": "car",
+       "at": [
+        -2.4,
+        0,
+        -15
+       ],
+       "turn": 70,
+       "to": [
+        -3,
+        9,
+        -14
+       ],
+       "tilt": -25
+      }
+     ],
+     "light": "night",
+     "fx": [
+      {
+       "k": "flash",
+       "t": 0.15
+      },
+      {
+       "k": "sparks",
+       "at": [
+        -0.6,
+        4,
+        -2.6
+       ],
+       "t": 0.15
+      },
+      {
+       "k": "shake",
+       "t": 0.15,
+       "a": 1
+      },
+      {
+       "k": "lines",
+       "a": 0.4
+      }
+     ]
+    }
+   ],
+   "emphasis": [
+    "stand"
+   ],
+   "sfx": [
+    [
+     0.2,
+     "impact"
+    ],
+    [
+     0.35,
+     "explosion"
+    ]
+   ]
+  },
+  {
+   "text": "He hits you through a building. You stand up.",
+   "shots": [
+    {
+     "set": "city",
+     "cam": {
+      "size": "wide",
+      "move": "shake",
+      "on": "",
+      "yaw": 12,
+      "pitch": 0,
+      "high": 5
+     },
+     "actors": [
+      {
+       "who": "apex",
+       "act": "punch",
+       "expr": "angry",
+       "look": "dark",
+       "num": [
+        "500"
+       ],
+       "at": [
+        -2,
+        0,
+        0.5
+       ],
+       "turn": 164
+      },
+      {
+       "who": "theo",
+       "act": "drop",
+       "expr": "pain",
+       "look": "hero",
+       "num": [
+        "999"
+       ],
+       "at": [
+        1,
+        1,
+        -4
+       ],
+       "to": [
+        4,
+        6,
+        -20
+       ]
+      }
+     ],
+     "light": "night",
+     "fx": [
+      {
+       "k": "flash",
+       "t": 0.12
+      },
+      {
+       "k": "rubble",
+       "at": [
+        4,
+        4,
+        -22
+       ],
+       "t": 0.5,
+       "size": 1.5
+      },
+      {
+       "k": "shock",
+       "at": [
+        0,
+        0,
+        -3
+       ],
+       "t": 0.12
+      },
+      {
+       "k": "shake",
+       "t": 0.12,
+       "a": 1.2
+      }
+     ]
+    }
+   ],
+   "emphasis": [
+    "stand"
+   ],
+   "sfx": [
+    [
+     0.2,
+     "impact"
+    ],
+    [
+     0.4,
+     "explosion"
+    ]
+   ]
+  },
+  {
+   "text": "He hits you so hard, the sky splits. And you stand up.",
+   "shots": [
+    {
+     "set": "city",
+     "cam": {
+      "size": "epic",
+      "move": "shake",
+      "on": "",
+      "yaw": -8,
+      "pitch": -6,
+      "high": 9,
+      "scale": 0.62
+     },
+     "actors": [
+      {
+       "who": "apex",
+       "act": "punch",
+       "expr": "angry",
+       "look": "dark",
+       "num": [
+        "90"
+       ],
+       "at": [
+        1.9,
+        0,
+        1
+       ],
+       "turn": 190
+      },
+      {
+       "who": "theo",
+       "act": "block",
+       "expr": "pain",
+       "look": "hero",
+       "num": [
+        "999"
+       ],
+       "at": [
+        -1,
+        0,
+        -4
+       ]
+      }
+     ],
+     "light": "night",
+     "fx": [
+      {
+       "k": "flash",
+       "t": 0.2,
+       "len": 0.5
+      },
+      {
+       "k": "shock",
+       "at": [
+        0,
+        0,
+        -2
+       ],
+       "t": 0.2,
+       "size": 1.6
+      },
+      {
+       "k": "beam",
+       "at": [
+        0,
+        0,
+        -2
+       ],
+       "t": 0.2,
+       "color": "#d8fbff"
+      },
+      {
+       "k": "shake",
+       "t": 0.2,
+       "a": 1.4
+      }
+     ]
+    },
+    {
+     "set": "city",
+     "cam": {
+      "size": "medium",
+      "move": "push",
+      "on": "theo",
+      "yaw": 10,
+      "pitch": -6
+     },
+     "actors": [
+      {
+       "who": "theo",
+       "act": "stance",
+       "expr": "determined",
+       "look": "hero",
+       "num": [
+        "999"
+       ],
+       "wind": 1.4
+      }
+     ],
+     "light": "night",
+     "fx": [
+      {
+       "k": "aura",
+       "on": "theo"
+      },
+      {
+       "k": "smoke",
+       "at": [
+        -5,
+        0,
+        -6
+       ]
+      }
+     ]
+    }
+   ],
+   "emphasis": [
+    "sky",
+    "stand"
+   ],
+   "sfx": [
+    [
+     0.25,
+     "explosion"
+    ],
+    [
+     0.8,
+     "heartbeat"
+    ]
+   ]
+  },
+  {
+   "text": "Because every hit he gives, he spends.",
+   "shots": [
+    {
+     "set": "city",
+     "cam": {
+      "size": "close",
+      "move": "push",
+      "on": "theo",
+      "yaw": -10,
+      "pitch": 0
+     },
+     "actors": [
+      {
+       "who": "theo",
+       "act": "idle",
+       "expr": "proud",
+       "look": "hero",
+       "num": [
+        "999"
+       ],
+       "wind": 1.2
+      }
+     ],
+     "light": "night",
+     "fx": [
+      {
+       "k": "motes",
+       "color": "#5ff2ff",
+       "rise": 2
+      }
+     ]
+    }
+   ],
+   "mood": "mystery",
+   "emphasis": [
+    "spends"
+   ],
+   "pause": 0.5,
+   "sfx": [
+    [
+     0.85,
+     "ding"
+    ]
+   ]
+  },
+  {
+   "text": "Ninety. Forty. Three. Zero.",
+   "shots": [
+    {
+     "set": "city",
+     "cam": {
+      "size": "close",
+      "move": "crash",
+      "on": "apex",
+      "yaw": 8,
+      "pitch": 0
+     },
+     "actors": [
+      {
+       "who": "apex",
+       "act": "idle",
+       "expr": "shocked",
+       "look": "dark",
+       "num": [
+        "90",
+        "40",
+        "3",
+        "0",
+        "0"
+       ]
+      }
+     ],
+     "light": "night"
+    }
+   ],
+   "emphasis": [
+    "zero"
+   ],
+   "pause": 0.8,
+   "sfx": [
+    [
+     0,
+     "pop"
+    ],
+    [
+     0.3,
+     "pop"
+    ],
+    [
+     0.55,
+     "pop"
+    ],
+    [
+     0.85,
+     "vine_boom"
+    ]
+   ]
+  },
+  {
+   "text": "Now you have one punch, big enough to end him.",
+   "shots": [
+    {
+     "set": "city",
+     "cam": {
+      "size": "full",
+      "move": "push",
+      "on": "",
+      "yaw": -12,
+      "pitch": 4,
+      "high": 3.4,
+      "scale": 1.25
+     },
+     "actors": [
+      {
+       "who": "theo",
+       "act": "stance",
+       "expr": "angry",
+       "look": "hero",
+       "num": [
+        "999"
+       ],
+       "at": [
+        2,
+        0,
+        2
+       ],
+       "turn": 190,
+       "wind": 1.4
+      },
+      {
+       "who": "apex",
+       "act": "kneel",
+       "expr": "cry",
+       "look": "empty",
+       "num": [
+        "0"
+       ],
+       "at": [
+        -1.4,
+        0,
+        -4
+       ]
+      }
+     ],
+     "light": "night",
+     "fx": [
+      {
+       "k": "motes",
+       "color": "#5ff2ff",
+       "rise": 3
+      }
+     ]
+    }
+   ],
+   "mood": "suspense",
+   "emphasis": [
+    "end"
+   ],
+   "sfx": [
+    [
+     0.3,
+     "riser"
+    ]
+   ]
+  },
+  {
+   "text": "You open your hand instead. And you give it all back.",
+   "shots": [
+    {
+     "set": "city",
+     "cam": {
+      "size": "medium",
+      "move": "push",
+      "on": "theo",
+      "yaw": 8,
+      "pitch": -4
+     },
+     "actors": [
+      {
+       "who": "theo",
+       "act": "stance",
+       "expr": "angry",
+       "look": "hero",
+       "num": [
+        "999"
+       ],
+       "swap": {
+        "t": 0.4,
+        "act": "hover",
+        "expr": "happy"
+       },
+       "wind": 1
+      }
+     ],
+     "light": "night"
+    },
+    {
+     "set": "city",
+     "cam": {
+      "size": "wide",
+      "move": "crane",
+      "on": "theo",
+      "yaw": 6,
+      "pitch": 4,
+      "shift": [
+       0,
+       3,
+       0
+      ]
+     },
+     "actors": [
+      {
+       "who": "theo",
+       "act": "raise",
+       "expr": "happy",
+       "look": "hero",
+       "count": [
+        999,
+        0
+       ],
+       "wind": 1
+      }
+     ],
+     "light": "night",
+     "fx": [
+      {
+       "k": "orbs",
+       "on": "theo"
+      },
+      {
+       "k": "beam",
+       "on": "theo",
+       "color": "#5ff2ff"
+      },
+      {
+       "k": "flash",
+       "color": "#d8fbff"
+      }
+     ]
+    }
+   ],
+   "mood": "epic",
+   "emphasis": [
+    "back"
+   ],
+   "sfx": [
+    [
+     0.6,
+     "sparkle"
+    ],
+    [
+     0.75,
+     "boom"
+    ]
+   ],
+   "pause": 0.3
+  },
+  {
+   "text": "The baker. The nurse. The school. Every number goes home.",
+   "shots": [
+    {
+     "set": "city",
+     "cam": {
+      "size": "medium",
+      "move": "push",
+      "on": "",
+      "yaw": 8,
+      "pitch": 1,
+      "high": 5.1
+     },
+     "actors": [],
+     "crowd": {
+      "n": 1,
+      "act": "cheer",
+      "expr": "sparkle",
+      "radius": 0,
+      "nums": [
+       "0",
+       "58",
+       "58"
+      ],
+      "first": 20
+     },
+     "light": "morning",
+     "fx": [
+      {
+       "k": "confetti"
+      }
+     ]
+    },
+    {
+     "set": "city",
+     "cam": {
+      "size": "full",
+      "move": "dolly",
+      "on": "",
+      "yaw": 0,
+      "pitch": 4,
+      "high": 3.6
+     },
+     "actors": [],
+     "crowd": {
+      "n": 11,
+      "act": "cheer",
+      "expr": "sparkle",
+      "radius": 5,
+      "nums": [
+       "41",
+       "26",
+       "12",
+       "58",
+       "33",
+       "47",
+       "19"
+      ],
+      "first": 30
+     },
+     "light": "morning",
+     "fx": [
+      {
+       "k": "confetti"
+      }
+     ]
+    }
+   ],
+   "emphasis": [
+    "home"
+   ],
+   "sfx": [
+    [
+     0.1,
+     "ding"
+    ],
+    [
+     0.35,
+     "ding"
+    ],
+    [
+     0.6,
+     "ding"
+    ],
+    [
+     0.8,
+     "sparkle"
+    ]
+   ]
+  },
+  {
+   "text": "And you? You have nothing left. You are a zero again.",
+   "shots": [
+    {
+     "set": "city",
+     "cam": {
+      "size": "close",
+      "move": "push",
+      "on": "theo",
+      "yaw": -8,
+      "pitch": 0
+     },
+     "actors": [
+      {
+       "who": "theo",
+       "act": "idle",
+       "expr": "happy",
+       "look": "torn",
+       "num": [
+        "0"
+       ]
+      }
+     ],
+     "light": "morning",
+     "fx": [
+      {
+       "k": "motes",
+       "color": "#fff0c0"
+      }
+     ]
+    }
+   ],
+   "mood": "mystery",
+   "emphasis": [
+    "zero"
+   ],
+   "pause": 0.2
+  },
+  {
+   "text": "So the whole city gets down on one knee.",
+   "shots": [
+    {
+     "set": "city",
+     "cam": {
+      "size": "wide",
+      "move": "crane",
+      "on": "",
+      "yaw": 8,
+      "pitch": 4,
+      "high": 3.4
+     },
+     "actors": [
+      {
+       "who": "theo",
+       "act": "idle",
+       "expr": "shocked",
+       "look": "torn",
+       "num": [
+        "0"
+       ],
+       "at": [
+        0,
+        0,
+        6
+       ]
+      }
+     ],
+     "crowd": {
+      "n": 14,
+      "act": "kneel",
+      "expr": "happy",
+      "radius": 6,
+      "nums": [
+       "41",
+       "26",
+       "12",
+       "58",
+       "33",
+       "47",
+       "19"
+      ]
+     },
+     "light": "morning",
+     "fx": [
+      {
+       "k": "motes",
+       "color": "#fff0c0"
+      }
+     ]
+    }
+   ],
+   "emphasis": [
+    "knee"
+   ],
+   "pause": 0.5,
+   "sfx": [
+    [
+     0.7,
+     "boom"
+    ]
+   ]
+  },
+  {
+   "text": "My hero is a zero!",
+   "shots": [
+    {
+     "set": "city",
+     "cam": {
+      "size": "medium",
+      "move": "push",
+      "on": "mia",
+      "yaw": 10,
+      "pitch": 0
+     },
+     "actors": [
+      {
+       "who": "mia",
+       "act": "cheer",
+       "expr": "laugh",
+       "num": [
+        "12"
+       ]
+      }
+     ],
+     "light": "morning",
+     "fx": [
+      {
+       "k": "confetti"
+      }
+     ]
+    }
+   ],
+   "speaker": "mia",
+   "emphasis": [
+    "hero",
+    "zero"
+   ],
+   "pause": 0.5
+  },
+  {
+   "text": "That should be the end. But that night, every number changes at the same time.",
+   "shots": [
+    {
+     "set": "city",
+     "cam": {
+      "size": "wide",
+      "move": "push",
+      "on": "",
+      "yaw": 6,
+      "pitch": 5,
+      "high": 5
+     },
+     "actors": [
+      {
+       "who": "theo",
+       "act": "idle",
+       "expr": "happy",
+       "look": "torn",
+       "num": [
+        "0"
+       ],
+       "at": [
+        -1.6,
+        0,
+        3
+       ],
+       "turn": 170
+      },
+      {
+       "who": "mom",
+       "act": "idle",
+       "expr": "happy",
+       "num": [
+        "40"
+       ],
+       "at": [
+        1.8,
+        0,
+        3
+       ],
+       "turn": -170
+      }
+     ],
+     "light": "night"
+    },
+    {
+     "set": "city",
+     "cam": {
+      "size": "full",
+      "move": "crash",
+      "on": "",
+      "yaw": 0,
+      "pitch": 3,
+      "high": 3.8
+     },
+     "actors": [],
+     "crowd": {
+      "n": 9,
+      "act": "shock",
+      "expr": "shocked",
+      "radius": 5,
+      "nums": [
+       "10",
+       "10"
+      ]
+     },
+     "light": "night",
+     "fx": [
+      {
+       "k": "flash",
+       "color": "#ff3b4d",
+       "len": 0.4
+      }
+     ]
+    }
+   ],
+   "mood": "suspense",
+   "emphasis": [
+    "changes"
+   ],
+   "sfx": [
+    [
+     0.6,
+     "silence"
+    ],
+    [
+     0.7,
+     "vine_boom"
+    ]
+   ]
+  },
+  {
+   "text": "Ten. Nine. Eight. It is not a number anymore. It is a countdown.",
+   "shots": [
+    {
+     "set": "city",
+     "cam": {
+      "size": "close",
+      "move": "push",
+      "on": "theo",
+      "yaw": 6,
+      "pitch": -4
+     },
+     "actors": [
+      {
+       "who": "theo",
+       "act": "idle",
+       "expr": "shocked",
+       "look": "torn",
+       "num": [
+        "10",
+        "9",
+        "8"
+       ]
+      }
+     ],
+     "light": "night",
+     "fx": [
+      {
+       "k": "motes",
+       "color": "#ff3b4d",
+       "rise": 2
+      }
+     ]
+    },
+    {
+     "set": "city",
+     "cam": {
+      "size": "epic",
+      "move": "rise",
+      "on": "",
+      "yaw": 0,
+      "pitch": 2,
+      "high": 12
+     },
+     "actors": [],
+     "crowd": {
+      "n": 12,
+      "act": "look",
+      "expr": "shocked",
+      "radius": 8,
+      "nums": [
+       "7"
+      ]
+     },
+     "light": "storm",
+     "fx": [
+      {
+       "k": "beam",
+       "at": [
+        0,
+        0,
+        -60
+       ],
+       "color": "#ff3b4d"
+      },
+      {
+       "k": "flash",
+       "t": 0.6,
+       "color": "#ff3b4d",
+       "len": 0.6,
+       "a": 0.5
+      },
+      {
+       "k": "shake",
+       "t": 0.6
+      }
+     ]
+    }
+   ],
+   "emphasis": [
+    "countdown"
+   ],
+   "sfx": [
+    [
+     0,
+     "heartbeat"
+    ],
+    [
+     0.35,
+     "heartbeat"
+    ],
+    [
+     0.9,
+     "explosion"
+    ]
+   ],
+   "pause": 0.8
+  },
+  {
+   "text": "Comment zero for season two.",
+   "shots": [
+    {
+     "set": "city",
+     "cam": {
+      "size": "wide",
+      "move": "pull",
+      "on": "theo",
+      "yaw": -8,
+      "pitch": -4,
+      "shift": [
+       0,
+       2,
+       0
+      ]
+     },
+     "actors": [
+      {
+       "who": "theo",
+       "act": "stance",
+       "expr": "determined",
+       "look": "torn",
+       "num": [
+        "6",
+        "5",
+        "4"
+       ]
+      }
+     ],
+     "light": "storm",
+     "fx": [
+      {
+       "k": "motes",
+       "color": "#ff3b4d",
+       "rise": 2
+      }
+     ]
+    }
+   ],
+   "emphasis": [
+    "zero",
+    "two"
+   ],
+   "pause": 0.3
+  }
+ ],
+ "voices": {
+  "": {
+   "voice": "am_michael",
+   "style": "dramatic"
+  },
+  "theo": {
+   "voice": "am_puck",
+   "pitch": 1.06
+  },
+  "apex": {
+   "voice": "am_fenrir"
+  },
+  "mia": {
+   "voice": "af_bella",
+   "pitch": 1.24
+  }
+ },
+ "thumb": {
+  "line": 6,
+  "shot": 1,
+  "at": 0.6,
+  "text": "Zero vs 1000"
+ },
+ "end_card": "Season 2: the countdown",
+ "caption": "One zero against the strongest man alive. Part 6 of 6. (fictional story)",
+ "hashtags": [
+  "#superhero",
+  "#herozero",
+  "#animation",
+  "#storytime",
+  "#roblox"
+ ],
+ "pinned_comment": "What happens when it hits zero?"
+}

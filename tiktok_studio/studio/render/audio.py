@@ -267,7 +267,93 @@ def sfx(kind: str, seed: int = 0) -> np.ndarray:
         t = np.arange(n) / SR
         x = np.sin(2 * np.pi * 55 * t) + np.sin(2 * np.pi * 55.7 * t) + 0.5 * np.sin(2 * np.pi * 82.6 * t)
         return x * np.sin(np.linspace(0, np.pi, n)) * 0.2
+    if kind == "vine_boom":  # the meme bass drop: a hard, saturated low hit with a long tail
+        n = int(1.5 * SR)
+        t = np.arange(n) / SR
+        f = 46 + 70 * np.exp(-t * 26)
+        x = np.tanh(3.2 * np.sin(2 * np.pi * np.cumsum(f) / SR)) * np.exp(-t * 3.1)
+        return _lowpass(x + rng.standard_normal(n) * np.exp(-t * 90) * 0.5, 1400) * 1.25
+    if kind == "splash":  # bright burst, then falling droplets
+        n = int(1.3 * SR)
+        t = np.arange(n) / SR
+        noise = rng.standard_normal(n)
+        x = (_lowpass(noise, 6500) * np.exp(-t * 7) + _lowpass(noise, 900) * np.exp(-t * 4) * 1.4) * np.clip(t / 0.012, 0, 1) * 0.75
+        for _ in range(16):
+            m = int(0.06 * SR)
+            q = np.arange(m) / SR
+            f0 = rng.uniform(700, 1900)
+            _add(x, np.sin(2 * np.pi * (f0 * q + f0 * 5 * q * q)) * np.exp(-q * 60) * rng.uniform(0.05, 0.2), int(rng.uniform(0.25, 1.1) * SR))
+        return x
+    if kind == "sword_clash":  # struck steel: inharmonic partials over a click
+        n = int(1.1 * SR)
+        t = np.arange(n) / SR
+        x = sum(np.sin(2 * np.pi * f * t + rng.uniform(0, 6)) * a * np.exp(-t * d) for f, a, d in
+                ((1180, .4, 6), (2310, .5, 5), (3490, .45, 7), (4870, .35, 9), (6620, .3, 12), (8210, .2, 16)))
+        return (x + rng.standard_normal(n) * np.exp(-t * 110)) * 0.42
+    if kind == "sparkle":  # a rising run of small bells
+        out = np.zeros(int(1.2 * SR))
+        for i, note in enumerate((84, 88, 91, 96, 100, 103)):
+            t = np.arange(int(0.6 * SR)) / SR
+            _add(out, (np.sin(2 * np.pi * _midi(note) * t) + 0.35 * np.sin(2 * np.pi * _midi(note) * 2.76 * t)) * np.exp(-t * 9) * 0.17, int(i * 0.065 * SR))
+        return out
+    if kind == "gasp_sting":  # a stabbed diminished chord that bends up
+        n = int(0.95 * SR)
+        t = np.arange(n) / SR
+        x = sum(2 * ((_midi(k) * (t + 0.02 * t * t)) % 1) - 1 for k in (62, 65, 68, 71, 74)) / 5
+        return _lowpass(x, 4200) * np.exp(-t * 3.6) * np.clip(t / 0.008, 0, 1) * 0.8
+    if kind == "heartbeat":  # two lub-dubs
+        out = np.zeros(int(1.5 * SR))
+        for at, a in ((0, 1), (0.24, 0.7), (0.76, 1), (1.0, 0.7)):
+            t = np.arange(int(0.22 * SR)) / SR
+            _add(out, np.sin(2 * np.pi * np.cumsum(48 + 40 * np.exp(-t * 30)) / SR) * np.exp(-t * 17) * a, int(at * SR))
+        return out * 1.1
     return np.zeros(1)
+
+
+SFX_KINDS = ("whoosh", "pop", "ding", "footsteps", "door", "phone", "impact", "riser", "boom", "machine_hum", "explosion", "growl",
+             "drone", "vine_boom", "splash", "sword_clash", "sparkle", "gasp_sting", "heartbeat", "silence")
+
+
+def score(mood: str, seconds: float, seed: int = 0) -> np.ndarray:
+    """An orchestral bed for story films: strings, choir-like pad, ostinato and low drums, with a hall reverb."""
+    bpm, prog, root, drums, ost = {
+        "dramatic": (92, [0, 8, 3, 7], 50, 0.7, 0.5), "suspense": (76, [0, 1, 0, -2], 45, 0.35, 0.22),
+        "epic": (126, [0, 8, 3, 10], 50, 1.0, 1.0), "mystery": (70, [0, 3, 8, 7], 52, 0.0, 0.3)}[mood]
+    rng = np.random.default_rng(seed)
+    beat, n = 60 / bpm, int(seconds * SR)
+    out, dry = np.zeros(n, np.float32), np.zeros(n, np.float32)
+    for b in range(int(seconds / (beat * 4)) + 1):
+        at, deg = b * beat * 4, prog[b % 4]
+        third = 4 if deg in (8, 3, 10) else 3
+        chord = [root + deg - 12, root + deg, root + deg + 7, root + deg + 12, root + deg + 12 + third]
+        dur = beat * 4 * 1.08
+        t = np.arange(int(dur * SR)) / SR
+        pad = np.zeros(len(t))
+        for k in chord:
+            for det in (0.996, 1.0, 1.0045):
+                pad += 2 * ((_midi(k) * det * t + rng.random()) % 1) - 1
+        swell = np.clip(t / (0.6 if mood != "epic" else 0.12), 0, 1) * np.clip((dur - t) / 0.35, 0, 1)
+        _add(out, _lowpass(pad, 1500 if mood == "epic" else 1000) * swell * 0.032, int(at * SR))
+        for e in range(8):  # short strings
+            k = [chord[1], chord[2], chord[3], chord[2]][e % 4] + (12 if e % 8 == 6 else 0)
+            q = np.arange(int(beat * 0.45 * SR)) / SR
+            note = _lowpass(2 * ((_midi(k) * q) % 1) - 1, 2600) * np.exp(-q * 11) * np.clip(q / 0.006, 0, 1)
+            _add(out, note * 0.2 * ost * (1.25 if e % 4 == 0 else 0.8), int((at + e * beat / 2) * SR))
+        for q, a in ((0, 1), (1.5, 0.6), (2, 0.85), (3, 0.6), (3.5, 0.75)):  # big drums
+            if drums:
+                u = np.arange(int(0.6 * SR)) / SR
+                hit = np.sin(2 * np.pi * np.cumsum(52 + 60 * np.exp(-u * 28)) / SR) * np.exp(-u * 7) + _lowpass(rng.standard_normal(len(u)), 900) * np.exp(-u * 24) * 0.7
+                _add(dry, hit * 0.42 * drums * a, int((at + q * beat) * SR))
+        if mood in ("mystery", "suspense"):  # lonely bells
+            for q in (0, 1.5, 2.5):
+                u = np.arange(int(1.4 * SR)) / SR
+                k = chord[int(rng.integers(2, 5))] + 12
+                _add(out, np.sin(2 * np.pi * _midi(k) * u) * np.exp(-u * 3) * 0.085, int((at + q * beat) * SR))
+    ir = rng.standard_normal(int(1.8 * SR)) * np.exp(-np.arange(int(1.8 * SR)) / SR * 3.2)
+    size = 1 << int(np.ceil(np.log2(n + len(ir))))
+    wet = np.fft.irfft(np.fft.rfft(out + dry * 0.5, size) * np.fft.rfft(_lowpass(ir, 3800), size), size)[:n]
+    x = out + dry + wet / (np.abs(wet).max() + 1e-6) * np.abs(out).max() * 0.55
+    return (x / (np.abs(x).max() + 1e-6) * 0.5).astype(np.float32)
 
 
 def mix_track(seconds: float, voice: list[tuple[float, np.ndarray]], sfx_events: list[tuple[float, str]],

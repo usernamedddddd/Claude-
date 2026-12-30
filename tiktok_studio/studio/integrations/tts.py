@@ -127,6 +127,8 @@ class TTS:
             return "kokoro"
         if shutil.which("espeak-ng") or shutil.which("espeak"):
             return "espeak"
+        if "flite" in subprocess.run(["ffmpeg", "-hide_banner", "-filters"], capture_output=True, text=True).stdout:
+            return "flite"
         raise RuntimeError("No TTS available: install espeak-ng or set ELEVENLABS_API_KEY / OPENAI_API_KEY.")
 
     def synth(self, text: str, out: Path, style: str = "energetic", voice_index: int = 0,
@@ -180,6 +182,15 @@ class TTS:
         self.db.record_usage("espeak", "tts", units=len(text), cost_usd=0, detail="local", project_id=self.project_id)
         return TTSResult(out, len(audio) / SR, estimate_word_times(text, audio), "espeak-ng",
                          "Generated locally with espeak-ng; output owned by you.")
+
+    def _flite(self, text, out, style, vi, language):  # last resort: the voice built into ffmpeg, fully offline
+        src = out.with_suffix(".txt")
+        src.write_text(text)
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", f"flite=textfile={src.name}:voice={('rms', 'slt', 'awb', 'kal16')[vi % 4]}",
+                        "-af", "loudnorm=I=-16", "-ar", str(SR), "-ac", "1", str(out.resolve())], check=True, cwd=src.parent)
+        src.unlink()
+        audio = read_wav(out)
+        return TTSResult(out, len(audio) / SR, estimate_word_times(text, audio), "flite", "Generated locally with FFmpeg's libflite; output owned by you.")
 
     def _elevenlabs(self, text, out, style, vi, language):
         voice = self.s.elevenlabs_voice_id or "21m00Tcm4TlvDq8ikWAM"

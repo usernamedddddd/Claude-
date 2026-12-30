@@ -1,0 +1,1227 @@
+{
+ "slug": "hero_zero_2",
+ "title": "Hero Zero, Part 2: Every Hit Counts",
+ "series": "hero_zero",
+ "label": "Hero Zero",
+ "part": 2,
+ "mood": "dramatic",
+ "lines": [
+  {
+   "text": "The monster hit you as hard as it could. Now your number says eighty eight.",
+   "shots": [
+    {
+     "set": "city",
+     "cam": {
+      "size": "epic",
+      "move": "push",
+      "on": "",
+      "yaw": -12,
+      "pitch": 4,
+      "high": 7,
+      "scale": 0.62
+     },
+     "actors": [
+      {
+       "who": "theo",
+       "act": "block",
+       "expr": "pain",
+       "look": "beaten",
+       "num": [
+        "0"
+       ],
+       "at": [
+        -2.6,
+        0,
+        -4
+       ],
+       "turn": 164
+      },
+      {
+       "who": "golem",
+       "act": "punch",
+       "expr": "neutral",
+       "num": [
+        "88"
+       ],
+       "at": [
+        1.4,
+        0,
+        -15
+       ]
+      }
+     ],
+     "light": "morning",
+     "fx": [
+      {
+       "k": "flash",
+       "t": 0.2
+      },
+      {
+       "k": "shock",
+       "at": [
+        0,
+        0,
+        -6
+       ],
+       "t": 0.2
+      },
+      {
+       "k": "rubble",
+       "at": [
+        0,
+        0,
+        -6
+       ],
+       "t": 0.2
+      },
+      {
+       "k": "shake",
+       "t": 0.2
+      }
+     ]
+    },
+    {
+     "set": "city",
+     "cam": {
+      "size": "medium",
+      "move": "crash",
+      "on": "theo",
+      "yaw": 8,
+      "pitch": -4
+     },
+     "actors": [
+      {
+       "who": "theo",
+       "act": "power",
+       "expr": "sparkle",
+       "look": "beaten",
+       "count": [
+        0,
+        88
+       ],
+       "at": [
+        0,
+        0,
+        -4
+       ]
+      }
+     ],
+     "light": "morning",
+     "fx": [
+      {
+       "k": "aura",
+       "on": "theo",
+       "t": 0.3
+      },
+      {
+       "k": "runes",
+       "on": "theo",
+       "t": 0.3
+      }
+     ]
+    }
+   ],
+   "mood": "epic",
+   "emphasis": [
+    "eighty",
+    "eight"
+   ],
+   "sfx": [
+    [
+     0.1,
+     "explosion"
+    ],
+    [
+     0.7,
+     "riser"
+    ],
+    [
+     0.9,
+     "vine_boom"
+    ]
+   ]
+  },
+  {
+   "text": "So you hit it back. Once.",
+   "shots": [
+    {
+     "set": "city",
+     "cam": {
+      "size": "epic",
+      "move": "crash",
+      "on": "",
+      "yaw": 20,
+      "pitch": 2,
+      "high": 9,
+      "scale": 0.7
+     },
+     "actors": [
+      {
+       "who": "theo",
+       "act": "punch",
+       "expr": "angry",
+       "look": "beaten",
+       "num": [
+        "88"
+       ],
+       "at": [
+        2.4,
+        0,
+        -4
+       ],
+       "turn": 186
+      },
+      {
+       "who": "golem",
+       "act": "drop",
+       "expr": "neutral",
+       "num": [
+        "88"
+       ],
+       "at": [
+        -1,
+        2,
+        -16
+       ],
+       "to": [
+        -2,
+        30,
+        -60
+       ]
+      }
+     ],
+     "light": "morning",
+     "fx": [
+      {
+       "k": "flash",
+       "t": 0.1,
+       "len": 0.35
+      },
+      {
+       "k": "shock",
+       "at": [
+        0,
+        0,
+        -10
+       ],
+       "t": 0.1
+      },
+      {
+       "k": "shake",
+       "t": 0.1,
+       "a": 1.2
+      },
+      {
+       "k": "rubble",
+       "at": [
+        0,
+        0,
+        -14
+       ],
+       "t": 0.1
+      },
+      {
+       "k": "lines",
+       "a": 0.6
+      }
+     ]
+    }
+   ],
+   "emphasis": [
+    "once"
+   ],
+   "pause": 0.8,
+   "sfx": [
+    [
+     0.35,
+     "impact"
+    ],
+    [
+     0.4,
+     "explosion"
+    ]
+   ]
+  },
+  {
+   "text": "And your number drops right back to zero.",
+   "shots": [
+    {
+     "set": "city",
+     "cam": {
+      "size": "medium",
+      "move": "push",
+      "on": "theo",
+      "yaw": -10,
+      "pitch": 0
+     },
+     "actors": [
+      {
+       "who": "theo",
+       "act": "look",
+       "expr": "shocked",
+       "look": "beaten",
+       "count": [
+        88,
+        0
+       ],
+       "at": [
+        0,
+        0,
+        -4
+       ]
+      }
+     ],
+     "light": "morning"
+    }
+   ],
+   "mood": "mystery",
+   "pause": 0.2,
+   "emphasis": [
+    "zero"
+   ],
+   "sfx": [
+    [
+     0.7,
+     "pop"
+    ]
+   ]
+  },
+  {
+   "text": "That is the rule. Every hit you take, you keep. Every hit you give, you spend.",
+   "shots": [
+    {
+     "set": "city",
+     "cam": {
+      "size": "medium",
+      "move": "orbit",
+      "on": "theo",
+      "yaw": 0,
+      "pitch": 2
+     },
+     "actors": [
+      {
+       "who": "theo",
+       "act": "hit",
+       "expr": "pain",
+       "look": "beaten",
+       "count": [
+        0,
+        60
+       ],
+       "at": [
+        0,
+        0,
+        0
+       ]
+      }
+     ],
+     "light": "day",
+     "fx": [
+      {
+       "k": "sparks",
+       "at": [
+        0,
+        4,
+        1
+       ]
+      },
+      {
+       "k": "shake",
+       "a": 0.5
+      }
+     ]
+    },
+    {
+     "set": "city",
+     "cam": {
+      "size": "medium",
+      "move": "orbit",
+      "on": "theo",
+      "yaw": 24,
+      "pitch": 0
+     },
+     "actors": [
+      {
+       "who": "theo",
+       "act": "punch",
+       "expr": "determined",
+       "look": "beaten",
+       "count": [
+        60,
+        0
+       ],
+       "at": [
+        0,
+        0,
+        0
+       ]
+      }
+     ],
+     "light": "day",
+     "fx": [
+      {
+       "k": "slash",
+       "on": "theo",
+       "t": 0.15
+      },
+      {
+       "k": "lines",
+       "a": 0.4
+      }
+     ]
+    }
+   ],
+   "emphasis": [
+    "keep",
+    "spend"
+   ],
+   "pause": 0.3,
+   "sfx": [
+    [
+     0.4,
+     "impact"
+    ],
+    [
+     0.8,
+     "whoosh"
+    ]
+   ]
+  },
+  {
+   "text": "So you start to practice. You let a bus hit you. Thirty.",
+   "shots": [
+    {
+     "set": "city",
+     "cam": {
+      "size": "full",
+      "move": "push",
+      "on": "theo",
+      "yaw": 40,
+      "pitch": 2
+     },
+     "actors": [
+      {
+       "who": "theo",
+       "act": "stance",
+       "expr": "determined",
+       "num": [
+        "0"
+       ],
+       "at": [
+        0,
+        0,
+        2
+       ],
+       "turn": 180
+      }
+     ],
+     "props": [
+      {
+       "kind": "bus",
+       "at": [
+        0,
+        0,
+        -40
+       ],
+       "to": [
+        0,
+        0,
+        22
+       ]
+      }
+     ]
+    },
+    {
+     "set": "city",
+     "cam": {
+      "size": "full",
+      "move": "crash",
+      "on": "theo",
+      "yaw": 32,
+      "pitch": 2
+     },
+     "actors": [
+      {
+       "who": "theo",
+       "act": "drop",
+       "expr": "pain",
+       "num": [
+        "0",
+        "30"
+       ],
+       "at": [
+        1,
+        0.5,
+        2
+       ],
+       "to": [
+        2,
+        3,
+        2
+       ]
+      }
+     ],
+     "props": [
+      {
+       "kind": "bus",
+       "at": [
+        -4,
+        0,
+        -14
+       ]
+      }
+     ],
+     "fx": [
+      {
+       "k": "flash"
+      },
+      {
+       "k": "sparks",
+       "at": [
+        0,
+        3,
+        2
+       ]
+      },
+      {
+       "k": "shake",
+       "a": 1
+      }
+     ]
+    }
+   ],
+   "mood": "dramatic",
+   "emphasis": [
+    "bus",
+    "thirty"
+   ],
+   "sfx": [
+    [
+     0.5,
+     "impact"
+    ],
+    [
+     0.88,
+     "ding"
+    ]
+   ]
+  },
+  {
+   "text": "You fall off a roof. Fifty.",
+   "shots": [
+    {
+     "set": "city",
+     "cam": {
+      "size": "wide",
+      "move": "shake",
+      "on": "theo",
+      "yaw": 20,
+      "pitch": -10,
+      "follow": true
+     },
+     "actors": [
+      {
+       "who": "theo",
+       "act": "drop",
+       "expr": "shocked",
+       "num": [
+        "30"
+       ],
+       "at": [
+        -6,
+        44,
+        6
+       ],
+       "to": [
+        0,
+        -34,
+        0
+       ]
+      }
+     ],
+     "fx": [
+      {
+       "k": "lines",
+       "a": 0.5
+      }
+     ]
+    }
+   ],
+   "emphasis": [
+    "roof",
+    "fifty"
+   ],
+   "pause": 0.5,
+   "sfx": [
+    [
+     0.1,
+     "whoosh"
+    ],
+    [
+     0.7,
+     "impact"
+    ],
+    [
+     0.85,
+     "ding"
+    ]
+   ]
+  },
+  {
+   "text": "You did what with a bus?",
+   "shots": [
+    {
+     "set": "city",
+     "cam": {
+      "size": "close",
+      "move": "crash",
+      "on": "mom",
+      "yaw": 10,
+      "pitch": 0
+     },
+     "actors": [
+      {
+       "who": "mom",
+       "act": "talk",
+       "expr": "angry",
+       "num": [
+        "40"
+       ],
+       "at": [
+        0,
+        0,
+        2
+       ]
+      }
+     ]
+    }
+   ],
+   "speaker": "mom",
+   "emphasis": [
+    "bus"
+   ],
+   "pause": 0.2
+  },
+  {
+   "text": "Okay. That one hurt the most.",
+   "shots": [
+    {
+     "set": "city",
+     "cam": {
+      "size": "full",
+      "move": "push",
+      "on": "",
+      "yaw": 10,
+      "pitch": 3,
+      "high": 3.2
+     },
+     "actors": [
+      {
+       "who": "theo",
+       "act": "slump",
+       "expr": "pain",
+       "num": [
+        "50",
+        "95"
+       ],
+       "at": [
+        -1.8,
+        0,
+        2
+       ],
+       "turn": 30
+      },
+      {
+       "who": "mom",
+       "act": "point",
+       "expr": "angry",
+       "num": [
+        "40"
+       ],
+       "at": [
+        2,
+        0,
+        1
+       ],
+       "turn": -50
+      }
+     ]
+    }
+   ],
+   "emphasis": [
+    "most"
+   ],
+   "sfx": [
+    [
+     0.5,
+     "ding"
+    ]
+   ]
+  },
+  {
+   "text": "By Friday, the whole city knows your name. Hero Zero.",
+   "shots": [
+    {
+     "set": "city",
+     "cam": {
+      "size": "full",
+      "move": "dolly",
+      "on": "",
+      "yaw": 0,
+      "pitch": 4,
+      "high": 3.6
+     },
+     "actors": [],
+     "crowd": {
+      "n": 11,
+      "act": "cheer",
+      "expr": "sparkle",
+      "radius": 5,
+      "nums": [
+       "41",
+       "26",
+       "12",
+       "58",
+       "33",
+       "47",
+       "19"
+      ]
+     },
+     "fx": [
+      {
+       "k": "confetti"
+      }
+     ]
+    },
+    {
+     "set": "city",
+     "cam": {
+      "size": "medium",
+      "move": "push",
+      "on": "theo",
+      "yaw": 12,
+      "pitch": -4
+     },
+     "actors": [
+      {
+       "who": "theo",
+       "act": "raise",
+       "expr": "happy",
+       "num": [
+        "0"
+       ],
+       "at": [
+        0,
+        0,
+        2
+       ]
+      }
+     ],
+     "crowd": {
+      "n": 7,
+      "act": "cheer",
+      "expr": "laugh",
+      "radius": 9,
+      "nums": [
+       "41",
+       "26",
+       "12",
+       "58",
+       "33",
+       "47",
+       "19"
+      ]
+     },
+     "fx": [
+      {
+       "k": "confetti"
+      }
+     ]
+    }
+   ],
+   "mood": "epic",
+   "emphasis": [
+    "hero",
+    "zero"
+   ]
+  },
+  {
+   "text": "And then, he lands right in front of you.",
+   "shots": [
+    {
+     "set": "city",
+     "cam": {
+      "size": "wide",
+      "move": "push",
+      "on": "",
+      "yaw": 10,
+      "pitch": 0,
+      "high": 7
+     },
+     "actors": [
+      {
+       "who": "apex",
+       "act": "hover",
+       "expr": "proud",
+       "num": [
+        "99"
+       ],
+       "at": [
+        0,
+        11,
+        -8
+       ],
+       "to": [
+        0,
+        -11,
+        0
+       ]
+      }
+     ],
+     "light": "golden",
+     "fx": [
+      {
+       "k": "beam",
+       "at": [
+        0,
+        0,
+        -8
+       ],
+       "color": "#ffb52e"
+      },
+      {
+       "k": "shock",
+       "at": [
+        0,
+        0,
+        -4
+       ],
+       "t": 0.75,
+       "color": "#ffe0a0"
+      }
+     ]
+    }
+   ],
+   "pause": 0.4,
+   "sfx": [
+    [
+     0.2,
+     "whoosh"
+    ],
+    [
+     0.85,
+     "boom"
+    ]
+   ]
+  },
+  {
+   "text": "Apex. Number ninety nine. The strongest man alive.",
+   "shots": [
+    {
+     "set": "city",
+     "cam": {
+      "size": "full",
+      "move": "orbit",
+      "on": "apex",
+      "yaw": 16,
+      "pitch": -8
+     },
+     "actors": [
+      {
+       "who": "apex",
+       "act": "stance",
+       "expr": "proud",
+       "num": [
+        "99"
+       ],
+       "at": [
+        0,
+        0,
+        -4
+       ],
+       "wind": 1
+      }
+     ],
+     "light": "golden",
+     "fx": [
+      {
+       "k": "motes",
+       "color": "#ffd98a"
+      }
+     ]
+    },
+    {
+     "set": "city",
+     "cam": {
+      "size": "close",
+      "move": "push",
+      "on": "apex",
+      "yaw": -12,
+      "pitch": -4
+     },
+     "actors": [
+      {
+       "who": "apex",
+       "act": "idle",
+       "expr": "happy",
+       "num": [
+        "99"
+       ],
+       "at": [
+        0,
+        0,
+        -4
+       ],
+       "wind": 1
+      }
+     ],
+     "light": "golden",
+     "fx": [
+      {
+       "k": "motes",
+       "color": "#ffd98a"
+      }
+     ]
+    }
+   ],
+   "emphasis": [
+    "apex",
+    "ninety",
+    "nine"
+   ],
+   "sfx": [
+    [
+     0,
+     "vine_boom"
+    ]
+   ]
+  },
+  {
+   "text": "I have never met anyone like you, kid. Let me train you.",
+   "shots": [
+    {
+     "set": "city",
+     "cam": {
+      "size": "medium",
+      "move": "push",
+      "on": "apex",
+      "yaw": 16,
+      "pitch": -2
+     },
+     "actors": [
+      {
+       "who": "apex",
+       "act": "talk",
+       "expr": "happy",
+       "num": [
+        "99"
+       ],
+       "at": [
+        0,
+        0,
+        0
+       ]
+      }
+     ],
+     "light": "golden"
+    }
+   ],
+   "speaker": "apex",
+   "emphasis": [
+    "train"
+   ]
+  },
+  {
+   "text": "You say yes before he even finishes. He shakes your hand.",
+   "shots": [
+    {
+     "set": "city",
+     "cam": {
+      "size": "close",
+      "move": "push",
+      "on": "theo",
+      "yaw": -8,
+      "pitch": 0
+     },
+     "actors": [
+      {
+       "who": "theo",
+       "act": "cheer",
+       "expr": "sparkle",
+       "num": [
+        "0"
+       ],
+       "at": [
+        0,
+        0,
+        0
+       ]
+      }
+     ],
+     "light": "golden"
+    },
+    {
+     "set": "city",
+     "cam": {
+      "size": "full",
+      "move": "orbit",
+      "on": "",
+      "yaw": 0,
+      "pitch": 2,
+      "high": 3.6
+     },
+     "actors": [
+      {
+       "who": "theo",
+       "act": "shake",
+       "expr": "happy",
+       "num": [
+        "0"
+       ],
+       "at": [
+        -2,
+        0,
+        0
+       ],
+       "turn": 80
+      },
+      {
+       "who": "apex",
+       "act": "shake",
+       "expr": "happy",
+       "num": [
+        "99"
+       ],
+       "at": [
+        2.1,
+        0,
+        0.3
+       ],
+       "turn": -84
+      }
+     ],
+     "light": "golden"
+    }
+   ],
+   "mood": "mystery",
+   "emphasis": [
+    "yes"
+   ]
+  },
+  {
+   "text": "And for one second, when nobody else is looking, his number flickers.",
+   "shots": [
+    {
+     "set": "city",
+     "cam": {
+      "size": "close",
+      "move": "push",
+      "on": "theo",
+      "yaw": -10,
+      "pitch": 0
+     },
+     "actors": [
+      {
+       "who": "theo",
+       "act": "idle",
+       "expr": "happy",
+       "num": [
+        "0"
+       ],
+       "at": [
+        -2,
+        0,
+        0
+       ],
+       "turn": 20,
+       "swap": {
+        "t": 0.6,
+        "expr": "shocked"
+       }
+      }
+     ],
+     "light": "golden"
+    },
+    {
+     "set": "city",
+     "cam": {
+      "size": "close",
+      "move": "crash",
+      "on": "apex",
+      "yaw": 10,
+      "pitch": -2
+     },
+     "actors": [
+      {
+       "who": "apex",
+       "act": "idle",
+       "expr": "happy",
+       "num": [
+        "99",
+        "99",
+        "9",
+        "99",
+        "?",
+        "99"
+       ],
+       "at": [
+        0,
+        0,
+        0
+       ]
+      }
+     ],
+     "light": "golden",
+     "fx": [
+      {
+       "k": "lines",
+       "t": 0.5,
+       "a": 0.4
+      }
+     ]
+    }
+   ],
+   "emphasis": [
+    "flickers"
+   ],
+   "sfx": [
+    [
+     0.2,
+     "heartbeat"
+    ],
+    [
+     0.8,
+     "gasp_sting"
+    ]
+   ]
+  },
+  {
+   "text": "Ninety nine. Ninety nine. Zero.",
+   "shots": [
+    {
+     "set": "city",
+     "cam": {
+      "size": "close",
+      "move": "crash",
+      "on": "apex",
+      "yaw": 4,
+      "pitch": -4
+     },
+     "actors": [
+      {
+       "who": "apex",
+       "act": "idle",
+       "expr": "evil",
+       "num": [
+        "99",
+        "99",
+        "0"
+       ],
+       "at": [
+        0,
+        0,
+        0
+       ]
+      }
+     ],
+     "light": "storm"
+    }
+   ],
+   "mood": "suspense",
+   "emphasis": [
+    "zero"
+   ],
+   "pause": 0.9,
+   "sfx": [
+    [
+     0.75,
+     "silence"
+    ],
+    [
+     0.8,
+     "vine_boom"
+    ]
+   ]
+  },
+  {
+   "text": "Why is the strongest man alive a zero? Part three.",
+   "shots": [
+    {
+     "set": "city",
+     "cam": {
+      "size": "wide",
+      "move": "pull",
+      "on": "",
+      "yaw": 8,
+      "pitch": 5,
+      "high": 5
+     },
+     "actors": [
+      {
+       "who": "theo",
+       "act": "idle",
+       "expr": "shocked",
+       "num": [
+        "0"
+       ],
+       "at": [
+        -3,
+        0,
+        2
+       ],
+       "turn": 30
+      },
+      {
+       "who": "apex",
+       "act": "arms",
+       "expr": "evil",
+       "num": [
+        "99"
+       ],
+       "at": [
+        3,
+        0,
+        -2
+       ],
+       "turn": -20,
+       "wind": 1
+      }
+     ],
+     "light": "storm"
+    }
+   ],
+   "emphasis": [
+    "zero",
+    "three"
+   ],
+   "pause": 0.05
+  }
+ ],
+ "voices": {
+  "": {
+   "voice": "am_michael",
+   "style": "dramatic"
+  },
+  "apex": {
+   "voice": "am_fenrir"
+  },
+  "mom": {
+   "voice": "af_nova"
+  }
+ },
+ "thumb": {
+  "line": 1,
+  "at": 0.3,
+  "text": "Hit him harder"
+ },
+ "end_card": "Part 3: the locked door",
+ "caption": "The harder they hit him, the stronger he gets. Part 2 of 6. (fictional story)",
+ "hashtags": [
+  "#superhero",
+  "#herozero",
+  "#animation",
+  "#storytime",
+  "#roblox"
+ ],
+ "pinned_comment": "Did you see his number? What is Apex hiding?"
+}

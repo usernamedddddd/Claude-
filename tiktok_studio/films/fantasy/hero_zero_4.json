@@ -1,0 +1,1021 @@
+{
+ "slug": "hero_zero_4",
+ "title": "Hero Zero, Part 4: Stolen",
+ "series": "hero_zero",
+ "label": "Hero Zero",
+ "part": 4,
+ "mood": "dramatic",
+ "lines": [
+  {
+   "text": "You were never a zero. You were born a hundred. And your hero stole it.",
+   "shots": [
+    {
+     "set": "vault",
+     "cam": {
+      "size": "close",
+      "move": "push",
+      "on": "theo",
+      "yaw": 8,
+      "pitch": 0
+     },
+     "actors": [
+      {
+       "who": "theo",
+       "act": "idle",
+       "expr": "cry",
+       "look": "suit",
+       "num": [
+        "0",
+        "100",
+        "0"
+       ],
+       "at": [
+        0,
+        0,
+        0
+       ]
+      }
+     ],
+     "fx": [
+      {
+       "k": "motes",
+       "color": "#5ff2ff"
+      }
+     ]
+    },
+    {
+     "set": "vault",
+     "cam": {
+      "size": "medium",
+      "move": "crash",
+      "on": "apex",
+      "yaw": -10,
+      "pitch": -10
+     },
+     "actors": [
+      {
+       "who": "apex",
+       "act": "arms",
+       "expr": "evil",
+       "look": "dark",
+       "num": [
+        "99"
+       ],
+       "at": [
+        0,
+        0,
+        0
+       ]
+      }
+     ],
+     "fx": [
+      {
+       "k": "motes",
+       "color": "#ff7a4a"
+      }
+     ]
+    }
+   ],
+   "mood": "suspense",
+   "emphasis": [
+    "hundred",
+    "stole"
+   ],
+   "sfx": [
+    [
+     0.05,
+     "vine_boom"
+    ],
+    [
+     0.8,
+     "gasp_sting"
+    ]
+   ]
+  },
+  {
+   "text": "You were a baby. You didn't even cry.",
+   "shots": [
+    {
+     "set": "vault",
+     "cam": {
+      "size": "close",
+      "move": "push",
+      "on": "apex",
+      "yaw": 14,
+      "pitch": -6
+     },
+     "actors": [
+      {
+       "who": "apex",
+       "act": "talk",
+       "expr": "happy",
+       "look": "dark",
+       "num": [
+        "99"
+       ],
+       "at": [
+        0,
+        0,
+        0
+       ]
+      }
+     ],
+     "fx": [
+      {
+       "k": "motes",
+       "color": "#ff7a4a"
+      }
+     ]
+    }
+   ],
+   "speaker": "apex",
+   "emphasis": [
+    "baby"
+   ]
+  },
+  {
+   "text": "Why?",
+   "shots": [
+    {
+     "set": "vault",
+     "cam": {
+      "size": "close",
+      "move": "crash",
+      "on": "theo",
+      "yaw": -8,
+      "pitch": 0
+     },
+     "actors": [
+      {
+       "who": "theo",
+       "act": "stance",
+       "expr": "angry",
+       "look": "suit",
+       "num": [
+        "0"
+       ]
+      }
+     ]
+    }
+   ],
+   "speaker": "theo",
+   "pause": 0.9,
+   "sfx": [
+    [
+     0.6,
+     "heartbeat"
+    ]
+   ]
+  },
+  {
+   "text": "Because I was the zero.",
+   "shots": [
+    {
+     "set": "vault",
+     "cam": {
+      "size": "extreme",
+      "move": "push",
+      "on": "apex",
+      "yaw": 6,
+      "pitch": -4
+     },
+     "actors": [
+      {
+       "who": "apex",
+       "act": "idle",
+       "expr": "angry",
+       "look": "dark",
+       "num": [
+        "99",
+        "99",
+        "0"
+       ],
+       "at": [
+        0,
+        0,
+        0
+       ]
+      }
+     ],
+     "fx": [
+      {
+       "k": "motes",
+       "color": "#ff7a4a"
+      }
+     ]
+    }
+   ],
+   "speaker": "apex",
+   "emphasis": [
+    "zero"
+   ],
+   "pause": 0.7,
+   "sfx": [
+    [
+     0.95,
+     "vine_boom"
+    ]
+   ]
+  },
+  {
+   "text": "He was born with nothing, just like you. So he learned how to take.",
+   "shots": [
+    {
+     "set": "city",
+     "cam": {
+      "size": "full",
+      "move": "push",
+      "on": "",
+      "yaw": 6,
+      "pitch": 4,
+      "high": 3.2
+     },
+     "actors": [
+      {
+       "who": "apex",
+       "act": "slump",
+       "expr": "cry",
+       "look": "empty",
+       "num": [
+        "0"
+       ],
+       "at": [
+        0,
+        0,
+        3
+       ]
+      }
+     ],
+     "crowd": {
+      "n": 8,
+      "act": "laugh",
+      "expr": "laugh",
+      "radius": 6,
+      "nums": [
+       "41",
+       "26",
+       "12",
+       "58",
+       "33",
+       "47",
+       "19"
+      ]
+     },
+     "light": "storm",
+     "flashback": true
+    },
+    {
+     "set": "vault",
+     "cam": {
+      "size": "full",
+      "move": "orbit",
+      "on": "apex",
+      "yaw": 0,
+      "pitch": -4
+     },
+     "actors": [
+      {
+       "who": "apex",
+       "act": "power",
+       "expr": "evil",
+       "look": "dark",
+       "count": [
+        0,
+        99
+       ]
+      }
+     ],
+     "fx": [
+      {
+       "k": "orbs",
+       "on": "apex",
+       "size": -1
+      },
+      {
+       "k": "aura",
+       "on": "apex",
+       "color": "#ffb52e"
+      }
+     ]
+    }
+   ],
+   "mood": "mystery",
+   "emphasis": [
+    "take"
+   ],
+   "sfx": [
+    [
+     0.7,
+     "riser"
+    ]
+   ]
+  },
+  {
+   "text": "You swing with everything you have left.",
+   "shots": [
+    {
+     "set": "vault",
+     "cam": {
+      "size": "full",
+      "move": "crash",
+      "on": "theo",
+      "yaw": 30,
+      "pitch": 0
+     },
+     "actors": [
+      {
+       "who": "theo",
+       "act": "punch",
+       "expr": "angry",
+       "look": "suit",
+       "num": [
+        "8"
+       ],
+       "at": [
+        0,
+        0,
+        0
+       ]
+      }
+     ],
+     "fx": [
+      {
+       "k": "slash",
+       "on": "theo",
+       "t": 0.15
+      },
+      {
+       "k": "lines",
+       "a": 0.6
+      }
+     ]
+    }
+   ],
+   "mood": "epic",
+   "emphasis": [
+    "everything"
+   ],
+   "sfx": [
+    [
+     0.4,
+     "whoosh"
+    ],
+    [
+     0.8,
+     "impact"
+    ]
+   ]
+  },
+  {
+   "text": "He stops it with one finger.",
+   "shots": [
+    {
+     "set": "vault",
+     "cam": {
+      "size": "full",
+      "move": "push",
+      "on": "",
+      "yaw": 20,
+      "pitch": 2,
+      "high": 3.8
+     },
+     "actors": [
+      {
+       "who": "theo",
+       "act": "shake",
+       "expr": "shocked",
+       "look": "suit",
+       "num": [
+        "0"
+       ],
+       "at": [
+        -2.2,
+        0,
+        0
+       ],
+       "turn": 84
+      },
+      {
+       "who": "apex",
+       "act": "shake",
+       "expr": "happy",
+       "look": "dark",
+       "num": [
+        "99"
+       ],
+       "at": [
+        2.2,
+        0,
+        0.2
+       ],
+       "turn": -86
+      }
+     ]
+    }
+   ],
+   "emphasis": [
+    "finger"
+   ],
+   "pause": 0.5,
+   "sfx": [
+    [
+     0.6,
+     "pop"
+    ]
+   ]
+  },
+  {
+   "text": "Then he takes the rest. Every hit. Every fall. Gone.",
+   "shots": [
+    {
+     "set": "vault",
+     "cam": {
+      "size": "full",
+      "move": "orbit",
+      "on": "",
+      "yaw": 10,
+      "pitch": 4,
+      "high": 3.6
+     },
+     "actors": [
+      {
+       "who": "theo",
+       "act": "kneel",
+       "expr": "pain",
+       "look": "suit",
+       "count": [
+        8,
+        0
+       ],
+       "at": [
+        0,
+        0,
+        1.6
+       ]
+      },
+      {
+       "who": "apex",
+       "act": "reach",
+       "expr": "evil",
+       "look": "dark",
+       "num": [
+        "99"
+       ],
+       "at": [
+        0,
+        0,
+        -3
+       ]
+      }
+     ],
+     "fx": [
+      {
+       "k": "orbs",
+       "at": [
+        0,
+        0,
+        -3
+       ],
+       "size": -1
+      },
+      {
+       "k": "aura",
+       "on": "apex",
+       "color": "#ffb52e"
+      }
+     ]
+    },
+    {
+     "set": "vault",
+     "cam": {
+      "size": "medium",
+      "move": "push",
+      "on": "theo",
+      "yaw": -10,
+      "pitch": 6
+     },
+     "actors": [
+      {
+       "who": "theo",
+       "act": "kneel",
+       "expr": "cry",
+       "look": "torn",
+       "num": [
+        "0"
+       ],
+       "at": [
+        0,
+        0,
+        0
+       ]
+      }
+     ],
+     "fx": [
+      {
+       "k": "motes",
+       "color": "#ff7a4a"
+      }
+     ]
+    }
+   ],
+   "emphasis": [
+    "gone"
+   ],
+   "sfx": [
+    [
+     0.1,
+     "drone"
+    ],
+    [
+     0.85,
+     "boom"
+    ]
+   ]
+  },
+  {
+   "text": "He flies you to the roof, where the cameras are waiting.",
+   "shots": [
+    {
+     "set": "city",
+     "cam": {
+      "size": "wide",
+      "move": "crane",
+      "on": "",
+      "yaw": 10,
+      "pitch": 2,
+      "high": 6
+     },
+     "actors": [
+      {
+       "who": "apex",
+       "act": "hover",
+       "expr": "happy",
+       "num": [
+        "99"
+       ],
+       "at": [
+        1.8,
+        9,
+        -4
+       ],
+       "to": [
+        0,
+        -9,
+        0
+       ],
+       "wind": 1
+      },
+      {
+       "who": "theo",
+       "act": "slump",
+       "expr": "cry",
+       "look": "torn",
+       "num": [
+        "0"
+       ],
+       "at": [
+        -2,
+        9,
+        -3.4
+       ],
+       "to": [
+        0,
+        -9,
+        0
+       ]
+      }
+     ],
+     "spot": "roof",
+     "light": "golden"
+    }
+   ],
+   "mood": "suspense",
+   "sfx": [
+    [
+     0.2,
+     "whoosh"
+    ]
+   ]
+  },
+  {
+   "text": "This boy has been stealing your numbers!",
+   "shots": [
+    {
+     "set": "city",
+     "cam": {
+      "size": "medium",
+      "move": "push",
+      "on": "apex",
+      "yaw": 14,
+      "pitch": -8
+     },
+     "actors": [
+      {
+       "who": "apex",
+       "act": "point",
+       "expr": "angry",
+       "num": [
+        "99"
+       ],
+       "at": [
+        0,
+        0,
+        -4
+       ],
+       "wind": 1
+      }
+     ],
+     "spot": "roof",
+     "light": "golden"
+    }
+   ],
+   "speaker": "apex",
+   "emphasis": [
+    "stealing"
+   ],
+   "sfx": [
+    [
+     0.7,
+     "gasp_sting"
+    ]
+   ]
+  },
+  {
+   "text": "And the city believes him. Of course they do. He is a ninety nine.",
+   "shots": [
+    {
+     "set": "city",
+     "cam": {
+      "size": "full",
+      "move": "dolly",
+      "on": "",
+      "yaw": 0,
+      "pitch": 4,
+      "high": 3.6
+     },
+     "actors": [],
+     "crowd": {
+      "n": 11,
+      "act": "point",
+      "expr": "angry",
+      "radius": 5,
+      "nums": [
+       "41",
+       "0",
+       "26",
+       "0",
+       "58"
+      ]
+     },
+     "light": "golden"
+    },
+    {
+     "set": "city",
+     "cam": {
+      "size": "medium",
+      "move": "push",
+      "on": "bully",
+      "yaw": -10,
+      "pitch": 0
+     },
+     "actors": [
+      {
+       "who": "bully",
+       "act": "point",
+       "expr": "angry",
+       "num": [
+        "26"
+       ]
+      }
+     ],
+     "crowd": {
+      "n": 6,
+      "act": "point",
+      "expr": "angry",
+      "radius": 6,
+      "nums": [
+       "41",
+       "26",
+       "12",
+       "58",
+       "33",
+       "47",
+       "19"
+      ]
+     },
+     "light": "golden"
+    }
+   ],
+   "emphasis": [
+    "believes"
+   ]
+  },
+  {
+   "text": "Only two people are not shouting.",
+   "shots": [
+    {
+     "set": "city",
+     "cam": {
+      "size": "full",
+      "move": "push",
+      "on": "",
+      "yaw": 6,
+      "pitch": 2,
+      "high": 2.6
+     },
+     "actors": [
+      {
+       "who": "mom",
+       "act": "reach",
+       "expr": "cry",
+       "num": [
+        "40"
+       ],
+       "at": [
+        1.6,
+        0,
+        1
+       ]
+      },
+      {
+       "who": "mia",
+       "act": "reach",
+       "expr": "cry",
+       "num": [
+        "12"
+       ],
+       "at": [
+        -1.6,
+        0,
+        2
+       ]
+      }
+     ],
+     "light": "golden"
+    }
+   ],
+   "mood": "mystery",
+   "emphasis": [
+    "two"
+   ],
+   "pause": 0.4
+  },
+  {
+   "text": "Smile, kid. They love me.",
+   "shots": [
+    {
+     "set": "city",
+     "cam": {
+      "size": "close",
+      "move": "push",
+      "on": "apex",
+      "yaw": 10,
+      "pitch": -4
+     },
+     "actors": [
+      {
+       "who": "apex",
+       "act": "talk",
+       "expr": "evil",
+       "num": [
+        "99"
+       ],
+       "at": [
+        0,
+        0,
+        -2
+       ],
+       "wind": 1
+      }
+     ],
+     "spot": "roof",
+     "light": "storm"
+    }
+   ],
+   "speaker": "apex",
+   "emphasis": [
+    "love"
+   ],
+   "pause": 0.3
+  },
+  {
+   "text": "And he lets go.",
+   "shots": [
+    {
+     "set": "city",
+     "cam": {
+      "size": "wide",
+      "move": "push",
+      "on": "",
+      "yaw": 12,
+      "pitch": 30,
+      "high": 2
+     },
+     "actors": [
+      {
+       "who": "apex",
+       "act": "reach",
+       "expr": "evil",
+       "num": [
+        "99"
+       ],
+       "at": [
+        2,
+        0,
+        -0.6
+       ],
+       "turn": 172,
+       "wind": 1
+      },
+      {
+       "who": "theo",
+       "act": "drop",
+       "expr": "shocked",
+       "look": "torn",
+       "num": [
+        "0"
+       ],
+       "at": [
+        -1.4,
+        3,
+        -5
+       ],
+       "to": [
+        0,
+        -16,
+        -5
+       ]
+      }
+     ],
+     "spot": "edge",
+     "light": "storm",
+     "fx": [
+      {
+       "k": "lines",
+       "a": 0.5
+      }
+     ]
+    }
+   ],
+   "emphasis": [
+    "lets",
+    "go"
+   ],
+   "pause": 0.8,
+   "sfx": [
+    [
+     0.4,
+     "silence"
+    ],
+    [
+     0.7,
+     "whoosh"
+    ]
+   ]
+  },
+  {
+   "text": "Sixty floors. And your number is zero.",
+   "shots": [
+    {
+     "set": "city",
+     "cam": {
+      "size": "full",
+      "move": "shake",
+      "on": "theo",
+      "yaw": 12,
+      "pitch": -24,
+      "follow": true
+     },
+     "actors": [
+      {
+       "who": "theo",
+       "act": "drop",
+       "expr": "cry",
+       "look": "torn",
+       "num": [
+        "0"
+       ],
+       "at": [
+        0,
+        58,
+        -20
+       ],
+       "to": [
+        0,
+        -40,
+        0,
+        1
+       ]
+      }
+     ],
+     "light": "storm",
+     "fx": [
+      {
+       "k": "lines",
+       "a": 0.6
+      }
+     ]
+    }
+   ],
+   "mood": "suspense",
+   "emphasis": [
+    "zero"
+   ],
+   "pause": 0.7,
+   "sfx": [
+    [
+     0.1,
+     "riser"
+    ],
+    [
+     0.97,
+     "vine_boom"
+    ]
+   ]
+  },
+  {
+   "text": "Does he survive? Part five.",
+   "shots": [
+    {
+     "set": "city",
+     "cam": {
+      "size": "wide",
+      "move": "crane",
+      "on": "",
+      "yaw": 6,
+      "pitch": 12,
+      "high": 2
+     },
+     "actors": [],
+     "light": "storm",
+     "fx": [
+      {
+       "k": "smoke",
+       "at": [
+        0,
+        0,
+        0
+       ],
+       "size": 1.3
+      },
+      {
+       "k": "rubble",
+       "at": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "k": "shock",
+       "at": [
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    }
+   ],
+   "emphasis": [
+    "survive",
+    "five"
+   ],
+   "sfx": [
+    [
+     0,
+     "explosion"
+    ]
+   ],
+   "pause": 0.5
+  }
+ ],
+ "voices": {
+  "": {
+   "voice": "am_michael",
+   "style": "dramatic"
+  },
+  "theo": {
+   "voice": "am_puck",
+   "pitch": 1.06
+  },
+  "apex": {
+   "voice": "am_fenrir"
+  }
+ },
+ "thumb": {
+  "line": 13,
+  "at": 0.5,
+  "text": "He was born 100"
+ },
+ "end_card": "Part 5: does he survive?",
+ "caption": "He was never a zero. Somebody took it. Part 4 of 6. (fictional story)",
+ "hashtags": [
+  "#superhero",
+  "#herozero",
+  "#animation",
+  "#storytime",
+  "#roblox"
+ ],
+ "pinned_comment": "Would you believe Apex or the zero?"
+}

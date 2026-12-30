@@ -1,0 +1,1030 @@
+{
+ "slug": "hero_zero_3",
+ "title": "Hero Zero, Part 3: The Golden Hero",
+ "series": "hero_zero",
+ "label": "Hero Zero",
+ "part": 3,
+ "mood": "dramatic",
+ "lines": [
+  {
+   "text": "The strongest hero alive is lying about his number. And only you saw it.",
+   "shots": [
+    {
+     "set": "city",
+     "cam": {
+      "size": "medium",
+      "move": "orbit",
+      "on": "apex",
+      "yaw": 10,
+      "pitch": -6
+     },
+     "actors": [
+      {
+       "who": "apex",
+       "act": "arms",
+       "expr": "proud",
+       "num": [
+        "99",
+        "0",
+        "99",
+        "99"
+       ],
+       "at": [
+        0,
+        0,
+        0
+       ],
+       "wind": 1
+      }
+     ],
+     "light": "golden",
+     "fx": [
+      {
+       "k": "motes",
+       "color": "#ffd98a"
+      }
+     ]
+    },
+    {
+     "set": "city",
+     "cam": {
+      "size": "close",
+      "move": "crash",
+      "on": "theo",
+      "yaw": -8,
+      "pitch": 0
+     },
+     "actors": [
+      {
+       "who": "theo",
+       "act": "idle",
+       "expr": "shocked",
+       "num": [
+        "0"
+       ]
+      }
+     ],
+     "light": "golden"
+    }
+   ],
+   "mood": "suspense",
+   "emphasis": [
+    "lying"
+   ],
+   "sfx": [
+    [
+     0,
+     "vine_boom"
+    ],
+    [
+     0.7,
+     "gasp_sting"
+    ]
+   ]
+  },
+  {
+   "text": "But he is so nice to you. He gives you a suit. He teaches you how to land.",
+   "shots": [
+    {
+     "set": "city",
+     "cam": {
+      "size": "full",
+      "move": "crane",
+      "on": "theo",
+      "yaw": 14,
+      "pitch": 0
+     },
+     "actors": [
+      {
+       "who": "theo",
+       "act": "stance",
+       "expr": "sparkle",
+       "look": "suit",
+       "num": [
+        "0"
+       ],
+       "wind": 0.9
+      }
+     ],
+     "light": "day",
+     "fx": [
+      {
+       "k": "flash",
+       "color": "#c8b0ff"
+      },
+      {
+       "k": "confetti"
+      }
+     ]
+    },
+    {
+     "set": "city",
+     "cam": {
+      "size": "wide",
+      "move": "push",
+      "on": "",
+      "yaw": 8,
+      "pitch": 4,
+      "high": 5
+     },
+     "actors": [
+      {
+       "who": "theo",
+       "act": "fall",
+       "expr": "pain",
+       "look": "suit",
+       "num": [
+        "0",
+        "8"
+       ],
+       "at": [
+        -2,
+        0,
+        2
+       ]
+      },
+      {
+       "who": "apex",
+       "act": "laugh",
+       "expr": "laugh",
+       "num": [
+        "99"
+       ],
+       "at": [
+        3,
+        0,
+        -1
+       ],
+       "turn": -30
+      }
+     ],
+     "light": "day",
+     "spot": "roof",
+     "fx": [
+      {
+       "k": "dust",
+       "at": [
+        -3,
+        0,
+        -1
+       ],
+       "t": 0.15
+      }
+     ]
+    }
+   ],
+   "mood": "epic",
+   "emphasis": [
+    "suit",
+    "land"
+   ],
+   "sfx": [
+    [
+     0.4,
+     "sparkle"
+    ],
+    [
+     0.9,
+     "impact"
+    ]
+   ]
+  },
+  {
+   "text": "Everybody, meet my best friend!",
+   "shots": [
+    {
+     "set": "city",
+     "cam": {
+      "size": "full",
+      "move": "push",
+      "on": "",
+      "yaw": 6,
+      "pitch": 0,
+      "high": 3.8
+     },
+     "actors": [
+      {
+       "who": "apex",
+       "act": "raise",
+       "expr": "laugh",
+       "num": [
+        "99"
+       ],
+       "at": [
+        1.9,
+        0,
+        2
+       ],
+       "turn": -8
+      },
+      {
+       "who": "theo",
+       "act": "idle",
+       "expr": "happy",
+       "look": "suit",
+       "num": [
+        "0"
+       ],
+       "at": [
+        -1.9,
+        0,
+        2.4
+       ],
+       "turn": 8
+      }
+     ],
+     "crowd": {
+      "n": 9,
+      "act": "cheer",
+      "expr": "sparkle",
+      "radius": 9,
+      "nums": [
+       "41",
+       "26",
+       "12",
+       "58",
+       "33",
+       "47",
+       "19"
+      ]
+     },
+     "fx": [
+      {
+       "k": "confetti"
+      }
+     ]
+    }
+   ],
+   "speaker": "apex",
+   "emphasis": [
+    "best",
+    "friend"
+   ]
+  },
+  {
+   "text": "So you tell yourself you saw it wrong.",
+   "shots": [
+    {
+     "set": "city",
+     "cam": {
+      "size": "medium",
+      "move": "push",
+      "on": "theo",
+      "yaw": 12,
+      "pitch": 0
+     },
+     "actors": [
+      {
+       "who": "theo",
+       "act": "idle",
+       "expr": "happy",
+       "look": "suit",
+       "num": [
+        "0"
+       ],
+       "swap": {
+        "t": 0.6,
+        "expr": "sad"
+       }
+      }
+     ],
+     "light": "golden",
+     "spot": "roof"
+    }
+   ],
+   "mood": "mystery"
+  },
+  {
+   "text": "Then on Sunday, a baker wakes up with no number. On Monday, a nurse. On Tuesday, a whole school.",
+   "shots": [
+    {
+     "set": "city",
+     "cam": {
+      "size": "medium",
+      "move": "push",
+      "on": "",
+      "yaw": 8,
+      "pitch": 1,
+      "high": 5
+     },
+     "actors": [],
+     "light": "morning",
+     "crowd": {
+      "n": 1,
+      "act": "look",
+      "expr": "shocked",
+      "radius": 0,
+      "nums": [
+       "58",
+       "58",
+       "0"
+      ],
+      "first": 20
+     }
+    },
+    {
+     "set": "city",
+     "cam": {
+      "size": "medium",
+      "move": "crash",
+      "on": "",
+      "yaw": -8,
+      "pitch": 1,
+      "high": 5
+     },
+     "actors": [],
+     "light": "day",
+     "crowd": {
+      "n": 1,
+      "act": "shock",
+      "expr": "cry",
+      "radius": 0,
+      "nums": [
+       "0"
+      ],
+      "first": 27
+     }
+    },
+    {
+     "set": "city",
+     "cam": {
+      "size": "full",
+      "move": "dolly",
+      "on": "",
+      "yaw": 0,
+      "pitch": 4,
+      "high": 3.4
+     },
+     "actors": [],
+     "light": "storm",
+     "crowd": {
+      "n": 9,
+      "act": "slump",
+      "expr": "cry",
+      "radius": 5,
+      "nums": [
+       "0"
+      ],
+      "first": 30
+     }
+    }
+   ],
+   "mood": "suspense",
+   "emphasis": [
+    "baker",
+    "nurse",
+    "school"
+   ],
+   "sfx": [
+    [
+     0.15,
+     "pop"
+    ],
+    [
+     0.5,
+     "pop"
+    ],
+    [
+     0.85,
+     "vine_boom"
+    ]
+   ]
+  },
+  {
+   "text": "And every single time, Apex was there first.",
+   "shots": [
+    {
+     "set": "city",
+     "cam": {
+      "size": "full",
+      "move": "push",
+      "on": "",
+      "yaw": 14,
+      "pitch": -2,
+      "high": 4
+     },
+     "actors": [
+      {
+       "who": "apex",
+       "act": "hover",
+       "expr": "happy",
+       "num": [
+        "99"
+       ],
+       "at": [
+        0,
+        2.4,
+        -2
+       ],
+       "wind": 1
+      }
+     ],
+     "crowd": {
+      "n": 7,
+      "act": "slump",
+      "expr": "sad",
+      "radius": 6,
+      "nums": [
+       "0"
+      ],
+      "first": 30
+     },
+     "light": "storm"
+    }
+   ],
+   "emphasis": [
+    "first"
+   ],
+   "pause": 0.3,
+   "sfx": [
+    [
+     0.5,
+     "gasp_sting"
+    ]
+   ]
+  },
+  {
+   "text": "So that night, you follow him. Under his tower. Through a door with no handle.",
+   "shots": [
+    {
+     "set": "city",
+     "cam": {
+      "size": "wide",
+      "move": "push",
+      "on": "",
+      "yaw": 8,
+      "pitch": 6,
+      "high": 7
+     },
+     "actors": [
+      {
+       "who": "apex",
+       "act": "fly",
+       "expr": "neutral",
+       "num": [
+        "99"
+       ],
+       "at": [
+        0,
+        9,
+        -8
+       ],
+       "turn": 180,
+       "to": [
+        0,
+        4,
+        -34,
+        1
+       ]
+      },
+      {
+       "who": "theo",
+       "act": "walk",
+       "expr": "determined",
+       "look": "suit",
+       "num": [
+        "0"
+       ],
+       "at": [
+        -8,
+        0,
+        6
+       ],
+       "turn": 172
+      }
+     ],
+     "light": "night"
+    },
+    {
+     "set": "vault",
+     "cam": {
+      "size": "full",
+      "move": "push",
+      "on": "theo",
+      "yaw": 24,
+      "pitch": 3
+     },
+     "actors": [
+      {
+       "who": "theo",
+       "act": "walk",
+       "expr": "shocked",
+       "look": "suit",
+       "num": [
+        "0"
+       ],
+       "at": [
+        0,
+        0,
+        -6
+       ],
+       "move": 0.3
+      }
+     ]
+    }
+   ],
+   "mood": "mystery",
+   "emphasis": [
+    "night"
+   ],
+   "sfx": [
+    [
+     0.2,
+     "footsteps"
+    ],
+    [
+     0.75,
+     "door"
+    ]
+   ]
+  },
+  {
+   "text": "And that is where you find them. The numbers.",
+   "shots": [
+    {
+     "set": "vault",
+     "cam": {
+      "size": "wide",
+      "move": "crane",
+      "on": "theo",
+      "yaw": 6,
+      "pitch": 4,
+      "shift": [
+       0,
+       3,
+       0
+      ]
+     },
+     "actors": [
+      {
+       "who": "theo",
+       "act": "idle",
+       "expr": "shocked",
+       "look": "suit",
+       "num": [
+        "0"
+       ],
+       "at": [
+        0,
+        0,
+        6
+       ],
+       "turn": 180
+      }
+     ],
+     "fx": [
+      {
+       "k": "motes",
+       "color": "#ffe27a"
+      }
+     ]
+    }
+   ],
+   "emphasis": [
+    "numbers"
+   ],
+   "pause": 0.6,
+   "sfx": [
+    [
+     0.3,
+     "drone"
+    ],
+    [
+     0.75,
+     "sparkle"
+    ]
+   ]
+  },
+  {
+   "text": "Thousands of them, glowing in glass, like fireflies. Every one has a name.",
+   "shots": [
+    {
+     "set": "vault",
+     "cam": {
+      "size": "medium",
+      "move": "dolly",
+      "on": "",
+      "yaw": 58,
+      "pitch": 2,
+      "high": 7,
+      "shift": [
+       -8,
+       0,
+       -6
+      ]
+     },
+     "actors": [],
+     "fx": [
+      {
+       "k": "motes",
+       "color": "#ffe27a"
+      }
+     ]
+    },
+    {
+     "set": "vault",
+     "cam": {
+      "size": "medium",
+      "move": "push",
+      "on": "theo",
+      "yaw": 20,
+      "pitch": 0
+     },
+     "actors": [
+      {
+       "who": "theo",
+       "act": "reach",
+       "expr": "shocked",
+       "look": "suit",
+       "num": [
+        "0"
+       ],
+       "at": [
+        -5,
+        0,
+        -4
+       ],
+       "turn": 60
+      }
+     ],
+     "props": [
+      {
+       "kind": "jar",
+       "at": [
+        -2.6,
+        2.4,
+        -3.2
+       ]
+      }
+     ],
+     "fx": [
+      {
+       "k": "motes",
+       "color": "#ffe27a"
+      }
+     ]
+    }
+   ],
+   "emphasis": [
+    "thousands",
+    "name"
+   ]
+  },
+  {
+   "text": "The baker. The nurse. The school.",
+   "shots": [
+    {
+     "set": "vault",
+     "cam": {
+      "size": "medium",
+      "move": "orbit",
+      "on": "",
+      "yaw": 0,
+      "pitch": 6,
+      "high": 1.9
+     },
+     "actors": [],
+     "props": [
+      {
+       "kind": "jar",
+       "at": [
+        -2.1,
+        0,
+        -2
+       ]
+      },
+      {
+       "kind": "jar",
+       "at": [
+        0,
+        0,
+        -1.4
+       ]
+      },
+      {
+       "kind": "jar",
+       "at": [
+        2.1,
+        0,
+        -2
+       ]
+      }
+     ],
+     "fx": [
+      {
+       "k": "motes",
+       "color": "#ffe27a"
+      }
+     ]
+    }
+   ],
+   "emphasis": [
+    "baker",
+    "nurse",
+    "school"
+   ],
+   "sfx": [
+    [
+     0,
+     "ding"
+    ],
+    [
+     0.35,
+     "ding"
+    ],
+    [
+     0.7,
+     "ding"
+    ]
+   ]
+  },
+  {
+   "text": "And at the very back, covered in dust, is the oldest one.",
+   "shots": [
+    {
+     "set": "vault",
+     "cam": {
+      "size": "wide",
+      "move": "push",
+      "on": "theo",
+      "yaw": 4,
+      "pitch": 4,
+      "shift": [
+       0,
+       2,
+       0
+      ]
+     },
+     "actors": [
+      {
+       "who": "theo",
+       "act": "walk",
+       "expr": "neutral",
+       "look": "suit",
+       "num": [
+        "0"
+       ],
+       "at": [
+        0,
+        0,
+        9
+       ],
+       "turn": 180,
+       "move": 0.5
+      }
+     ],
+     "spot": "jar"
+    }
+   ]
+  },
+  {
+   "text": "It has your name on it.",
+   "shots": [
+    {
+     "set": "vault",
+     "cam": {
+      "size": "close",
+      "move": "crash",
+      "on": "theo",
+      "yaw": 8,
+      "pitch": 0
+     },
+     "actors": [
+      {
+       "who": "theo",
+       "act": "idle",
+       "expr": "shocked",
+       "look": "suit",
+       "num": [
+        "0"
+       ]
+      }
+     ],
+     "spot": "hall"
+    }
+   ],
+   "emphasis": [
+    "your",
+    "name"
+   ],
+   "pause": 0.8,
+   "sfx": [
+    [
+     0.4,
+     "silence"
+    ],
+    [
+     0.7,
+     "vine_boom"
+    ]
+   ]
+  },
+  {
+   "text": "Sixteen years old. Number, one hundred.",
+   "shots": [
+    {
+     "set": "vault",
+     "cam": {
+      "size": "full",
+      "move": "push",
+      "on": "",
+      "yaw": 0,
+      "pitch": 2,
+      "high": 5.6,
+      "shift": [
+       0,
+       0,
+       -4
+      ]
+     },
+     "actors": [
+      {
+       "who": "theo",
+       "act": "idle",
+       "expr": "shocked",
+       "look": "suit",
+       "num": [
+        "0"
+       ],
+       "at": [
+        -3.4,
+        0,
+        -1
+       ],
+       "turn": 150
+      }
+     ],
+     "spot": "jar",
+     "fx": [
+      {
+       "k": "aura",
+       "at": [
+        0,
+        3,
+        -6
+       ]
+      },
+      {
+       "k": "motes",
+       "color": "#5ff2ff"
+      }
+     ]
+    }
+   ],
+   "emphasis": [
+    "one",
+    "hundred"
+   ],
+   "pause": 0.4,
+   "sfx": [
+    [
+     0.6,
+     "riser"
+    ],
+    [
+     0.95,
+     "boom"
+    ]
+   ]
+  },
+  {
+   "text": "I really hoped you would never find that one.",
+   "shots": [
+    {
+     "set": "vault",
+     "cam": {
+      "size": "medium",
+      "move": "push",
+      "on": "apex",
+      "yaw": 8,
+      "pitch": -10
+     },
+     "actors": [
+      {
+       "who": "apex",
+       "act": "arms",
+       "expr": "evil",
+       "look": "dark",
+       "num": [
+        "99"
+       ],
+       "at": [
+        0,
+        0,
+        0
+       ],
+       "wind": 0.8
+      }
+     ],
+     "fx": [
+      {
+       "k": "motes",
+       "color": "#ff7a4a"
+      }
+     ]
+    }
+   ],
+   "speaker": "apex",
+   "mood": "suspense",
+   "emphasis": [
+    "never"
+   ],
+   "sfx": [
+    [
+     0,
+     "door"
+    ]
+   ],
+   "pause": 0.3
+  },
+  {
+   "text": "Behind you, the door locks. Part four.",
+   "shots": [
+    {
+     "set": "vault",
+     "cam": {
+      "size": "wide",
+      "move": "pull",
+      "on": "",
+      "yaw": -10,
+      "pitch": 5,
+      "high": 4.4
+     },
+     "actors": [
+      {
+       "who": "theo",
+       "act": "block",
+       "expr": "shocked",
+       "look": "suit",
+       "num": [
+        "0"
+       ],
+       "at": [
+        -2,
+        0,
+        -3
+       ],
+       "turn": 170
+      },
+      {
+       "who": "apex",
+       "act": "walk",
+       "expr": "evil",
+       "look": "dark",
+       "num": [
+        "99"
+       ],
+       "at": [
+        2,
+        0,
+        -20
+       ],
+       "move": 0.4
+      }
+     ],
+     "fx": [
+      {
+       "k": "motes",
+       "color": "#ff7a4a"
+      }
+     ]
+    }
+   ],
+   "emphasis": [
+    "locks",
+    "four"
+   ],
+   "sfx": [
+    [
+     0.35,
+     "impact"
+    ]
+   ],
+   "pause": 0.4
+  }
+ ],
+ "voices": {
+  "": {
+   "voice": "am_michael",
+   "style": "dramatic"
+  },
+  "apex": {
+   "voice": "am_fenrir"
+  }
+ },
+ "thumb": {
+  "line": 7,
+  "at": 0.7,
+  "text": "He stole them all"
+ },
+ "end_card": "Part 4: the door locks",
+ "caption": "He followed the greatest hero alive under his tower. Part 3 of 6. (fictional story)",
+ "hashtags": [
+  "#superhero",
+  "#herozero",
+  "#animation",
+  "#storytime",
+  "#roblox"
+ ],
+ "pinned_comment": "Should he run or fight?"
+}

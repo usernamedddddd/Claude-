@@ -1,0 +1,1183 @@
+{
+ "slug": "hero_zero_1",
+ "title": "Hero Zero, Part 1: The Boy Who Got Zero",
+ "series": "hero_zero",
+ "label": "Hero Zero",
+ "part": 1,
+ "mood": "dramatic",
+ "lines": [
+  {
+   "text": "Everyone in this city has a number over their head. It shows how strong they are.",
+   "shots": [
+    {
+     "set": "city",
+     "cam": {
+      "size": "wide",
+      "move": "crane",
+      "on": "",
+      "yaw": 6,
+      "pitch": 5
+     },
+     "actors": [],
+     "crowd": {
+      "n": 10,
+      "act": "talk",
+      "expr": "happy",
+      "radius": 9,
+      "nums": [
+       "41",
+       "26",
+       "12",
+       "58",
+       "33",
+       "47",
+       "19"
+      ]
+     },
+     "light": "morning"
+    },
+    {
+     "set": "city",
+     "cam": {
+      "size": "full",
+      "move": "orbit",
+      "on": "bolt",
+      "yaw": 24,
+      "pitch": 2
+     },
+     "actors": [
+      {
+       "who": "bolt",
+       "act": "lift",
+       "expr": "proud",
+       "num": [
+        "61"
+       ],
+       "at": [
+        0,
+        0,
+        -2
+       ]
+      }
+     ],
+     "props": [
+      {
+       "kind": "taxi",
+       "at": [
+        0,
+        9.4,
+        -2
+       ],
+       "turn": 90
+      }
+     ],
+     "crowd": {
+      "n": 6,
+      "act": "cheer",
+      "expr": "sparkle",
+      "radius": 10,
+      "nums": [
+       "41",
+       "26",
+       "12",
+       "58",
+       "33",
+       "47",
+       "19"
+      ]
+     }
+    }
+   ],
+   "emphasis": [
+    "number"
+   ],
+   "sfx": [
+    [
+     0,
+     "vine_boom"
+    ],
+    [
+     0.55,
+     "ding"
+    ]
+   ]
+  },
+  {
+   "text": "Your mom is a forty. Your baby sister is a twelve.",
+   "shots": [
+    {
+     "set": "city",
+     "cam": {
+      "size": "full",
+      "move": "push",
+      "on": "mom",
+      "yaw": 14,
+      "pitch": 0
+     },
+     "actors": [
+      {
+       "who": "mom",
+       "act": "lift",
+       "expr": "happy",
+       "num": [
+        "40"
+       ]
+      }
+     ],
+     "props": [
+      {
+       "kind": "bus",
+       "at": [
+        0,
+        8.6,
+        -1
+       ],
+       "turn": 90
+      }
+     ]
+    },
+    {
+     "set": "city",
+     "cam": {
+      "size": "medium",
+      "move": "push",
+      "on": "mia",
+      "yaw": -12,
+      "pitch": 0
+     },
+     "actors": [
+      {
+       "who": "mia",
+       "act": "lift",
+       "expr": "laugh",
+       "num": [
+        "12"
+       ],
+       "at": [
+        0,
+        0,
+        2
+       ]
+      }
+     ],
+     "props": [
+      {
+       "kind": "car",
+       "at": [
+        0,
+        6,
+        2
+       ],
+       "turn": 90
+      }
+     ]
+    }
+   ],
+   "pause": 0.3,
+   "sfx": [
+    [
+     0.1,
+     "whoosh"
+    ],
+    [
+     0.7,
+     "pop"
+    ]
+   ]
+  },
+  {
+   "text": "You are sixteen. And you are a zero.",
+   "shots": [
+    {
+     "set": "city",
+     "cam": {
+      "size": "medium",
+      "move": "crash",
+      "on": "theo",
+      "yaw": 8,
+      "pitch": 0
+     },
+     "actors": [
+      {
+       "who": "theo",
+       "act": "slump",
+       "expr": "sad",
+       "num": [
+        "0"
+       ],
+       "at": [
+        0,
+        0,
+        2
+       ]
+      }
+     ]
+    }
+   ],
+   "pause": 0.7,
+   "emphasis": [
+    "zero"
+   ],
+   "sfx": [
+    [
+     0.6,
+     "silence"
+    ],
+    [
+     0.72,
+     "vine_boom"
+    ]
+   ]
+  },
+  {
+   "text": "Nobody sneeze! We might kill him!",
+   "shots": [
+    {
+     "set": "city",
+     "cam": {
+      "size": "medium",
+      "move": "push",
+      "on": "bully",
+      "yaw": 18,
+      "pitch": 0
+     },
+     "actors": [
+      {
+       "who": "bully",
+       "act": "laugh",
+       "expr": "laugh",
+       "num": [
+        "26"
+       ],
+       "at": [
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    }
+   ],
+   "speaker": "bully",
+   "emphasis": [
+    "kill"
+   ],
+   "pause": 0.1
+  },
+  {
+   "text": "So you get the only job they give a zero. You carry the bags for real heroes.",
+   "shots": [
+    {
+     "set": "city",
+     "cam": {
+      "size": "full",
+      "move": "orbit",
+      "on": "",
+      "yaw": 10,
+      "pitch": 3,
+      "high": 3
+     },
+     "actors": [
+      {
+       "who": "theo",
+       "act": "slump",
+       "expr": "cry",
+       "num": [
+        "0"
+       ],
+       "at": [
+        0,
+        0,
+        3
+       ]
+      }
+     ],
+     "crowd": {
+      "n": 8,
+      "act": "laugh",
+      "expr": "laugh",
+      "radius": 5.5,
+      "nums": [
+       "41",
+       "26",
+       "12",
+       "58",
+       "33",
+       "47",
+       "19"
+      ]
+     }
+    },
+    {
+     "set": "city",
+     "cam": {
+      "size": "full",
+      "move": "dolly",
+      "on": "",
+      "yaw": 24,
+      "pitch": 2,
+      "high": 3.2
+     },
+     "actors": [
+      {
+       "who": "bolt",
+       "act": "walk",
+       "expr": "proud",
+       "num": [
+        "61"
+       ],
+       "at": [
+        -1.9,
+        0,
+        -8
+       ],
+       "move": 0.3
+      },
+      {
+       "who": "theo",
+       "act": "walk",
+       "expr": "sad",
+       "num": [
+        "0"
+       ],
+       "at": [
+        1.9,
+        0,
+        -10
+       ],
+       "move": 0.3
+      }
+     ]
+    }
+   ],
+   "emphasis": [
+    "bags"
+   ]
+  },
+  {
+   "text": "Then one morning, the street breaks open.",
+   "shots": [
+    {
+     "set": "city",
+     "cam": {
+      "size": "epic",
+      "move": "shake",
+      "on": "",
+      "yaw": -8,
+      "pitch": 3,
+      "high": 11
+     },
+     "actors": [
+      {
+       "who": "golem",
+       "act": "power",
+       "expr": "neutral",
+       "num": [
+        "88"
+       ],
+       "at": [
+        0,
+        -9,
+        -16
+       ],
+       "to": [
+        0,
+        9,
+        0
+       ]
+      }
+     ],
+     "light": "morning",
+     "fx": [
+      {
+       "k": "rubble",
+       "at": [
+        0,
+        0,
+        -14
+       ],
+       "size": 1.6
+      },
+      {
+       "k": "shake",
+       "a": 1
+      },
+      {
+       "k": "smoke",
+       "at": [
+        -8,
+        0,
+        -20
+       ]
+      },
+      {
+       "k": "shock",
+       "at": [
+        0,
+        0,
+        -14
+       ]
+      }
+     ]
+    }
+   ],
+   "mood": "suspense",
+   "pause": 0.4,
+   "sfx": [
+    [
+     0.35,
+     "explosion"
+    ],
+    [
+     0.7,
+     "growl"
+    ]
+   ]
+  },
+  {
+   "text": "Its number is eighty eight.",
+   "shots": [
+    {
+     "set": "city",
+     "cam": {
+      "size": "epic",
+      "move": "push",
+      "on": "golem",
+      "yaw": 8,
+      "pitch": -8,
+      "high": 4.6,
+      "scale": 0.5
+     },
+     "actors": [
+      {
+       "who": "golem",
+       "act": "power",
+       "expr": "neutral",
+       "num": [
+        "88"
+       ],
+       "at": [
+        0,
+        0,
+        -12
+       ]
+      }
+     ],
+     "light": "morning",
+     "fx": [
+      {
+       "k": "smoke",
+       "at": [
+        8,
+        0,
+        -20
+       ]
+      },
+      {
+       "k": "motes",
+       "color": "#ff9a4a",
+       "rise": 3
+      }
+     ]
+    }
+   ],
+   "emphasis": [
+    "eighty",
+    "eight"
+   ],
+   "sfx": [
+    [
+     0.3,
+     "boom"
+    ]
+   ]
+  },
+  {
+   "text": "The heroes look at that number, and they run.",
+   "shots": [
+    {
+     "set": "city",
+     "cam": {
+      "size": "medium",
+      "move": "crash",
+      "on": "bolt",
+      "yaw": 8,
+      "pitch": 0
+     },
+     "actors": [
+      {
+       "who": "bolt",
+       "act": "shock",
+       "expr": "shocked",
+       "num": [
+        "61"
+       ]
+      }
+     ],
+     "light": "morning"
+    },
+    {
+     "set": "city",
+     "cam": {
+      "size": "wide",
+      "move": "dolly",
+      "on": "",
+      "yaw": 8,
+      "pitch": 4,
+      "high": 4
+     },
+     "actors": [
+      {
+       "who": "bolt",
+       "act": "run",
+       "expr": "cry",
+       "num": [
+        "61"
+       ],
+       "at": [
+        2.4,
+        0,
+        -14
+       ],
+       "to": [
+        0.6,
+        0,
+        4,
+        1
+       ],
+       "move": 0
+      },
+      {
+       "who": "golem",
+       "act": "stance",
+       "expr": "neutral",
+       "num": [
+        "88"
+       ],
+       "at": [
+        -4,
+        0,
+        -44
+       ]
+      }
+     ],
+     "light": "morning",
+     "fx": [
+      {
+       "k": "smoke",
+       "at": [
+        6,
+        0,
+        -48
+       ]
+      }
+     ]
+    }
+   ],
+   "emphasis": [
+    "run"
+   ],
+   "pause": 0.3,
+   "sfx": [
+    [
+     0.1,
+     "gasp_sting"
+    ]
+   ]
+  },
+  {
+   "text": "Somebody help me!",
+   "shots": [
+    {
+     "set": "city",
+     "cam": {
+      "size": "medium",
+      "move": "push",
+      "on": "mia",
+      "yaw": 10,
+      "pitch": 0
+     },
+     "actors": [
+      {
+       "who": "mia",
+       "act": "reach",
+       "expr": "cry",
+       "num": [
+        "12"
+       ],
+       "at": [
+        0,
+        0,
+        0
+       ]
+      }
+     ],
+     "props": [
+      {
+       "kind": "sign",
+       "at": [
+        0,
+        1.6,
+        -2.2
+       ],
+       "tilt": 28
+      }
+     ],
+     "light": "morning",
+     "fx": [
+      {
+       "k": "dust",
+       "at": [
+        0,
+        0,
+        -3
+       ]
+      }
+     ]
+    }
+   ],
+   "speaker": "mia",
+   "emphasis": [
+    "help"
+   ],
+   "pause": 0.7
+  },
+  {
+   "text": "You have no power. You have no plan. And you run the wrong way.",
+   "shots": [
+    {
+     "set": "city",
+     "cam": {
+      "size": "close",
+      "move": "push",
+      "on": "theo",
+      "yaw": 10,
+      "pitch": 0
+     },
+     "actors": [
+      {
+       "who": "theo",
+       "act": "idle",
+       "expr": "shocked",
+       "num": [
+        "0"
+       ],
+       "at": [
+        0,
+        0,
+        12
+       ],
+       "swap": {
+        "t": 0.55,
+        "expr": "determined"
+       }
+      }
+     ],
+     "light": "morning"
+    },
+    {
+     "set": "city",
+     "cam": {
+      "size": "wide",
+      "move": "push",
+      "on": "",
+      "yaw": -14,
+      "pitch": 4,
+      "high": 5
+     },
+     "actors": [
+      {
+       "who": "theo",
+       "act": "run",
+       "expr": "determined",
+       "num": [
+        "0"
+       ],
+       "at": [
+        2,
+        0,
+        4
+       ],
+       "turn": 180,
+       "move": 0.7
+      },
+      {
+       "who": "golem",
+       "act": "stance",
+       "expr": "neutral",
+       "num": [
+        "88"
+       ],
+       "at": [
+        -1,
+        0,
+        -32
+       ]
+      }
+     ],
+     "light": "morning",
+     "fx": [
+      {
+       "k": "smoke",
+       "at": [
+        8,
+        0,
+        -36
+       ]
+      }
+     ]
+    }
+   ],
+   "mood": "epic",
+   "emphasis": [
+    "wrong"
+   ],
+   "sfx": [
+    [
+     0.6,
+     "footsteps"
+    ]
+   ]
+  },
+  {
+   "text": "Hey, ugly! Over here!",
+   "shots": [
+    {
+     "set": "city",
+     "cam": {
+      "size": "medium",
+      "move": "crash",
+      "on": "theo",
+      "yaw": -14,
+      "pitch": -6
+     },
+     "actors": [
+      {
+       "who": "theo",
+       "act": "point",
+       "expr": "angry",
+       "num": [
+        "0"
+       ],
+       "at": [
+        0,
+        0,
+        -6
+       ]
+      }
+     ],
+     "light": "morning"
+    }
+   ],
+   "speaker": "theo",
+   "emphasis": [
+    "ugly"
+   ],
+   "pause": 0.5
+  },
+  {
+   "text": "It hits you with everything it has.",
+   "shots": [
+    {
+     "set": "city",
+     "cam": {
+      "size": "epic",
+      "move": "push",
+      "on": "",
+      "yaw": 26,
+      "pitch": 4,
+      "high": 7,
+      "scale": 0.62
+     },
+     "actors": [
+      {
+       "who": "theo",
+       "act": "block",
+       "expr": "pain",
+       "num": [
+        "0"
+       ],
+       "at": [
+        2.6,
+        0,
+        -4
+       ],
+       "turn": 196
+      },
+      {
+       "who": "golem",
+       "act": "punch",
+       "expr": "neutral",
+       "num": [
+        "88"
+       ],
+       "at": [
+        -1.4,
+        0,
+        -15
+       ]
+      }
+     ],
+     "light": "morning",
+     "fx": [
+      {
+       "k": "flash",
+       "t": 0.3,
+       "len": 0.4
+      },
+      {
+       "k": "rubble",
+       "at": [
+        0,
+        0,
+        -6
+       ],
+       "t": 0.3
+      },
+      {
+       "k": "shock",
+       "at": [
+        0,
+        0,
+        -6
+       ],
+       "t": 0.3
+      },
+      {
+       "k": "shake",
+       "t": 0.3,
+       "a": 1.2
+      },
+      {
+       "k": "dust",
+       "at": [
+        0,
+        0,
+        -6
+       ],
+       "t": 0.32
+      }
+     ]
+    }
+   ],
+   "pause": 0.6,
+   "emphasis": [
+    "everything"
+   ],
+   "sfx": [
+    [
+     0.55,
+     "explosion"
+    ],
+    [
+     0.56,
+     "vine_boom"
+    ]
+   ]
+  },
+  {
+   "text": "And when the dust clears, you are still standing.",
+   "shots": [
+    {
+     "set": "city",
+     "cam": {
+      "size": "wide",
+      "move": "push",
+      "on": "theo",
+      "yaw": 8,
+      "pitch": 2,
+      "shift": [
+       0,
+       1,
+       0
+      ]
+     },
+     "actors": [
+      {
+       "who": "theo",
+       "act": "block",
+       "expr": "pain",
+       "num": [
+        "0"
+       ],
+       "at": [
+        0,
+        0,
+        -4
+       ]
+      }
+     ],
+     "light": "morning",
+     "fx": [
+      {
+       "k": "smoke",
+       "at": [
+        -4,
+        0,
+        -7
+       ],
+       "size": 1.2
+      },
+      {
+       "k": "smoke",
+       "at": [
+        5,
+        0,
+        -8
+       ],
+       "size": 1.2
+      }
+     ]
+    },
+    {
+     "set": "city",
+     "cam": {
+      "size": "close",
+      "move": "push",
+      "on": "theo",
+      "yaw": -8,
+      "pitch": 0
+     },
+     "actors": [
+      {
+       "who": "theo",
+       "act": "look",
+       "expr": "shocked",
+       "num": [
+        "0"
+       ],
+       "at": [
+        0,
+        0,
+        -4
+       ]
+      }
+     ],
+     "light": "morning",
+     "fx": [
+      {
+       "k": "motes",
+       "color": "#fff0c0"
+      }
+     ]
+    }
+   ],
+   "mood": "mystery",
+   "emphasis": [
+    "standing"
+   ],
+   "pause": 0.3,
+   "sfx": [
+    [
+     0.1,
+     "heartbeat"
+    ]
+   ]
+  },
+  {
+   "text": "Mister? Look at your number.",
+   "shots": [
+    {
+     "set": "city",
+     "cam": {
+      "size": "medium",
+      "move": "push",
+      "on": "mia",
+      "yaw": 14,
+      "pitch": 0
+     },
+     "actors": [
+      {
+       "who": "mia",
+       "act": "point",
+       "expr": "sparkle",
+       "num": [
+        "12"
+       ],
+       "at": [
+        0,
+        0,
+        2
+       ]
+      }
+     ],
+     "light": "morning"
+    }
+   ],
+   "speaker": "mia",
+   "emphasis": [
+    "number"
+   ]
+  },
+  {
+   "text": "Zero. Zero. Then, it moves.",
+   "shots": [
+    {
+     "set": "city",
+     "cam": {
+      "size": "close",
+      "move": "push",
+      "on": "theo",
+      "yaw": 6,
+      "pitch": -4
+     },
+     "actors": [
+      {
+       "who": "theo",
+       "act": "idle",
+       "expr": "shocked",
+       "look": "beaten",
+       "num": [
+        "0",
+        "0",
+        "0",
+        "?",
+        "0",
+        "?",
+        "?"
+       ],
+       "at": [
+        0,
+        0,
+        -4
+       ]
+      }
+     ],
+     "light": "morning",
+     "fx": [
+      {
+       "k": "lines",
+       "t": 0.6,
+       "a": 0.6
+      },
+      {
+       "k": "flash",
+       "t": 0.95,
+       "color": "#5ff2ff"
+      }
+     ]
+    }
+   ],
+   "pause": 1.0,
+   "emphasis": [
+    "moves"
+   ],
+   "sfx": [
+    [
+     0.05,
+     "heartbeat"
+    ],
+    [
+     0.6,
+     "riser"
+    ],
+    [
+     0.95,
+     "vine_boom"
+    ]
+   ]
+  },
+  {
+   "text": "What does it say now? Part two.",
+   "shots": [
+    {
+     "set": "city",
+     "cam": {
+      "size": "wide",
+      "move": "pull",
+      "on": "theo",
+      "yaw": -10,
+      "pitch": 6,
+      "shift": [
+       0,
+       2,
+       0
+      ]
+     },
+     "actors": [
+      {
+       "who": "theo",
+       "act": "stance",
+       "expr": "determined",
+       "look": "beaten",
+       "num": [
+        "?"
+       ],
+       "at": [
+        0,
+        0,
+        -2
+       ]
+      },
+      {
+       "who": "golem",
+       "act": "idle",
+       "expr": "neutral",
+       "num": [
+        "88"
+       ],
+       "at": [
+        3,
+        0,
+        -24
+       ]
+      }
+     ],
+     "light": "morning",
+     "fx": [
+      {
+       "k": "aura",
+       "on": "theo"
+      },
+      {
+       "k": "smoke",
+       "at": [
+        -9,
+        0,
+        -26
+       ]
+      }
+     ]
+    }
+   ],
+   "emphasis": [
+    "two"
+   ],
+   "pause": 0.3
+  }
+ ],
+ "voices": {
+  "": {
+   "voice": "am_michael",
+   "style": "dramatic"
+  },
+  "theo": {
+   "voice": "am_puck",
+   "pitch": 1.06
+  },
+  "mia": {
+   "voice": "af_bella",
+   "pitch": 1.24
+  },
+  "bully": {
+   "voice": "am_adam",
+   "pitch": 1.04,
+   "style": "funny"
+  }
+ },
+ "thumb": {
+  "line": 11,
+  "at": 0.35,
+  "text": "His number is zero"
+ },
+ "end_card": "Part 2: what does it say?",
+ "caption": "Everyone has a number. His is zero. Then a monster hit him. Part 1 of 6. (fictional story)",
+ "hashtags": [
+  "#superhero",
+  "#herozero",
+  "#animation",
+  "#storytime",
+  "#roblox"
+ ],
+ "pinned_comment": "What number would you want over your head?"
+}
