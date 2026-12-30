@@ -27,7 +27,12 @@ finish sooner once the cores are full. Finished shots are kept, so an interrupte
 is plus `order` and `at` (epoch ms), into `renders/<slug>` on the live page; the series card is `series/<series>`.
 
 ## How a part is built (the rules the code checks)
-- 40-180 s. A cut every 1.4-4.0 s, and the camera always moves. Shot length follows the voice: a line's shots share its time.
+- 90-150 s (the `length` check): a beginning, rising trouble, a twist, a climax and a cliffhanger. About 2.9 words fill a second.
+- A cut every 1.4-4.0 s, and the camera always moves. Shot length follows the voice: a line's shots share its time.
+- `cam.then` lets one take travel to a second framing without a cut, up to 7 s. Use it for reactions and to walk into a scene.
+- A change of place opens with a whip, wipe or zoom by itself; `enter` picks one (`glow` for memories, `dark` for waking up) or `cut`.
+- Let things tell the story: rooms `home`, `hall`, `bakery`, `news`, `penthouse`; papers, screens and signs with your own `text` and
+  `face`; `hold` puts an item in a hand; a `swap` list changes pose, face and `gaze` during a shot. `life` sets the passers-by.
 - First line is the hook and shows the odd rule of this world. Last line names the next part. `end_card` and `pinned_comment` push it.
 - Every outfit is a `look` in `fantasy/cast.json`. The check fails if a character changes back; mark a real flashback `flashback`.
 - `num` puts a number over a head; several take turns. `count` counts from one number to another. `to` moves an actor or prop.
@@ -55,7 +60,7 @@ to 9:16, cut to the shot's length and gets the same captions, sound and checks. 
 nothing here calls one.
 
 ## Adding to the world
-Sets are in `fantasy/src/sets.js` and `city.js`, poses in `hero.js`, effects in `fx.js`. A new name must also go in the lists at the top
+Sets are in `fantasy/src/sets.js` and `city.js`, rooms, papers and hand items in `dress.js`, poses in `hero.js`, effects in `fx.js`. A new name must also go in the lists at the top
 of `studio/film/fantasy.py`; `tests/test_fantasy.py` fails if the two differ.
 
 Open point: the owner's master prompt ended with an architecture listing that did not arrive with it, so this layout is our own.

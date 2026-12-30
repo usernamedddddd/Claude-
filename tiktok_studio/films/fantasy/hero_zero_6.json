@@ -1202,7 +1202,8 @@
       "on": "apex",
       "yaw": 6,
       "pitch": 6,
-      "high": 3.4
+      "high": 4.1,
+      "scale": 1.12
      },
      "actors": [
       {
@@ -1407,7 +1408,7 @@
      "actors": [
       {
        "who": "ruth",
-       "act": "lookup",
+       "act": "idle",
        "expr": "awe",
        "num": [
         "0",
@@ -1422,7 +1423,6 @@
        "swap": [
         {
          "t": 0.35,
-         "act": "look",
          "expr": "soft",
          "gaze": "cam"
         }
@@ -1446,7 +1446,7 @@
         3
        ],
        "color": "#ffb52e",
-       "size": 1.4,
+       "size": 0.35,
        "t": 0.3
       }
      ]

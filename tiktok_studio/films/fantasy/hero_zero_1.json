@@ -119,7 +119,7 @@
      "actors": [
       {
        "who": "mom",
-       "act": "lift",
+       "act": "wave",
        "expr": "happy",
        "num": [
         "40"
@@ -146,11 +146,11 @@
      ],
      "props": [
       {
-       "kind": "chair",
+       "kind": "table",
        "at": [
-        -3.4,
-        6.3,
-        -2
+        -6.6,
+        0,
+        -4
        ]
       }
      ]
@@ -348,7 +348,7 @@
         2
        ],
        "color": "#5ff2ff",
-       "size": 1.4
+       "size": 0.5
       },
       {
        "k": "flicker",
@@ -603,15 +603,15 @@
       "size": "medium",
       "move": "push",
       "on": "",
-      "yaw": -6,
-      "pitch": 2,
-      "high": 9,
+      "yaw": -2,
+      "pitch": 1,
+      "high": 9.2,
       "shift": [
-       9,
+       8,
        0,
        -9
       ],
-      "scale": 0.9,
+      "scale": 1.3,
       "then": {
        "size": "wide",
        "yaw": 4,
@@ -1033,15 +1033,15 @@
       "size": "medium",
       "move": "push",
       "on": "",
-      "yaw": -34,
-      "pitch": 12,
-      "high": 2.4,
+      "yaw": 40,
+      "pitch": 9,
+      "high": 2.5,
       "shift": [
        11.3,
        0.45,
        9
       ],
-      "scale": 0.42
+      "scale": 0.5
      },
      "actors": [],
      "light": "morning",
@@ -1299,9 +1299,9 @@
      "set": "city",
      "cam": {
       "size": "wide",
-      "move": "dolly",
+      "move": "push",
       "on": "",
-      "yaw": 8,
+      "yaw": 6,
       "pitch": 4,
       "high": 4,
       "shift": [
@@ -1319,7 +1319,7 @@
         "61"
        ],
        "at": [
-        -1.6,
+        1,
         0,
         -14
        ],
@@ -1403,18 +1403,68 @@
        "at": 0.2
       }
      },
-     "actors": [],
-     "crowd": {
-      "n": 9,
-      "act": "gasp",
-      "expr": "scared",
-      "radius": 7,
-      "nums": [
-       "61",
-       "58",
-       "47"
-      ]
-     },
+     "actors": [
+      {
+       "who": "bolt",
+       "act": "run",
+       "expr": "scared",
+       "num": [
+        "61"
+       ],
+       "at": [
+        -0.4,
+        0,
+        -20
+       ],
+       "to": [
+        0.4,
+        0,
+        33,
+        1
+       ],
+       "move": 0
+      },
+      {
+       "who": "baker",
+       "act": "run",
+       "expr": "scared",
+       "num": [
+        "58"
+       ],
+       "at": [
+        3.2,
+        0,
+        -26
+       ],
+       "to": [
+        0,
+        0,
+        30,
+        1
+       ],
+       "move": 0
+      },
+      {
+       "who": "bully",
+       "act": "run",
+       "expr": "scared",
+       "num": [
+        "47"
+       ],
+       "at": [
+        -4.6,
+        0,
+        -24
+       ],
+       "to": [
+        0,
+        0,
+        28,
+        1
+       ],
+       "move": 0
+      }
+     ],
      "props": [
       {
        "kind": "newspaper",
@@ -1434,9 +1484,9 @@
       {
        "kind": "barrier",
        "at": [
-        4.8,
+        7,
         0,
-        6.5
+        8
        ],
        "turn": 24
       }

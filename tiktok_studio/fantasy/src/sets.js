@@ -13,7 +13,7 @@ const PI = Math.PI;
 export const LIGHTS = {
   day: { sun: ['#fff0d2', 3.6, [0.55, 0.85, 0.6]], hemi: ['#bfe2ff', '#8a9a68', 0.75], sky: ['#1668dc', '#a8dcff', '#ffffff', '#a4bcdf', 0.5], fog: ['#b4dcfa', 110, 760], exp: 1.16, env: 0.55 },
   morning: { sun: ['#ffdca4', 3.5, [-0.75, 0.55, 0.55]], hemi: ['#cfe0ff', '#92986e', 0.72], sky: ['#3a86dc', '#ffe6c4', '#fff6e6', '#c0b8cc', 0.52], fog: ['#f0e2d0', 80, 560], exp: 1.14, env: 0.55 },
-  golden: { sun: ['#ffd2a2', 3.6, [-0.8, 0.36, 0.25]], hemi: ['#d8c8d8', '#7a6a6c', 0.8], sky: ['#3d5fae', '#ffb676', '#ffdcae', '#a8668a', 0.56], fog: ['#efc0a4', 80, 620], exp: 1.12, env: 0.5 },
+  golden: { sun: ['#ffd2a2', 3.6, [-0.5, 0.6, 0.6]], hemi: ['#d8c8d8', '#7a6a6c', 0.8], sky: ['#3d5fae', '#ffb676', '#ffdcae', '#a8668a', 0.56], fog: ['#efc0a4', 80, 620], exp: 1.12, env: 0.5 },
   storm: { sun: ['#d6c8ff', 2.5, [0.5, 0.7, 0.55]], hemi: ['#8894d0', '#463f58', 0.6], sky: ['#1c2350', '#8f78b4', '#a79cce', '#2b2a50', 0.72], fog: ['#7d72a4', 50, 420], exp: 1.2, env: 0.45 },
   night: { sun: ['#b9ceff', 2.6, [-0.45, 0.8, 0.5]], hemi: ['#7f98dc', '#3a4468', 0.95], sky: ['#070d2c', '#2c4684', '#5a72ac', '#141c42', 0.42, 1], fog: ['#263c70', 45, 420], exp: 1.4, env: 0.45 },
   cave: { sun: ['#e4f0ff', 2.3, [0.35, 0.8, 0.75]], hemi: ['#5a86a8', '#2a2438', 0.75], sky: ['#02040a', '#0a1a28', '#000000', '#000000', 0], fog: ['#0a1c2a', 18, 120], exp: 1.2, env: 0.35 },

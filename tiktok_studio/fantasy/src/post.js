@@ -36,7 +36,7 @@ void main(){ float d=lin(v), c=coc(d); vec3 col=at(v);
  col=film(col*exposure); float l=dot(col,vec3(.2126,.7152,.0722)); col=mix(vec3(l),col,sat); col=mix(col,col*col*(3.-2.*col),.22);
  col=pow(col,vec3(1./2.2)); vec2 q=v-.5; col*=1.-dot(q,q)*.24;
  if(lines>0.){ vec2 e=vec2(q.x,q.y*px.x/px.y); float a=atan(e.y,e.x)*26., s=floor(a)+floor(time*15.)*17., f=abs(fract(a)-.5); float k=step(.62,h(s))*smoothstep(.2+.22*h(s+3.),.62,length(e))*smoothstep(.42,.05,f); col=mix(col,vec3(1.),k*lines); }
- if(wipe!=0.){ float e=wipe>0.?1.18-wipe*1.36:-.18+(-wipe)*1.36, w=wipe>0.?smoothstep(e-.16,e+.02,v.x):smoothstep(e+.16,e-.02,v.x); col=mix(col,vec3(.09,.055,.05)*(.7+.6*v.y),w); }
+ if(wipe!=0.){ float e=wipe>0.?1.16-wipe*1.18:-.16-wipe*1.18, w=wipe>0.?smoothstep(e-.16,e+.02,v.x):smoothstep(e+.16,e-.02,v.x); col=mix(col,vec3(.09,.055,.05)*(.7+.6*v.y),w); }
  col*=1.-fade*fade; col=mix(col,flashCol,flash); col+=(h(dot(gl_FragCoord.xy,vec2(12.9,78.2))+time)-.5)*.011; gl_FragColor=vec4(col,1.); }`,
       { tD: this.scene.depthTexture, tS: this.scene.texture, tA: this.ao[1].texture, b0: null, b1: null, b2: null, px, near: 1, far: 1, focus: 10, blur: 0.006, exposure: 1, flash: 0, lines: 0, time: 0, sat: 1.16, whip: 0, zoomy: 0, wipe: 0, fade: 0, glow: 0, flashCol: new T.Color('#fff') });
   }

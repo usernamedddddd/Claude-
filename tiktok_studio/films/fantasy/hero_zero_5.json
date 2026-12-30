@@ -498,7 +498,8 @@
         5,
         3
        ],
-       "color": "#ffb060"
+       "color": "#ffb060",
+       "size": 0.25
       }
      ]
     }
@@ -704,7 +705,8 @@
         5,
         3
        ],
-       "color": "#ffb060"
+       "color": "#ffb060",
+       "size": 0.25
       }
      ]
     },
@@ -1025,7 +1027,7 @@
      "actors": [
       {
        "who": "ruth",
-       "act": "look",
+       "act": "idle",
        "expr": "smug",
        "num": [
         "0"

@@ -10,6 +10,11 @@ const soft = () => { if (dot) return dot; const g = makeCanvas(64), q = g.create
 const cloud = (n, color, size, blend = T.AdditiveBlending, opacity = 1) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(n * 3), 3)); const p = new T.Points(g, new T.PointsMaterial({ map: soft(), color: new T.Color(color).multiplyScalar(blend === T.AdditiveBlending ? 2.4 : 1), size, transparent: true, depthWrite: false, blending: blend, opacity })); p.frustumCulled = false; return p; };
 const move = (p, f) => { const a = p.geometry.attributes.position; for (let i = 0; i < a.count; i++) a.setXYZ(i, ...f(i)); a.needsUpdate = true; };
 const PI = Math.PI;
+const puff = (color) => { // a ball of smoke that fades toward its rim, so that a heap of them reads as one cloud
+  const m = new T.MeshStandardMaterial({ color, roughness: 1, transparent: true, depthWrite: false });
+  m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', '#include <opaque_fragment>\n float rim = abs(dot(normalize(vNormal), normalize(vViewPosition))); gl_FragColor.a *= 0.62 * smoothstep(0.05, 0.85, rim);'); };
+  return m;
+};
 const ringGeo = new T.RingGeometry(0.86, 1, 56);
 
 const MAKE = {
@@ -77,8 +82,8 @@ const MAKE = {
     return { o, tick(t) { for (const x of c) { const { v, w, d } = x.userData, u = Math.max(t - d, 0), y = v[1] * u - 14 * u * u, land = v[1] / 14, q = Math.min(u, land); x.position.set(v[0] * q * s, Math.max(y, 0.2) * s, v[2] * q * s); x.rotation.set(w * q, w * q * 0.7, 0); x.scale.setScalar(s * Math.min(u * 12, 1) + 1e-4); } } };
   },
   smoke(r, f) { // slow dark billows that keep rising
-    const n = 26, p = [...Array(n)].map((_, i) => { const m = new T.Mesh(new T.IcosahedronGeometry(1, 2), mat('skin', f.color ?? (i % 2 ? '#6d6670' : '#8f8890'), { roughness: 1, transparent: true, opacity: 0.8 })); m.userData = { a: r() * 6.283, q: r() * 2.4, d: i / n, s: 1 + r() * 1.5 }; return m; }), o = new T.Group(); o.add(...p);
-    return { o, tick(t) { for (const m of p) { const u = m.userData, k = (u.d + t * 0.22) % 1; m.position.set(Math.cos(u.a) * u.q + k * 3, k * 15, Math.sin(u.a) * u.q); m.scale.setScalar(u.s * (f.size ?? 1) * Math.sin(Math.min(k * 1.25, 1) * Math.PI) + 1e-3); } } };
+    const n = 26, p = [...Array(n)].map((_, i) => { const m = new T.Mesh(new T.IcosahedronGeometry(1, 2), puff(f.color ?? (i % 2 ? '#7d7680' : '#a39ca4'))); m.userData = { a: r() * 6.283, q: r() * 2.4, d: i / n, s: 1 + r() * 1.5 }; return m; }), o = new T.Group(); o.add(...p);
+    return { o, tick(t) { for (const m of p) { const u = m.userData, k = (u.d + t * 0.22) % 1; m.position.set(Math.cos(u.a) * u.q + k * 3, k * 15, Math.sin(u.a) * u.q); m.scale.setScalar(1.35 * u.s * (f.size ?? 1) * Math.sin(Math.min(k * 1.25, 1) * Math.PI) + 1e-3); } } };
   },
   orbs(r, f) { // stolen numbers flying home as lights, or being pulled in when size is negative
     const n = 40, p = cloud(n, f.color ?? '#ffe27a', 1.1), v = [...Array(n)].map(() => [r() * 6.283, 6 + r() * 26, r() * 24, r() * 0.35]), inward = (f.size ?? 1) < 0;

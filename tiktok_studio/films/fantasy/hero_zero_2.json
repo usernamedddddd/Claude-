@@ -1622,7 +1622,7 @@
      "actors": [
       {
        "who": "apex",
-       "act": "look",
+       "act": "idle",
        "expr": "neutral",
        "num": [
         "99"
