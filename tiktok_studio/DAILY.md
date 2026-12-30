@@ -16,7 +16,26 @@ Live page: artifact slug `1bc91a09-2805-4c2b-8032-8396fdafe86f` (database collec
 - Pause switch: if the live page's `settings/main` has `paused: true`, stop here: make, post and schedule nothing.
 - Duplicate guard: list Buffer posts (scheduled and sent, last 7 days). If today's story is already there, skip to step 5.
 
-## 1. Story of the day
+## 1. Song of the day (the daily video since Dec 30 2026, owner's request)
+What If, In This Town and drama episodes are paused: make none until the owner asks. Mindset shorts carry on (step 4).
+- Why: songs got 720-3,234 TikTok views in the week of Dec 25, What Ifs about 360, In This Town about 150.
+- An owner idea comes first. Then any script in `songs/` never posted (first: `old_town_road.json`). Then a new song: well known,
+  with a real story behind it (heartbreak, a feud, a flop that came back, a cheap beat). Heartbreak R&B and rap did best, and
+  two-part songs best of all. Never repeat a song in `songs/` or `films/posted.json`.
+- Facts: look every one up with web search and open the pages. Each needs two reliable sources, listed in `sources`. Only what the
+  artist said in public or what is on record; "fans think" when it is a theory. No rumors about private life, no health, death or
+  crime stories, no invented quotes or thoughts. Never quote lyrics: say what the song is about in your own words.
+- Write `songs/<slug>.json` (allowed values in `studio/songstory/models.py`, copy the shape of `old_town_road.json`): 11-13 beats,
+  61-120 s, the first line is the surprise in under 12 words, a new scene or prop each beat, end on a question people answer.
+- Render, about 5 minutes: `python3 -m studio.cli song songs/<slug>.json`. Needs only ffmpeg, espeak-ng, fonts-inter and
+  `pip install -e '.[voice,film]'`: skip Blender and npm. `qa_passed` must be true; look at 14 frames (words readable, right people,
+  nothing cut off) and check the narration once more against the sources.
+- Post `*_youtube.mp4` (original beat) everywhere, `automatic`, at the story times in step 4. Never put the real song in a file.
+  Text: caption, "Music: original beat, not the song.", hashtags. YouTube: also the sources, `categoryId` "10".
+  Facebook at 7 PM: when that day is taken, the next free 7 PM.
+- Record it in `films/posted.json` with `"series": "song"`; the live page and pinned question work as for stories. Then go to step 4.
+
+## 1b. Stories (paused)
 - Alternate `whatif` and `town` (look at the last entry in `films/posted.json`). An owner idea comes first.
 - What works (Dec 2026 numbers): What Ifs held viewers 5-10 s on TikTok against 1-3 s for horror. Everyday rules with a
   personal cost beat spectacle ("never slept" is the best YouTube one). First line states the rule in under 12 words.
@@ -51,13 +70,13 @@ Live page: artifact slug `1bc91a09-2805-4c2b-8032-8396fdafe86f` (database collec
   in front. Short spoken lines, a proof or a turn every 15 s, end on a reveal. Copy the shape of `films/src/whatif_sell_days.py`.
 - End card: both looks close on a card with the names in `films/accounts.json`. Add Instagram there once it exists.
 
-## 2. Preview, then render
+## 2. Preview, then render (stories only)
 - `python3 -m studio.film.preview films/<slug>.json`, look at every sheet, fix, repeat. Known traps: three people do not
   fit in `corridor`; use medium, not wide, there; walking people drift sideways into its walls; one sleeper per bedroom.
 - Render in the background and wait for it (on 2 CPUs: about 45 minutes low poly, 90 minutes cartoon): `studio film films/<slug>.json`.
   Run it again if it stops; finished shots are kept.
 
-## 3. Check before posting
+## 3. Check before posting (stories; songs have their own checks in step 1)
 Must all hold, or fix and re-render; if it still fails, post nothing and say so on the live page:
 `qa_passed` true; 61-90 s; at least 12 frames looked at (title readable, right people in shot, no black or broken
 frame, title card up for the first 3.5 s, subtitles clear of faces); the story ends; nothing from the content rules above.
@@ -74,12 +93,12 @@ frame, title card up for the first 3.5 s, subtitles clear of faces); the story e
   - Text: title, "(fictional story)", hashtags.
 - Mindset short: the entry in `songs_mindset/queue.json` dated today. Render (`python -m studio.cli mindset
   songs_mindset/<slug>.json`), look at 5 frames, same upload, then Facebook 12:37 PM and TikTok 12:43 PM. On Dec 31 and
-  Jan 1 it also takes the YouTube slot and the story skips YouTube that day. When fewer than 3 dated entries are left,
+  Jan 1 it also takes the YouTube slot and the song skips YouTube that day. When fewer than 3 dated entries are left,
   write one more by the rules in `songs_mindset/README.md`.
 - Instagram (only if connected in Buffer and on in `routes`): 6:30 PM, `{"instagram": {"type": "reel",
   "shouldShareToFeed": true, "isAiGenerated": true}}`.
-- Buffer holds 10 scheduled posts per app. No song stories: the owner removed that series on Dec 26 2026.
-- Facebook reruns: while room is left and the page has nothing at 7 PM that day, use an older What If from Buffer's history.
+- Buffer holds 10 scheduled posts per app. Song stories came back on Dec 30 2026 (step 1).
+- Facebook reruns (paused with the stories): while room is left and the page has nothing at 7 PM that day, use an older What If from Buffer's history.
 
 ## 5. Record
 - Append `{slug, series, title, date, posts: [{channel, id, dueAt}]}` to `films/posted.json`; run
