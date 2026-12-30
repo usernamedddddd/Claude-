@@ -107,3 +107,12 @@ def test_frame_check_reports_faults_except_the_contact_a_shot_allows(tmp_path, m
     rep = F.check_motion(ep, cuts, [{"cast": {}}, {"cast": {}}], 1, tmp_path)
     assert rep["frames"] == 20
     assert [(f["shot"], f["kind"]) for f in rep["found"]] == [(0, "floats"), (1, "feet in the ground"), (1, "floats")]
+
+
+def test_captions_move_under_the_mouth_while_a_face_fills_the_picture(tmp_path):
+    ep = F.Episode.model_validate_json((ROOT / "films" / "fantasy" / "hero_zero_1.json").read_text())
+    ep.lines[0].shots[0].cam.size, ep.lines[0].shots[1].cam.size = "wide", "close"
+    cuts = [{"line": 0, "shot": 0, "frames": 60}, {"line": 0, "shot": 1, "frames": 60}]
+    ass = F.captions(ep, [{"word": "one", "start": 0.5, "end": 0.9}, {"word": "two", "start": 2.5, "end": 2.9}], tmp_path / "c.ass", 4, cuts).read_text()
+    assert f"540,{F.CAPTION_Y})" in ass.split("ONE")[0].splitlines()[-1] and f"540,{F.CAPTION_Y_FACE})" in ass.split("TWO")[0].splitlines()[-1]
+    assert ass.count(",Tag,") == 1

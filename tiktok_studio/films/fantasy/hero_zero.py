@@ -246,7 +246,7 @@ SIX = [
 ]
 TAGS = ["#superhero", "#herozero", "#animation", "#storytime", "#roblox"]
 PARTS = [
- ("The Boy Who Got Zero", ONE, dict(line=11, at=0.35, text="His number is zero"), "Everyone has a number. His is zero. Then a monster hit him.", "What number would you want over your head?", "Part 2: what does it say?"),
+ ("The Boy Who Got Zero", ONE, dict(line=11, at=0.15, text="His number is zero"), "Everyone has a number. His is zero. Then a monster hit him.", "What number would you want over your head?", "Part 2: what does it say?"),
  ("Every Hit Counts", TWO, dict(line=1, at=0.3, text="Hit him harder"), "The harder they hit him, the stronger he gets.", "Did you see his number? What is Apex hiding?", "Part 3: the locked door"),
  ("The Golden Hero", THREE, dict(line=7, at=0.7, text="He stole them all"), "He followed the greatest hero alive under his tower.", "Should he run or fight?", "Part 4: the door locks"),
  ("Stolen", FOUR, dict(line=13, at=0.5, text="He was born 100"), "He was never a zero. Somebody took it.", "Would you believe Apex or the zero?", "Part 5: does he survive?"),

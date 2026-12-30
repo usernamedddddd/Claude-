@@ -31,7 +31,7 @@ CAST = json.loads((KIT / "cast.json").read_text())
 FPS, W, H = 30, 1080, 1920
 LEAD, GAP, TAIL, CARD_S = 0.12, 0.12, 0.35, 2.0
 MIN_CUT, MAX_CUT = 1.4, 4.0  # seconds a shot may stay up
-CAPTION_Y = 1330  # lower third, above the apps' own caption and buttons
+CAPTION_Y, CAPTION_Y_FACE = 1330, 1520  # lower third, above the apps' own caption and buttons; under the mouth when a face fills the picture
 
 # The renderer's vocabulary; tests/test_fantasy.py checks these lists against the renderer itself.
 SetName = Literal["village", "meadow", "cavern", "castle", "city", "vault", "under"]
@@ -377,24 +377,30 @@ def _ts(s: float) -> str:
     return f"{cs // 360000}:{cs // 6000 % 60:02d}:{cs // 100 % 60:02d}.{cs % 100:02d}"
 
 
-def captions(ep: Episode, words: list[dict], out: Path, end: float = 600) -> Path:
+def captions(ep: Episode, words: list[dict], out: Path, end: float = 600, cuts: list[dict] = ()) -> Path:
     """One bold word at a time that pops in, held until the next word so the eye never loses it."""
+    t, spans = 0.0, []  # (from, to, is a face filling the picture)
+    for c in cuts:
+        t0, t = t, t + c["frames"] / FPS
+        spans.append((t0, t, ep.lines[c["line"]].shots[c["shot"]].cam.size in ("close", "extreme")))
+    spans = spans or [(0.0, end, False)]
+    face = lambda at: next((f for a, b, f in spans if a <= at < b), spans[-1][2])  # noqa: E731
     norm = lambda w: re.sub(r"[^\w']", "", w).lower()  # noqa: E731
     hot = {norm(w) for ln in ep.lines for w in ln.emphasis}
     label = re.sub(r"[{}\\]", "", f"{ep.label} \u00b7 PART {ep.part}" if ep.label else "").upper()
     rows = ["[Script Info]\nScriptType: v4.00+\nPlayResX: 1080\nPlayResY: 1920\nWrapStyle: 2\n\n[V4+ Styles]\n"
             "Format: Name, Fontname, Fontsize, PrimaryColour, OutlineColour, BackColour, Bold, Italic, BorderStyle, Outline, Shadow, Alignment\n"
-            "Style: Word,Anton,112,&H00FFFFFF,&H00000000,&H78000000,0,0,1,9,4,5\n"
+            "Style: Word,Anton,140,&H00FFFFFF,&H00000000,&H78000000,0,0,1,9,4,5\n"
             "Style: Tag,Anton,46,&H00FFFFFF,&H00000000,&H78000000,0,0,1,5,2,5\n\n[Events]\nFormat: Layer, Start, End, Style, Text\n"]
     if label:  # which series and which part, for viewers who land in the middle
-        rows.append(f"Dialogue: 1,0:00:00.00,{_ts(end)},Tag,{{\\pos(540,1475)}}{label}\n")
+        rows += [f"Dialogue: 1,{_ts(a)},{_ts(min(b, end))},Tag,{{\\pos(540,1475)}}{label}\n" for a, b, f in spans if not f and a < end]
     for i, w in enumerate(words):
         nxt = words[i + 1]["start"] if i + 1 < len(words) else w["end"] + 0.3
         end = nxt if nxt - w["end"] < 0.35 else w["end"] + 0.12
         text = re.sub(r"[{}\\]", "", w["word"]).upper().rstrip(".,;:")
         big, col = (118, "\\c&H002FD8FF&") if norm(w["word"]) in hot else (100, "")
         rows.append(f"Dialogue: 0,{_ts(w['start'])},{_ts(max(end, w['start'] + 0.05))},Word,"
-                    f"{{\\pos(540,{CAPTION_Y})\\fscx72\\fscy72{col}\\t(0,70,\\fscx{big + 10}\\fscy{big + 10})\\t(70,130,\\fscx{big}\\fscy{big})}}{text}\n")
+                    f"{{\\pos(540,{CAPTION_Y_FACE if face(w['start']) else CAPTION_Y})\\fscx72\\fscy72{col}\\t(0,70,\\fscx{big + 10}\\fscy{big + 10})\\t(70,130,\\fscx{big}\\fscy{big})}}{text}\n")
     out.write_text("".join(rows), encoding="utf-8")
     return out
 
@@ -512,7 +518,7 @@ def produce_episode(ctx, script: Path, out_root: Path, workers: int = 2, preview
     seed = int(hashlib.sha1(ep.slug.encode()).hexdigest()[:6], 16)
     mix = film_mix([(a, Path(w)) for (a, _), w in zip(v["spans"], v["wavs"])], cues(ep, v["spans"], cuts), ep.mood, total, seed, d / "mix.wav",
                    bed=music_bed(ep, v["spans"], total, seed), duck_to=0.22)  # 0.22 is -13 dB
-    ass = captions(ep, v["words"], d / "captions.ass", end)
+    ass = captions(ep, v["words"], d / "captions.ass", end, cuts)
     card = end_card(json.loads((ROOT / "films" / "accounts.json").read_text()), ep.end_card, d / "card.png")
     video = join(clips, mix, ass, card, end, d / f"{ep.slug}{'_draft' if draft else ''}.mp4")
     if draft:
@@ -542,7 +548,7 @@ def produce_episode(ctx, script: Path, out_root: Path, workers: int = 2, preview
         {"name": "motion", "ok": not motion["found"], "detail": f"{motion['frames']} frames in {motion['shots']} shots tested in 3D: nothing passes through, sinks, floats, jumps or is cut off"},
         {"name": "pacing", "ok": max(lens) <= MAX_CUT, "detail": f"cut every {np.mean(lens):.2f} s on average, {min(lens):.2f}-{max(lens):.2f} s"},
         {"name": "look_continuity", "ok": not back, "detail": f"goes back to an earlier outfit: {back}" if back else "each outfit is worn in one unbroken stretch"},
-        {"name": "captions", "ok": len(v["words"]) == sum(len(ln.text.split()) for ln in ep.lines), "detail": f"{len(v['words'])} words, centre y={CAPTION_Y} of {H}"},
+        {"name": "captions", "ok": len(v["words"]) == sum(len(ln.text.split()) for ln in ep.lines), "detail": f"{len(v['words'])} words, centre y={CAPTION_Y}, {CAPTION_Y_FACE} under a face, of {H}"},
         {"name": "neural_voice", "ok": v["provider"] in ("kokoro", "elevenlabs", "openai"), "detail": v["provider"]},
     ]
     qc["passed"] = all(c["ok"] for c in qc["checks"])
