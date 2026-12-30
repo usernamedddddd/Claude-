@@ -2,6 +2,7 @@
 import * as T from 'three';
 import { mat, Batch, rbox, rng, uvBox } from './kit.js';
 import { emblem, sign } from './hero.js';
+import { EXTRA, SHEETS, buildSheet, streetDress, streetLife } from './dress.js';
 
 const PI = Math.PI, glass = () => mat('skin', '#2b5666', { roughness: 0.08, metalness: 0.4, envMapIntensity: 1.4 }), dark = () => mat('skin', '#23242c'), lampM = () => mat('glow', '#ffd890', { emissiveIntensity: 2 });
 const flat = (w, d, m, y = 0) => { const g = new T.PlaneGeometry(w, d); g.rotateX(-PI / 2); uvBox(g, m.userData.tile); const x = new T.Mesh(g, m); x.position.y = y; x.receiveShadow = true; return x; };
@@ -21,8 +22,9 @@ function bus(b) {
 }
 function jar(b, color = '#ffe27a') { b.add(new T.CylinderGeometry(1, 1, 0.4, 20), mat('metal', '#6a6470'), [0, 0.2, 0]); b.add(new T.CylinderGeometry(1, 1, 0.4, 20), mat('metal', '#6a6470'), [0, 3, 0]); b.add(new T.IcosahedronGeometry(0.42, 2), mat('glow', color, { emissiveIntensity: 5 }), [0, 1.6, 0]); b.add(new T.CylinderGeometry(0.86, 0.86, 2.4, 20, 1, true), mat('skin', '#cfe8ff', { transparent: true, opacity: 0.22, roughness: 0.05, depthWrite: false }), [0, 1.6, 0]); }
 const THING = { car: (b) => car(b, '#e0523a'), taxi: (b) => car(b, '#ffc42e'), bus, jar, sign: (b) => { b.box(9, 3, 0.7, mat('skin', '#1f9f8f'), [0, 1.5, 0], undefined, 0.2); b.box(8.2, 2.2, 0.8, mat('skin', '#f8f2e2'), [0, 1.5, 0], undefined, 0.1); for (const s of [-1, 1]) b.box(0.4, 6, 0.4, mat('metal', '#8a8f9a'), [s * 3, -1, -0.3]); } };
-export const THINGS = Object.keys(THING);
-export const buildThing = (k) => { const b = new Batch(); THING[k](b); return b.build(); };
+Object.assign(THING, EXTRA);
+export const THINGS = [...Object.keys(THING), ...SHEETS];
+export const buildThing = (k, p = {}) => { if (SHEETS.includes(k)) return buildSheet(k, p.text ?? [], p.face ?? ''); const b = new Batch(); THING[k](b); return b.build(); };
 
 function tower(b, g, r, x, z, w, d, h, color, side) { // side: which way its street front faces, -1 or 1 along x
   const wall = mat('facade', color), trim = mat('plaster', '#fff6e4'), y0 = 11;
@@ -30,6 +32,10 @@ function tower(b, g, r, x, z, w, d, h, color, side) { // side: which way its str
   b.box(w * 0.4, 5, d * 0.4, mat('plaster', '#d8ccb4'), [0, y0 + h + 3, 0]); if (r() < 0.5) { b.add(new T.CylinderGeometry(2.6, 2.6, 5, 14), mat('planks', '#b98552'), [w * 0.25, y0 + h + 6, -d * 0.2]); b.add(new T.ConeGeometry(3, 2.4, 14), mat('metal', '#7a8088'), [w * 0.25, y0 + h + 9.6, -d * 0.2]); }
   const fx = side * (w / 2 + 0.4), shop = ['#1f9f8f', '#e0523a', '#ffb81f', '#3f7fd0', '#8f5bd0'][Math.floor(r() * 5)], cl = mat('cloth', shop), cw = mat('cloth', '#fff6e4');
   b.box(0.4, 6, d * 0.8, glass(), [fx, 4, 0]); for (let i = 0; i < 9; i++) b.box(3.4, 0.22, (d * 0.86) / 9, i % 2 ? cw : cl, [fx + side * 1.6, 7.6, (-0.5 + (i + 0.5) / 9) * d * 0.86], [0, 0, side * -0.32]);
+  if (z > -80) for (let f = 0; f < Math.min(h / 7, 9); f++) { // flower boxes, air conditioners and a fire escape on the street front
+    const y = y0 + 3.2 + f * 7; for (let i = 0; i < 3; i++) { const q = r(), dz = (i - 1) * d * 0.27; if (q < 0.3) { b.box(0.8, 0.6, 3, mat('planks', '#b86a48'), [fx, y - 1.4, dz]); for (let k = 0; k < 4; k++) b.add(new T.IcosahedronGeometry(0.46, 1), mat('leaves', k % 2 ? '#ff8fae' : '#7fd04a'), [fx + side * 0.1, y - 0.85, dz - 1.05 + k * 0.7]); } else if (q < 0.45) { b.box(1.3, 1.3, 2, mat('metal', '#c8ccd4', { roughness: 0.6 }), [fx, y - 0.6, dz], undefined, 0.1); b.box(0.1, 0.9, 1.6, dark(), [fx + side * 0.66, y - 0.6, dz]); } }
+    if (d > 27 && f < 6) { const m = mat('metal', '#3a4a50', { roughness: 0.6 }), e = d * 0.36; b.box(2, 0.16, 5, m, [fx + side * 0.8, y - 2.4, e - 3]); for (let k = 0; k < 6; k++) b.box(0.07, 1.5, 0.07, m, [fx + side * 1.75, y - 1.6, e - 5.4 + k]); b.box(0.09, 0.09, 5, m, [fx + side * 1.75, y - 0.9, e - 3]); b.box(0.5, 0.12, 8, m, [fx + side * 0.9, y + 1.1, e - 3], [0.95, 0, 0]); }
+  }
   const names = ['BAKERY', 'TOYS', 'BOOKS', 'COFFEE', 'PIZZA', 'CAMERAS', 'FLOWERS', 'MUSIC']; panel(g, sign(names[Math.floor(r() * 8)], shop, '#fff6e4'), d * 0.7, 2.2, [x + side * (w / 2 + 1.0), 9.5, z], (side * PI) / 2);
 }
 function streetTree(b, x, z, r) { b.at([x, 0, z], r() * 6); b.box(3, 0.7, 3, mat('plaster', '#d8ccb4'), [0, 0.35, 0], undefined, 0.15); b.add(new T.CylinderGeometry(0.4, 0.55, 6, 8), mat('beam', '#7a5234'), [0, 3.4, 0]); for (const [a, y, c, q] of [[0, 8, 0, 3], [1.4, 7, 0.8, 2.1], [-1.5, 7.2, -0.4, 2.2], [0.2, 9.8, -0.4, 2.1]]) b.box(q * 1.7, q * 1.5, q * 1.7, mat('leaves', '#7fd04a'), [a, y, c], undefined, 0.7); }
@@ -47,15 +53,16 @@ function city() { // the street runs along z; the camera usually looks toward -z
   b.at([0, 0, -262]); const gold = mat('metal', '#f0b83a'); for (const [w, h, y] of [[46, 90, 0], [34, 80, 90], [22, 60, 170]]) { b.box(w, h, w, mat('facade', '#ffffff'), [0, y + h / 2, 0]); b.box(w + 3, 3, w + 3, gold, [0, y + h, 0]); } b.add(new T.ConeGeometry(4, 46, 8), gold, [0, 253, 0]); panel(g, emblem('peak', '#f0a51f'), 24, 24, [0, 136, -244.6]);
   // elevated railway across the street
   const steel = mat('metal', '#3f7f78', { roughness: 0.55, metalness: 0.5 }); b.at([0, 0, -84]); for (let x = -90; x <= 90; x += 30) if (x) b.box(2, 19, 5, steel, [x === 0 ? 0 : x + (Math.abs(x) === 30 ? -Math.sign(x) * 16.5 : 0), 9.5, 0]); b.box(240, 2, 9, steel, [0, 20, 0]); for (const z of [-4.4, 4.4]) b.box(240, 1.6, 0.4, steel, [0, 22, z]);
-  for (let i = 0; i < 3; i++) { const x = -26 + i * 25; b.box(24, 8, 7, mat('skin', '#fff0d0', { roughness: 0.3 }), [x, 26, 0], undefined, 0.8); b.box(24.1, 1.6, 7.1, mat('skin', '#1f9f8f'), [x, 23.6, 0]); for (let k = 0; k < 6; k++) b.box(2.6, 2.8, 7.2, glass(), [x - 9 + k * 3.6, 27, 0], undefined, 0.2); }
-  for (const [x, z, c, a] of [[-6.4, 14, '#3f9fd8', PI], [6.4, 24, '#e0523a', 0], [6.4, -16, '#f8f2e2', 0], [-6.4, -72, '#ffc42e', PI], [6.4, -104, '#8f5bd0', 0], [-6.4, 40, '#1f9f8f', PI]]) { b.at([x, 0, z], a); car(b, c); }
-  for (const s of [-1, 1]) for (let i = 0; i < 9; i++) { const z = 36 - i * 26 - (s > 0 ? 9 : 0); if (Math.abs(z + 40) > 15) { streetTree(b, s * 12.4, z, r); streetLamp(b, s * 10.6, z - 12); } }
+  const train = new T.Group(), c = new Batch(); c.at([0, 0, -84]);
+  for (let i = 0; i < 3; i++) { const x = -26 + i * 25; c.box(24, 8, 7, mat('skin', '#fff0d0', { roughness: 0.3 }), [x, 26, 0], undefined, 0.8); c.box(24.1, 1.6, 7.1, mat('skin', '#1f9f8f'), [x, 23.6, 0]); for (let k = 0; k < 6; k++) c.box(2.6, 2.8, 7.2, glass(), [x - 9 + k * 3.6, 27, 0], undefined, 0.2); } train.add(c.build()); g.add(train);
+  for (const [x, z, c, a] of [[-6.8, 62, '#3f9fd8', PI], [6.8, 52, '#e0523a', 0], [6.8, -16, '#f8f2e2', 0], [-6.4, -72, '#ffc42e', PI], [6.4, -104, '#8f5bd0', 0], [-6.8, 40, '#1f9f8f', PI]]) { b.at([x, 0, z], a); car(b, c); }
+  for (const s of [-1, 1]) for (let i = 0; i < 9; i++) { const z = 36 - i * 26 - (s > 0 ? 9 : 0); if (Math.abs(z + 40) > 15) { streetTree(b, s * 11.3, z, r); streetLamp(b, s * 10.6, z - 12); } }
   b.at([14, 0, 4]); b.add(new T.CylinderGeometry(0.7, 0.8, 2.4, 12), mat('skin', '#e0382f'), [-3, 1.4, 0]); b.add(new T.SphereGeometry(0.7, 12, 8), mat('skin', '#e0382f'), [-3, 2.6, 0]);
   // the roof, at the near end of the street
   const Y = 58, z0 = 108; b.at([0, 0, z0]); b.box(46, Y, 40, mat('facade', '#f8e2b8'), [0, Y / 2 - 0.6, 0]); b.box(46, 0.6, 40, mat('paving', '#d8ccb8'), [0, Y - 0.3, 0]); for (const [w, d, x, z] of [[47, 1, 0, -20], [47, 1, 0, 20], [1, 40, -23, 0], [1, 40, 23, 0]]) b.box(w, z === -20 ? 0.9 : 2, d, white, [x, Y + 0.5, z]);
   b.box(6, 4, 5, mat('metal', '#b8bec8', { roughness: 0.6 }), [-15, Y + 2, -8], undefined, 0.3); b.add(new T.CylinderGeometry(1.7, 1.7, 0.5, 16), dark(), [-15, Y + 4.2, -8]); b.box(9, 9, 8, mat('plaster', '#efe2c8'), [16, Y + 4.5, 8]); b.box(0.3, 14, 0.3, steel, [14, Y + 7, -14]); b.add(new T.SphereGeometry(0.5, 10, 8), mat('glow', '#ff3a2a', { emissiveIntensity: 5 }), [14, Y + 14, -14]);
-  g.add(b.build());
-  return { group: g, spots: { street: [0, 0.02, 0], crossing: [0, 0.02, -40], roof: [0, Y, z0], edge: [0, Y, z0 - 17] }, update() {} };
+  streetDress(b, g); g.add(b.build()); const life = streetLife(g, buildThing);
+  return { group: g, traffic: life.cars, spots: { street: [0, 0.02, 0], crossing: [0, 0.02, -40], roof: [0, Y, z0], edge: [0, Y, z0 - 17], corner: [-8, 0.02, -24] }, update(t) { life.tick(t); train.position.x = ((t * 21 + 60) % 300) - 150; } };
 }
 
 function vault() { // shelves of stolen numbers glowing in glass

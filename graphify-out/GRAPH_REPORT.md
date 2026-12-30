@@ -1,17 +1,17 @@
 # Graph Report - Claude-  (2026-12-30)
 
 ## Corpus Check
-- 289 files · ~348,150 words
+- 290 files · ~378,177 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 13 file(s) not represented in the graph (top: (none) 7, .webmanifest 2, .toml 1)
 
 ## Summary
-- 3603 nodes · 9910 edges · 150 communities (116 shown, 34 thin omitted)
-- Extraction: 91% EXTRACTED · 9% INFERRED · 0% AMBIGUOUS · INFERRED: 894 edges (avg confidence: 0.88)
+- 3669 nodes · 10147 edges · 145 communities (113 shown, 32 thin omitted)
+- Extraction: 91% EXTRACTED · 9% INFERRED · 0% AMBIGUOUS · INFERRED: 932 edges (avg confidence: 0.88)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `a817c2c9`
+- Built from commit: `eccca39f`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -35,12 +35,12 @@
 - memebot
 - box
 - read_wav
-- json
+- studio/pipeline.py
 - subprocess
 - studio/web/app.js
 - create_app
-- random
-- grade.ts
+- camera.py
+- dress.js
 - stage.js
 - Deal
 - cinematic.py
@@ -49,7 +49,7 @@
 - pytest
 - build.ts
 - DB
-- Renderer
+- ._frame
 - test_film_driver.py
 - math
 - json
@@ -58,14 +58,14 @@
 - Bot
 - main
 - studio/pipeline.py
-- src/cast.ts
+- bodyFront
 - test_film_blender.py
 - skill/cast.ts
 - sets.js
-- studio/models.py
+- Script
 - TikTok AI Studio
 - world3d.py
-- skia
+- stick/render.py
 - songstory/render.py
 - Trend scan: 2026-12-26, about 10 AM US Central
 - Progress
@@ -73,7 +73,7 @@
 - tiktok-studio
 - test_film_dsl.py
 - executors.py
-- ease
+- draw.py
 - art.py
 - Story bible + cinematic direction (design, approved 2026-12-03)
 - World
@@ -81,17 +81,17 @@
 - partsflip/app.js
 - produce_film
 - check_film
-- PairSnapshot
+- Position
 - Blocky cinematic story pipeline — design
 - mindset/render.py
 - Catalog.Toggles
-- time
+- Accounts
 - math
 - rig.ts
 - paint.ts
 - bot.py
 - Orchestrator
-- circ
+- write_wav
 - Production engine (2026-12-14)
 - three
 - music.ts
@@ -103,7 +103,7 @@
 - web/logic.js
 - num
 - WindowsSystem
-- test_film_cartoon.py
+- assemble.py
 - steps
 - plan_shots
 - renderOutgoing
@@ -116,20 +116,20 @@
 - numpy
 - hero.js
 - test_units_and_api.py
-- draw.py
+- DealFinder
 - SettingTests
 - city.js
-- rect
+- three
 - mock.luau
 - gyd
 - player.luau
 - Daily run
 - test_film_faces.py
 - kit.js
-- test_fantasy.py
+- test_publishing.py
 - TikTokClient
 - InputDelay.csproj
-- memebot — Solana memecoin scanner & trading bot
+- blender/sets.py
 - InputDelay.Tests.csproj
 - App
 - Strand
@@ -139,79 +139,74 @@
 - partsflip/sw.js
 - humans_at_night.md
 - Review Focus
-- three
-- line
-- Song breakdowns: how a video is made
+- check.js
+- preview_blender.py
+- Agent
 - test_bot.py
 - Draft: Clip Factory render worker prompt for blocky 3D films
 - film/models.py
-- lensblur.ts
-- Agent
-- Http
-- mindset/research.py
-- canvas.py
-- Review Focus
-- FakeTikTok
-- .addFx
-- f
-- moonphase
+- fantasy/package.json
+- AnalyticsManager
+- fetchJson
+- font
+- Pool
 
 ## God Nodes (most connected - your core abstractions)
 1. `create_app()` - 79 edges
 2. `box()` - 59 edges
-3. `CharacterSpec` - 56 edges
-4. `solid()` - 51 edges
-5. `Orchestrator` - 50 edges
-6. `Script` - 45 edges
-7. `Renderer` - 43 edges
-8. `FilmScript` - 42 edges
-9. `ctex()` - 42 edges
-10. `mat()` - 40 edges
+3. `mat()` - 58 edges
+4. `CharacterSpec` - 56 edges
+5. `solid()` - 51 edges
+6. `Orchestrator` - 50 edges
+7. `Script` - 45 edges
+8. `Renderer` - 43 edges
+9. `FilmScript` - 42 edges
+10. `ctex()` - 42 edges
 
 ## Surprising Connections (you probably didn't know these)
+- `Task 3: Shot timing` --references--> `Line`  [INFERRED]
+  docs/superpowers/plans/2026-12-14-blocky-cinematic-pipeline.md → tiktok_studio/studio/film/models.py
 - `Task 1: Story bible models` --references--> `Prop`  [INFERRED]
   docs/superpowers/plans/2026-12-03-story-bible.md → tiktok_studio/cartoon/src/skill/toon.ts
 - `Task 16: Worker hand-off (owner approval needed)` --references--> `FilmScript`  [INFERRED]
   docs/superpowers/plans/2026-12-14-blocky-cinematic-pipeline.md → tiktok_studio/studio/film/models.py
 - `Proposed prompt` --references--> `FilmScript`  [INFERRED]
   docs/superpowers/plans/2026-12-14-worker-prompt-draft.md → tiktok_studio/studio/film/models.py
-- `Characters` --references--> `CharacterSpec`  [INFERRED]
-  docs/superpowers/specs/2026-12-14-blocky-cinematic-pipeline-design.md → tiktok_studio/studio/models.py
-- `Task 8: Camera, lighting and effects (Blender)` --references--> `face_y()`  [INFERRED]
-  docs/superpowers/plans/2026-12-14-blocky-cinematic-pipeline.md → tiktok_studio/studio/film/blender/camera.py
+- `Global Constraints` --references--> `CharacterSpec`  [INFERRED]
+  docs/superpowers/plans/2026-12-14-blocky-cinematic-pipeline.md → tiktok_studio/studio/models.py
 
 ## Import Cycles
 - None detected.
 
-## Communities (150 total, 34 thin omitted)
+## Communities (145 total, 32 thin omitted)
 
 ### Community 0 - "test_strategy.py"
-Cohesion: 0.17
-Nodes (17): EntryConfig, ExitConfig, exit_signal(), ExitSignal, make_snap(), snap(), pos(), test_entry_filters_reject() (+9 more)
+Cohesion: 0.22
+Nodes (18): EntryConfig, ExitConfig, exit_signal(), ExitSignal, momentum_score(), make_snap(), snap(), pos() (+10 more)
 
 ### Community 1 - "re"
-Cohesion: 0.12
-Nodes (22): clean_text(), _matches_any(), haversine_miles(), feed_name(), _id(), _parse_date(), parse_feed(), parse_reddit() (+14 more)
+Cohesion: 0.14
+Nodes (19): clean_text(), haversine_miles(), feed_name(), _id(), _parse_date(), parse_feed(), parse_reddit(), _repair_xml() (+11 more)
 
 ### Community 2 - "Position"
-Cohesion: 0.21
-Nodes (11): cmd_status(), RiskConfig, ClosedTrade, Position, open_rejection(), Portfolio, _pos(), test_cooldown_blacklist_and_daily_loss() (+3 more)
+Cohesion: 0.26
+Nodes (10): cmd_status(), RiskConfig, ClosedTrade, open_rejection(), Portfolio, _pos(), test_cooldown_blacklist_and_daily_loss(), test_exposure_limit() (+2 more)
 
 ### Community 3 - "test_finder_cli.py"
-Cohesion: 0.15
-Nodes (19): cmd_export(), Config, load_config(), _load_file(), rank_deals(), score_deal(), deal(), test_category_filter() (+11 more)
+Cohesion: 0.20
+Nodes (15): Config, load_config(), _load_file(), rank_deals(), deal(), test_category_filter(), test_cli_decode(), test_env_overrides() (+7 more)
 
 ### Community 4 - "dealbot/web/app.js"
-Cohesion: 0.12
-Nodes (36): ago(), CAT, catFilter, directionsUrl(), esc(), fetchJson(), geocode(), init() (+28 more)
+Cohesion: 0.14
+Nodes (28): ago(), CAT, catFilter, directionsUrl(), esc(), init(), isApple, loadStores() (+20 more)
 
 ### Community 5 - "entry"
 Cohesion: 0.04
 Nodes (45): chain, entry, allowed_quote_symbols, max_age_minutes, max_liquidity_usd, max_market_cap_usd, max_price_change_m5_pct, min_age_minutes (+37 more)
 
 ### Community 6 - "dealbot/cli.py"
-Cohesion: 0.19
-Nodes (15): Chain, display(), cmd_deals(), cmd_decode(), cmd_stores(), cmd_test_alert(), cmd_tips(), cmd_watch() (+7 more)
+Cohesion: 0.16
+Nodes (14): display(), cmd_deals(), cmd_decode(), cmd_export(), cmd_stores(), cmd_test_alert(), cmd_tips(), cmd_watch() (+6 more)
 
 ### Community 7 - "env"
 Cohesion: 0.05
@@ -230,56 +225,56 @@ Cohesion: 0.50
 Nodes (3): Channel playbook, Claude Code add-ons, graphify
 
 ### Community 20 - "box"
-Cohesion: 0.14
-Nodes (55): material(), bed(), bench(), bush(), cabinet(), car(), clock(), cloud() (+47 more)
+Cohesion: 0.16
+Nodes (47): material(), bed(), bench(), bush(), cabinet(), car(), clock(), cloud() (+39 more)
 
 ### Community 21 - "read_wav"
-Cohesion: 0.10
-Nodes (16): Task 4: Word alignment, align_words(), _model(), _norm(), estimate_word_times(), kokoro_engine(), syllables(), TTSResult (+8 more)
+Cohesion: 0.11
+Nodes (16): Task 14: `studio film` command (end to end), Task 4: Word alignment, Pipeline stages (each writes a checkpoint file; each can be re-run alone), align_words(), _model(), _norm(), estimate_word_times(), kokoro_engine() (+8 more)
 
-### Community 22 - "json"
-Cohesion: 0.09
-Nodes (17): _load_dotenv(), Settings, cutter(), find_picture(), is_magenta(), lua_source(), main(), plan() (+9 more)
+### Community 22 - "studio/pipeline.py"
+Cohesion: 0.08
+Nodes (4): fake_http(), NotConnected, expires_from(), TikTokError
 
 ### Community 23 - "subprocess"
-Cohesion: 0.08
-Nodes (33): Actor, build_jobs(), Cam, captions(), check_motion(), Crowd, cues(), cut() (+25 more)
+Cohesion: 0.05
+Nodes (44): Actor, approve(), build_jobs(), Cam, captions(), check_motion(), Crowd, cues() (+36 more)
 
 ### Community 24 - "studio/web/app.js"
 Cohesion: 0.12
 Nodes (34): act(), ago(), api(), askToken(), autoFoot(), board(), charCard(), closeModal() (+26 more)
 
 ### Community 25 - "create_app"
-Cohesion: 0.05
-Nodes (25): create_app(), approve(), calendar(), costs(), edit_character(), edit_script(), get_settings(), integrations() (+17 more)
+Cohesion: 0.06
+Nodes (23): create_app(), approve(), calendar(), edit_character(), edit_script(), gen_concepts(), get_settings(), integrations() (+15 more)
 
-### Community 26 - "random"
-Cohesion: 0.08
-Nodes (16): Task 7: Character rig and animation (Blender), main(), render(), bounds(), face_y(), head_frame(), head_point(), hide_ceilings_below() (+8 more)
+### Community 26 - "camera.py"
+Cohesion: 0.16
+Nodes (8): bounds(), face_y(), head_frame(), head_point(), hide_ceilings_below(), _key(), _move(), place_camera()
 
-### Community 27 - "grade.ts"
-Cohesion: 0.13
-Nodes (14): E_CB, E_CR, GRADE_DAY, GRADE_DAY2, GRADE_GOLDEN, GRADE_GOLDEN2, GRADE_STRENGTH, GradeEffect (+6 more)
+### Community 27 - "dress.js"
+Cohesion: 0.17
+Nodes (32): buildThing(), bakery(), beamOf(), buildSheet(), castOf(), cityView(), clock(), dark() (+24 more)
 
 ### Community 28 - "stage.js"
-Cohesion: 0.07
-Nodes (38): shot(), checker(), THINGS, hold(), weapon(), hash(), Post, buildSet() (+30 more)
+Cohesion: 0.06
+Nodes (40): shot(), checker(), THINGS, HOLDS, setCast(), carry(), Post, buildSet() (+32 more)
 
 ### Community 29 - "Deal"
-Cohesion: 0.15
-Nodes (14): chain_for_osm(), detect_chains(), categorize(), find_prices(), mentions_location(), _cents(), decode_price(), PriceSignal (+6 more)
+Cohesion: 0.11
+Nodes (22): Chain, chain_for_osm(), detect_chains(), build(), is_store_deal(), categorize(), enrich(), find_prices() (+14 more)
 
 ### Community 30 - "cinematic.py"
-Cohesion: 0.08
-Nodes (43): Task 2: Sets, props, shots, lighting, transitions, captions, clamp(), ease_out_cubic(), is_blinking(), _ambient(), blurred_set(), _camera(), captions() (+35 more)
+Cohesion: 0.07
+Nodes (44): Task 2: Sets, props, shots, lighting, transitions, captions, arm_angles(), is_blinking(), _ambient(), blurred_set(), _camera(), captions(), clock() (+36 more)
 
 ### Community 31 - "render/sets.py"
-Cohesion: 0.17
-Nodes (12): _glow(), _grad(), _set_base(), draw_prop(), draw_set(), dress_set(), glow(), grad() (+4 more)
+Cohesion: 0.24
+Nodes (9): draw_prop(), draw_set(), dress_set(), glow(), grad(), mix(), palette(), rgb() (+1 more)
 
 ### Community 32 - "toon.ts"
-Cohesion: 0.06
-Nodes (70): extras(), Arms, Blob, blobPts(), bodyFront(), drawArm(), hang(), sh() (+62 more)
+Cohesion: 0.07
+Nodes (51): soft(), creakFx(), snapFx(), splashFx(), Arms, Blob, swingArm(), Build (+43 more)
 
 ### Community 33 - "pytest"
 Cohesion: 0.22
@@ -287,67 +282,63 @@ Nodes (20): FilmScript, lock_series(), deep(), test_old_characterspec_still_vali
 
 ### Community 34 - "build.ts"
 Cohesion: 0.06
-Nodes (82): box(), car(), col(), cyl(), DAY, floorQ(), glow(), mk() (+74 more)
+Nodes (83): box(), buildSet(), car(), col(), cyl(), DAY, floorQ(), glow() (+75 more)
 
 ### Community 35 - "DB"
-Cohesion: 0.12
-Nodes (7): DB, _decode(), _encode(), LLM, LLMError, make_llm(), db()
-
-### Community 36 - "Renderer"
-Cohesion: 0.11
-Nodes (7): ease_out_back(), font(), spring(), _init_worker(), _render_block(), Renderer, Camera
+Cohesion: 0.10
+Nodes (11): costs(), project_cost(), report(), DB, _decode(), _encode(), LLM, LLMError (+3 more)
 
 ### Community 37 - "test_film_driver.py"
 Cohesion: 0.27
 Nodes (14): shot_key(), FakeRunner, jobs(), run(), test_all_jobs_produce_clips(), test_clip_keeps_the_job_frame_size(), test_clip_without_meta_is_rerendered(), test_failed_shot_retried_alone() (+6 more)
 
 ### Community 38 - "math"
-Cohesion: 0.15
-Nodes (12): face_toward(), add_shake(), add_effect(), _glow_sphere(), build_monster(), _cracks(), _eyes(), build_prop() (+4 more)
+Cohesion: 0.16
+Nodes (9): add_shake(), add_effect(), _glow_sphere(), build_monster(), _cracks(), _eyes(), build_prop(), mountain() (+1 more)
 
 ### Community 39 - "json"
-Cohesion: 0.08
-Nodes (26): assemble(), _groups(), _music_ass(), _norm(), subtitles_ass(), _ts(), blender_python(), run_shot() (+18 more)
+Cohesion: 0.06
+Nodes (30): kind_of(), run_batch(), _works(), _chrome(), run_cartoon(), _encode(), _kit_hash(), render_shots() (+22 more)
 
 ### Community 40 - "story.ts"
 Cohesion: 0.05
-Nodes (82): ANCHOR, boots(), BridgeState, Cam, camAt(), CAMS, COUNT, CRANE (+74 more)
+Nodes (80): ANCHOR, boots(), BridgeState, Cam, camAt(), CAMS, COUNT, CRANE (+72 more)
 
 ### Community 41 - "test"
 Cohesion: 0.11
 Nodes (17): run, jobs, test, name, on, pull_request, push, paths (+9 more)
 
 ### Community 42 - "Bot"
-Cohesion: 0.15
-Nodes (3): Bot, Candidate, DexScreener
+Cohesion: 0.14
+Nodes (4): Candidate, DexScreener, PairSnapshot, entry_rejection()
 
 ### Community 43 - "main"
-Cohesion: 0.17
-Nodes (10): DealFinder, find_stores(), geocode(), overpass_query(), parse_overpass(), Location, Store, State (+2 more)
+Cohesion: 0.21
+Nodes (10): _matches_any(), score_deal(), find_stores(), geocode(), overpass_query(), parse_overpass(), Location, Store (+2 more)
 
 ### Community 44 - "studio/pipeline.py"
-Cohesion: 0.08
-Nodes (30): Blocky Cinematic Story Pipeline Implementation Plan, Global Constraints, Builder's calls (settled after the builder check; owner may correct), project_dir(), Animator, build_plan(), _srt(), VideoEditor (+22 more)
+Cohesion: 0.07
+Nodes (32): project_dir(), Animator, build_plan(), _srt(), VideoEditor, bible_problems(), _bts_collage(), _slot_label() (+24 more)
 
-### Community 45 - "src/cast.ts"
-Cohesion: 0.18
-Nodes (9): ell(), EXPR, P2, ring(), Expr, Extra, fxBlob(), mix() (+1 more)
+### Community 45 - "bodyFront"
+Cohesion: 0.11
+Nodes (29): extras(), P, blobPts(), bodyFront(), drawArm(), hang(), sh(), bodySide() (+21 more)
 
 ### Community 46 - "test_film_blender.py"
-Cohesion: 0.07
-Nodes (40): _bpy(), cam_job(), char_job(), dark_fraction(), job(), mean(), settings(), test_aerial_without_subject_establishes_the_town() (+32 more)
+Cohesion: 0.08
+Nodes (44): blender_python(), run_shot(), _bpy(), cam_job(), char_job(), dark_fraction(), job(), mean() (+36 more)
 
 ### Community 47 - "skill/cast.ts"
 Cohesion: 0.05
-Nodes (82): BARE, blank, blob(), BODY, CamInfo, CARD, CHEER, column() (+74 more)
+Nodes (81): BARE, blank, blob(), BODY, CamInfo, CARD, CHEER, column() (+73 more)
 
 ### Community 48 - "sets.js"
-Cohesion: 0.26
-Nodes (28): buildThing(), streetTree(), Batch, instances(), mat(), place(), banner(), boulder() (+20 more)
+Cohesion: 0.25
+Nodes (27): Batch, instances(), place(), banner(), boulder(), BUILD, bunting(), castle() (+19 more)
 
-### Community 49 - "studio/models.py"
-Cohesion: 0.12
-Nodes (14): match_topic(), niche_bank(), offline_concepts(), offline_script(), _rnd(), _short(), _title_for(), BrandKit (+6 more)
+### Community 49 - "Script"
+Cohesion: 0.07
+Nodes (38): Global Constraints, Review Focus, Story Bible + Cinematic Direction Implementation Plan, Task 1: Story bible models, Task 3: Character sheet, Task 4: Per-story cast + SFX + pacing prompt, Task 5: QA, Task 6: Ops (+30 more)
 
 ### Community 50 - "TikTok AI Studio"
 Cohesion: 0.20
@@ -357,13 +348,13 @@ Nodes (9): Architecture, Cost control, Credentials, Quick start (manual), Roadma
 Cohesion: 0.15
 Nodes (8): base_sprite(), Cam, camera_path(), clip_near(), fog(), self_check(), world_for(), test_every_environment_has_a_world()
 
-### Community 52 - "skia"
-Cohesion: 0.24
-Nodes (6): layer(), scene_inner(), f(), frame(), sheet(), _vignette()
+### Community 52 - "stick/render.py"
+Cohesion: 0.14
+Nodes (14): layer(), _camera(), _clip(), frame(), load(), produce(), sheet(), Shot (+6 more)
 
 ### Community 53 - "songstory/render.py"
-Cohesion: 0.07
-Nodes (41): ease_in_out(), character(), active_word(), chunk_at(), chunks(), Actor, Beat, Char (+33 more)
+Cohesion: 0.08
+Nodes (39): ease_in_out(), rain_layer(), active_word(), chunk_at(), chunks(), SongStory, arm_angles(), camera() (+31 more)
 
 ### Community 55 - "Progress"
 Cohesion: 0.33
@@ -374,80 +365,80 @@ Cohesion: 0.25
 Nodes (5): shot(), _script(), test_a_look_changes_clothes_but_not_the_person(), test_every_look_of_the_returning_cast_is_valid(), test_shot_string_fills_defaults_and_optional_fields()
 
 ### Community 64 - "executors.py"
-Cohesion: 0.13
-Nodes (3): ExecutionConfig, JupiterExecutor, test_buy_signs_and_sends()
+Cohesion: 0.10
+Nodes (11): ExecutionConfig, JupiterExecutor, PaperExecutor, Fill, Going live (only after paper results convince you), How it works, Layout, Limitations (+3 more)
 
-### Community 65 - "ease"
-Cohesion: 0.11
-Nodes (19): font_path(), bar(), f(), birds(), countdown(), f(), crowd(), ease() (+11 more)
+### Community 65 - "draw.py"
+Cohesion: 0.05
+Nodes (96): pic(), font_path(), _animal(), make(), f(), at(), bar(), f() (+88 more)
 
 ### Community 66 - "art.py"
-Cohesion: 0.15
-Nodes (18): _capsule(), _cel(), _char_sprite(), _face(), _glow(), _grad(), _moon(), _oval() (+10 more)
+Cohesion: 0.12
+Nodes (20): _capsule(), _cel(), _char_sprite(), character(), _face(), _glow(), _grad(), _moon() (+12 more)
 
 ### Community 67 - "Story bible + cinematic direction (design, approved 2026-12-03)"
 Cohesion: 0.22
 Nodes (8): Approaches, Constraints, Design, Intent, Left to the builder, Non-goals, Ops changes, Story bible + cinematic direction (design, approved 2026-12-03)
 
 ### Community 69 - "index.tsx"
-Cohesion: 0.05
-Nodes (50): postprocessing, postprocessing@^6.39.6, outfit(), Card(), Cut(), ease(), Inner(), InShot (+42 more)
+Cohesion: 0.03
+Nodes (60): postprocessing, ell(), EXPR, outfit(), P2, ring(), Spec, Card() (+52 more)
 
 ### Community 70 - "partsflip/app.js"
 Cohesion: 0.06
 Nodes (43): backup(), blobToDataUrl(), dbp, delPhotos(), delUnused(), download(), expenses, expForm (+35 more)
 
 ### Community 71 - "produce_film"
-Cohesion: 0.15
-Nodes (15): VoiceActor, produce_film(), _thumb(), _voice(), TTS, voice(), FakeRunner, script() (+7 more)
+Cohesion: 0.17
+Nodes (17): produce_film(), _safe(), Checked, Known bug, not fixed, Next, Not checked, Roblox Studio film: handoff (paused Dec 28 2026, unfinished), What exists (+9 more)
 
 ### Community 72 - "check_film"
-Cohesion: 0.21
-Nodes (14): check_film(), _contact_sheet(), _loud_peak(), narration_length_ok(), _vdetect(), _by_name(), good(), test_black_second_fails() (+6 more)
+Cohesion: 0.11
+Nodes (24): Task 13: Film QA, detect(), ffprobe(), flicker_jumps(), loudness(), ModerationVerdict, open_ending(), QualityAssurance (+16 more)
 
-### Community 73 - "PairSnapshot"
+### Community 73 - "Position"
 Cohesion: 0.18
-Nodes (6): Executor, PaperExecutor, Fill, PairSnapshot, entry_rejection(), momentum_score()
+Nodes (3): Bot, Executor, Position
 
 ### Community 74 - "Blocky cinematic story pipeline — design"
-Cohesion: 0.12
-Nodes (16): Anti-goals (failure even if it technically works), Approaches, Blocky cinematic story pipeline — design, Camera and lighting, Characters, Constraints, Decided by the owner, Design (+8 more)
+Cohesion: 0.11
+Nodes (17): Anti-goals (failure even if it technically works), Approaches, Blocky cinematic story pipeline — design, Builder's calls (settled after the builder check; owner may correct), Camera and lighting, Characters, Constraints, Decided by the owner (+9 more)
 
 ### Community 75 - "mindset/render.py"
-Cohesion: 0.08
-Nodes (33): Mindset shorts, What gets a channel paid (from "How I Monetized This YouTube Channel in 7 Days", mr miro), _angles(), draw_figure(), glow_figure(), skeleton(), Beat, MindsetShort (+25 more)
+Cohesion: 0.06
+Nodes (45): Mindset shorts, What gets a channel paid (from "How I Monetized This YouTube Channel in 7 Days", mr miro), _angles(), draw_figure(), glow_figure(), skeleton(), Beat, MindsetShort (+37 more)
 
 ### Community 76 - "Catalog.Toggles"
 Cohesion: 0.08
 Nodes (5): Catalog, ISystem, IsWindows11, FakeSystem, IsWindows11
 
-### Community 77 - "time"
-Cohesion: 0.09
-Nodes (24): Accounts, NotConnected, PublishingManager, creator_info(), disconnect(), tiktok_callback(), tiktok_connect(), chunk_plan() (+16 more)
+### Community 77 - "Accounts"
+Cohesion: 0.22
+Nodes (8): Accounts, creator_info(), disconnect(), tiktok_callback(), tiktok_connect(), SecretBox, test_not_connected_is_reported(), test_tokens_encrypted_and_refreshed()
 
 ### Community 78 - "math"
-Cohesion: 0.09
-Nodes (22): add_extras(), place_characters(), _accessory(), animate(), build_character(), _face_material(), _face_plane(), _hair() (+14 more)
+Cohesion: 0.07
+Nodes (28): Task 7: Character rig and animation (Blender), add_extras(), face_toward(), main(), place_characters(), render(), _colour(), restyle() (+20 more)
 
 ### Community 79 - "rig.ts"
 Cohesion: 0.08
-Nodes (36): Spec, ease(), act(), away(), bend(), curve(), dir(), drawFace() (+28 more)
+Nodes (36): act(), away(), bend(), curve(), dir(), drawFace(), mouth(), DRESS (+28 more)
 
 ### Community 80 - "paint.ts"
 Cohesion: 0.11
-Nodes (46): soft(), beam(), beamHD(), bed(), blotch(), brick(), brickCol(), cache (+38 more)
+Nodes (45): beam(), beamHD(), bed(), blotch(), brick(), brickCol(), cache, chainHD() (+37 more)
 
 ### Community 81 - "bot.py"
-Cohesion: 0.22
-Nodes (6): _build(), cmd_run(), cmd_scan(), main(), load_config(), _merge()
+Cohesion: 0.18
+Nodes (7): _build(), cmd_run(), cmd_scan(), main(), Config, load_config(), _merge()
 
 ### Community 82 - "Orchestrator"
-Cohesion: 0.07
-Nodes (38): Task 1: Story bible models, Task 4: Per-story cast + SFX + pacing prompt, Pipeline stages (each writes a checkpoint file; each can be re-run alone), Context, ArtDirector, cast_spec(), repair_bible(), Scriptwriter (+30 more)
+Cohesion: 0.08
+Nodes (21): Context, main(), _load_dotenv(), Settings, Orchestrator, ctx(), fake_tiktok(), FakeTikTok (+13 more)
 
-### Community 83 - "circ"
-Cohesion: 0.25
-Nodes (19): _bear(), _bird(), circ(), f(), curve(), _deer(), _dino(), f() (+11 more)
+### Community 83 - "write_wav"
+Cohesion: 0.20
+Nodes (10): film_cues(), film_mix(), Line, main(), ShotTime, write_wav(), _shot(), test_cues_spread_over_shots_and_whoosh_on_set_change() (+2 more)
 
 ### Community 84 - "Production engine (2026-12-14)"
 Cohesion: 0.50
@@ -458,16 +449,16 @@ Cohesion: 0.13
 Nodes (21): react, react-dom, @react-three/fiber, @react-three/postprocessing, remotion, @remotion/bundler, @remotion/renderer, @remotion/three (+13 more)
 
 ### Community 86 - "music.ts"
-Cohesion: 0.14
-Nodes (35): add(), add2(), beam(), box(), Built, cyl(), dream(), flat() (+27 more)
+Cohesion: 0.13
+Nodes (38): add(), add2(), beam(), box(), Built, cyl(), dream(), ease() (+30 more)
 
 ### Community 88 - "partsflip/logic.js"
 Cohesion: 0.11
 Nodes (34): openReceipt(), batchInfo(), batchOfItems(), CHANNELS, CONDITIONS, COUNTRIES, COURIERS, DEFAULT_SETTINGS (+26 more)
 
 ### Community 89 - "Http"
-Cohesion: 0.14
-Nodes (13): build(), export(), is_store_deal(), enrich(), Deal, Sources, run(), SourceStatus (+5 more)
+Cohesion: 0.16
+Nodes (7): export(), Http, Sources, run(), SourceStatus, test_export_keeps_store_deals_only(), test_fetch_all_reports_status_and_dedupes()
 
 ### Community 91 - "Channel playbook (TikTok, Facebook Reels, YouTube Shorts)"
 Cohesion: 0.25
@@ -478,8 +469,8 @@ Cohesion: 0.11
 Nodes (3): InputDelay, BackupJson, WindowsTests
 
 ### Community 94 - "web/logic.js"
-Cohesion: 0.12
-Nodes (27): CATEGORIES, categorize(), CATEGORY_RES, CHAIN_KEYS, chainForOsm(), CHAINS, cleanText(), DEFAULTS (+19 more)
+Cohesion: 0.11
+Nodes (29): renderDecode(), CATEGORIES, categorize(), CATEGORY_RES, CHAIN_KEYS, chainForOsm(), CHAINS, cleanText() (+21 more)
 
 ### Community 95 - "num"
 Cohesion: 0.24
@@ -489,9 +480,9 @@ Nodes (27): render(), backupDue(), buyers(), byChannel(), floorPrice(), keptQty(
 Cohesion: 0.16
 Nodes (3): WindowsSystem, FilterKeys, IsWindows11
 
-### Community 97 - "test_film_cartoon.py"
-Cohesion: 0.18
-Nodes (15): _kit_hash(), _jobs(), runner_for(), main(), ShotTime, _drama(), _job(), test_cartoon_job_is_full_screen_30fps_with_the_set_prop() (+7 more)
+### Community 97 - "assemble.py"
+Cohesion: 0.13
+Nodes (19): assemble(), _groups(), _music_ass(), _norm(), subtitles_ass(), _ts(), duration(), _clip() (+11 more)
 
 ### Community 98 - "steps"
 Cohesion: 0.08
@@ -526,28 +517,28 @@ Cohesion: 0.14
 Nodes (16): day(), feeOf(), fillSettings(), load(), openSale(), renderSales(), save(), setDutyPlaceholders() (+8 more)
 
 ### Community 107 - "numpy"
-Cohesion: 0.08
-Nodes (39): Task 11: Audio mix, Task 3: Shot timing, loudness(), film_cues(), film_mix(), mouth_curve(), Line, _add() (+31 more)
+Cohesion: 0.18
+Nodes (19): Task 11: Audio mix, mouth_curve(), _add(), _adsr(), envelope(), generate_music(), _hat(), _kick() (+11 more)
 
 ### Community 108 - "hero.js"
-Cohesion: 0.11
-Nodes (30): drawFace(), EXPR, EXPRESSIONS, eye(), faceTexture(), mouth(), cloud(), soft() (+22 more)
+Cohesion: 0.09
+Nodes (36): PAGE, drawFace(), EXPR, EXPRESSIONS, eye(), faceTexture(), mouth(), ACTIONS (+28 more)
 
 ### Community 109 - "test_units_and_api.py"
-Cohesion: 0.07
-Nodes (27): Task 13: Film QA, bible_problems(), detect(), ffprobe(), flicker_jumps(), ModerationVerdict, open_ending(), QualityAssurance (+19 more)
+Cohesion: 0.11
+Nodes (19): classify_niche(), ContentStrategist, hook_score(), hook_types(), novelty(), _terms(), TrendResearcher, refresh_trends() (+11 more)
 
-### Community 110 - "draw.py"
-Cohesion: 0.15
-Nodes (16): at(), car(), city_far(), city_near(), clock(), earth(), flowers(), hill_far() (+8 more)
+### Community 110 - "DealFinder"
+Cohesion: 0.20
+Nodes (7): DealFinder, State, test_finder_end_to_end(), test_test_alert(), test_watch_once_across_runs(), test_watch_quiet_hides_location_in_errors(), _watch_env()
 
 ### Community 112 - "city.js"
 Cohesion: 0.24
-Nodes (19): bus(), car(), city(), CITY_SETS, dark(), flat(), glass(), jar() (+11 more)
+Nodes (23): bus(), car(), city(), CITY_SETS, dark(), flat(), glass(), jar() (+15 more)
 
-### Community 113 - "rect"
-Cohesion: 0.19
-Nodes (19): f(), door(), f(), forest_far(), hill_near(), _house(), _lamp(), lerp() (+11 more)
+### Community 113 - "three"
+Cohesion: 0.14
+Nodes (14): three, three@^0.180.0, blobMaterial(), CARD_K, cardShade(), GRAD_K, GRAD_KB, TINT_K (+6 more)
 
 ### Community 114 - "mock.luau"
 Cohesion: 0.25
@@ -566,56 +557,52 @@ Cohesion: 0.22
 Nodes (8): 0. Start, 1. Song of the day (the daily video since Dec 30 2026, owner's request), 1b. Stories (paused), 2. Preview, then render (stories only), 3. Check before posting (stories; songs have their own checks in step 1), 4. Post, 5. Record, Daily run
 
 ### Community 118 - "test_film_faces.py"
-Cohesion: 0.25
-Nodes (9): face_png(), face_set(), _rgb(), h(), test_deterministic(), test_expressions_and_mouth_differ(), test_face_set_keys(), test_glowing_eyes_are_bright() (+1 more)
+Cohesion: 0.17
+Nodes (10): Task 10: Render driver with resume, face_png(), face_set(), _rgb(), h(), test_deterministic(), test_expressions_and_mouth_differ(), test_face_set_keys() (+2 more)
 
 ### Community 119 - "kit.js"
-Cohesion: 0.11
-Nodes (24): FX, MAKE, makeFx(), ringGeo, asphalt(), blotch(), canvas(), E (+16 more)
+Cohesion: 0.08
+Nodes (27): cloud(), debris(), FX, MAKE, makeFx(), rays(), ringGeo, soft() (+19 more)
 
-### Community 120 - "test_fantasy.py"
-Cohesion: 0.12
-Nodes (8): kind_of(), run_batch(), test_batch_knows_each_kind_of_script(), test_captions_move_under_the_mouth_while_a_face_fills_the_picture(), test_cuts_fill_the_voice_and_never_drag(), test_every_script_is_valid_and_hooks_and_ends_open(), test_frame_check_reports_faults_except_the_contact_a_shot_allows(), test_only_a_checked_and_unchanged_video_can_be_approved()
+### Community 120 - "test_publishing.py"
+Cohesion: 0.38
+Nodes (10): PublishingManager, connect(), _ready_project(), test_approve_without_tiktok_connection(), test_direct_post_end_to_end(), test_duplicate_upload_prevented(), test_inbox_upload_is_not_reported_as_published(), test_privacy_must_be_allowed_and_is_not_retried() (+2 more)
+
+### Community 121 - "TikTokClient"
+Cohesion: 0.14
+Nodes (5): chunk_plan(), TikTokClient, total_chunks(), test_authorize_url_and_error_mapping(), test_chunk_plan_follows_tiktok_rules()
 
 ### Community 122 - "InputDelay.csproj"
 Cohesion: 0.29
 Nodes (6): net10.0, Microsoft.NET.Sdk, Avalonia.Fonts.Inter (11.3.24), Avalonia.Skia (11.3.24), Avalonia.Themes.Simple (11.3.24), Avalonia.Win32 (11.3.24)
 
-### Community 123 - "memebot — Solana memecoin scanner & trading bot"
-Cohesion: 0.29
-Nodes (6): Going live (only after paper results convince you), How it works, Layout, Limitations, memebot — Solana memecoin scanner & trading bot, Quick start
+### Community 123 - "blender/sets.py"
+Cohesion: 0.24
+Nodes (8): hex_rgb(), control_room(), _ground(), _pal(), plain(), _room(), _shell(), silo()
 
 ### Community 124 - "InputDelay.Tests.csproj"
 Cohesion: 0.33
 Nodes (5): net10.0, Microsoft.NET.Sdk, Microsoft.NET.Test.Sdk (17.14.1), xunit (2.9.3), xunit.runner.visualstudio (3.1.4)
 
 ### Community 127 - "hex_rgb"
-Cohesion: 0.17
-Nodes (16): char_preview(), hex_rgb(), shade(), _accessory(), arm_angles(), _blob(), _dot_face(), _face() (+8 more)
+Cohesion: 0.14
+Nodes (18): char_preview(), hex_rgb(), shade(), spring(), _accessory(), _blob(), _dot_face(), _face() (+10 more)
 
 ### Community 128 - "PartsFlip GY"
 Cohesion: 0.50
 Nodes (3): PartsFlip GY, Run, Test
 
 ### Community 133 - "Review Focus"
-Cohesion: 0.17
-Nodes (12): Review Focus, Task 10: Render driver with resume, Task 12: Assembly and subtitles, Task 14: `studio film` command (end to end), Task 15: Real benchmark and tuning, Task 16: Worker hand-off (owner approval needed), Task 1: Film script models, Task 2: Series cast store (+4 more)
+Cohesion: 0.18
+Nodes (11): Review Focus, Task 12: Assembly and subtitles, Task 15: Real benchmark and tuning, Task 16: Worker hand-off (owner approval needed), Task 1: Film script models, Task 2: Series cast store, Task 3: Shot timing, Task 5: Face textures (+3 more)
 
-### Community 134 - "three"
-Cohesion: 0.14
-Nodes (13): playwright-core, three, dependencies, playwright-core@^1.56.0, three@0.180.0, name, private, type (+5 more)
-
-### Community 135 - "line"
-Cohesion: 0.13
-Nodes (15): bike(), f(), body(), cctv(), f(), eye_diagram(), f(), light() (+7 more)
-
-### Community 136 - "Song breakdowns: how a video is made"
-Cohesion: 0.33
-Nodes (5): Limits, Make one, Rules, Song breakdowns: how a video is made, Words for shots
+### Community 134 - "check.js"
+Cohesion: 0.28
+Nodes (5): AIR, ray, thin(), V(), WAYS
 
 ### Community 137 - "test_bot.py"
-Cohesion: 0.16
-Nodes (11): Config, SafetyConfig, evaluate_report(), RugCheck, SafetyVerdict, make_bot(), Market, raw_pair() (+3 more)
+Cohesion: 0.17
+Nodes (10): SafetyConfig, evaluate_report(), RugCheck, SafetyVerdict, make_bot(), Market, raw_pair(), test_buys_safe_token_skips_unsafe_and_takes_profit() (+2 more)
 
 ### Community 138 - "Draft: Clip Factory render worker prompt for blocky 3D films"
 Cohesion: 0.33
@@ -625,49 +612,45 @@ Nodes (5): Draft: Clip Factory render worker prompt for blocky 3D films, Known r
 Cohesion: 0.39
 Nodes (5): CameraSpec, CharInShot, FilmSet, Monster, Shot
 
-### Community 140 - "lensblur.ts"
-Cohesion: 0.12
-Nodes (6): GrainEffect, LensBlur, LensBlurEffect, MAIN, PRE, Stage
-
-### Community 141 - "Agent"
-Cohesion: 0.22
-Nodes (4): Agent, AnalyticsManager, analytics(), analytics_manual()
-
-### Community 143 - "mindset/research.py"
-Cohesion: 0.24
-Nodes (10): _get(), parse_feed(), parse_shorts(), rising(), scan(), shorts(), suggestions(), test_research_reads_titles_and_views_from_a_channel_page() (+2 more)
-
-### Community 144 - "canvas.py"
-Cohesion: 0.24
-Nodes (5): _draw_lines(), draw_text_block(), fit_text(), rounded(), wrap()
-
-### Community 145 - "Review Focus"
+### Community 140 - "fantasy/package.json"
 Cohesion: 0.29
-Nodes (6): Global Constraints, Review Focus, Story Bible + Cinematic Direction Implementation Plan, Task 3: Character sheet, Task 5: QA, Task 6: Ops
+Nodes (7): playwright-core, dependencies, playwright-core@^1.56.0, three@0.180.0, name, private, type
 
-### Community 148 - "f"
-Cohesion: 0.67
-Nodes (3): _animal(), make(), f()
+### Community 141 - "AnalyticsManager"
+Cohesion: 0.43
+Nodes (3): AnalyticsManager, analytics(), analytics_manual()
+
+### Community 142 - "fetchJson"
+Cohesion: 0.47
+Nodes (6): fetchJson(), geocode(), loadDeals(), loadFeed(), reverseGeocode(), placeFromNominatim()
+
+### Community 144 - "font"
+Cohesion: 0.15
+Nodes (10): _draw_lines(), draw_text_block(), ease_out_back(), ease_out_cubic(), fit_text(), font(), rounded(), wrap() (+2 more)
+
+### Community 147 - "Pool"
+Cohesion: 0.33
+Nodes (3): draw(), makeEntry(), Pool
 
 ## Knowledge Gaps
 - **19 isolated node(s):** `Scope`, `WriteScoped`, `Avalonia.Fonts.Inter (11.3.24)`, `Avalonia.Skia (11.3.24)`, `Avalonia.Themes.Simple (11.3.24)` (+14 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1005 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **34 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1023 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **32 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Task 1: Story bible models` connect `Orchestrator` to `toon.ts`, `studio/pipeline.py`, `Review Focus`?**
-  _High betweenness centrality (0.306) - this node is a cross-community bridge._
+- **Why does `Task 1: Story bible models` connect `Script` to `toon.ts`, `studio/pipeline.py`?**
+  _High betweenness centrality (0.318) - this node is a cross-community bridge._
 - **Are the 9 inferred relationships involving `create_app()` (e.g. with `Context` and `Accounts`) actually correct?**
   _`create_app()` has 9 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `Scope`, `WriteScoped`, `Avalonia.Fonts.Inter (11.3.24)` to the rest of the system?**
   _19 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `re` be split into smaller, more focused modules?**
-  _Cohesion score 0.12121212121212122 - nodes in this community are weakly interconnected._
-- **Why does `Prop` connect `toon.ts` to `Orchestrator`?**
-  _High betweenness centrality (0.306) - this node is a cross-community bridge._
+  _Cohesion score 0.14022988505747128 - nodes in this community are weakly interconnected._
+- **Why does `Prop` connect `toon.ts` to `Script`?**
+  _High betweenness centrality (0.318) - this node is a cross-community bridge._
 - **Should `dealbot/web/app.js` be split into smaller, more focused modules?**
-  _Cohesion score 0.12012012012012012 - nodes in this community are weakly interconnected._
-- **Why does `CharacterSpec` connect `studio/pipeline.py` to `create_app`, `cinematic.py`, `pytest`, `Renderer`, `test_film_blender.py`, `studio/models.py`, `test_film_dsl.py`, `Blocky cinematic story pipeline — design`, `Orchestrator`, `test_units_and_api.py`, `test_film_faces.py`, `hex_rgb`, `Review Focus`, `film/models.py`?**
-  _High betweenness centrality (0.206) - this node is a cross-community bridge._
+  _Cohesion score 0.14285714285714285 - nodes in this community are weakly interconnected._
+- **Why does `CharacterSpec` connect `studio/pipeline.py` to `read_wav`, `studio/pipeline.py`, `create_app`, `cinematic.py`, `pytest`, `test_film_blender.py`, `Script`, `test_film_dsl.py`, `Blocky cinematic story pipeline — design`, `Orchestrator`, `test_units_and_api.py`, `test_film_faces.py`, `hex_rgb`, `Review Focus`, `film/models.py`?**
+  _High betweenness centrality (0.198) - this node is a cross-community bridge._

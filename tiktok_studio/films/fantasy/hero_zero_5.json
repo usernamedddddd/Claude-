@@ -7,7 +7,7 @@
  "mood": "dramatic",
  "lines": [
   {
-   "text": "You just fell sixty floors with a zero over your head.",
+   "text": "You just fell sixty floors with a zero over your head. You should be dead.",
    "shots": [
     {
      "set": "city",
@@ -23,7 +23,7 @@
       {
        "who": "theo",
        "act": "drop",
-       "expr": "cry",
+       "expr": "scared",
        "look": "torn",
        "num": [
         "0"
@@ -46,6 +46,67 @@
       {
        "k": "lines",
        "a": 0.6
+      },
+      {
+       "k": "lightning",
+       "t": 0.4
+      }
+     ]
+    },
+    {
+     "set": "city",
+     "cam": {
+      "size": "wide",
+      "move": "push",
+      "on": "",
+      "yaw": -8,
+      "pitch": 14,
+      "high": 2
+     },
+     "actors": [],
+     "light": "storm",
+     "life": 0,
+     "props": [
+      {
+       "kind": "rubblepile",
+       "at": [
+        0,
+        0,
+        0
+       ]
+      }
+     ],
+     "fx": [
+      {
+       "k": "rubble",
+       "at": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "k": "shock",
+       "at": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "k": "smoke",
+       "at": [
+        0,
+        0,
+        -2
+       ]
+      },
+      {
+       "k": "rain"
+      },
+      {
+       "k": "shake",
+       "a": 1.2
       }
      ]
     }
@@ -60,13 +121,13 @@
      "whoosh"
     ],
     [
-     0.9,
-     "vine_boom"
+     0.55,
+     "explosion"
     ]
    ]
   },
   {
-   "text": "You should be dead. But somebody caught you.",
+   "text": "But somebody caught you.",
    "shots": [
     {
      "set": "under",
@@ -76,12 +137,18 @@
       "on": "theo",
       "yaw": 10,
       "pitch": 34,
-      "high": 2
+      "high": 2,
+      "then": {
+       "yaw": -8,
+       "pitch": 24,
+       "scale": 0.8,
+       "at": 0.3
+      }
      },
      "actors": [
       {
        "who": "theo",
-       "act": "fall",
+       "act": "lie",
        "expr": "sleepy",
        "look": "torn",
        "num": [
@@ -89,37 +156,24 @@
        ],
        "at": [
         0,
-        0,
+        0.3,
         0
        ],
-       "swap": {
-        "t": 0.6,
-        "expr": "shocked"
-       }
+       "swap": [
+        {
+         "t": 0.6,
+         "expr": "awe"
+        }
+       ]
+      }
+     ],
+     "enter": "dark",
+     "fx": [
+      {
+       "k": "motes",
+       "color": "#ffcf8a"
       }
      ]
-    },
-    {
-     "set": "under",
-     "cam": {
-      "size": "full",
-      "move": "crane",
-      "on": "",
-      "yaw": 0,
-      "pitch": 4,
-      "high": 3.4
-     },
-     "actors": [],
-     "crowd": {
-      "n": 11,
-      "act": "lift",
-      "expr": "happy",
-      "radius": 5,
-      "nums": [
-       "0"
-      ],
-      "first": 30
-     }
     }
    ],
    "mood": "mystery",
@@ -157,9 +211,26 @@
        "expr": "laugh",
        "num": [
         "0"
-       ]
+       ],
+       "gaze": "down",
+       "swap": {
+        "t": 0.6,
+        "act": "shrug",
+        "expr": "smug",
+        "gaze": "cam"
+       }
       }
-     ]
+     ],
+     "crowd": {
+      "n": 5,
+      "act": "look",
+      "expr": "worried",
+      "radius": 6,
+      "nums": [
+       "0"
+      ],
+      "first": 30
+     }
     }
    ],
    "speaker": "ruth",
@@ -176,9 +247,16 @@
       "size": "wide",
       "move": "crane",
       "on": "",
-      "yaw": 4,
-      "pitch": 3,
-      "high": 6
+      "yaw": -14,
+      "pitch": 5,
+      "high": 6,
+      "then": {
+       "yaw": 12,
+       "pitch": 3,
+       "high": 4,
+       "scale": 0.8,
+       "at": 0.15
+      }
      },
      "actors": [],
      "crowd": {
@@ -189,36 +267,52 @@
       "nums": [
        "0"
       ],
-      "first": 30
+      "first": 30,
+      "holds": [
+       "mug",
+       null,
+       "box",
+       "broom",
+       null
+      ]
      },
-     "fx": [
+     "props": [
       {
-       "k": "motes",
-       "color": "#ffcf8a"
+       "kind": "table",
+       "at": [
+        -3,
+        0,
+        2
+       ]
+      },
+      {
+       "kind": "chair",
+       "at": [
+        -3,
+        0,
+        5
+       ],
+       "turn": 180
+      },
+      {
+       "kind": "dog",
+       "at": [
+        3.6,
+        0,
+        3
+       ],
+       "turn": -30
+      },
+      {
+       "kind": "crate",
+       "at": [
+        6,
+        0,
+        0
+       ],
+       "turn": 20
       }
-     ]
-    },
-    {
-     "set": "under",
-     "cam": {
-      "size": "full",
-      "move": "dolly",
-      "on": "",
-      "yaw": 20,
-      "pitch": 3,
-      "high": 3.4
-     },
-     "actors": [],
-     "crowd": {
-      "n": 9,
-      "act": "idle",
-      "expr": "sad",
-      "radius": 5,
-      "nums": [
-       "0"
-      ],
-      "first": 40
-     },
+     ],
      "fx": [
       {
        "k": "motes",
@@ -239,29 +333,49 @@
    ]
   },
   {
-   "text": "The baker is here. The nurse. The whole school. Nobody believed them either.",
+   "text": "They have soup. They have lamps made out of bottles. They do not have one single number.",
    "shots": [
     {
      "set": "under",
      "cam": {
-      "size": "medium",
-      "move": "push",
+      "size": "full",
+      "move": "dolly",
       "on": "",
-      "yaw": 8,
-      "pitch": 1,
-      "high": 5
+      "yaw": 18,
+      "pitch": 3,
+      "high": 3.6
      },
      "actors": [],
      "crowd": {
-      "n": 1,
-      "act": "idle",
-      "expr": "sad",
-      "radius": 0,
+      "n": 8,
+      "act": "hold",
+      "expr": "soft",
+      "radius": 5,
       "nums": [
        "0"
       ],
-      "first": 20
-     }
+      "first": 40,
+      "holds": [
+       "mug",
+       "bread",
+       "basket"
+      ]
+     },
+     "fx": [
+      {
+       "k": "motes",
+       "color": "#ffcf8a"
+      },
+      {
+       "k": "lamp",
+       "at": [
+        0,
+        8,
+        2
+       ],
+       "color": "#ffb060"
+      }
+     ]
     },
     {
      "set": "under",
@@ -269,25 +383,503 @@
       "size": "full",
       "move": "push",
       "on": "",
-      "yaw": -8,
-      "pitch": 3,
-      "high": 3.4
+      "yaw": -12,
+      "pitch": 2,
+      "high": 2.8
      },
      "actors": [],
+     "props": [
+      {
+       "kind": "dog",
+       "at": [
+        0,
+        0,
+        1
+       ],
+       "turn": 20
+      }
+     ],
+     "fx": [
+      {
+       "k": "motes",
+       "color": "#ffcf8a"
+      }
+     ],
      "crowd": {
-      "n": 9,
-      "act": "slump",
-      "expr": "sad",
-      "radius": 5,
+      "n": 7,
+      "act": "clap",
+      "expr": "happy",
+      "radius": 6,
       "nums": [
        "0"
       ],
-      "first": 30
+      "kids": true,
+      "first": 44
      }
     }
    ],
    "emphasis": [
-    "nobody"
+    "soup",
+    "single"
+   ]
+  },
+  {
+   "text": "And on one long wall, somebody has painted every single name he ever took.",
+   "shots": [
+    {
+     "set": "under",
+     "cam": {
+      "size": "medium",
+      "move": "push",
+      "on": "",
+      "yaw": 0,
+      "pitch": 0,
+      "high": 3.9,
+      "scale": 1.1,
+      "roll": 3,
+      "blur": 0.012
+     },
+     "actors": [],
+     "props": [
+      {
+       "kind": "chalk",
+       "at": [
+        0,
+        3.9,
+        0
+       ],
+       "text": [
+        "TAKEN",
+        "RUTH  33",
+        "SAM  29",
+        "ALI  47",
+        "THEO  100"
+       ],
+       "face": ""
+      }
+     ],
+     "life": 0
+    },
+    {
+     "set": "under",
+     "cam": {
+      "size": "medium",
+      "move": "push",
+      "on": "theo",
+      "yaw": -10,
+      "pitch": 0
+     },
+     "actors": [
+      {
+       "who": "theo",
+       "act": "lookup",
+       "expr": "awe",
+       "look": "torn",
+       "num": [
+        "0"
+       ],
+       "at": [
+        0,
+        0,
+        0
+       ],
+       "swap": {
+        "t": 0.55,
+        "act": "look",
+        "expr": "cry"
+       }
+      }
+     ],
+     "fx": [
+      {
+       "k": "lamp",
+       "at": [
+        2,
+        5,
+        3
+       ],
+       "color": "#ffb060"
+      }
+     ]
+    }
+   ],
+   "emphasis": [
+    "wall",
+    "every"
+   ],
+   "sfx": [
+    [
+     0.3,
+     "sparkle"
+    ]
+   ]
+  },
+  {
+   "text": "The baker is here now, too. He can't look at you.",
+   "shots": [
+    {
+     "set": "under",
+     "cam": {
+      "size": "medium",
+      "move": "push",
+      "on": "baker",
+      "yaw": 10,
+      "pitch": 0,
+      "then": {
+       "size": "close",
+       "yaw": -6,
+       "at": 0.4
+      }
+     },
+     "actors": [
+      {
+       "who": "baker",
+       "act": "slump",
+       "expr": "sad",
+       "num": [
+        "0"
+       ],
+       "gaze": "down",
+       "swap": [
+        {
+         "t": 0.6,
+         "expr": "cry",
+         "gaze": "left"
+        }
+       ]
+      }
+     ],
+     "fx": [
+      {
+       "k": "motes",
+       "color": "#ffcf8a"
+      }
+     ]
+    }
+   ],
+   "emphasis": [
+    "baker"
+   ]
+  },
+  {
+   "text": "I held a sign, kid. I'm sorry.",
+   "shots": [
+    {
+     "set": "under",
+     "cam": {
+      "size": "full",
+      "move": "push",
+      "on": "",
+      "yaw": 14,
+      "pitch": 1,
+      "high": 4,
+      "scale": 1.2
+     },
+     "actors": [
+      {
+       "who": "baker",
+       "act": "reach",
+       "expr": "cry",
+       "num": [
+        "0"
+       ],
+       "at": [
+        2.2,
+        0,
+        0
+       ],
+       "turn": -44,
+       "gaze": "theo"
+      },
+      {
+       "who": "theo",
+       "act": "slump",
+       "expr": "sad",
+       "look": "torn",
+       "num": [
+        "0"
+       ],
+       "at": [
+        -2.2,
+        0,
+        0.6
+       ],
+       "turn": 48,
+       "gaze": "down",
+       "swap": {
+        "t": 0.6,
+        "expr": "soft",
+        "gaze": "baker"
+       }
+      }
+     ]
+    }
+   ],
+   "speaker": "baker",
+   "emphasis": [
+    "sorry"
+   ],
+   "pause": 0.3
+  },
+  {
+   "text": "Is there any soup left?",
+   "shots": [
+    {
+     "set": "under",
+     "cam": {
+      "size": "medium",
+      "move": "push",
+      "on": "theo",
+      "yaw": 10,
+      "pitch": 0
+     },
+     "actors": [
+      {
+       "who": "theo",
+       "act": "nod",
+       "expr": "soft",
+       "look": "torn",
+       "num": [
+        "0"
+       ],
+       "at": [
+        0,
+        0,
+        0
+       ],
+       "gaze": "left",
+       "swap": {
+        "t": 0.5,
+        "expr": "happy"
+       }
+      }
+     ]
+    }
+   ],
+   "speaker": "theo",
+   "emphasis": [
+    "soup"
+   ],
+   "pause": 0.4,
+   "sfx": [
+    [
+     0.9,
+     "pop"
+    ]
+   ]
+  },
+  {
+   "text": "I was the first one, you know. He was just a boy, and he was crying. So I shook his hand.",
+   "shots": [
+    {
+     "set": "under",
+     "cam": {
+      "size": "medium",
+      "move": "push",
+      "on": "ruth",
+      "yaw": 12,
+      "pitch": 0
+     },
+     "actors": [
+      {
+       "who": "ruth",
+       "act": "talk",
+       "expr": "sad",
+       "num": [
+        "0"
+       ],
+       "hold": "mug",
+       "swap": {
+        "t": 0.6,
+        "expr": "soft",
+        "gaze": "up"
+       }
+      }
+     ],
+     "fx": [
+      {
+       "k": "lamp",
+       "at": [
+        2,
+        5,
+        3
+       ],
+       "color": "#ffb060"
+      }
+     ]
+    },
+    {
+     "set": "hall",
+     "cam": {
+      "size": "full",
+      "move": "orbit",
+      "on": "",
+      "yaw": 10,
+      "pitch": 2,
+      "high": 3.2,
+      "scale": 1.05,
+      "amount": 0.6
+     },
+     "actors": [
+      {
+       "who": "ruth",
+       "act": "shake",
+       "expr": "soft",
+       "look": "young",
+       "num": [
+        "33",
+        "0"
+       ],
+       "at": [
+        2,
+        0,
+        0
+       ],
+       "turn": -78,
+       "gaze": "apex"
+      },
+      {
+       "who": "apex",
+       "act": "shake",
+       "expr": "cry",
+       "look": "boy",
+       "num": [
+        "0",
+        "33"
+       ],
+       "at": [
+        -1.7,
+        0,
+        0.2
+       ],
+       "turn": 80,
+       "gaze": "ruth"
+      }
+     ],
+     "flashback": true,
+     "enter": "glow",
+     "allow": [
+      "hand",
+      "arm"
+     ],
+     "fx": [
+      {
+       "k": "rays"
+      },
+      {
+       "k": "lamp",
+       "at": [
+        0,
+        4,
+        2
+       ],
+       "color": "#ffb52e",
+       "t": 0.5,
+       "rise": 16
+      }
+     ]
+    }
+   ],
+   "speaker": "ruth",
+   "mood": "mystery",
+   "emphasis": [
+    "first",
+    "crying"
+   ],
+   "pause": 0.3,
+   "sfx": [
+    [
+     0.6,
+     "sparkle"
+    ]
+   ]
+  },
+  {
+   "text": "And up there in the rain, your sister is still looking for you.",
+   "shots": [
+    {
+     "set": "city",
+     "cam": {
+      "size": "wide",
+      "move": "push",
+      "on": "",
+      "yaw": -10,
+      "pitch": 6,
+      "high": 3.4,
+      "scale": 0.85,
+      "then": {
+       "size": "medium",
+       "on": "mia",
+       "yaw": 10,
+       "pitch": 2,
+       "at": 0.35
+      }
+     },
+     "actors": [
+      {
+       "who": "mia",
+       "act": "hold",
+       "expr": "cry",
+       "num": [
+        "12"
+       ],
+       "at": [
+        0,
+        0,
+        2
+       ],
+       "hold": "umbrella",
+       "gaze": "up"
+      }
+     ],
+     "light": "storm",
+     "life": 0,
+     "props": [
+      {
+       "kind": "poster",
+       "at": [
+        -3,
+        3.2,
+        -4
+       ],
+       "text": [
+        "MISSING",
+        "MY BROTHER"
+       ],
+       "face": "theo/happy",
+       "scale": 0.6,
+       "turn": 14
+      },
+      {
+       "kind": "barrier",
+       "at": [
+        5,
+        0,
+        -4
+       ],
+       "turn": -14
+      }
+     ],
+     "fx": [
+      {
+       "k": "rain"
+      },
+      {
+       "k": "lightning",
+       "t": 0.55
+      }
+     ]
+    }
+   ],
+   "emphasis": [
+    "still",
+    "looking"
+   ],
+   "sfx": [
+    [
+     0.55,
+     "boom"
+    ]
    ]
   },
   {
@@ -296,11 +888,16 @@
     {
      "set": "under",
      "cam": {
-      "size": "close",
+      "size": "medium",
       "move": "push",
       "on": "theo",
-      "yaw": -10,
-      "pitch": 0
+      "yaw": -14,
+      "pitch": 0,
+      "then": {
+       "size": "close",
+       "yaw": 4,
+       "at": 0.3
+      }
      },
      "actors": [
       {
@@ -315,7 +912,12 @@
         0,
         0,
         0
-       ]
+       ],
+       "swap": {
+        "t": 0.6,
+        "act": "look",
+        "expr": "sad"
+       }
       }
      ]
     }
@@ -325,6 +927,48 @@
     "nothing"
    ],
    "pause": 0.3
+  },
+  {
+   "text": "I took everything he had, and I still fell.",
+   "shots": [
+    {
+     "set": "under",
+     "cam": {
+      "size": "close",
+      "move": "push",
+      "on": "theo",
+      "yaw": 10,
+      "pitch": 0
+     },
+     "actors": [
+      {
+       "who": "theo",
+       "act": "no",
+       "expr": "cry",
+       "look": "torn",
+       "num": [
+        "0"
+       ],
+       "at": [
+        0,
+        0,
+        0
+       ],
+       "gaze": "down",
+       "swap": {
+        "t": 0.6,
+        "act": "idle",
+        "gaze": "cam"
+       }
+      }
+     ]
+    }
+   ],
+   "speaker": "theo",
+   "emphasis": [
+    "fell"
+   ],
+   "pause": 0.2
   },
   {
    "text": "Good. Then there is room.",
@@ -342,10 +986,14 @@
       {
        "who": "ruth",
        "act": "idle",
-       "expr": "determined",
+       "expr": "soft",
        "num": [
         "0"
-       ]
+       ],
+       "swap": {
+        "t": 0.4,
+        "expr": "determined"
+       }
       }
      ]
     }
@@ -363,7 +1011,51 @@
    ]
   },
   {
-   "text": "And then, they line up.",
+   "text": "Every hit you take, you keep. She read it in the paper.",
+   "shots": [
+    {
+     "set": "under",
+     "cam": {
+      "size": "medium",
+      "move": "push",
+      "on": "ruth",
+      "yaw": -12,
+      "pitch": 0
+     },
+     "actors": [
+      {
+       "who": "ruth",
+       "act": "look",
+       "expr": "smug",
+       "num": [
+        "0"
+       ],
+       "hold": "paper",
+       "says": [
+        "HERO ZERO",
+        "HOW HE DOES IT"
+       ],
+       "face": "theo:beaten/soft",
+       "swap": {
+        "t": 0.6,
+        "gaze": "cam"
+       }
+      }
+     ]
+    }
+   ],
+   "emphasis": [
+    "keep"
+   ],
+   "sfx": [
+    [
+     0.4,
+     "ding"
+    ]
+   ]
+  },
+  {
+   "text": "And then, one by one, they line up.",
    "shots": [
     {
      "set": "under",
@@ -378,8 +1070,8 @@
      "actors": [
       {
        "who": "theo",
-       "act": "idle",
-       "expr": "shocked",
+       "act": "gasp",
+       "expr": "awe",
        "look": "torn",
        "num": [
         "0"
@@ -401,7 +1093,16 @@
        "0"
       ],
       "first": 30
-     }
+     },
+     "allow": [
+      "face hidden"
+     ],
+     "fx": [
+      {
+       "k": "motes",
+       "color": "#ffcf8a"
+      }
+     ]
     }
    ],
    "mood": "epic",
@@ -417,7 +1118,7 @@
    ]
   },
   {
-   "text": "One by one, everybody gives you the last thing they have. One punch.",
+   "text": "Everybody gives you the last thing they have. One punch.",
    "shots": [
     {
      "set": "under",
@@ -453,14 +1154,14 @@
        "turn": 62
       },
       {
-       "who": "bolt",
+       "who": "baker",
        "act": "punch",
-       "expr": "sad",
+       "expr": "cry",
        "num": [
         "0"
        ],
        "at": [
-        2.4,
+        2.7,
         0,
         0
        ],
@@ -574,6 +1275,138 @@
    ]
   },
   {
+   "text": "The nurse hits you for every night shift she ever worked.",
+   "shots": [
+    {
+     "set": "under",
+     "cam": {
+      "size": "medium",
+      "move": "crash",
+      "on": "nurse",
+      "yaw": 24,
+      "pitch": 0
+     },
+     "actors": [
+      {
+       "who": "nurse",
+       "act": "scream",
+       "expr": "angry",
+       "num": [
+        "0"
+       ],
+       "swap": {
+        "t": 0.35,
+        "act": "punch",
+        "expr": "determined"
+       }
+      }
+     ],
+     "fx": [
+      {
+       "k": "lines",
+       "t": 0.35,
+       "a": 0.5
+      },
+      {
+       "k": "shake",
+       "t": 0.5
+      }
+     ]
+    }
+   ],
+   "emphasis": [
+    "every"
+   ],
+   "sfx": [
+    [
+     0.6,
+     "impact"
+    ]
+   ]
+  },
+  {
+   "text": "The kindergarten gets in line twice.",
+   "shots": [
+    {
+     "set": "under",
+     "cam": {
+      "size": "full",
+      "move": "push",
+      "on": "",
+      "yaw": -8,
+      "pitch": 3,
+      "high": 2.8,
+      "scale": 1.05
+     },
+     "actors": [
+      {
+       "who": "theo",
+       "act": "crouch",
+       "expr": "laugh",
+       "look": "torn",
+       "num": [
+        "88"
+       ],
+       "at": [
+        0,
+        0,
+        0
+       ]
+      }
+     ],
+     "crowd": {
+      "n": 7,
+      "act": "punch",
+      "expr": "laugh",
+      "radius": 5,
+      "nums": [
+       "0"
+      ],
+      "kids": true,
+      "first": 40
+     },
+     "fx": [
+      {
+       "k": "sparks",
+       "at": [
+        0,
+        3,
+        1.4
+       ],
+       "t": 0.3
+      },
+      {
+       "k": "sparks",
+       "at": [
+        0.6,
+        2,
+        1.4
+       ],
+       "t": 0.6
+      }
+     ]
+    }
+   ],
+   "emphasis": [
+    "twice"
+   ],
+   "pause": 0.2,
+   "sfx": [
+    [
+     0.3,
+     "pop"
+    ],
+    [
+     0.5,
+     "pop"
+    ],
+    [
+     0.7,
+     "pop"
+    ]
+   ]
+  },
+  {
    "text": "The grandma enjoys hers a little too much.",
    "shots": [
     {
@@ -595,6 +1428,16 @@
        ]
       }
      ],
+     "crowd": {
+      "n": 5,
+      "act": "cheer",
+      "expr": "laugh",
+      "radius": 7,
+      "nums": [
+       "0"
+      ],
+      "first": 30
+     },
      "fx": [
       {
        "k": "slash",
@@ -627,6 +1470,87 @@
    ]
   },
   {
+   "text": "And the last one in the line is the baker's little dog. Even he bites you.",
+   "shots": [
+    {
+     "set": "under",
+     "cam": {
+      "size": "full",
+      "move": "push",
+      "on": "",
+      "yaw": 14,
+      "pitch": 4,
+      "high": 2.8,
+      "scale": 1,
+      "then": {
+       "yaw": -8,
+       "pitch": 6,
+       "high": 2.2,
+       "scale": 0.75,
+       "at": 0.4
+      }
+     },
+     "actors": [
+      {
+       "who": "theo",
+       "act": "lookup",
+       "expr": "laugh",
+       "look": "torn",
+       "num": [
+        "511",
+        "512"
+       ],
+       "at": [
+        -1.4,
+        0,
+        0
+       ],
+       "swap": {
+        "t": 0.5,
+        "act": "look",
+        "expr": "shocked"
+       }
+      }
+     ],
+     "props": [
+      {
+       "kind": "dog",
+       "at": [
+        1.7,
+        0,
+        0.6
+       ],
+       "turn": -70
+      }
+     ],
+     "crowd": {
+      "n": 7,
+      "act": "laugh",
+      "expr": "laugh",
+      "radius": 7,
+      "nums": [
+       "0"
+      ],
+      "first": 30
+     }
+    }
+   ],
+   "emphasis": [
+    "bites"
+   ],
+   "pause": 0.2,
+   "sfx": [
+    [
+     0.7,
+     "pop"
+    ],
+    [
+     0.9,
+     "ding"
+    ]
+   ]
+  },
+  {
    "text": "Fifty. Two hundred. Five hundred. Your number does not stop.",
    "shots": [
     {
@@ -647,7 +1571,11 @@
        "count": [
         50,
         512
-       ]
+       ],
+       "swap": {
+        "t": 0.7,
+        "expr": "determined"
+       }
       }
      ],
      "fx": [
@@ -660,6 +1588,14 @@
        "k": "runes",
        "on": "theo",
        "t": 0.1
+      },
+      {
+       "k": "debris",
+       "on": "theo"
+      },
+      {
+       "k": "flicker",
+       "t": 0.3
       }
      ]
     },
@@ -684,6 +1620,16 @@
        "wind": 1.4
       }
      ],
+     "crowd": {
+      "n": 8,
+      "act": "cheer",
+      "expr": "awe",
+      "radius": 9,
+      "nums": [
+       "0"
+      ],
+      "first": 30
+     },
      "fx": [
       {
        "k": "flash",
@@ -696,6 +1642,10 @@
       },
       {
        "k": "runes",
+       "on": "theo"
+      },
+      {
+       "k": "debris",
        "on": "theo"
       },
       {
@@ -725,42 +1675,85 @@
    "pause": 0.4
   },
   {
-   "text": "At that exact moment, Apex stops pretending.",
+   "text": "At that exact moment, on live television, Apex stops pretending.",
    "shots": [
     {
-     "set": "city",
+     "set": "news",
      "cam": {
       "size": "full",
-      "move": "crane",
-      "on": "apex",
+      "move": "push",
+      "on": "",
       "yaw": 12,
-      "pitch": -10
+      "pitch": 0,
+      "high": 5,
+      "scale": 1.2,
+      "then": {
+       "size": "medium",
+       "on": "apex",
+       "yaw": -6,
+       "pitch": -4,
+       "at": 0.4
+      }
      },
      "actors": [
       {
        "who": "apex",
-       "act": "power",
-       "expr": "evil",
-       "look": "dark",
+       "act": "idle",
+       "expr": "happy",
        "num": [
         "99"
        ],
        "at": [
+        2.3,
         0,
-        2,
-        -4
+        -2
        ],
-       "wind": 1.4
+       "turn": -12,
+       "gaze": "anchor",
+       "swap": [
+        {
+         "t": 0.6,
+         "act": "power",
+         "expr": "evil",
+         "gaze": "cam"
+        }
+       ]
+      },
+      {
+       "who": "anchor",
+       "act": "talk",
+       "expr": "happy",
+       "num": [
+        "31"
+       ],
+       "at": [
+        -2.6,
+        0,
+        -1.6
+       ],
+       "turn": 20,
+       "gaze": "apex",
+       "swap": {
+        "t": 0.62,
+        "act": "shock",
+        "expr": "scared"
+       }
       }
      ],
-     "spot": "roof",
-     "light": "storm",
      "fx": [
       {
-       "k": "aura",
-       "on": "apex",
-       "color": "#ff5a2a"
+       "k": "alarm",
+       "t": 0.6,
+       "a": 0.7
+      },
+      {
+       "k": "flicker",
+       "t": 0.55
       }
+     ],
+     "allow": [
+      "head",
+      "number"
      ]
     }
    ],
@@ -770,7 +1763,7 @@
    ],
    "sfx": [
     [
-     0.4,
+     0.6,
      "boom"
     ]
    ]
@@ -803,7 +1796,11 @@
         0,
         -4
        ],
-       "wind": 1.4
+       "wind": 1.4,
+       "swap": {
+        "t": 0.7,
+        "act": "raise"
+       }
       }
      ],
      "spot": "roof",
@@ -818,6 +1815,10 @@
        "k": "orbs",
        "on": "apex",
        "size": -1
+      },
+      {
+       "k": "lightning",
+       "t": 0.5
       }
      ]
     }
@@ -844,8 +1845,8 @@
      "light": "night",
      "crowd": {
       "n": 9,
-      "act": "look",
-      "expr": "shocked",
+      "act": "lookup",
+      "expr": "scared",
       "radius": 8,
       "nums": [
        "41",
@@ -861,6 +1862,11 @@
       {
        "k": "flash",
        "color": "#ff5a2a"
+      },
+      {
+       "k": "dim",
+       "t": 0.15,
+       "a": 0.55
       }
      ]
     },
@@ -872,7 +1878,8 @@
       "on": "",
       "yaw": 6,
       "pitch": 3,
-      "high": 2.8
+      "high": 3.6,
+      "scale": 1.1
      },
      "actors": [
       {
@@ -884,27 +1891,40 @@
         0
        ],
        "at": [
-        1.8,
+        2,
         0,
         1
        ]
       },
       {
-       "who": "mia",
-       "act": "shock",
+       "who": "bolt",
+       "act": "reel",
        "expr": "cry",
        "count": [
-        12,
+        61,
         0
        ],
        "at": [
-        -1.6,
+        -2.2,
         0,
-        2
-       ]
+        0
+       ],
+       "move": 0.2
       }
      ],
-     "light": "night"
+     "light": "night",
+     "life": 0,
+     "fx": [
+      {
+       "k": "orbs",
+       "at": [
+        0,
+        0,
+        -4
+       ],
+       "size": -1
+      }
+     ]
     }
    ],
    "emphasis": [
@@ -920,10 +1940,97 @@
      "drone"
     ]
    ],
-   "pause": 0.5
+   "pause": 0.4
   },
   {
-   "text": "Then the ground starts to glow. Part six.",
+   "text": "And then, he looks down at your sister.",
+   "shots": [
+    {
+     "set": "city",
+     "cam": {
+      "size": "wide",
+      "move": "push",
+      "on": "",
+      "yaw": 14,
+      "pitch": 10,
+      "high": 5,
+      "then": {
+       "size": "full",
+       "on": "mia",
+       "yaw": -8,
+       "pitch": 6,
+       "scale": 0.8,
+       "at": 0.4
+      }
+     },
+     "actors": [
+      {
+       "who": "apex",
+       "act": "hover",
+       "expr": "evil",
+       "look": "dark",
+       "num": [
+        "900"
+       ],
+       "at": [
+        2.4,
+        3,
+        -8
+       ],
+       "gaze": "mia",
+       "wind": 1.4
+      },
+      {
+       "who": "mia",
+       "act": "cower",
+       "expr": "scared",
+       "num": [
+        "12"
+       ],
+       "at": [
+        -1.4,
+        0,
+        2
+       ]
+      }
+     ],
+     "light": "night",
+     "life": 0,
+     "allow": [
+      "head",
+      "number"
+     ],
+     "fx": [
+      {
+       "k": "aura",
+       "on": "apex",
+       "color": "#ff5a2a"
+      },
+      {
+       "k": "motes",
+       "color": "#ff5a2a",
+       "rise": 2
+      }
+     ]
+    }
+   ],
+   "emphasis": [
+    "sister"
+   ],
+   "pause": 0.3,
+   "sfx": [
+    [
+     0.4,
+     "heartbeat"
+    ],
+    [
+     0.8,
+     "gasp_sting"
+    ]
+   ]
+  },
+  {
+   "text": "Under her feet, the ground starts to glow. Part six.",
    "shots": [
     {
      "set": "city",
@@ -932,11 +2039,38 @@
       "move": "push",
       "on": "",
       "yaw": -8,
-      "pitch": 8,
-      "high": 2
+      "pitch": 10,
+      "high": 2.6,
+      "then": {
+       "size": "full",
+       "yaw": 8,
+       "pitch": 14,
+       "scale": 0.95,
+       "at": 0.3
+      }
      },
-     "actors": [],
+     "actors": [
+      {
+       "who": "mia",
+       "act": "look",
+       "expr": "scared",
+       "num": [
+        "12"
+       ],
+       "at": [
+        0,
+        0,
+        0
+       ],
+       "swap": {
+        "t": 0.6,
+        "act": "gasp",
+        "expr": "awe"
+       }
+      }
+     ],
      "light": "night",
+     "life": 0,
      "fx": [
       {
        "k": "runes",
@@ -945,10 +2079,20 @@
         0,
         0
        ],
-       "size": 15
+       "size": 15,
+       "t": 0.2
       },
       {
        "k": "aura",
+       "at": [
+        0,
+        0,
+        -7
+       ],
+       "t": 0.4
+      },
+      {
+       "k": "debris",
        "at": [
         0,
         0,
@@ -958,16 +2102,18 @@
       },
       {
        "k": "shake",
-       "t": 0.3
+       "t": 0.5
       },
       {
-       "k": "rubble",
+       "k": "lamp",
        "at": [
         0,
-        0,
-        0
+        1.5,
+        3
        ],
-       "t": 0.5
+       "t": 0.25,
+       "color": "#5ff2ff",
+       "size": 1.6
       }
      ]
     }
@@ -1005,10 +2151,14 @@
   "ruth": {
    "voice": "af_heart",
    "pitch": 0.92
+  },
+  "baker": {
+   "voice": "bm_george",
+   "pitch": 0.95
   }
  },
  "thumb": {
-  "line": 10,
+  "line": 21,
   "shot": 1,
   "at": 0.7,
   "text": "1000 zeros"

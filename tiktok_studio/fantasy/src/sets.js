@@ -4,6 +4,7 @@ import { Water } from 'three/addons/objects/Water.js';
 import { mat, Batch, rbox, rng, instances, place, textures } from './kit.js';
 import { emblem } from './hero.js';
 import { CITY_SETS } from './city.js';
+import { ROOMS } from './dress.js';
 
 const PI = Math.PI;
 
@@ -17,7 +18,9 @@ export const LIGHTS = {
   night: { sun: ['#b9ceff', 2.6, [-0.45, 0.8, 0.5]], hemi: ['#7f98dc', '#3a4468', 0.95], sky: ['#070d2c', '#2c4684', '#5a72ac', '#141c42', 0.42, 1], fog: ['#263c70', 45, 420], exp: 1.4, env: 0.45 },
   cave: { sun: ['#e4f0ff', 2.3, [0.35, 0.8, 0.75]], hemi: ['#5a86a8', '#2a2438', 0.75], sky: ['#02040a', '#0a1a28', '#000000', '#000000', 0], fog: ['#0a1c2a', 18, 120], exp: 1.2, env: 0.35 },
   vault: { sun: ['#fff0dc', 2.2, [0.3, 0.8, 0.8]], hemi: ['#a890d8', '#3a2c48', 0.8], sky: ['#080614', '#1a1230', '#000000', '#000000', 0], fog: ['#1a1230', 30, 150], exp: 1.2, env: 0.4 },
-  under: { sun: ['#ffe2b8', 2.4, [-0.4, 0.8, 0.8]], hemi: ['#d8a878', '#3a2c30', 0.75], sky: ['#0a0806', '#2a1c18', '#000000', '#000000', 0], fog: ['#2a1c18', 34, 170], exp: 1.2, env: 0.4 },
+  home: { sun: ['#fff0d4', 2.2, [0.45, 0.8, 0.8]], hemi: ['#ffe6d8', '#8a6a60', 0.62], sky: ['#a89088', '#d8c0a8', '#000000', '#000000', 0], fog: ['#f0d8b0', 80, 400], exp: 0.96, env: 0.4 },
+  evening: { sun: ['#ffc890', 2.1, [-0.6, 0.6, 0.7]], hemi: ['#d8c0d0', '#8a6468', 1.0], sky: ['#3a2a4a', '#c87a5a', '#000000', '#000000', 0], fog: ['#7a4a50', 60, 300], exp: 1.12, env: 0.35 },
+  under: { sun: ['#ffe2b8', 2.4, [-0.4, 0.8, 0.8]], hemi: ['#e0b890', '#6a5048', 1.0], sky: ['#0a0806', '#2a1c18', '#000000', '#000000', 0], fog: ['#2a1c18', 34, 170], exp: 1.2, env: 0.4 },
 };
 
 // ---------- sky, painted once per preset into an equirect map ----------
@@ -270,7 +273,7 @@ function castle(_sun, army) { // the army stands between the hero (at z = 14) an
   return { group: g, spots: { field: [0, 0, 6], ranks: [0, 0, -14], gate: [0, 0, -78] }, update() {} };
 }
 
-const BUILD = { village, meadow, cavern, castle, ...CITY_SETS };
+const BUILD = { village, meadow, cavern, castle, ...CITY_SETS, ...ROOMS };
 export const SETS = Object.keys(BUILD);
 export const buildSet = (name, sunDir, army) => BUILD[name](sunDir, army);
 export const setWind = (t) => (wind.value = t);

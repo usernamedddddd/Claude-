@@ -90,5 +90,19 @@ const MAKE = {
     return { o, tick(t) { m.material.uniforms.t.value = t; m.material.uniforms.a.value = Math.min(t / 0.25, 1); m.rotation.y = t * 0.25; } };
   },
 };
-export const FX = [...Object.keys(MAKE), 'flash', 'shake', 'lines'];
+Object.assign(MAKE, {
+  rays(r, f) { // shafts of sun between the buildings, with dust in them
+    const o = new T.Group(), m = [...Array(5)].map((_, i) => { const x = new T.Mesh(new T.PlaneGeometry(2.2 + r() * 2.4, 46), glowMat('void main(){ float e=smoothstep(0.,.4,vUv.x)*smoothstep(1.,.6,vUv.x)*smoothstep(0.,.35,vUv.y)*smoothstep(1.,.75,vUv.y); gl_FragColor=vec4(c,e*a*(.75+.25*n(vec2(vUv.x*5.+t*.2,vUv.y*3.)))); }', { c: { value: new T.Color(f.color ?? '#ffdf9a') } })); x.position.set(-13 + i * 6 + r() * 2, 14, -9 - r() * 10); x.rotation.z = -0.5; x.userData.h = r() * 6; o.add(x); return x; }), p = cloud(60, f.color ?? '#ffe6b0', 0.14), v = [...Array(60)].map(() => [(r() - 0.5) * 26, r() * 12, 6 - r() * 20, r() * 6]); o.add(p);
+    return { o, tick(t) { for (const x of m) { x.material.uniforms.t.value = t; x.material.uniforms.a.value = (f.a ?? 0.2) * (0.8 + 0.2 * Math.sin(t * 0.8 + x.userData.h)); } move(p, (i) => { const [x, y, z, h] = v[i]; return [x + Math.sin(t * 0.6 + h), (y + t * 0.25) % 12, z]; }); } };
+  },
+  lamp(r, f) { // a coloured light on the scene that breathes: a screen, a fire, a power
+    const l = new T.PointLight(f.color ?? '#5ff2ff', 0, 40, 1.6), o = new T.Group(); o.add(l); return { o, tick(t) { l.intensity = (f.size ?? 1) * 42 * Math.min(t / 0.3, 1) * (0.82 + 0.18 * Math.sin(t * (f.rise ?? 5))); } };
+  },
+  rain(r) { const n = 420, g = new T.BufferGeometry(), P = new Float32Array(n * 6), v = [...Array(n)].map(() => [(r() - 0.5) * 44, r() * 26, (r() - 0.6) * 44, 34 + r() * 12]); g.setAttribute('position', new T.BufferAttribute(P, 3)); const o = new T.LineSegments(g, new T.LineBasicMaterial({ color: '#cfe0ff', transparent: true, opacity: 0.5 })); o.frustumCulled = false; o.raycast = () => {};
+    return { o, tick(t) { v.forEach(([x, y, z, s], i) => { const q = ((y - t * s) % 26 + 26) % 26; P.set([x, q, z, x + 0.1, q + 1.1, z], i * 6); }); g.attributes.position.needsUpdate = true; } }; },
+  debris(r, f) { // small stones that lift off the ground when a power wakes
+    const m = mat('rock', '#c8beb0'), o = new T.Group(), c = [...Array(30)].map(() => { const x = new T.Mesh(new T.DodecahedronGeometry(0.1 + r() * 0.28), m), a = r() * 6.283, q = 2.6 + r() * 7; x.castShadow = true; x.userData = [Math.cos(a) * q, Math.sin(a) * q, 0.5 + r() * 1.6, r() * 6]; o.add(x); return x; }); return { o, tick(t) { for (const x of c) { const [a, b, s, h] = x.userData; x.position.set(a, 0.15 + s * t * (f.rise ?? 1) + Math.sin(t * 2 + h) * 0.15, b); x.rotation.set(t * s + h, t + h, 0); } } };
+  },
+});
+export const FX = [...Object.keys(MAKE), 'flash', 'shake', 'lines', 'dim', 'flicker', 'alarm', 'lightning'];
 export const makeFx = (f, seed) => (MAKE[f.k] ? MAKE[f.k](rng(seed), f) : null);

@@ -163,6 +163,12 @@ Object.assign(PAINT, {
   asphalt(c, h, r) { c.fillStyle = '#dcdcdc'; c.fillRect(0, 0, N, N); h.fillStyle = '#888'; h.fillRect(0, 0, N, N); blotch(c, r, 40, 70, 0.08); speckle(c, r, 14000, 2, 0.25); speckle(h, r, 12000, 2, 0.4); },
   paving(c, h, r) { c.fillStyle = '#8f8a80'; c.fillRect(0, 0, N, N); h.fillStyle = '#000'; h.fillRect(0, 0, N, N); for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) { const v = 205 + r() * 45; c.fillStyle = `rgb(${v},${v - 4},${v - 12})`; c.fillRect(i * 128 + 3, j * 128 + 3, 122, 122); pillow(h, i * 128 + 3, j * 128 + 3, 122, 122, 5, 80, 200); } speckle(c, r, 5000, 3, 0.1); },
 });
+Object.assign(PAINT, { // clothes that are not all one plain cloth
+  stripe(c, h, r) { PAINT.cloth(c, h, r); for (let y = 0; y < N; y += 128) { c.fillStyle = 'rgba(70,70,90,.5)'; c.fillRect(0, y, N, 52); } },
+  plaid(c, h, r) { PAINT.cloth(c, h, r); for (let y = 0; y < N; y += 128) { c.fillStyle = 'rgba(30,20,50,.3)'; c.fillRect(0, y, N, 46); c.fillRect(y, 0, 46, N); c.fillStyle = 'rgba(255,255,255,.55)'; c.fillRect(0, y + 78, N, 9); c.fillRect(y + 78, 0, 9, N); } },
+  denim(c, h, r) { PAINT.cloth(c, h, r); blotch(c, r, 14, 120, 0.12); for (let i = -N; i < N; i += 7) for (const g of [c, h]) { g.strokeStyle = 'rgba(0,0,0,.14)'; g.lineWidth = 2; g.beginPath(); g.moveTo(i, 0); g.lineTo(i + N, N); g.stroke(); } for (const x of [120, 376]) { c.setLineDash([12, 8]); c.strokeStyle = '#ffd890'; c.lineWidth = 4; c.beginPath(); c.moveTo(x, 0); c.lineTo(x, N); c.stroke(); c.setLineDash([]); } },
+  knit(c, h, r) { c.fillStyle = '#f2f2f2'; c.fillRect(0, 0, N, N); h.fillStyle = '#444'; h.fillRect(0, 0, N, N); for (let y = 0; y < N; y += 24) for (let x = 0; x < N; x += 32) for (const s of [0, 16]) for (const [g, a, b] of [[c, '#d6d6d6', '#ffffff'], [h, '#888', '#fff']]) { g.strokeStyle = a; g.lineWidth = 11; g.lineCap = 'round'; g.beginPath(); g.moveTo(x + s + (s ? 11 : 3), y); g.lineTo(x + 14 + (s ? 3 : -1), y + 17); g.stroke(); g.strokeStyle = b; g.lineWidth = 5; g.stroke(); } },
+});
 const texCache = {};
 export function textures(kind) {
   if (texCache[kind]) return texCache[kind];
@@ -181,7 +187,7 @@ export function textures(kind) {
 }
 
 // kind -> [world units per tile, roughness, metalness, bump strength]
-const SURFACE = { facade: [28, 0.6, 0, 0.8], asphalt: [12, 0.9, 0, 0.5], paving: [10, 0.85, 0, 0.8], planks: [4, 0.75, 0, 1], beam: [3, 0.8, 0, 1], cobble: [7, 0.85, 0, 1.2], bricks: [8, 0.85, 0, 1], plaster: [6, 0.92, 0, 0.7], tiles: [5, 0.6, 0, 1.1], grass: [9, 0.95, 0, 0.8], rock: [9, 0.9, 0, 1.3], leaves: [4, 0.8, 0, 1.2], cloth: [2, 0.85, 0, 0.7], leather: [2, 0.55, 0, 0.8] };
+const SURFACE = { facade: [28, 0.6, 0, 0.8], asphalt: [12, 0.9, 0, 0.5], paving: [10, 0.85, 0, 0.8], planks: [4, 0.75, 0, 1], beam: [3, 0.8, 0, 1], cobble: [7, 0.85, 0, 1.2], bricks: [8, 0.85, 0, 1], plaster: [6, 0.92, 0, 0.7], tiles: [5, 0.6, 0, 1.1], grass: [9, 0.95, 0, 0.8], rock: [9, 0.9, 0, 1.3], leaves: [4, 0.8, 0, 1.2], cloth: [2, 0.85, 0, 0.7], stripe: [2.2, 0.85, 0, 0.7], plaid: [2.4, 0.85, 0, 0.7], denim: [2.2, 0.9, 0, 0.9], knit: [1.6, 0.95, 0, 1.2], leather: [2, 0.55, 0, 0.8] };
 const matCache = {};
 export function mat(kind, color = '#ffffff', o = {}) {
   const key = kind + color + JSON.stringify(o);
@@ -228,7 +234,7 @@ export class Batch { // thousands of static parts become one mesh per material
   box(w, h, d, material, pos, rot, r = 0) { return this.add(r ? rbox(w, h, d, r) : new T.BoxGeometry(w, h, d), material, pos, rot); }
   build() {
     const out = new T.Group();
-    for (const [m, list] of this.by) { const x = new T.Mesh(mergeGeometries(list), m); x.castShadow = x.receiveShadow = !m.userData.noShadow; out.add(x); }
+    for (const [m, list] of this.by) { const x = new T.Mesh(mergeGeometries(list), m); x.receiveShadow = !m.userData.noShadow; x.castShadow = x.receiveShadow && !m.userData.noCast; out.add(x); }
     return out;
   }
 }

@@ -39,12 +39,35 @@ def test_script_words_match_the_renderer():
     for fx in get_args(F.FxKind):
         assert re.search(rf"^  {fx}\(", SRC["fx"], re.M) or f"'{fx}'" in SRC["fx"], fx
     for name in get_args(F.SetName):
-        assert f"function {name}(" in SRC["sets"] + SRC["city"], name
-        assert all(re.search(rf"\b{s}: \[", SRC["sets"] + SRC["city"]) for s in F.SPOTS[name]), name
+        assert f"function {name}(" in SRC["sets"] + SRC["city"] + SRC["dress"], name
+        assert all(re.search(rf"\b{s}: \[", SRC["sets"] + SRC["city"] + SRC["dress"]) for s in F.SPOTS[name]), name
     for light in get_args(F.Light):
         assert re.search(rf"^  {light}: \{{ sun", SRC["sets"], re.M), light
     for thing in get_args(F.Thing):
-        assert re.search(rf"\b{thing}\b", SRC["city"].split("const THING = {")[1].split("};")[0]), thing
+        assert re.search(rf"\b{thing}\b", SRC["city"].split("const THING = {")[1].split("};")[0] + SRC["dress"].split("const EXTRA = {")[1].split("\n};")[0] + SRC["dress"].split("const PAGE = {")[1].split("\n};")[0]), thing
+
+
+def test_props_rooms_and_transitions_exist_in_the_renderer():
+    assert all(re.search(rf"\b{h}\b", SRC["dress"].split("const HAND = {")[1]) for h in get_args(F.Hold))
+    trans = SRC["stage"].split("trans: [")[1].split("]")[0]
+    assert set(get_args(F.Trans)) == set(re.findall(r"'(\w+)'", trans))
+
+
+def test_a_new_place_opens_with_a_transition_and_a_travelling_take_may_run_longer():
+    ep = F.Episode.model_validate_json((ROOT / "films" / "fantasy" / "hero_zero_1.json").read_text())
+    cuts = [{"line": i, "shot": k} for i, ln in enumerate(ep.lines) for k in range(len(ln.shots))]
+    how, shots = F.transitions(ep, cuts), [s for ln in ep.lines for s in ln.shots]
+    assert how[0] == ""
+    for a, b, h in zip(shots, shots[1:], how[1:]):
+        assert b.enter not in ("", "cut") or bool(h) == (b.enter == "" and (a.set, a.spot, a.light) != (b.set, b.spot, b.light))
+    assert {F.longest(s) for s in shots} == {F.MAX_CUT, F.MAX_TAKE}
+
+
+def test_hero_zero_parts_are_long_enough_to_tell_a_whole_story():
+    for i in range(1, 7):
+        ep = F.Episode.model_validate_json((ROOT / "films" / "fantasy" / f"hero_zero_{i}.json").read_text())
+        assert sum(len(ln.text.split()) for ln in ep.lines) >= 230 and len({s.set for ln in ep.lines for s in ln.shots}) >= 2
+        assert sum(bool(s.cam.then) for ln in ep.lines for s in ln.shots) >= 6, "too few long moving takes"
 
 
 def test_scripts_only_ask_for_sounds_that_exist():
@@ -100,6 +123,7 @@ def test_batch_knows_each_kind_of_script():
 
 def test_frame_check_reports_faults_except_the_contact_a_shot_allows(tmp_path, monkeypatch):
     ep = F.Episode.model_validate_json((ROOT / "films" / "fantasy" / "hero_zero_1.json").read_text())
+    ep.lines[0] = next(ln for ln in ep.lines if len(ln.shots) == 2)
     ep.lines[0].shots[0].allow = ["feet in the ground"]
     cuts = [{"line": 0, "shot": 0}, {"line": 0, "shot": 1}]
     fault = [{"kind": "feet in the ground"}, {"kind": "floats"}]
@@ -111,6 +135,7 @@ def test_frame_check_reports_faults_except_the_contact_a_shot_allows(tmp_path, m
 
 def test_captions_move_under_the_mouth_while_a_face_fills_the_picture(tmp_path):
     ep = F.Episode.model_validate_json((ROOT / "films" / "fantasy" / "hero_zero_1.json").read_text())
+    ep.lines[0] = next(ln for ln in ep.lines if len(ln.shots) == 2)
     ep.lines[0].shots[0].cam.size, ep.lines[0].shots[1].cam.size = "wide", "close"
     cuts = [{"line": 0, "shot": 0, "frames": 60}, {"line": 0, "shot": 1, "frames": 60}]
     ass = F.captions(ep, [{"word": "one", "start": 0.5, "end": 0.9}, {"word": "over", "start": 1.8, "end": 2.2}, {"word": "two", "start": 2.5, "end": 2.9}], tmp_path / "c.ass", 4, cuts).read_text()
@@ -118,3 +143,10 @@ def test_captions_move_under_the_mouth_while_a_face_fills_the_picture(tmp_path):
     over = [r for r in ass.splitlines() if r.endswith("}OVER")]  # said over the cut: high before it, low after it
     assert len(over) == 2 and f"540,{F.CAPTION_Y})" in over[0] and f"540,{F.CAPTION_Y_FACE})" in over[1]
     assert ass.count(",Tag,") == 1
+
+
+def test_captions_drop_when_a_travelling_camera_arrives_at_a_face(tmp_path):
+    ep = F.Episode.model_validate_json((ROOT / "films" / "fantasy" / "hero_zero_1.json").read_text())
+    i, ln = next((i, ln) for i, ln in enumerate(ep.lines) if ln.shots[0].cam.then and ln.shots[0].cam.then.size == "close" and ln.shots[0].cam.size != "close")
+    ass = F.captions(ep, [{"word": "one", "start": 0.2, "end": 0.5}, {"word": "two", "start": 3.4, "end": 3.8}], tmp_path / "c.ass", 4, [{"line": i, "shot": 0, "frames": 120}]).read_text()
+    assert f"540,{F.CAPTION_Y})" in ass.split("}ONE")[0].splitlines()[-1] and f"540,{F.CAPTION_Y_FACE})" in ass.split("}TWO")[0].splitlines()[-1]

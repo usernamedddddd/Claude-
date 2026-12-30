@@ -30,23 +30,30 @@ KIT = ROOT / "fantasy"
 CAST = json.loads((KIT / "cast.json").read_text())
 FPS, W, H = 30, 1080, 1920
 LEAD, GAP, TAIL, CARD_S = 0.12, 0.12, 0.35, 2.0
-MIN_CUT, MAX_CUT = 1.4, 4.0  # seconds a shot may stay up
+MIN_CUT, MAX_CUT, MAX_TAKE = 1.4, 4.0, 7.0  # seconds a shot may stay up; a take whose camera travels to a second framing (`then`) may run longer
+LENGTH = (90, 150)  # seconds a full episode runs, end card included
 CAPTION_Y, CAPTION_Y_FACE = 1330, 1520  # lower third, above the apps' own caption and buttons; under the mouth when a face fills the picture
 
 # The renderer's vocabulary; tests/test_fantasy.py checks these lists against the renderer itself.
-SetName = Literal["village", "meadow", "cavern", "castle", "city", "vault", "under"]
-Light = Literal["day", "morning", "golden", "storm", "night", "cave", "vault", "under"]
+SetName = Literal["village", "meadow", "cavern", "castle", "city", "vault", "under", "home", "hall", "bakery", "news", "penthouse"]
+Light = Literal["day", "morning", "golden", "storm", "night", "cave", "vault", "home", "evening", "under"]
 Act = Literal["idle", "walk", "run", "talk", "point", "laugh", "cheer", "reach", "pull", "raise", "look", "shock", "slump", "kneel", "fall",
-              "stance", "slash", "power", "arms", "march", "punch", "hit", "block", "lift", "fly", "hover", "drop", "shake"]
-Expr = Literal["neutral", "happy", "proud", "laugh", "shocked", "sad", "cry", "angry", "determined", "pain", "sparkle", "evil", "sleepy"]
+              "stance", "slash", "power", "arms", "march", "punch", "hit", "block", "lift", "fly", "hover", "drop", "shake", "nod", "no", "wave", "clap", "gasp", "cower", "crouch", "carry", "trudge", "hold", "phone", "push", "sit", "land", "pump", "shrug",
+              "facepalm", "sneak", "getup", "lie", "hug", "lookup", "glance", "scream", "picket", "sweep", "reel"]
+Expr = Literal["neutral", "happy", "proud", "laugh", "shocked", "sad", "cry", "angry", "determined", "pain", "sparkle", "evil", "worried", "scared", "awe", "smug", "soft", "sleepy"]
 Weapon = Literal["broken", "half", "awakened", "kings", "steel"]
 Size = Literal["extreme", "close", "medium", "full", "wide", "epic"]
 Move = Literal["push", "pull", "orbit", "crane", "rise", "dolly", "crash", "shake"]
-FxKind = Literal["splash", "aura", "slash", "runes", "sparks", "motes", "confetti", "dust", "beam", "shock", "rubble", "smoke", "orbs", "flash", "shake", "lines"]
-Thing = Literal["car", "taxi", "bus", "jar", "sign"]
+FxKind = Literal["splash", "aura", "slash", "runes", "sparks", "motes", "confetti", "dust", "beam", "shock", "rubble", "smoke", "orbs", "flash", "shake", "lines",
+                 "rays", "lamp", "rain", "debris", "dim", "flicker", "alarm", "lightning"]
+Thing = Literal["car", "taxi", "bus", "jar", "sign", "bench", "barrier", "cone", "table", "chair", "crate", "plant", "dog", "stand", "rubblepile", "machine", "trophy",
+                "newspaper", "phone", "tv", "poster", "card", "note", "label", "banner", "chalk"]  # from newspaper on: a picture with `text` and `face` on it
+Hold = Literal["bag", "bags", "basket", "phone", "mug", "bread", "broom", "camera", "mic", "balloon", "umbrella", "box", "paper", "picket", "flag", "card"]
+Trans = Literal["whip", "zoom", "wipe", "glow", "dark"]  # how a shot begins; the shot before it ends the same way
 Mood = Literal["dramatic", "suspense", "epic", "mystery"]
 SPOTS = {"village": ("dock", "square"), "meadow": ("field",), "cavern": ("hall", "altar"), "castle": ("field", "ranks", "gate"),
-         "city": ("street", "crossing", "roof", "edge"), "vault": ("hall", "jar"), "under": ("hall", "deep")}
+         "home": ("kitchen", "door"), "hall": ("floor", "machine"), "bakery": ("counter", "window"), "news": ("desk",), "penthouse": ("floor", "window"),
+         "city": ("street", "crossing", "roof", "edge", "corner"), "vault": ("hall", "jar"), "under": ("hall", "deep")}
 
 
 class Strict(BaseModel):
@@ -57,6 +64,7 @@ class Swap(Strict):
     t: float = Field(ge=0, le=1)
     act: Act | None = None
     expr: Expr | None = None
+    gaze: str | None = None
 
 
 class Actor(Strict):
@@ -72,7 +80,11 @@ class Actor(Strict):
     count: list[float] | None = Field(None, min_length=2, max_length=2)  # or a number that counts from, to
     move: float = 1  # how far walking and running carry the actor
     wind: float | None = None
-    swap: Swap | None = None
+    swap: Swap | list[Swap] | None = None  # changes of pose, face or gaze part-way through, in order
+    gaze: str = ""  # who they look at: another actor in the shot, "cam", "up", "down", "left" or "right"
+    hold: Hold | None = None  # carried in the hand
+    says: list[str] = Field(default_factory=list)  # words on the picket sign or paper they hold
+    face: str = ""  # portrait on that paper, for example "apex/proud"
 
 
 class Crowd(Strict):
@@ -88,6 +100,10 @@ class Crowd(Strict):
     first: int = 0
     guards: bool = False
     nums: list[str] | None = None
+    kids: bool = False
+    deep: int = Field(0, ge=0, le=16)  # times six more people in rows behind, drawn as copies
+    holds: list[Hold | None] | None = None  # take turns through the crowd
+    says: list[str] | None = None
 
 
 class Fx(Strict):
@@ -109,6 +125,8 @@ class Fx(Strict):
 class Prop(Strict):
     weapon: Weapon | None = None
     kind: Thing | None = None
+    text: list[str] = Field(default_factory=list)
+    face: str = ""  # "who/expression" or "who:look/expression"
     turn: float = 0
     tilt: float = 0
     to: list[float] | None = Field(None, min_length=3, max_length=3)
@@ -127,6 +145,18 @@ class Prop(Strict):
         return self
 
 
+class Then(Strict):
+    """Where a long take ends up: the camera travels there without a cut."""
+    size: Size | None = None
+    on: str | None = None
+    yaw: float | None = None
+    pitch: float | None = None
+    high: float | None = None
+    shift: list[float] | None = Field(None, min_length=3, max_length=3)
+    scale: float = Field(1, gt=0, le=4)
+    at: float = Field(0.15, ge=0, le=0.8)  # share of the shot at which it sets off
+
+
 class Cam(Strict):
     size: Size = "medium"
     move: Move = "push"
@@ -142,6 +172,11 @@ class Cam(Strict):
     fov: float = Field(44, ge=15, le=90)
     lift: float = 0.05
     blur: float | None = None
+    then: Then | None = None
+
+
+def _gazes(a: Actor) -> list[str]:
+    return [a.gaze, *(s.gaze or "" for s in ([a.swap] if isinstance(a.swap, Swap) else a.swap or []))]
 
 
 class EpShot(Strict):
@@ -156,6 +191,8 @@ class EpShot(Strict):
     exposure: float = 1
     weight: float = Field(1, gt=0)  # share of the line's time
     allow: list[str] = Field(default_factory=list)  # checker findings that are meant here, for example "hand in" for a grab
+    enter: Trans | Literal["cut", ""] = ""  # "" picks one by itself when the place changes
+    life: int | None = Field(None, ge=0, le=10)  # people walking by in the city; None picks by the light
     flashback: bool = False  # an older outfit is right here, so the continuity check skips this shot
     clip: str = ""  # your own (for example AI-made) video for this shot, beside the episode file; replaces the 3D render
 
@@ -167,7 +204,7 @@ class EpShot(Strict):
                 raise ValueError(f"unknown character or look '{a.who}:{a.look}'")
         if self.spot and self.spot not in SPOTS[self.set]:
             raise ValueError(f"'{self.set}' has no spot '{self.spot}', only {SPOTS[self.set]}")
-        if bad := {self.cam.on, *(f.on for f in self.fx)} - {""} - names:
+        if bad := {self.cam.on, self.cam.then and self.cam.then.on or "", *(f.on for f in self.fx), *(g for a in self.actors for g in _gazes(a))} - {"", "cam", "up", "down", "left", "right"} - names:
             raise ValueError(f"not in this shot: {sorted(bad)}")
         return self
 
@@ -232,7 +269,7 @@ class Episode(Strict):
 # ---------- voice ----------
 def speak(ctx, ep: Episode, d: Path) -> dict:
     """One wav per line, with absolute word times. Kept until the words or voices change."""
-    want = [[ln.text, ep.voices[ln.speaker].model_dump(), ln.pause] for ln in ep.lines]
+    want = [[ln.text, ep.voices[ln.speaker].model_dump(), ln.pause, len(ln.shots)] for ln in ep.lines]
     ck = d / "voice.json"
     if ck.exists() and (v := json.loads(ck.read_text()))["want"] == want and all(Path(w).exists() for w in v["wavs"]):
         return v
@@ -250,7 +287,7 @@ def speak(ctx, ep: Episode, d: Path) -> dict:
         spans.append([t, t + secs])
         words += [w | {"start": w["start"] + t, "end": min(w["end"], secs) + t} for w in align_words(wav, ln.text)]
         wavs.append(str(wav))
-        t += secs + GAP + ln.pause
+        t += max(secs + GAP + ln.pause, len(ln.shots) * (MIN_CUT + 0.07) - (0 if i else LEAD))  # a short line waits until its shots have been seen
     out = {"want": want, "spans": spans, "words": words, "wavs": wavs, "seconds": spans[-1][1] + ep.lines[-1].pause + TAIL, "provider": provider}
     ck.write_text(json.dumps(out))
     return out
@@ -271,6 +308,10 @@ def mouth_curve(wav: Path, fps: int = FPS) -> list[list[float]]:
 
 
 # ---------- cutting ----------
+def longest(s: EpShot) -> float:
+    return MAX_TAKE if s.cam.then else MAX_CUT
+
+
 def cut(ep: Episode, spans: list, seconds: float) -> list[dict]:
     """Whole-frame shot times. A line owns the time until the next line starts; its shots share that by weight."""
     out = []
@@ -281,9 +322,10 @@ def cut(ep: Episode, spans: list, seconds: float) -> list[dict]:
         edges = [a + round(float(k) * (b - a)) for k in w]
         for k in range(len(ln.shots)):
             out.append({"line": i, "shot": k, "f0": edges[k], "frames": edges[k + 1] - edges[k]})
-    long = [f"line {c['line']} shot {c['shot']}: {c['frames'] / FPS:.1f} s" for c in out if not MIN_CUT * FPS <= c["frames"] <= MAX_CUT * FPS]
+    long = [f"line {c['line']} shot {c['shot']}: {c['frames'] / FPS:.1f} s" for c in out
+            if not MIN_CUT * FPS <= c["frames"] <= longest(ep.lines[c["line"]].shots[c["shot"]]) * FPS]
     if long:
-        raise ValueError(f"shots must last {MIN_CUT}-{MAX_CUT} s; add or remove shots, or change weights: {long}")
+        raise ValueError(f"shots must last {MIN_CUT}-{MAX_CUT} s ({MAX_TAKE} s when the camera travels to a second framing); add or remove shots, or change weights: {long}")
     return out
 
 
@@ -294,16 +336,31 @@ def _kit_hash() -> str:
     return h.hexdigest()
 
 
+def transitions(ep: Episode, cuts: list[dict]) -> list[str]:
+    """How each shot begins. A cut inside one place stays a plain cut; a new place gets a move that hides it."""
+    out, prev, turn = [], None, 0
+    for c in cuts:
+        s = ep.lines[c["line"]].shots[c["shot"]]
+        here = (s.set, s.spot, s.light)
+        kind = s.enter
+        if not kind and prev and here != prev:
+            kind, turn = ("whip", "wipe", "zoom")[turn % 3], turn + 1
+        out.append("" if kind == "cut" or not prev else kind)
+        prev = here
+    return out
+
+
 def build_jobs(ep: Episode, cuts: list[dict], v: dict, scale: int = 1) -> list[dict]:
-    jobs, curves = [], {}
+    jobs, curves, how = [], {}, transitions(ep, cuts)
     for n, c in enumerate(cuts):
         ln = ep.lines[c["line"]]
-        job = ln.shots[c["shot"]].model_dump(exclude_none=True, exclude={"weight", "clip", "flashback", "allow"}, by_alias=True)
+        job = ln.shots[c["shot"]].model_dump(exclude_none=True, exclude={"weight", "clip", "flashback", "allow", "enter"}, by_alias=True)
         for k in ("spot",):
             if not job[k]:
                 del job[k]
         job |= {"seed": int(hashlib.sha1(f"{ep.slug}:{n}".encode()).hexdigest()[:6], 16), "width": W // scale, "height": H // scale, "fps": FPS,
                 "frames": c["frames"] + (round(CARD_S * FPS) if n == len(cuts) - 1 else 0)}  # the last shot keeps moving under the end card
+        job |= {"enter": how[n], "leave": how[n + 1] if n + 1 < len(cuts) else ""}
         for a in job["actors"]:
             if ln.speaker and a["who"] == ln.speaker:
                 curve = curves.setdefault(c["line"], mouth_curve(Path(v["wavs"][c["line"]])))
@@ -382,7 +439,9 @@ def captions(ep: Episode, words: list[dict], out: Path, end: float = 600, cuts: 
     t, film, spans = 0.0, end, []  # (from, to, is a face filling the picture)
     for c in cuts:
         t0, t = t, t + c["frames"] / FPS
-        spans.append((t0, t, ep.lines[c["line"]].shots[c["shot"]].cam.size in ("close", "extreme")))
+        cam, face = ep.lines[c["line"]].shots[c["shot"]].cam, ("close", "extreme")
+        turn = t if not cam.then else t0 + (t - t0) * (cam.then.at + (1 - cam.then.at) * 0.3)  # the camera is on its way to the second framing
+        spans += [(a, b, z in face) for a, b, z in [(t0, turn, cam.size), (turn, t, cam.then.size or cam.size if cam.then else "")] if b > a]
     spans = spans or [(0.0, end, False)]
     spans[-1] = (*spans[-1][:1], 1e9, spans[-1][2])  # the last word may outlast the last shot by a hair
     norm = lambda w: re.sub(r"[^\w']", "", w).lower()  # noqa: E731
@@ -548,7 +607,8 @@ def produce_episode(ctx, script: Path, out_root: Path, workers: int = 2, preview
         {"name": "codecs", "ok": codecs == ["h264", "aac"] and streams[0]["pix_fmt"] == "yuv420p", "detail": f"{codecs} {streams[0].get('pix_fmt')}"},
         {"name": "shots_complete", "ok": not gone, "detail": f"wrong length: {gone}" if gone else f"{len(clips)} shots, every frame present"},
         {"name": "motion", "ok": not motion["found"], "detail": f"{motion['frames']} frames in {motion['shots']} shots tested in 3D: nothing passes through, sinks, floats, jumps or is cut off"},
-        {"name": "pacing", "ok": max(lens) <= MAX_CUT, "detail": f"cut every {np.mean(lens):.2f} s on average, {min(lens):.2f}-{max(lens):.2f} s"},
+        {"name": "length", "ok": LENGTH[0] <= total <= LENGTH[1], "detail": f"{total:.1f} s, wanted {LENGTH[0]}-{LENGTH[1]} s"},
+        {"name": "pacing", "ok": all(x <= longest(ep.lines[c["line"]].shots[c["shot"]]) for x, c in zip(lens, cuts)), "detail": f"cut every {np.mean(lens):.2f} s on average, {min(lens):.2f}-{max(lens):.2f} s"},
         {"name": "look_continuity", "ok": not back, "detail": f"goes back to an earlier outfit: {back}" if back else "each outfit is worn in one unbroken stretch"},
         {"name": "captions", "ok": len(v["words"]) == sum(len(ln.text.split()) for ln in ep.lines), "detail": f"{len(v['words'])} words, centre y={CAPTION_Y}, {CAPTION_Y_FACE} under a face, of {H}"},
         {"name": "neural_voice", "ok": v["provider"] in ("kokoro", "elevenlabs", "openai"), "detail": v["provider"]},

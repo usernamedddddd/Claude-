@@ -15,35 +15,17 @@
       "size": "wide",
       "move": "crane",
       "on": "",
-      "yaw": 6,
-      "pitch": 5
-     },
-     "actors": [],
-     "crowd": {
-      "n": 10,
-      "act": "talk",
-      "expr": "happy",
-      "radius": 9,
-      "nums": [
-       "41",
-       "26",
-       "12",
-       "58",
-       "33",
-       "47",
-       "19"
-      ]
-     },
-     "light": "morning"
-    },
-    {
-     "set": "city",
-     "cam": {
-      "size": "full",
-      "move": "orbit",
-      "on": "bolt",
-      "yaw": 24,
-      "pitch": 2
+      "yaw": 8,
+      "pitch": 6,
+      "high": 5,
+      "then": {
+       "size": "full",
+       "on": "bolt",
+       "yaw": 22,
+       "pitch": 0,
+       "high": 4.6,
+       "at": 0.3
+      }
      },
      "actors": [
       {
@@ -56,7 +38,7 @@
        "at": [
         0,
         0,
-        -2
+        -4
        ]
       }
      ],
@@ -66,16 +48,16 @@
        "at": [
         0,
         9.4,
-        -2
+        -4
        ],
        "turn": 90
       }
      ],
      "crowd": {
-      "n": 6,
+      "n": 10,
       "act": "cheer",
       "expr": "sparkle",
-      "radius": 10,
+      "radius": 11,
       "nums": [
        "41",
        "26",
@@ -84,8 +66,18 @@
        "33",
        "47",
        "19"
+      ],
+      "at": [
+       0,
+       -3
       ]
-     }
+     },
+     "light": "morning",
+     "fx": [
+      {
+       "k": "rays"
+      }
+     ]
     }
    ],
    "emphasis": [
@@ -106,13 +98,23 @@
    "text": "Your mom is a forty. Your baby sister is a twelve.",
    "shots": [
     {
-     "set": "city",
+     "set": "home",
      "cam": {
       "size": "full",
-      "move": "push",
+      "move": "dolly",
       "on": "mom",
       "yaw": 14,
-      "pitch": 0
+      "pitch": 2,
+      "high": 4.6,
+      "then": {
+       "size": "full",
+       "on": "mia",
+       "yaw": -10,
+       "pitch": 2,
+       "scale": 0.8,
+       "high": 5.2,
+       "at": 0.4
+      }
      },
      "actors": [
       {
@@ -121,59 +123,40 @@
        "expr": "happy",
        "num": [
         "40"
-       ]
-      }
-     ],
-     "props": [
-      {
-       "kind": "bus",
-       "at": [
-        0,
-        8.6,
-        -1
        ],
-       "turn": 90
-      }
-     ]
-    },
-    {
-     "set": "city",
-     "cam": {
-      "size": "medium",
-      "move": "push",
-      "on": "mia",
-      "yaw": -12,
-      "pitch": 0
-     },
-     "actors": [
+       "at": [
+        -3.4,
+        0,
+        -2
+       ]
+      },
       {
        "who": "mia",
-       "act": "lift",
+       "act": "cheer",
        "expr": "laugh",
        "num": [
         "12"
        ],
        "at": [
+        3.6,
         0,
-        0,
-        2
+        -1
        ]
       }
      ],
      "props": [
       {
-       "kind": "car",
+       "kind": "chair",
        "at": [
-        0,
-        6,
-        2
-       ],
-       "turn": 90
+        -3.4,
+        6.3,
+        -2
+       ]
       }
      ]
     }
    ],
-   "pause": 0.3,
+   "pause": 0.2,
    "sfx": [
     [
      0.1,
@@ -186,7 +169,7 @@
    ]
   },
   {
-   "text": "You are sixteen. And you are a zero.",
+   "text": "And you? You are a zero.",
    "shots": [
     {
      "set": "city",
@@ -209,12 +192,19 @@
         0,
         0,
         2
-       ]
+       ],
+       "gaze": "up",
+       "swap": {
+        "t": 0.55,
+        "expr": "worried",
+        "gaze": "cam"
+       }
       }
-     ]
+     ],
+     "light": "morning"
     }
    ],
-   "pause": 0.7,
+   "pause": 0.6,
    "emphasis": [
     "zero"
    ],
@@ -226,6 +216,455 @@
     [
      0.72,
      "vine_boom"
+    ]
+   ]
+  },
+  {
+   "text": "When you turned five, they put you in the machine, like every other kid.",
+   "shots": [
+    {
+     "set": "hall",
+     "cam": {
+      "size": "wide",
+      "move": "crane",
+      "on": "",
+      "yaw": -10,
+      "pitch": 3,
+      "high": 6,
+      "then": {
+       "size": "full",
+       "on": "theo",
+       "yaw": 8,
+       "pitch": 0,
+       "at": 0.25
+      }
+     },
+     "actors": [
+      {
+       "who": "theo",
+       "act": "walk",
+       "expr": "awe",
+       "look": "kid",
+       "at": [
+        0,
+        0,
+        7
+       ],
+       "turn": 180,
+       "move": 0.3,
+       "gaze": "up"
+      }
+     ],
+     "spot": "machine",
+     "allow": [
+      "face hidden",
+      "feet in"
+     ],
+     "crowd": {
+      "n": 11,
+      "act": "look",
+      "expr": "happy",
+      "radius": 9,
+      "nums": null,
+      "kids": true,
+      "first": 40,
+      "at": [
+       0,
+       7
+      ],
+      "from": 105,
+      "to": 255
+     },
+     "flashback": true,
+     "fx": [
+      {
+       "k": "rays"
+      }
+     ]
+    }
+   ],
+   "mood": "mystery",
+   "emphasis": [
+    "machine"
+   ],
+   "sfx": [
+    [
+     0.1,
+     "machine_hum"
+    ]
+   ]
+  },
+  {
+   "text": "It lit up. It counted. And then it went dark.",
+   "shots": [
+    {
+     "set": "hall",
+     "cam": {
+      "size": "medium",
+      "move": "push",
+      "on": "theo",
+      "yaw": 10,
+      "pitch": 0,
+      "then": {
+       "size": "close",
+       "yaw": -8,
+       "at": 0.4
+      }
+     },
+     "actors": [
+      {
+       "who": "theo",
+       "act": "lookup",
+       "expr": "sparkle",
+       "look": "kid",
+       "num": [
+        "7",
+        "22",
+        "48",
+        "0",
+        "0"
+       ],
+       "swap": [
+        {
+         "t": 0.62,
+         "expr": "worried"
+        },
+        {
+         "t": 0.8,
+         "act": "slump",
+         "expr": "sad"
+        }
+       ]
+      }
+     ],
+     "spot": "machine",
+     "flashback": true,
+     "fx": [
+      {
+       "k": "lamp",
+       "at": [
+        0,
+        6,
+        2
+       ],
+       "color": "#5ff2ff",
+       "size": 1.4
+      },
+      {
+       "k": "flicker",
+       "t": 0.5
+      },
+      {
+       "k": "dim",
+       "t": 0.66,
+       "a": 0.75
+      }
+     ]
+    }
+   ],
+   "emphasis": [
+    "dark"
+   ],
+   "pause": 0.3,
+   "sfx": [
+    [
+     0.05,
+     "riser"
+    ],
+    [
+     0.75,
+     "silence"
+    ],
+    [
+     0.8,
+     "boom"
+    ]
+   ]
+  },
+  {
+   "text": "The whole room laughed. Your mom did not.",
+   "shots": [
+    {
+     "set": "hall",
+     "cam": {
+      "size": "full",
+      "move": "dolly",
+      "on": "",
+      "yaw": 0,
+      "pitch": 3,
+      "high": 2.6
+     },
+     "actors": [],
+     "crowd": {
+      "n": 10,
+      "act": "laugh",
+      "expr": "laugh",
+      "radius": 6,
+      "nums": [
+       "22",
+       "31",
+       "18",
+       "40"
+      ],
+      "kids": true,
+      "first": 40
+     },
+     "flashback": true,
+     "fx": [
+      {
+       "k": "rays"
+      }
+     ]
+    },
+    {
+     "set": "hall",
+     "cam": {
+      "size": "full",
+      "move": "push",
+      "on": "",
+      "yaw": 16,
+      "pitch": 0,
+      "high": 3.6,
+      "scale": 0.9
+     },
+     "actors": [
+      {
+       "who": "mom",
+       "act": "hug",
+       "expr": "soft",
+       "num": [
+        "40"
+       ],
+       "at": [
+        -1.5,
+        0,
+        0
+       ],
+       "turn": 62,
+       "gaze": "theo"
+      },
+      {
+       "who": "theo",
+       "act": "slump",
+       "expr": "cry",
+       "look": "kid",
+       "num": [
+        "0"
+       ],
+       "at": [
+        1.5,
+        0,
+        0.6
+       ],
+       "turn": -70
+      }
+     ],
+     "flashback": true
+    }
+   ],
+   "emphasis": [
+    "laughed"
+   ],
+   "sfx": [
+    [
+     0.1,
+     "gasp_sting"
+    ]
+   ]
+  },
+  {
+   "text": "Numbers are for buildings, baby. You are a person.",
+   "shots": [
+    {
+     "set": "home",
+     "cam": {
+      "size": "medium",
+      "move": "push",
+      "on": "mom",
+      "yaw": 12,
+      "pitch": 0,
+      "then": {
+       "size": "close",
+       "yaw": 2,
+       "at": 0.35
+      }
+     },
+     "actors": [
+      {
+       "who": "mom",
+       "act": "talk",
+       "expr": "soft",
+       "num": [
+        "40"
+       ],
+       "at": [
+        1,
+        0,
+        0
+       ],
+       "gaze": "cam"
+      }
+     ],
+     "light": "evening",
+     "flashback": true,
+     "fx": [
+      {
+       "k": "lamp",
+       "at": [
+        -5,
+        9,
+        2
+       ],
+       "color": "#ffb060"
+      }
+     ]
+    }
+   ],
+   "speaker": "mom",
+   "emphasis": [
+    "buildings",
+    "person"
+   ],
+   "pause": 0.3
+  },
+  {
+   "text": "That was eleven years ago. The number never moved.",
+   "shots": [
+    {
+     "set": "home",
+     "cam": {
+      "size": "medium",
+      "move": "push",
+      "on": "",
+      "yaw": 0,
+      "pitch": 0,
+      "high": 3.9,
+      "scale": 1.1,
+      "roll": -4,
+      "blur": 0.012
+     },
+     "actors": [],
+     "props": [
+      {
+       "kind": "card",
+       "at": [
+        0,
+        3.9,
+        0
+       ],
+       "text": [
+        "TEST DAY RESULT",
+        "0",
+        "THEO, AGE 5"
+       ],
+       "face": "theo:kid/sad"
+      }
+     ],
+     "life": 0
+    },
+    {
+     "set": "home",
+     "cam": {
+      "size": "medium",
+      "move": "push",
+      "on": "theo",
+      "yaw": -14,
+      "pitch": 0
+     },
+     "actors": [
+      {
+       "who": "theo",
+       "act": "look",
+       "expr": "sad",
+       "num": [
+        "0"
+       ],
+       "at": [
+        2,
+        0,
+        -3
+       ],
+       "swap": {
+        "t": 0.55,
+        "gaze": "cam"
+       }
+      }
+     ]
+    }
+   ],
+   "mood": "dramatic"
+  },
+  {
+   "text": "Zeros pay double for bread. Zeros use the back door.",
+   "shots": [
+    {
+     "set": "bakery",
+     "cam": {
+      "size": "medium",
+      "move": "push",
+      "on": "",
+      "yaw": -6,
+      "pitch": 2,
+      "high": 9,
+      "shift": [
+       9,
+       0,
+       -9
+      ],
+      "scale": 0.9,
+      "then": {
+       "size": "wide",
+       "yaw": 4,
+       "high": 4.4,
+       "scale": 0.86,
+       "shift": [
+        0,
+        0,
+        0
+       ],
+       "at": 0.3
+      }
+     },
+     "actors": [
+      {
+       "who": "theo",
+       "act": "slump",
+       "expr": "worried",
+       "num": [
+        "0"
+       ],
+       "at": [
+        2,
+        0,
+        0
+       ],
+       "turn": 170
+      },
+      {
+       "who": "baker",
+       "act": "no",
+       "expr": "neutral",
+       "num": [
+        "58"
+       ],
+       "at": [
+        -3,
+        0,
+        -9
+       ],
+       "gaze": "theo"
+      }
+     ]
+    }
+   ],
+   "emphasis": [
+    "double",
+    "back"
+   ],
+   "sfx": [
+    [
+     0.4,
+     "ding"
     ]
    ]
   },
@@ -255,7 +694,24 @@
         0
        ]
       }
-     ]
+     ],
+     "crowd": {
+      "n": 5,
+      "act": "laugh",
+      "expr": "laugh",
+      "radius": 7,
+      "nums": [
+       "41",
+       "26",
+       "12",
+       "58",
+       "33",
+       "47",
+       "19"
+      ],
+      "from": -40,
+      "to": 40
+     }
     }
    ],
    "speaker": "bully",
@@ -270,59 +726,25 @@
     {
      "set": "city",
      "cam": {
-      "size": "full",
-      "move": "orbit",
-      "on": "",
-      "yaw": 10,
-      "pitch": 3,
-      "high": 3
-     },
-     "actors": [
-      {
-       "who": "theo",
-       "act": "slump",
-       "expr": "cry",
-       "num": [
-        "0"
-       ],
-       "at": [
-        0,
-        0,
-        3
-       ]
-      }
-     ],
-     "crowd": {
-      "n": 8,
-      "act": "laugh",
-      "expr": "laugh",
-      "radius": 5.5,
-      "nums": [
-       "41",
-       "26",
-       "12",
-       "58",
-       "33",
-       "47",
-       "19"
-      ]
-     }
-    },
-    {
-     "set": "city",
-     "cam": {
-      "size": "full",
+      "size": "wide",
       "move": "pull",
       "on": "",
-      "yaw": 6,
-      "pitch": 2,
-      "high": 3.2,
-      "scale": 1.5,
+      "yaw": -16,
+      "pitch": 4,
+      "high": 3.6,
+      "scale": 0.9,
       "shift": [
-       -1.4,
        0,
-       -3
-      ]
+       0,
+       -2
+      ],
+      "then": {
+       "size": "full",
+       "on": "theo",
+       "yaw": 14,
+       "pitch": 1,
+       "at": 0.3
+      }
      },
      "actors": [
       {
@@ -333,35 +755,363 @@
         "61"
        ],
        "at": [
-        -1.9,
+        -2.3,
         0,
-        -8
+        -9
        ],
-       "move": 0.3
+       "move": 0.35,
+       "gaze": "up"
       },
       {
        "who": "theo",
-       "act": "walk",
+       "act": "trudge",
        "expr": "sad",
        "num": [
         "0"
        ],
        "at": [
-        1.9,
+        2.3,
         0,
-        -10
+        -11
        ],
-       "move": 0.3
+       "move": 0.42,
+       "hold": "bags"
       }
      ]
     }
    ],
    "emphasis": [
     "bags"
+   ],
+   "sfx": [
+    [
+     0.1,
+     "footsteps"
+    ]
    ]
   },
   {
-   "text": "Then one morning, the street breaks open.",
+   "text": "Careful, zero. That bag is worth more than you.",
+   "shots": [
+    {
+     "set": "city",
+     "cam": {
+      "size": "full",
+      "move": "orbit",
+      "on": "",
+      "yaw": 12,
+      "pitch": 1,
+      "high": 3.8,
+      "scale": 1.2,
+      "amount": 0.5
+     },
+     "actors": [
+      {
+       "who": "bolt",
+       "act": "point",
+       "expr": "smug",
+       "num": [
+        "61"
+       ],
+       "at": [
+        -2.2,
+        0,
+        0
+       ],
+       "turn": 48,
+       "gaze": "theo"
+      },
+      {
+       "who": "theo",
+       "act": "carry",
+       "expr": "worried",
+       "num": [
+        "0"
+       ],
+       "at": [
+        2.3,
+        0,
+        0.4
+       ],
+       "turn": -30,
+       "gaze": "bolt",
+       "hold": "bags",
+       "swap": {
+        "t": 0.6,
+        "expr": "sad",
+        "gaze": "down"
+       }
+      }
+     ]
+    }
+   ],
+   "speaker": "bolt",
+   "emphasis": [
+    "more"
+   ]
+  },
+  {
+   "text": "You say sorry. You always say sorry.",
+   "shots": [
+    {
+     "set": "city",
+     "cam": {
+      "size": "close",
+      "move": "push",
+      "on": "theo",
+      "yaw": -12,
+      "pitch": 0
+     },
+     "actors": [
+      {
+       "who": "theo",
+       "act": "nod",
+       "expr": "sad",
+       "num": [
+        "0"
+       ],
+       "at": [
+        0,
+        0,
+        0
+       ],
+       "gaze": "down",
+       "swap": {
+        "t": 0.6,
+        "expr": "soft",
+        "gaze": "left"
+       }
+      }
+     ]
+    }
+   ],
+   "mood": "mystery",
+   "pause": 0.2
+  },
+  {
+   "text": "But every night, on the roof, you train anyway. Nobody sees it.",
+   "shots": [
+    {
+     "set": "city",
+     "cam": {
+      "size": "wide",
+      "move": "orbit",
+      "on": "",
+      "yaw": -20,
+      "pitch": 4,
+      "high": 4.6,
+      "then": {
+       "size": "medium",
+       "on": "theo",
+       "yaw": 16,
+       "pitch": -4,
+       "at": 0.3
+      }
+     },
+     "actors": [
+      {
+       "who": "theo",
+       "act": "punch",
+       "expr": "determined",
+       "num": [
+        "0"
+       ],
+       "at": [
+        -2,
+        0,
+        0
+       ],
+       "turn": 20
+      },
+      {
+       "who": "mia",
+       "act": "sit",
+       "expr": "happy",
+       "num": [
+        "12"
+       ],
+       "at": [
+        4.4,
+        0.06,
+        -4
+       ],
+       "turn": -50,
+       "gaze": "theo",
+       "hold": "mug"
+      }
+     ],
+     "props": [
+      {
+       "kind": "crate",
+       "at": [
+        4.4,
+        -1.72,
+        -4.1
+       ]
+      }
+     ],
+     "spot": "roof",
+     "light": "night",
+     "fx": [
+      {
+       "k": "motes",
+       "color": "#ffe0a0"
+      }
+     ]
+    }
+   ],
+   "emphasis": [
+    "anyway"
+   ],
+   "sfx": [
+    [
+     0.3,
+     "whoosh"
+    ],
+    [
+     0.55,
+     "whoosh"
+    ]
+   ]
+  },
+  {
+   "text": "You are not a zero. You are my brother.",
+   "shots": [
+    {
+     "set": "city",
+     "cam": {
+      "size": "medium",
+      "move": "push",
+      "on": "mia",
+      "yaw": 14,
+      "pitch": 0
+     },
+     "actors": [
+      {
+       "who": "mia",
+       "act": "talk",
+       "expr": "soft",
+       "num": [
+        "12"
+       ],
+       "at": [
+        0,
+        0,
+        0
+       ],
+       "gaze": "right",
+       "hold": "mug",
+       "swap": {
+        "t": 0.55,
+        "expr": "happy",
+        "gaze": "cam"
+       }
+      }
+     ],
+     "spot": "roof",
+     "light": "night",
+     "fx": [
+      {
+       "k": "motes",
+       "color": "#ffe0a0"
+      }
+     ]
+    }
+   ],
+   "speaker": "mia",
+   "emphasis": [
+    "brother"
+   ],
+   "pause": 0.3
+  },
+  {
+   "text": "Then one morning, the coffee on every table starts to shake.",
+   "shots": [
+    {
+     "set": "city",
+     "cam": {
+      "size": "medium",
+      "move": "push",
+      "on": "",
+      "yaw": -34,
+      "pitch": 12,
+      "high": 2.4,
+      "shift": [
+       11.3,
+       0.45,
+       9
+      ],
+      "scale": 0.42
+     },
+     "actors": [],
+     "light": "morning",
+     "life": 0,
+     "fx": [
+      {
+       "k": "shake",
+       "t": 0.35,
+       "a": 0.35
+      },
+      {
+       "k": "shake",
+       "t": 0.7,
+       "a": 0.5
+      }
+     ]
+    },
+    {
+     "set": "city",
+     "cam": {
+      "size": "full",
+      "move": "dolly",
+      "on": "",
+      "yaw": 6,
+      "pitch": 3,
+      "high": 3.6
+     },
+     "actors": [],
+     "light": "morning",
+     "fx": [
+      {
+       "k": "shake",
+       "t": 0.5,
+       "a": 0.6
+      }
+     ],
+     "crowd": {
+      "n": 8,
+      "act": "look",
+      "expr": "worried",
+      "radius": 5,
+      "nums": [
+       "41",
+       "26",
+       "12",
+       "58",
+       "33",
+       "47",
+       "19"
+      ]
+     }
+    }
+   ],
+   "mood": "suspense",
+   "emphasis": [
+    "shake"
+   ],
+   "sfx": [
+    [
+     0.3,
+     "drone"
+    ],
+    [
+     0.7,
+     "boom"
+    ]
+   ]
+  },
+  {
+   "text": "The street breaks open.",
    "shots": [
     {
      "set": "city",
@@ -377,7 +1127,7 @@
       {
        "who": "golem",
        "act": "power",
-       "expr": "neutral",
+       "expr": "angry",
        "num": [
         "88"
        ],
@@ -395,7 +1145,8 @@
      ],
      "light": "morning",
      "allow": [
-      "feet in the ground"
+      "feet in the ground",
+      "in the scenery"
      ],
      "fx": [
       {
@@ -430,11 +1181,10 @@
      ]
     }
    ],
-   "mood": "suspense",
-   "pause": 0.4,
+   "pause": 0.6,
    "sfx": [
     [
-     0.35,
+     0.1,
      "explosion"
     ],
     [
@@ -460,8 +1210,8 @@
      "actors": [
       {
        "who": "golem",
-       "act": "power",
-       "expr": "neutral",
+       "act": "scream",
+       "expr": "angry",
        "num": [
         "88"
        ],
@@ -486,6 +1236,10 @@
        "k": "motes",
        "color": "#ff9a4a",
        "rise": 3
+      },
+      {
+       "k": "shake",
+       "a": 0.4
       }
      ]
     }
@@ -496,13 +1250,17 @@
    ],
    "sfx": [
     [
-     0.3,
+     0.1,
+     "growl"
+    ],
+    [
+     0.5,
      "boom"
     ]
    ]
   },
   {
-   "text": "The heroes look at that number, and they run.",
+   "text": "The heroes look at that number. And they run.",
    "shots": [
     {
      "set": "city",
@@ -516,10 +1274,22 @@
      "actors": [
       {
        "who": "bolt",
-       "act": "shock",
-       "expr": "shocked",
+       "act": "stance",
+       "expr": "proud",
        "num": [
         "61"
+       ],
+       "gaze": "up",
+       "swap": [
+        {
+         "t": 0.35,
+         "expr": "shocked"
+        },
+        {
+         "t": 0.6,
+         "act": "shock",
+         "expr": "scared"
+        }
        ]
       }
      ],
@@ -556,7 +1326,7 @@
        "to": [
         0.6,
         0,
-        4,
+        6,
         1
        ],
        "move": 0
@@ -564,7 +1334,7 @@
       {
        "who": "golem",
        "act": "stance",
-       "expr": "neutral",
+       "expr": "angry",
        "num": [
         "88"
        ],
@@ -576,6 +1346,7 @@
       }
      ],
      "light": "morning",
+     "life": 0,
      "fx": [
       {
        "k": "smoke",
@@ -584,6 +1355,14 @@
         0,
         -48
        ]
+      },
+      {
+       "k": "rubble",
+       "at": [
+        4,
+        0,
+        -40
+       ]
       }
      ]
     }
@@ -591,22 +1370,258 @@
    "emphasis": [
     "run"
    ],
-   "pause": 0.3,
+   "pause": 0.2,
    "sfx": [
     [
      0.1,
+     "gasp_sting"
+    ],
+    [
+     0.7,
+     "footsteps"
+    ]
+   ]
+  },
+  {
+   "text": "Sixty one. Fifty eight. Forty seven. Every big number in the city, gone in ten seconds.",
+   "shots": [
+    {
+     "set": "city",
+     "cam": {
+      "size": "wide",
+      "move": "pull",
+      "on": "",
+      "yaw": -10,
+      "pitch": 6,
+      "high": 4,
+      "scale": 0.95,
+      "then": {
+       "yaw": 10,
+       "pitch": 3,
+       "high": 3.4,
+       "scale": 0.75,
+       "at": 0.2
+      }
+     },
+     "actors": [],
+     "crowd": {
+      "n": 9,
+      "act": "gasp",
+      "expr": "scared",
+      "radius": 7,
+      "nums": [
+       "61",
+       "58",
+       "47"
+      ]
+     },
+     "props": [
+      {
+       "kind": "newspaper",
+       "at": [
+        -2.4,
+        0.12,
+        4
+       ],
+       "tilt": -90,
+       "scale": 0.5,
+       "text": [
+        "HEROES",
+        "WE ARE SAFE"
+       ],
+       "face": "bolt/proud"
+      },
+      {
+       "kind": "barrier",
+       "at": [
+        4.8,
+        0,
+        6.5
+       ],
+       "turn": 24
+      }
+     ],
+     "light": "morning",
+     "life": 0,
+     "fx": [
+      {
+       "k": "smoke",
+       "at": [
+        0,
+        0,
+        -26
+       ],
+       "size": 1.4
+      },
+      {
+       "k": "shake",
+       "a": 0.4
+      }
+     ]
+    }
+   ],
+   "emphasis": [
+    "gone"
+   ],
+   "sfx": [
+    [
+     0.2,
+     "footsteps"
+    ],
+    [
+     0.8,
+     "whoosh"
+    ]
+   ]
+  },
+  {
+   "text": "But in the middle of the road, there is one little girl. She is seven. She is your sister.",
+   "shots": [
+    {
+     "set": "city",
+     "cam": {
+      "size": "wide",
+      "move": "push",
+      "on": "",
+      "yaw": -8,
+      "pitch": 8,
+      "high": 4,
+      "then": {
+       "size": "full",
+       "on": "mia",
+       "yaw": 10,
+       "pitch": 0,
+       "scale": 0.8,
+       "at": 0.3
+      }
+     },
+     "actors": [
+      {
+       "who": "mia",
+       "act": "cower",
+       "expr": "scared",
+       "num": [
+        "12"
+       ],
+       "at": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "who": "golem",
+       "act": "stance",
+       "expr": "angry",
+       "num": [
+        "88"
+       ],
+       "at": [
+        3,
+        0,
+        -30
+       ]
+      }
+     ],
+     "props": [
+      {
+       "kind": "sign",
+       "at": [
+        -4.6,
+        1.6,
+        -4
+       ],
+       "tilt": 28,
+       "turn": 20
+      },
+      {
+       "kind": "rubblepile",
+       "at": [
+        7,
+        0,
+        -9
+       ]
+      }
+     ],
+     "light": "morning",
+     "life": 0,
+     "fx": [
+      {
+       "k": "smoke",
+       "at": [
+        -7,
+        0,
+        -34
+       ]
+      },
+      {
+       "k": "dust",
+       "at": [
+        0,
+        0,
+        -4
+       ]
+      }
+     ]
+    },
+    {
+     "set": "city",
+     "cam": {
+      "size": "close",
+      "move": "crash",
+      "on": "theo",
+      "yaw": -10,
+      "pitch": 0
+     },
+     "actors": [
+      {
+       "who": "theo",
+       "act": "idle",
+       "expr": "worried",
+       "num": [
+        "0"
+       ],
+       "at": [
+        0,
+        0,
+        12
+       ],
+       "swap": [
+        {
+         "t": 0.3,
+         "act": "shock",
+         "expr": "shocked"
+        }
+       ]
+      }
+     ],
+     "light": "morning"
+    }
+   ],
+   "mood": "suspense",
+   "emphasis": [
+    "seven",
+    "sister"
+   ],
+   "sfx": [
+    [
+     0.1,
+     "heartbeat"
+    ],
+    [
+     0.75,
      "gasp_sting"
     ]
    ]
   },
   {
-   "text": "Somebody help me!",
+   "text": "Theo!",
    "shots": [
     {
      "set": "city",
      "cam": {
       "size": "medium",
-      "move": "push",
+      "move": "crash",
       "on": "mia",
       "yaw": 10,
       "pitch": 0
@@ -628,16 +1643,16 @@
      ],
      "props": [
       {
-       "kind": "sign",
+       "kind": "rubblepile",
        "at": [
+        6,
         0,
-        1.6,
-        -2.2
-       ],
-       "tilt": 28
+        -7
+       ]
       }
      ],
      "light": "morning",
+     "life": 0,
      "fx": [
       {
        "k": "dust",
@@ -652,9 +1667,9 @@
    ],
    "speaker": "mia",
    "emphasis": [
-    "help"
+    "theo"
    ],
-   "pause": 0.7
+   "pause": 1.0
   },
   {
    "text": "You have no power. You have no plan. And you run the wrong way.",
@@ -672,7 +1687,7 @@
       {
        "who": "theo",
        "act": "idle",
-       "expr": "shocked",
+       "expr": "scared",
        "num": [
         "0"
        ],
@@ -681,10 +1696,27 @@
         0,
         12
        ],
-       "swap": {
-        "t": 0.55,
-        "expr": "determined"
-       }
+       "swap": [
+        {
+         "t": 0.4,
+         "expr": "worried"
+        },
+        {
+         "t": 0.68,
+         "act": "stance",
+         "expr": "determined"
+        }
+       ]
+      }
+     ],
+     "props": [
+      {
+       "kind": "cone",
+       "at": [
+        2.4,
+        0,
+        9.4
+       ]
       }
      ],
      "light": "morning"
@@ -723,7 +1755,7 @@
       {
        "who": "golem",
        "act": "stance",
-       "expr": "neutral",
+       "expr": "angry",
        "num": [
         "88"
        ],
@@ -735,6 +1767,7 @@
       }
      ],
      "light": "morning",
+     "life": 0,
      "fx": [
       {
        "k": "smoke",
@@ -743,6 +1776,11 @@
         0,
         -36
        ]
+      },
+      {
+       "k": "lines",
+       "t": 0.4,
+       "a": 0.35
       }
      ]
     }
@@ -773,7 +1811,7 @@
      "actors": [
       {
        "who": "theo",
-       "act": "point",
+       "act": "scream",
        "expr": "angry",
        "num": [
         "0"
@@ -782,17 +1820,22 @@
         0,
         0,
         -6
-       ]
+       ],
+       "swap": {
+        "t": 0.55,
+        "act": "point"
+       }
       }
      ],
-     "light": "morning"
+     "light": "morning",
+     "life": 0
     }
    ],
    "speaker": "theo",
    "emphasis": [
     "ugly"
    ],
-   "pause": 0.5
+   "pause": 0.4
   },
   {
    "text": "It hits you with everything it has.",
@@ -803,9 +1846,9 @@
       "size": "epic",
       "move": "push",
       "on": "",
-      "yaw": 26,
+      "yaw": 12,
       "pitch": 4,
-      "high": 7,
+      "high": 7.4,
       "scale": 0.62
      },
      "actors": [
@@ -826,7 +1869,7 @@
       {
        "who": "golem",
        "act": "punch",
-       "expr": "neutral",
+       "expr": "angry",
        "num": [
         "88"
        ],
@@ -838,6 +1881,11 @@
       }
      ],
      "light": "morning",
+     "life": 0,
+     "allow": [
+      "never moves",
+      "face hidden"
+     ],
      "fx": [
       {
        "k": "flash",
@@ -895,7 +1943,97 @@
    ]
   },
   {
-   "text": "And when the dust clears, you are still standing.",
+   "text": "And then, nothing. Not a sound.",
+   "shots": [
+    {
+     "set": "city",
+     "cam": {
+      "size": "full",
+      "move": "push",
+      "on": "",
+      "yaw": -8,
+      "pitch": 3,
+      "high": 2.8
+     },
+     "actors": [
+      {
+       "who": "mia",
+       "act": "gasp",
+       "expr": "cry",
+       "num": [
+        "12"
+       ],
+       "at": [
+        0,
+        0,
+        3
+       ]
+      }
+     ],
+     "light": "morning",
+     "life": 0,
+     "props": [
+      {
+       "kind": "rubblepile",
+       "at": [
+        5,
+        0,
+        -3
+       ]
+      },
+      {
+       "kind": "newspaper",
+       "at": [
+        -3.2,
+        0.12,
+        1
+       ],
+       "tilt": -90,
+       "text": [
+        "HEROES SAFE",
+        "CITY SAFE"
+       ],
+       "face": "apex/proud",
+       "scale": 0.5
+      }
+     ],
+     "fx": [
+      {
+       "k": "smoke",
+       "at": [
+        -3,
+        0,
+        -9
+       ],
+       "size": 1.3
+      },
+      {
+       "k": "smoke",
+       "at": [
+        4,
+        0,
+        -10
+       ],
+       "size": 1.3
+      }
+     ]
+    }
+   ],
+   "mood": "mystery",
+   "pause": 0.6,
+   "sfx": [
+    [
+     0.05,
+     "silence"
+    ],
+    [
+     0.5,
+     "heartbeat"
+    ]
+   ]
+  },
+  {
+   "text": "But when the dust clears, you are still standing.",
    "shots": [
     {
      "set": "city",
@@ -909,7 +2047,14 @@
        0,
        1,
        0
-      ]
+      ],
+      "then": {
+       "size": "close",
+       "on": "theo",
+       "yaw": -10,
+       "pitch": 0,
+       "at": 0.35
+      }
      },
      "actors": [
       {
@@ -923,65 +2068,48 @@
         0,
         0,
         -4
+       ],
+       "swap": [
+        {
+         "t": 0.55,
+         "act": "look",
+         "expr": "shocked"
+        },
+        {
+         "t": 0.8,
+         "expr": "awe"
+        }
        ]
       }
      ],
      "light": "morning",
+     "life": 0,
      "fx": [
       {
        "k": "smoke",
        "at": [
-        -4,
+        -6,
         0,
-        -7
+        -9
        ],
        "size": 1.2
       },
       {
        "k": "smoke",
        "at": [
-        5,
+        7,
         0,
-        -8
+        -10
        ],
        "size": 1.2
-      }
-     ]
-    },
-    {
-     "set": "city",
-     "cam": {
-      "size": "close",
-      "move": "push",
-      "on": "theo",
-      "yaw": -8,
-      "pitch": 0
-     },
-     "actors": [
+      },
       {
-       "who": "theo",
-       "act": "look",
-       "expr": "shocked",
-       "num": [
-        "0"
-       ],
-       "at": [
-        0,
-        0,
-        -4
-       ]
-      }
-     ],
-     "light": "morning",
-     "fx": [
-      {
-       "k": "motes",
-       "color": "#fff0c0"
+       "k": "rays",
+       "t": 0.3
       }
      ]
     }
    ],
-   "mood": "mystery",
    "emphasis": [
     "standing"
    ],
@@ -990,11 +2118,73 @@
     [
      0.1,
      "heartbeat"
+    ],
+    [
+     0.8,
+     "sparkle"
     ]
    ]
   },
   {
-   "text": "Mister? Look at your number.",
+   "text": "There is not a scratch on you. The monster looks at its own hand.",
+   "shots": [
+    {
+     "set": "city",
+     "cam": {
+      "size": "epic",
+      "move": "push",
+      "on": "golem",
+      "yaw": -10,
+      "pitch": -4,
+      "high": 5,
+      "scale": 0.52
+     },
+     "actors": [
+      {
+       "who": "golem",
+       "act": "look",
+       "expr": "shocked",
+       "num": [
+        "88"
+       ],
+       "at": [
+        0,
+        0,
+        -12
+       ],
+       "swap": {
+        "t": 0.6,
+        "expr": "worried",
+        "gaze": "cam"
+       }
+      }
+     ],
+     "light": "morning",
+     "life": 0,
+     "fx": [
+      {
+       "k": "smoke",
+       "at": [
+        9,
+        0,
+        -22
+       ]
+      }
+     ]
+    }
+   ],
+   "emphasis": [
+    "scratch"
+   ],
+   "sfx": [
+    [
+     0.6,
+     "growl"
+    ]
+   ]
+  },
+  {
+   "text": "Theo? Look at your number.",
    "shots": [
     {
      "set": "city",
@@ -1008,8 +2198,8 @@
      "actors": [
       {
        "who": "mia",
-       "act": "point",
-       "expr": "sparkle",
+       "act": "gasp",
+       "expr": "awe",
        "num": [
         "12"
        ],
@@ -1017,10 +2207,16 @@
         0,
         0,
         2
-       ]
+       ],
+       "swap": {
+        "t": 0.4,
+        "act": "point",
+        "expr": "sparkle"
+       }
       }
      ],
-     "light": "morning"
+     "light": "morning",
+     "life": 0
     }
    ],
    "speaker": "mia",
@@ -1029,7 +2225,7 @@
    ]
   },
   {
-   "text": "Zero. Zero. Then, it moves.",
+   "text": "Zero. Zero. And then, it moves.",
    "shots": [
     {
      "set": "city",
@@ -1044,7 +2240,7 @@
       {
        "who": "theo",
        "act": "idle",
-       "expr": "shocked",
+       "expr": "worried",
        "look": "beaten",
        "num": [
         "0",
@@ -1059,11 +2255,35 @@
         0,
         0,
         -4
-       ]
+       ],
+       "gaze": "up",
+       "swap": {
+        "t": 0.6,
+        "expr": "awe"
+       }
       }
      ],
      "light": "morning",
+     "life": 0,
      "fx": [
+      {
+       "k": "lamp",
+       "on": "theo",
+       "t": 0.55,
+       "at": [
+        0,
+        7,
+        2
+       ],
+       "color": "#5ff2ff",
+       "size": 1.6,
+       "rise": 30
+      },
+      {
+       "k": "debris",
+       "on": "theo",
+       "t": 0.5
+      },
       {
        "k": "lines",
        "t": 0.6,
@@ -1130,8 +2350,8 @@
       },
       {
        "who": "golem",
-       "act": "idle",
-       "expr": "neutral",
+       "act": "scream",
+       "expr": "angry",
        "num": [
         "88"
        ],
@@ -1143,9 +2363,14 @@
       }
      ],
      "light": "morning",
+     "life": 0,
      "fx": [
       {
        "k": "aura",
+       "on": "theo"
+      },
+      {
+       "k": "debris",
        "on": "theo"
       },
       {
@@ -1178,14 +2403,21 @@
    "voice": "af_bella",
    "pitch": 1.24
   },
+  "mom": {
+   "voice": "af_nova"
+  },
   "bully": {
    "voice": "am_adam",
    "pitch": 1.04,
    "style": "funny"
+  },
+  "bolt": {
+   "voice": "am_adam",
+   "pitch": 0.94
   }
  },
  "thumb": {
-  "line": 11,
+  "line": 24,
   "at": 0.15,
   "text": "His number is zero"
  },

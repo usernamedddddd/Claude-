@@ -3,16 +3,12 @@ import * as T from 'three';
 import { OBB } from 'three/addons/math/OBB.js';
 
 const ray = new T.Raycaster(), V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), WAYS = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => V(Math.sin((i * Math.PI) / 4), 0, Math.cos((i * Math.PI) / 4)));
-const AIR = new Set(['fly', 'hover', 'drop', 'power', 'cheer', 'shock', 'pull', 'run', 'fall']);
+const AIR = new Set(['fly', 'hover', 'drop', 'power', 'cheer', 'shock', 'pull', 'run', 'fall', 'lie', 'kneel', 'land', 'pump']);
 const box = (m) => { m.geometry.boundingBox ?? m.geometry.computeBoundingBox(); return new OBB().fromBox3(m.geometry.boundingBox).applyMatrix4(m.matrixWorld); };
 const thin = (b, by) => { const c = b.clone(); c.halfSize.addScalar(-by).max(V(0.02, 0.02, 0.02)); return c; };
 const hits = (from, way, far, things) => { ray.set(from, way); ray.near = 0; ray.far = far; return ray.intersectObjects(things, true).filter((h) => h.object.visible && !h.object.isSprite && !h.object.isPoints && h.object.material?.depthWrite !== false); };
 
-export function parts(h) {
-  const meshes = (g) => g.children.filter((c) => c.isMesh), o = { torso: meshes(h.body)[0], head: meshes(h.head)[1] };
-  for (const k of ['r', 'l']) { const a = meshes(h.arms[k]), l = meshes(h.legs[k]); Object.assign(o, { ['arm_' + k]: a[0], ['hand_' + k]: a[1], ['leg_' + k]: l[0], ['boot_' + k]: l[1] }); }
-  return o;
-}
+export const parts = (h) => h.part;
 
 export function checker(shot, cam) {
   const found = new Map(), past = new Map(), { actors, props, set, job } = shot, moved = new Map();
@@ -36,8 +32,8 @@ export function checker(shot, cam) {
         if (!still && (q.name || i % 4 === 0)) {
           const low = Math.min(...['boot_r', 'boot_l'].map((k) => { const g = b[k], e = g.rotation.elements; return g.center.y - Math.abs(e[1]) * g.halfSize.x - Math.abs(e[4]) * g.halfSize.y - Math.abs(e[7]) * g.halfSize.z; }));
           const floor = hits(b.torso.center, V(0, -1, 0), 60, walls)[0]?.point.y;
-          if (floor !== undefined && low < floor - 0.14 * s) say('feet in the ground', who, i, floor - low);
-          if (floor !== undefined && low > floor + 0.2 * s && !AIR.has(act) && !(q.a.to?.[1]) && !job.flying) say('floats', who, i, low - floor);
+          if (floor !== undefined && low < floor - (q.a.extra ? 0.36 : 0.14) * s) say('feet in the ground', who, i, floor - low);
+          if (floor !== undefined && low > floor + (q.a.extra ? 0.55 : 0.2) * s && !AIR.has(act) && !(q.a.to?.[1]) && !job.flying) say('floats', who, i, low - floor);
           for (const o of ['torso', 'leg_r']) for (const w of WAYS) { const hit = hits(b[o].center, w, 0.8 * s, walls)[0]; if (hit) { say('in the scenery', who, i, 0.8 * s - hit.distance); break; } }
         }
       }
@@ -45,13 +41,16 @@ export function checker(shot, cam) {
         const A = all[x], B = all[y]; if (A.at.distanceTo(B.at) > 4.2 * (A.s + B.s)) continue;
         for (const m in A.b) for (const n in B.b) { const arms = /hand|arm/.test(m + n); if (thin(A.b[m], (arms ? 0.24 : 0.1) * A.s).intersectsOBB(thin(B.b[n], (arms ? 0.24 : 0.1) * B.s))) say(`${m.split('_')[0]} in ${n.split('_')[0]} of`, label(A.q) + ' + ' + label(B.q), i); }
       }
-      props.forEach((p, n) => { if (!p.kind) return; p.g.traverse((m) => { if (!m.isMesh) return; const c = thin(box(m), 0.12); for (const A of all) for (const k of ['torso', 'head', 'leg_r', 'leg_l']) if (c.intersectsOBB(thin(A.b[k], 0.1 * A.s))) { say(p.kind + ' through', label(A.q), i); return; } }); });
+      props.forEach((p, n) => { if (!p.kind) return; p.g.traverse((m) => { if (!m.isMesh) return; const c = thin(box(m), 0.12); for (const A of all) if ((A.q.now ?? A.q.a.act) !== 'sit') for (const k of ['torso', 'head', 'leg_r', 'leg_l']) if (c.intersectsOBB(thin(A.b[k], 0.1 * A.s))) { say(p.kind + ' through', label(A.q), i); return; } }); });
+      if (shot.passing) return; // the smear of a transition hides everything for a few frames
       // what the camera sees
       const eye = cam.position, fwd = V(0, 0, -1).applyQuaternion(cam.quaternion);
-      if (i % 3 === 0) for (const w of [fwd, ...WAYS]) if (hits(eye, w, w === fwd ? 1.6 : 0.5, [set.group, ...actors.map((q) => q.h.root), ...props.map((p) => p.g)]).length) { say('camera touches something', '', i); break; }
+      if (i % 3 === 0) for (const w of [fwd, ...WAYS]) if (hits(eye, w, w === fwd ? 1.6 : 0.5, [set.group, ...actors.map((q) => q.h.root), ...props.map((p) => p.g)]).length) { const a = actors.find((q) => q.h.root.position.distanceTo(eye) < 6 * (q.h.d.size ?? 1)); say('camera touches something', a ? label(a) : 'at ' + eye.toArray().map((v) => Math.round(v)), i); break; }
+      const heroes = shot.C.then ? new Set([i / job.frames < (shot.C.then.at ?? 0.3) ? shot.C.on : i / job.frames > 0.8 ? shot.C.then.on : null].filter(Boolean)) : null; // a camera that travels leaves people behind on purpose; whoever it is on must stay in
       for (const { q, b, s } of all) if (q.name) {
         const c = b.head.center, far = c.distanceTo(eye), dir = c.clone().sub(eye).normalize(), n = c.clone().project(cam), top = c.clone().add(V(0, 0.75 * s, 0)).project(cam);
         const inFrame = Math.abs(n.x) < 1 && Math.abs(n.y) < 1 && n.z < 1;
+        if (heroes && !heroes.has(q.name) && (!inFrame || top.y > 1.04 || Math.abs(n.x) > 0.8)) continue;
         if (!inFrame) say('head out of frame', q.name, i); else {
           if (top.y > 1.04) say('head cut off', q.name, i, top.y);
           const other = actors.filter((o) => o !== q).map((o) => o.h.root);

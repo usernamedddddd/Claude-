@@ -40,6 +40,7 @@ function hair(head, d, r) {
     if (tidy) lock(head, m, [x - 0.2, 1.46, 0.6], [0.55 + k * 0.9, -0.85, 0.5], 0.62 + Math.abs(k) * 0.3, 0.25, -0.06);
     else lock(head, m, [x, 1.38, 0.62], [k * 0.9 + (r() - 0.5) * 0.7, -1, 0.42], 0.5 + r() * 0.26, 0.22, -0.12);
   }
+  if (d.hat) return; // a hat sits where the crown spikes would be
   if (!tidy && !long) for (let i = 0; i < 6; i++) lock(head, m, [(i / 5 - 0.5) * 1.3, 1.5, 0.5], [(i / 5 - 0.5) * 1.1, 0.75 + r() * 0.5, 0.75], 0.6 + r() * 0.3, 0.26, -0.3); // hides the cap edge
   // crown spikes, in rings that stand up more toward the middle
   const rings = messy ? [[0.68, 9, 0.62, 0.95], [0.42, 7, 1.25, 0.95], [0.1, 3, 2.4, 0.9]] : tidy ? [[0.6, 7, 0.9, 0.62], [0.25, 5, 1.6, 0.66]] : [[0.62, 8, 0.45, 0.5], [0.3, 6, 1.1, 0.42]];
@@ -113,8 +114,8 @@ function flutter(x, t, wind, flare) {
 
 export function buildHero(d) {
   const r = rng(hash(d.id ?? 'x')), root = new T.Group(), hips = joint(root, 0, 2, 0), body = joint(hips, 0, 0, 0);
-  const skin = mat('skin', d.skin ?? '#f0bd92', { roughness: 0.62 }), top = d.beast ? mat('rock', d.top) : d.armor ? mat('metal', d.armor, { roughness: 0.56 }) : mat('cloth', d.top ?? '#4a7bd0');
-  const trim = d.trimMetal ? mat('metal', d.trim) : mat('cloth', d.trim ?? '#e8dcc0'), pants = d.beast ? mat('rock', d.pants) : d.armor ? mat('metal', d.armor2 ?? d.armor, { roughness: 0.56 }) : mat('cloth', d.pants ?? '#4a3a30'), boots = d.armor ? pants : mat('leather', d.boots ?? '#4a2c1c');
+  const skin = mat('skin', d.skin ?? '#f0bd92', { roughness: 0.62 }), top = d.beast ? mat('rock', d.top) : d.armor ? mat('metal', d.armor, { roughness: 0.56 }) : mat(d.weave ?? 'cloth', d.top ?? '#4a7bd0');
+  const trim = d.trimMetal ? mat('metal', d.trim) : mat('cloth', d.trim ?? '#e8dcc0'), pants = d.beast ? mat('rock', d.pants) : d.armor ? mat('metal', d.armor2 ?? d.armor, { roughness: 0.56 }) : mat(d.jeans ? 'denim' : 'cloth', d.pants ?? '#4a3a30'), boots = d.armor ? pants : mat('leather', d.boots ?? '#4a2c1c');
   const leather = mat('leather', d.belt ?? '#5a3520'), brass = mat('metal', d.ghost ? '#a9c2d6' : '#e8b23c');
   add(body, rbox(2, 2, 1.04, 0.16), top, [0, 1, 0]);
   if (d.armor) { add(body, rbox(1.72, 1.1, 0.4, 0.2), top, [0, 1.34, 0.42]); add(body, rbox(1.5, 0.3, 0.3, 0.1), trim, [0, 0.66, 0.46]); }
@@ -158,23 +159,33 @@ export function buildHero(d) {
   if (d.crown) { add(head, new T.CylinderGeometry(0.8, 0.74, 0.32, 16, 1, true), Object.assign(brass.clone(), { side: T.DoubleSide }), [0, 1.62, -0.02]); for (let i = 0; i < 8; i++) { const a = (i / 8) * 6.283; add(head, new T.ConeGeometry(0.17, 0.46, 4), brass, [Math.cos(a) * 0.78, 1.96, Math.sin(a) * 0.78 - 0.02]); add(head, new T.IcosahedronGeometry(0.075, 1), mat('glow', i % 2 ? '#ff3b4d' : '#39c6ff', { emissiveIntensity: 1.2 }), [Math.cos(a) * 0.8, 1.62, Math.sin(a) * 0.8 - 0.02]); } }
   if (d.beard) { const m = mat('hair', d.beard, { roughness: 0.6 }); for (let i = 0; i < 9; i++) { const k = i / 8 - 0.5; lock(head, m, [k * 1.3, 0.34 + Math.abs(k) * 0.5, 0.56 - Math.abs(k) * 0.34], [k * 0.3, -1, 0.22], 0.85 - Math.abs(k) * 0.5, 0.21, 0); } }
 
-  const arms = {}, legs = {};
+  const arms = {}, legs = {}, fore = {}, shin = {}, feet = {}, part = {};
   for (const [k, s] of [['r', -1], ['l', 1]]) { // the character faces +z, so its right hand is at -x
-    const a = (arms[k] = joint(body, s * 1.46, 1.72, 0));
-    add(a, rbox(0.9, 1.3, 0.94, 0.16), top, [0, -0.36, 0]);
-    add(a, rbox(0.82, 0.72, 0.84, 0.18), d.gloves || d.armor ? (d.armor ? pants : mat('leather', d.gloves)) : skin, [0, -1.28, 0]);
-    add(a, d.beast ? rbox(1.4, 1.1, 1.4, 0.3) : rbox(0.98, 0.26, 1.02, 0.08), d.beast ? top : d.armor ? trim : d.modern ? top : leather, [0, d.beast ? -1.4 : -0.94, 0]);
+    const a = (arms[k] = joint(body, s * 1.46, 1.72, 0)), glove = d.gloves || d.armor ? (d.armor ? pants : mat('leather', d.gloves)) : skin;
+    part['arm_' + k] = add(a, rbox(0.9, 1.14, 0.94, 0.2), top, [0, -0.28, 0]);
     if (d.pads) { add(a, new T.SphereGeometry(0.72, 14, 8, 0, 6.283, 0, 1.7), mat('metal', d.pads), [s * 0.1, 0.02, 0], [0, 0, s * -0.3], [1, 0.86, 1.02]); add(a, new T.TorusGeometry(0.66, 0.08, 6, 18), brass, [s * 0.12, 0, 0], [Math.PI / 2, s * -0.3, 0]); }
-    a.userData.hand = joint(a, 0, -1.34, 0);
+    const e = (fore[k] = joint(a, 0, -0.68, 0));
+    add(e, rbox(0.86, 0.72, 0.9, 0.22), top, [0, -0.06, 0]);
+    part['hand_' + k] = add(e, rbox(0.82, 0.72, 0.84, 0.2), glove, [0, -0.6, 0]);
+    if (!d.beast) add(e, rbox(0.3, 0.4, 0.3, 0.12), glove, [s * -0.3, -0.62, 0.4], [-0.35, 0, 0]); // thumb
+    add(e, d.beast ? rbox(1.4, 1.1, 1.4, 0.3) : rbox(0.98, 0.26, 1.02, 0.08), d.beast ? top : d.armor ? trim : d.modern ? top : leather, [0, d.beast ? -0.72 : -0.26, 0]);
+    e.userData.hand = joint(e, 0, -0.66, 0); a.userData.hand = e.userData.hand;
     const l = (legs[k] = joint(hips, s * 0.5, 0, 0));
-    add(l, rbox(0.95, 1.4, 0.98, 0.12), pants, [0, -0.68, 0]);
-    add(l, rbox(1.02, 0.86, 1.12, 0.16), boots, [0, -1.55, 0.06]); add(l, rbox(1.08, 0.2, 1.16, 0.07), d.armor ? trim : leather, [0, -1.12, 0.03]);
+    part['leg_' + k] = add(l, rbox(0.95, 1.16, 0.98, 0.18), pants, [0, -0.54, 0]);
+    const n = (shin[k] = joint(l, 0, -1, 0)); add(n, rbox(0.92, 0.72, 0.95, 0.2), pants, [0, -0.08, 0]);
+    const f = (feet[k] = joint(n, 0, -0.42, 0));
+    part['boot_' + k] = add(f, rbox(1.02, 0.86, 1.12, 0.16), boots, [0, -0.13, 0.06]); add(f, rbox(1.08, 0.2, 1.16, 0.07), d.armor ? trim : leather, [0, 0.3, 0.03]);
+    if (d.modern && !d.beast) { add(f, rbox(1.08, 0.16, 1.24, 0.06), mat('skin', d.sole ?? '#f4f4f0'), [0, -0.48, 0.08]); for (let q = 0; q < 2; q++) add(f, rbox(0.5, 0.07, 0.08, 0.03), mat('skin', d.sole ?? '#f4f4f0'), [0, 0.02 + q * 0.16, 0.62]); } // sole and laces
   }
+  if (d.modern && !d.beast && !d.emblem && !d.apron) { for (const q of [0.55, 0.95, 1.35]) add(body, new T.CylinderGeometry(0.07, 0.07, 0.05, 10), trim, [0, q, 0.53], [Math.PI / 2, 0, 0]); add(body, rbox(0.52, 0.5, 0.06, 0.05), top, [0.52, 1.28, 0.53]); } // buttons and a pocket
+  if (d.apron) { const w = mat('cloth', d.apron); add(body, rbox(1.5, 1.9, 0.1, 0.05), w, [0, 0.72, 0.56]); add(body, rbox(1.72, 0.9, 0.1, 0.05), w, [0, -0.3, 0.6], [-0.1, 0, 0]); add(body, rbox(0.8, 0.44, 0.08, 0.05), trim, [0, 0.42, 0.63]); }
+  if (d.hat) { const w = mat('cloth', d.hat); if (d.hat2) { add(head, rbox(1.76, 0.5, 1.7, 0.2), w, [0, 1.72, -0.04]); add(head, rbox(0.36, 0.12, 0.06, 0.02), mat('skin', d.hat2), [0, 1.74, 0.84]); add(head, rbox(0.12, 0.36, 0.06, 0.02), mat('skin', d.hat2), [0, 1.74, 0.84]); } else { add(head, new T.CylinderGeometry(0.86, 0.8, 0.5, 18), w, [0, 1.74, -0.04]); for (let q = 0; q < 6; q++) add(head, new T.SphereGeometry(0.46, 12, 8), w, [Math.cos(q * 1.047) * 0.52, 2.2, Math.sin(q * 1.047) * 0.52 - 0.04]); add(head, new T.SphereGeometry(0.6, 12, 8), w, [0, 2.36, -0.04]); } }
+  if (d.glasses) for (const q of [-1, 1]) add(head, new T.TorusGeometry(0.3, 0.045, 8, 22), mat('metal', '#2a2c38', { roughness: 0.4 }), [q * 0.36, 0.86, 0.76]);
   const cloth = [];
   if (d.cape) { const c = mat('cloth', d.cape, { side: T.DoubleSide }); cloth.push([strip(body, c, 2.1, d.capeLen ?? 3.3, [0, 1.94, -0.58], 14), 0.32]); add(body, rbox(2.3, 0.3, 1.24, 0.14), c, [0, 1.9, -0.04]); for (const s of [-1, 1]) add(body, new T.CylinderGeometry(0.17, 0.17, 0.1, 12), brass, [s * 0.8, 1.86, 0.58], [Math.PI / 2, 0, 0]); }
   if (d.scarf) { const c = mat('cloth', d.scarf, { side: T.DoubleSide }); add(body, new T.TorusGeometry(0.6, 0.25, 8, 18), c, [0, 2.04, 0.04], [Math.PI / 2 + 0.12, 0, 0], [1.12, 1, 0.9]); cloth.push([strip(body, c, 0.56, 2.1, [0.42, 2.02, -0.6]), 0.1], [strip(body, c, 0.5, 1.6, [0.0, 2.0, -0.62]), 0.1]); }
   root.scale.setScalar(d.size ?? 1);
-  return { d, root, hips, body, head, arms, legs, cloth, face, held: null, heldKind: '' };
+  return { d, root, hips, body, head, arms, legs, fore, shin, feet, part: { torso: body.children.find((c) => c.isMesh), head: head.children.filter((c) => c.isMesh)[1], ...part }, cloth, face, held: null, heldKind: '', items: [] };
 }
 
 export function hold(h, kind) {
@@ -184,60 +195,108 @@ export function hold(h, kind) {
   if (h.held) h.arms.r.userData.hand.add(h.held);
 }
 
-// Poses: joint angles in radians. x: a negative arm swings forward and up. Arms spread with z (right arm: -, left arm: +).
+// things in the hands; two hands for bags. Each stands upright by itself.
+export function carry(h, make) {
+  for (const m of h.items) m.removeFromParent();
+  h.items = []; if (!make) return;
+  for (const k of make.both ? ['r', 'l'] : [make.left ? 'l' : 'r']) { const m = make.build(k === 'r' ? -1 : 1); h.fore[k].userData.hand.add(m); h.items.push(m); }
+}
+
+// Poses: joint angles in radians. An elbow (re, le) bends forward with a negative angle, a knee (kr, kl) bends back with a positive one. x: a negative arm swings forward and up. Arms spread with z (right arm: -, left arm: +).
 const S = Math.sin, ease = (x) => { x = Math.min(Math.max(x, 0), 1); return x * x * (3 - 2 * x); };
 const POSE = {
-  idle: (t) => ({ ra: [0.05 + S(t * 1.8) * 0.04, 0, -0.09], la: [-0.03, 0, 0.09], body: [0.02 * S(t * 1.8), 0, 0], head: [S(t * 1.1) * 0.03, S(t * 0.7) * 0.1, 0] }),
-  walk: (t) => { const s = S(t * 9); return { ra: [s * 0.75, 0, -0.08], la: [-s * 0.75, 0, 0.08], rl: [-s * 0.7, 0, 0], ll: [s * 0.7, 0, 0], body: [0.06, s * 0.08, 0], go: 7 }; },
-  run: (t) => { const s = S(t * 15); return { ra: [s * 1.25, 0, -0.12], la: [-s * 1.25, 0, 0.12], rl: [-s * 1.05, 0, 0], ll: [s * 1.05, 0, 0], y: Math.abs(s) * 0.16, body: [0.24, s * 0.12, 0], head: [-0.16, 0, 0], go: 15 }; },
-  talk: (t) => ({ ra: [-0.75 + S(t * 5) * 0.24, 0, -0.32 + S(t * 3.4) * 0.14], la: [-0.4 + S(t * 4.1 + 2) * 0.24, 0, 0.26], body: [0.03, S(t * 2.4) * 0.07, 0], head: [S(t * 6) * 0.06, S(t * 2.9) * 0.12, S(t * 2.2) * 0.05] }),
+  idle: (t) => ({ ra: [0.06 + S(t * 1.8) * 0.04, 0, -0.1], la: [0.02 + S(t * 1.8 + 1) * 0.03, 0, 0.1], re: [-0.26], le: [-0.22], kr: [0.06], kl: [0.06], body: [0.02 * S(t * 1.8), S(t * 0.6) * 0.05, S(t * 0.8) * 0.018], head: [S(t * 1.1) * 0.03, S(t * 0.7) * 0.1, 0] }),
+  walk: (t) => { const p = t * 6.2, s = S(p), c = Math.cos(p); return { ra: [s * 0.62, 0, -0.1], la: [-s * 0.62, 0, 0.1], re: [-0.42 + s * 0.24], le: [-0.42 - s * 0.24], rl: [-s * 0.56 - 0.05, 0, 0], ll: [s * 0.56 - 0.05, 0, 0], kr: [0.1 + Math.max(c, 0) * 0.92], kl: [0.1 + Math.max(-c, 0) * 0.92], body: [0.05, s * 0.13, c * 0.035], head: [S(p * 2) * 0.02, -s * 0.08, -c * 0.03], go: 7 }; },
+  run: (t) => { const p = t * 10.5, s = S(p), c = Math.cos(p); return { ra: [s * 0.95 + 0.1, 0, -0.14], la: [-s * 0.95 + 0.1, 0, 0.14], re: [-1.55 + s * 0.3], le: [-1.55 - s * 0.3], rl: [-s * 0.95 - 0.2, 0, 0], ll: [s * 0.95 - 0.2, 0, 0], kr: [0.25 + Math.max(c, 0) * 1.5], kl: [0.25 + Math.max(-c, 0) * 1.5], y: Math.abs(S(p + 0.5)) * 0.26, body: [0.3, s * 0.17, c * 0.05], head: [-0.24, -s * 0.12, 0], go: 15 }; },
+  talk: (t) => ({ ra: [-0.42 + S(t * 3.1) * 0.2, 0, -0.26 + S(t * 2.3) * 0.12], la: [-0.2 + S(t * 2.7 + 2) * 0.18, 0, 0.24], re: [-1.15 + S(t * 4.3) * 0.38], le: [-0.85 + S(t * 3.7 + 1) * 0.36], kr: [0.08], kl: [0.05], body: [0.03, S(t * 1.7) * 0.1, S(t * 1.2) * 0.025], head: [S(t * 4.2) * 0.06, S(t * 2.1) * 0.12, S(t * 1.6) * 0.06] }),
   point: (t) => ({ ra: [-1.52 + S(t * 14) * 0.03, 0.16, 0], la: [0.25, 0, 0.3], body: [0.1, 0.2, 0], head: [0.03 + S(t * 9) * 0.04, -0.12, 0], ll: [0.18, 0, 0], rl: [-0.18, 0, 0] }),
-  laugh: (t) => { const s = S(t * 22); return { ra: [-1.12, 0, 0.6], la: [-1.02, 0, -0.62], body: [-0.2 + s * 0.05, 0, S(t * 5) * 0.05], head: [-0.26 + s * 0.06, 0, S(t * 5) * 0.09], y: Math.abs(s) * 0.07 }; },
-  cheer: (t) => { const s = Math.abs(S(t * 8)); return { ra: [-2.85, 0, -0.3 + S(t * 16) * 0.1], la: [-2.85, 0, 0.3 - S(t * 16) * 0.1], y: s * 0.75, rl: [s * 0.24, 0, 0], ll: [-s * 0.18, 0, 0], head: [-0.16, 0, 0] }; },
+  laugh: (t) => { const s = S(t * 17), k = ease(t / 0.3); return { ra: [-0.72, 0.1, 0.28], la: [-0.62, -0.1, -0.24], re: [-1.0], le: [-1.05], kr: [0.18], kl: [0.12], body: [-0.16 * k + s * 0.05 + S(t * 2.2) * 0.12, 0, S(t * 3) * 0.06], head: [-0.24 + s * 0.07, 0, S(t * 3.4) * 0.1], y: Math.abs(s) * 0.05 }; },
+  cheer: (t) => { const c = (t * 1.7) % 1, up = Math.max(S(c * Math.PI * 1.35), 0), dip = Math.max(-S(c * Math.PI * 1.35), 0) * 0.6; return { ra: [-2.75, 0, -0.32 + S(t * 11) * 0.12], la: [-2.75, 0, 0.32 - S(t * 11 + 1) * 0.12], re: [-0.35 + up * 0.25], le: [-0.4 + up * 0.3], y: up * 0.72, rl: [-0.1 - dip * 0.7, 0, -0.06], ll: [-dip * 0.7, 0, 0.06], kr: [0.2 + up * 0.5 + dip * 1.2], kl: [0.12 + up * 0.3 + dip * 1.2], body: [0.04 - up * 0.1, 0, 0], head: [-0.2, 0, S(t * 5) * 0.05] }; },
   reach: (t) => ({ ra: [-1.02 + S(t * 26) * 0.05, 0.3, 0], la: [-1.02 + S(t * 26 + 1) * 0.05, -0.3, 0], body: [0.72, 0, S(t * 26) * 0.02], rl: [-0.5, 0, -0.14], ll: [0.35, 0, 0.14], head: [-0.4, 0, 0] }),
   pull: (t) => { const k = ease((t - 0.35) / 0.35), sh = S(t * 40) * 0.03 * (1 - k); return { ra: [-0.95 - 1.95 * k + sh, 0.2 * (1 - k), -0.05], la: [-0.95 - 0.1 * k + sh, -0.3 * (1 - k), 0.1 + 0.5 * k], body: [0.62 - 0.74 * k, 0, 0], head: [-0.2 - 0.12 * k, 0, 0], rl: [-0.4 * (1 - k) - 0.1, 0, -0.1], ll: [0.3 * (1 - k) + 0.1, 0, 0.1], y: 0.5 * S(k * Math.PI) }; },
   raise: (t) => ({ ra: [-2.92 + S(t * 2) * 0.03, 0, -0.1], la: [0.15, 0, 0.42], body: [-0.1, 0.1, 0], head: [-0.2, 0, 0], rl: [0, 0, -0.14], ll: [0, 0, 0.14] }),
-  look: (t) => ({ ra: [-1.22 + S(t * 3) * 0.03, 0.42, 0.1], la: [-1.05, -0.3, -0.12], body: [0.08, 0, 0], head: [0.36, S(t * 1.6) * 0.06, 0] }),
-  shock: (t) => { const k = ease(t / 0.16); return { ra: [-2.2 * k, 0, -0.4], la: [-2.2 * k, 0, 0.4], body: [-0.22 * k, 0, S(t * 38) * 0.02], head: [-0.12, 0, 0], y: 0.4 * S(Math.min(t / 0.3, 1) * Math.PI), rl: [-0.18, 0, -0.14], ll: [0.18, 0, 0.14] }; },
-  slump: (t) => ({ ra: [-0.12, 0, 0.02], la: [-0.12, 0, -0.02], body: [0.2 + S(t * 1.6) * 0.03, 0, 0], head: [0.12, S(t) * 0.05, 0.08] }),
-  kneel: (t) => ({ ra: [-0.55, 0, -0.1], la: [-0.75, 0, 0.1], body: [0.34 + S(t * 3) * 0.03, 0, 0], head: [-0.05, 0, 0], rl: [0.95, 0, 0], ll: [-1.35, 0, 0] }),
+  look: (t) => ({ ra: [-0.62 + S(t * 2) * 0.03, 0.3, 0.02], la: [-0.55, -0.24, -0.02], re: [-1.15], le: [-1.1], kr: [0.08], kl: [0.08], body: [0.08, 0, 0], head: [0.36, S(t * 1.6) * 0.06, 0] }),
+  shock: (t) => { const k = ease(t / 0.16), s = ease((t - 0.25) / 0.6); return { ra: [-1.15 * k + 0.3 * s, 0, -0.62 * k + 0.2 * s], la: [-1.15 * k + 0.3 * s, 0, 0.62 * k - 0.2 * s], re: [-1.5 * k + S(t * 31) * 0.03], le: [-1.5 * k + S(t * 29) * 0.03], body: [-0.24 * k + 0.1 * s, 0, S(t * 34) * 0.012], head: [-0.14, 0, 0], y: 0.34 * S(Math.min(t / 0.3, 1) * Math.PI), rl: [-0.2, 0, -0.14], ll: [0.2, 0, 0.14], kr: [0.28], kl: [0.2] }; },
+  slump: (t) => ({ ra: [-0.2 + S(t * 1.1) * 0.03, 0, 0.0], la: [-0.18 + S(t * 1.1 + 1) * 0.03, 0, 0.0], re: [-0.12], le: [-0.1], rl: [-0.1, 0, 0], ll: [-0.02, 0, 0], kr: [0.24], kl: [0.12], body: [0.22 + S(t * 1.6) * 0.03, 0, S(t * 0.7) * 0.03], head: [0.14, S(t * 0.9) * 0.06, 0.08] }),
+  kneel: (t) => ({ ra: [-0.3, 0, -0.14], la: [-0.62, 0, 0.12], re: [-0.5], le: [-0.75], body: [0.26 + S(t * 2) * 0.03, 0, 0], head: [-0.04, 0, 0], rl: [0.12, 0, 0], ll: [-1.42, 0, 0.05], kr: [1.44], kl: [1.42] }),
   fall: (t) => { const k = ease(t / 0.4); return { ra: [-2.3, 0, -0.9], la: [-2.1, 0, 0.9], rl: [-0.6, 0, -0.2], ll: [-0.2, 0, 0.2], root: [-1.45 * k, 0, 0], y: 0.9 * S(k * Math.PI) - 1.35 * k, slide: -3.2 * k, head: [0.2, 0, 0] }; },
-  stance: (t) => ({ ra: [-1.12 + S(t * 2.4) * 0.04, 0.3, 0.1], la: [-0.55, -0.2, 0.34], body: [0.16, 0.42, 0], head: [-0.1, -0.4, 0], rl: [0.42, 0, -0.12], ll: [-0.46, 0, 0.12] }),
+  stance: (t) => ({ ra: [-0.5 + S(t * 2.4) * 0.05, 0.1, -0.16], la: [-0.78 + S(t * 2.4 + 1) * 0.05, -0.1, 0.18], re: [-1.55 + S(t * 2.4) * 0.05], le: [-1.35], body: [0.18, 0.36, 0], head: [-0.12, -0.34, 0], rl: [0.3, 0, -0.14], ll: [-0.62, 0, 0.14], kr: [0.42 + S(t * 2.4) * 0.04], kl: [0.66 + S(t * 2.4) * 0.04] }),
   slash: (t) => { const c = (t % 0.95) / 0.95, k = ease((c - 0.18) / 0.22), b = ease((c - 0.72) / 0.28); return { ra: [-2.75 + 2.3 * k * (1 - b), 0, -0.6 + 0.7 * k * (1 - b)], la: [-0.3 + 0.7 * k * (1 - b), 0, 0.5], body: [0.05 + 0.3 * k * (1 - b), -0.6 + 1.15 * k * (1 - b), 0], head: [-0.05, 0.2, 0], rl: [0.4, 0, -0.1], ll: [-0.62 * k * (1 - b), 0, 0.1] }; },
-  power: (t) => ({ ra: [-0.45, 0, -0.85 + S(t * 30) * 0.03], la: [-0.45, 0, 0.85 + S(t * 30) * 0.03], body: [-0.16, 0, 0], head: [-0.36, 0, 0], y: 0.5 * ease(t / 0.8) + (0.08 + S(t * 3) * 0.08) * ease(t / 0.8), rl: [0.1, 0, -0.16], ll: [-0.1, 0, 0.16] }),
-  punch: (t) => { const c = (t % 0.8) / 0.8, k = ease((c - 0.15) / 0.16), b = ease((c - 0.62) / 0.38), p = k * (1 - b); return { ra: [0.75 - 2.3 * p, 0.1, -0.3 + 0.3 * p], la: [-1.2 + 0.9 * p, -0.4, 0.2], body: [0.06 + 0.22 * p, -0.75 + 1.4 * p, 0], head: [0, 0.55 - 1.1 * p, 0], rl: [0.5, 0, -0.1], ll: [-0.6, 0, 0.1] }; },
-  hit: (t) => { const k = ease(t / 0.12), e = Math.exp(-t * 3); return { ra: [-0.5 * k, 0, -0.9 * k], la: [-0.5 * k, 0, 0.9 * k], body: [-0.4 * e * k, 0.3 * e, 0], head: [-0.5 * e * k, 0.3 * e, 0], rl: [0.4, 0, -0.1], ll: [-0.4, 0, 0.1], slide: -2.2 * (1 - Math.exp(-t * 6)) }; },
-  block: (t) => ({ ra: [-1.75, 0.62, 0.2], la: [-1.75, -0.62, -0.2], body: [0.18 + S(t * 40) * 0.012, 0, 0], head: [0.12, 0, 0], rl: [0.5, 0, -0.12], ll: [-0.45, 0, 0.12] }),
+  power: (t) => ({ ra: [-0.3, 0, -0.62 + S(t * 27) * 0.02], la: [-0.3, 0, 0.62 + S(t * 27) * 0.02], re: [-0.85], le: [-0.85], body: [-0.18, 0, 0], head: [-0.34, 0, 0], y: 0.5 * ease(t / 0.8) + (0.08 + S(t * 3) * 0.08) * ease(t / 0.8), rl: [-0.1, 0, -0.2], ll: [-0.3, 0, 0.2], kr: [0.4], kl: [0.7] }),
+  punch: (t) => { const c = (t % 0.95) / 0.95, w = ease(c / 0.2), k = ease((c - 0.22) / 0.12), b = ease((c - 0.6) / 0.4), p = k * (1 - b), q = w * (1 - k); return { ra: [-0.35 + 0.75 * q - 1.25 * p, 0.1, -0.3 + 0.24 * p], la: [-0.7 + 0.5 * p, -0.2, 0.22], re: [-1.75 + 1.7 * p], le: [-1.5], body: [0.08 + 0.26 * p - 0.08 * q, -0.35 - 0.4 * q + 1.05 * p, 0], head: [0, 0.3 + 0.35 * q - 0.8 * p, 0], rl: [0.46 + 0.1 * p, 0, -0.1], ll: [-0.6 - 0.16 * p, 0, 0.12], kr: [0.36 - 0.2 * p], kl: [0.62 + 0.2 * p] }; },
+  hit: (t) => { const k = ease(t / 0.1), e = Math.exp(-t * 2.4); return { ra: [-0.9 * k * e - 0.2, 0, -0.8 * e * k - 0.15], la: [-0.8 * k * e - 0.2, 0, 0.8 * e * k + 0.15], re: [-0.5 - 0.5 * e], le: [-0.7], body: [-0.42 * e * k + 0.14 * (1 - e), 0.3 * e, 0], head: [-0.5 * e * k, 0.3 * e, 0], rl: [0.3, 0, -0.1], ll: [-0.42, 0, 0.1], kr: [0.4], kl: [0.44], slide: -2.2 * (1 - Math.exp(-t * 5)) }; },
+  block: (t) => ({ ra: [-1.0, 0.3, 0.06], la: [-1.0, -0.3, -0.06], re: [-1.35 + S(t * 33) * 0.012], le: [-1.3 + S(t * 35) * 0.012], body: [0.22, 0, 0], head: [0.12, 0, 0], rl: [0.36, 0, -0.14], ll: [-0.66, 0, 0.14], kr: [0.42], kl: [0.7] }),
   lift: (t) => ({ ra: [-2.95 + S(t * 30) * 0.02, 0, -0.16], la: [-2.95 + S(t * 31) * 0.02, 0, 0.16], body: [0.05, 0, S(t * 27) * 0.01], head: [-0.1, 0, 0], rl: [0.2, 0, -0.2], ll: [-0.2, 0, 0.2] }),
   fly: (t) => ({ ra: [-3.0, 0, -0.1], la: [0.25, 0, 0.2], root: [1.15, 0, S(t * 2) * 0.08], head: [-0.85, 0, 0], rl: [0.12 + S(t * 7) * 0.06, 0, 0], ll: [-0.05 - S(t * 7) * 0.06, 0, 0], y: 0.4 }),
   hover: (t) => ({ ra: [0.1, 0, -0.28], la: [0.1, 0, 0.28], body: [-0.04, 0, 0], head: [0.16, 0, 0], rl: [0.2, 0, 0], ll: [-0.12, 0, 0], y: 0.3 + S(t * 2.2) * 0.2 }),
   drop: (t) => ({ ra: [-2.4 + S(t * 13) * 0.5, 0, -0.7], la: [-2.4 + S(t * 12 + 2) * 0.5, 0, 0.7], rl: [-0.6 + S(t * 11) * 0.4, 0, -0.2], ll: [-0.3 + S(t * 12 + 1) * 0.4, 0, 0.2], root: [-1.2, 0, S(t * 3) * 0.3], head: [0.2, 0, 0] }),
   shake: (t) => ({ ra: [-1.15 + S(t * 9) * 0.12, 0.1, 0], la: [0, 0, 0.1], body: [0.08, 0.1, 0], head: [0.03, 0, 0] }),
-  arms: (t) => ({ ra: [-1.25, 0.75, 0.32], la: [-1.05, -0.75, -0.32], body: [-0.04, 0, 0], head: [-0.06, S(t * 1.2) * 0.08, 0.04] }),
+  arms: (t) => ({ ra: [-0.62, 0.36, 0.06], la: [-0.5, -0.4, -0.04], re: [-1.0], le: [-1.0], kr: [0.05], kl: [0.12], body: [-0.05, S(t * 0.7) * 0.05, 0], head: [-0.06, S(t * 1.2) * 0.08, 0.05] }),
+  nod: (t) => ({ ...POSE.idle(t), head: [0.1 + 0.2 * S(t * 7) * Math.min(t * 3, 1), 0, 0] }),
+  no: (t) => ({ ...POSE.idle(t), head: [0.05, 0.42 * S(t * 6.5) * Math.min(t * 3, 1), 0] }),
+  wave: (t) => ({ ...POSE.idle(t), ra: [-2.45, 0, -0.42 + S(t * 9) * 0.2], re: [-0.42], body: [-0.03, 0, 0.05], head: [-0.05, 0, 0.1] }),
+  clap: (t) => { const s = Math.abs(S(t * 8)); return { ...POSE.idle(t), ra: [-0.72, 0.1 + 0.2 * s, -0.02], la: [-0.72, -0.1 - 0.2 * s, 0.02], re: [-1.0], le: [-1.0], y: s * 0.05 }; },
+  gasp: (t) => { const k = ease(t / 0.25); return { ra: [-0.75 * k, 0.26 * k, -0.02], la: [-0.75 * k, -0.26 * k, 0.02], re: [-1.55 * k], le: [-1.55 * k], kr: [0.1], kl: [0.16], body: [-0.12 * k + S(t * 3) * 0.03, 0, 0], head: [0.02, S(t * 1.3) * 0.05, 0] }; },
+  cower: (t) => { const k = ease(t / 0.35), q = S(t * 27) * 0.02; return { ra: [-2.25 * k, 0, -0.2 + q], la: [-2.25 * k, 0, 0.2 + q], re: [-1.0 * k], le: [-1.0 * k], rl: [-0.95 * k, 0, -0.08], ll: [-0.75 * k, 0, 0.08], kr: [1.6 * k], kl: [1.4 * k], body: [0.44 * k, 0, q], head: [0.18 * k, 0, 0] }; },
+  crouch: (t) => { const k = ease(t / 0.35); return { ra: [-0.55 * k, 0, -0.2], la: [-0.6 * k, 0, 0.2], re: [-0.7], le: [-0.7], rl: [-1.05 * k, 0, -0.14], ll: [-1.2 * k, 0, 0.14], kr: [1.75 * k], kl: [1.8 * k], body: [0.36 * k + S(t * 2) * 0.02, 0, 0], head: [-0.24 * k, S(t * 1.4) * 0.12, 0] }; },
+  carry: (t) => ({ ...POSE.slump(t), ra: [-0.02, 0, -0.26], la: [-0.02, 0, 0.26], re: [-0.05], le: [-0.05], body: [0.16, 0, S(t * 1.3) * 0.03] }),
+  trudge: (t) => ({ ...POSE.walk(t * 0.82), ra: [0.02, 0, -0.27], la: [0.02, 0, 0.27], re: [-0.05], le: [-0.05], body: [0.2, S(t * 5) * 0.05, Math.cos(t * 5) * 0.06], head: [0.14, 0, 0], go: 5.7 }),
+  hold: (t) => ({ ...POSE.idle(t), ra: [-0.5 + S(t * 1.8) * 0.02, 0.1, -0.02], la: [-0.5 + S(t * 1.8) * 0.02, -0.1, 0.02], re: [-0.95], le: [-0.95], head: [0.22, S(t * 0.9) * 0.06, 0] }),
+  phone: (t) => ({ ...POSE.idle(t), ra: [-0.46, 0.18, -0.02], re: [-1.35], head: [0.3, -0.08, 0] }),
+  push: (t) => { const s = S(t * 5), q = S(t * 31) * 0.012; return { ra: [-1.3 + q, 0, -0.04], la: [-1.3 - q, 0, 0.04], re: [-0.3], le: [-0.3], body: [0.5, 0, 0], head: [-0.36, 0, 0], rl: [0.42 - s * 0.24, 0, -0.08], ll: [-0.3 + s * 0.24, 0, 0.08], kr: [0.3 + Math.max(s, 0) * 0.4], kl: [0.62 - Math.max(s, 0) * 0.3] }; },
+  sit: (t) => ({ ra: [-0.5, 0, -0.06], la: [-0.5, 0, 0.06], re: [-0.55], le: [-0.55], rl: [-1.5, 0, -0.04], ll: [-1.5, 0, 0.04], kr: [1.5], kl: [1.5], body: [0.06 + S(t * 1.8) * 0.02, S(t * 0.6) * 0.05, 0], head: [0.04, S(t * 0.8) * 0.12, 0] }),
+  land: (t) => { const k = ease(t / 0.18), u = ease((t - 1.1) / 0.9); return { ra: [-0.7 * k * (1 - u), 0, -0.2], la: [0.7 * k * (1 - u), 0, 0.6 * (1 - u) + 0.1], re: [-0.15], le: [-0.3], rl: [0.15 * (1 - u), 0, -0.12], ll: [-1.42 * k * (1 - u), 0, 0.12], kr: [1.42 * k * (1 - u) + 0.06], kl: [1.42 * k * (1 - u) + 0.06], body: [0.62 * k * (1 - u), 0, 0], head: [-0.1 + 0.3 * (1 - u) * k, 0, 0] }; },
+  pump: (t) => { const c = Math.max(S(t * 7), 0); return { ...POSE.idle(t), ra: [-2.3 - 0.3 * c, 0, -0.16], re: [-1.35 + 1.1 * c], la: [-0.1, 0, 0.2], le: [-0.9], body: [-0.08, -0.12, 0], head: [-0.16, 0, 0], y: c * 0.1 }; },
+  shrug: (t) => { const k = ease(t / 0.3); return { ...POSE.idle(t), ra: [-0.2 * k, 0, -0.5 * k], la: [-0.2 * k, 0, 0.5 * k], re: [-1.3 * k], le: [-1.3 * k], head: [0.04, 0, 0.16 * k] }; },
+  facepalm: (t) => { const k = ease(t / 0.4); return { ...POSE.idle(t), ra: [-0.95 * k, 0.24 * k, 0], re: [-1.65 * k], body: [0.12, 0, 0], head: [0.24 * k, S(t * 3) * 0.08, 0] }; },
+  sneak: (t) => { const p = t * 4.6, s = S(p), c = Math.cos(p); return { ra: [-0.5 + s * 0.12, 0, -0.14], la: [-0.5 - s * 0.12, 0, 0.14], re: [-1.35], le: [-1.35], rl: [-s * 0.42 - 0.42, 0, 0], ll: [s * 0.42 - 0.42, 0, 0], kr: [0.72 + Math.max(c, 0) * 0.6], kl: [0.72 + Math.max(-c, 0) * 0.6], body: [0.34, s * 0.08, 0], head: [-0.22, S(t * 1.9) * 0.4, 0], go: 3.6 }; },
+  getup: (t) => { const k = ease(t / 1.5), a = POSE.kneel(t), b = POSE.stance(t), o = {}; for (const n in a) o[n] = a[n].map((v, i) => v + ((b[n]?.[i] ?? 0) - v) * k); o.body = [0.5 * (1 - k) + 0.18 * k, 0.36 * k, S(t * 24) * 0.012 * (1 - k)]; return o; },
+  lie: (t) => ({ ra: [0.1, 0, -0.5], la: [0.1, 0, 0.5], re: [-0.2], le: [-0.2], rl: [0, 0, -0.08], ll: [-0.1, 0, 0.08], kl: [0.2], root: [-1.5, 0, 0], y: -1.42, head: [0.05 + S(t * 1.6) * 0.02, 0.2, 0] }),
+  hug: (t) => ({ ...POSE.idle(t), ra: [-1.12, 0.3, -0.06], la: [-1.12, -0.3, 0.06], re: [-0.62], le: [-0.62], body: [0.14, 0, S(t * 1.6) * 0.05], head: [0.12, 0.1, 0.12] }),
+  lookup: (t) => ({ ...POSE.idle(t), body: [-0.08, 0, 0], head: [-0.44, S(t * 0.9) * 0.08, 0] }),
+  glance: (t) => { const k = ease((t - 0.3) / 0.35) - ease((t - 1.5) / 0.4); return { ...POSE.idle(t), body: [0.02, 0.3 * k, 0], head: [0, 0.62 * k, 0] }; },
+  scream: (t) => ({ ra: [0.3, 0, -0.34], la: [0.3, 0, 0.34], re: [-0.75], le: [-0.75], kr: [0.24], kl: [0.3], rl: [-0.1, 0, -0.1], ll: [-0.16, 0, 0.1], body: [0.24 + S(t * 30) * 0.012, 0, 0], head: [-0.4, 0, S(t * 26) * 0.02] }),
+  picket: (t) => { const c = Math.abs(S(t * 4.4)); return { ...POSE.idle(t), ra: [-1.7 - 0.24 * c, 0, -0.16], re: [-0.95 + 0.2 * c], la: [-0.3, 0, 0.24], le: [-1.4 + 0.3 * c], y: 0.04 * c, body: [0.04, 0, 0] }; },
+  sweep: (t) => { const s = S(t * 3.4); return { ...POSE.idle(t), ra: [-0.72, 0.1, -0.1 + s * 0.14], la: [-0.62, -0.1, 0.1 + s * 0.14], re: [-0.72], le: [-0.75], body: [0.2, s * 0.2, 0], head: [0.26, -s * 0.1, 0] }; },
+  reel: (t) => { const s = S(t * 3.3); return { ...POSE.walk(t * 0.6), ra: [-0.5 + s * 0.3, 0, -0.5], la: [-0.4 - s * 0.3, 0, 0.5], body: [0.2 + 0.1 * s, 0.1 * s, 0.16 * s], head: [0.16, 0, -0.14 * s], go: 4.2 }; },
   march: (t) => { const s = S(t * 7); return { ra: [-2.9, 0, -0.08], la: [-s * 0.4, 0, 0.1], rl: [-s * 0.6, 0, 0], ll: [s * 0.6, 0, 0], go: 2.5 }; },
 };
 // how far the blade folds from 'square to the arm' (0) to 'straight along it' (1.57)
 const WRIST = { idle: 0.45, walk: 0.4, run: 0.3, raise: 1.5, pull: 1.45, cheer: 1.4, march: 1.45, reach: 1.3, slash: 0.8, fall: 1.2, slump: 0.9, kneel: 1.1, laugh: 1.2, shock: 1, power: 0.9, point: 1.35, stance: 0.35, look: 0.15, arms: 2.7, talk: 0.6 };
 export const ACTIONS = Object.keys(POSE);
 
-// Standing poses put the lowest edge of a boot exactly on the ground, so nobody floats or sinks; y is then a jump on top of that.
-const FREE = new Set(['fly', 'hover', 'drop', 'fall']), foot = new T.Vector3(), bend = new T.Euler();
+// arms and legs of the older poses bend a little too: nobody has straight sticks for limbs
+const BEND = { point: [-0.04, -0.4], reach: [-0.2, -0.2], pull: [-0.25, -0.3], raise: [-0.08, -0.5], fall: [-0.5, -0.6], slash: [-0.25, -0.7], lift: [-0.12, -0.12], fly: [0, -0.5], hover: [-0.3, -0.3], drop: [-0.7, -0.6], shake: [-0.3, -0.25], march: [0, -0.4] };
+const KNEE = { point: [0.12, 0.2], reach: [0.5, 0.3], pull: [0.3, 0.3], raise: [0.06, 0.1], fall: [0.5, 0.7], slash: [0.3, 0.5], lift: [0.14, 0.24], fly: [0.12, 0.3], hover: [0.4, 0.6], drop: [0.8, 0.6], shake: [0.05, 0.08], march: [0.2, 0.2] };
+// Standing poses put the lowest edge of a boot (or a knee) exactly on the ground, so nobody floats or sinks; y is then a jump on top of that.
+const FREE = new Set(['fly', 'hover', 'drop', 'fall', 'lie']), foot = new T.Vector3(), E1 = new T.Euler(), LEG = [['rl', 'kr', 'fr'], ['ll', 'kl', 'fl']];
 function solve(act, t) {
-  const p = (POSE[act] ?? POSE.idle)(t), q = { ra: [0, 0, 0], la: [0, 0, 0], rl: [0, 0, 0], ll: [0, 0, 0], body: [0, 0, 0], head: [0, 0, 0], root: [0, 0, 0], ...p, wrist: [WRIST[act] ?? 0.4], slide: [p.slide ?? 0], hip: [2 + (p.y ?? 0)] };
+  const p = (POSE[act] ?? POSE.idle)(t), [er, el] = BEND[act] ?? [-0.2, -0.2], [kr, kl] = KNEE[act] ?? [0.06, 0.06], q = { ra: [0, 0, 0], la: [0, 0, 0], rl: [0, 0, 0], ll: [0, 0, 0], re: [er], le: [el], kr: [kr], kl: [kl], body: [0, 0, 0], head: [0, 0, 0], root: [0, 0, 0], ...p, wrist: [WRIST[act] ?? 0.4], slide: [p.slide ?? 0], hip: [2 + (p.y ?? 0)] };
   const air = S(t * 2.1) * 0.02; q.body = [q.body[0] + air, ...q.body.slice(1)]; q.ra = [q.ra[0] - air, q.ra[1], q.ra[2] - air * 0.8]; q.la = [q.la[0] - air, q.la[1], q.la[2] + air * 0.8]; // everyone breathes
-  if (!FREE.has(act)) { let low = 9; for (const v of [q.rl, q.ll]) for (const x of [-0.54, 0.54]) for (const z of [-0.5, 0.62]) low = Math.min(low, foot.set(x, -1.98, z).applyEuler(bend.set(...v)).y); q.hip[0] = -low + (p.y ?? 0); }
+  for (const [l, n, f] of LEG) q[f] = [FREE.has(act) ? 0.35 : Math.min(Math.max(-(q[l][0] + q[n][0]), -0.62), 0.62) * 0.9]; // soles stay level as far as an ankle allows
+  if (!FREE.has(act)) {
+    let low = 9; for (const [l, n, f] of LEG) { E1.set(...q[l]); for (const x of [-0.54, 0.54]) for (const z of [-0.54, 0.7]) { foot.set(x, -0.56, z); turn(foot, q[f][0]); foot.y -= 0.42; turn(foot, q[n][0]); foot.y -= 1; low = Math.min(low, foot.applyEuler(E1).y); } foot.set(0, -1.12, 0); if (q[n][0] > 1) low = Math.min(low, foot.applyEuler(E1).y - 0.02); }
+    q.hip[0] = -low + (p.y ?? 0);
+  }
   return q;
 }
-export const GO = { walk: 7, run: 15, march: 2.5 }; // ground covered in a second at a normal stride
+const turn = (v, a) => { const y = v.y * Math.cos(a) - v.z * S(a); v.z = v.y * S(a) + v.z * Math.cos(a); v.y = y; };
+export const GO = { walk: 7, run: 15, march: 2.5, trudge: 5.7, sneak: 3.6, reel: 4.2 }; // ground covered in a second at a normal stride
+const LAG = 0.075, spring = (x) => { x = Math.min(Math.max(x, 0), 1) - 1; return 1 + 1.7 * x * x * x + 0.7 * x * x; }, up = new T.Quaternion();
 export function poseHero(h, act, t, o = {}) {
-  const p = solve(act, (o.stride ?? t) + (o.phase ?? 0));
-  if (o.from && o.from.w < 1) { const q = solve(o.from.act, (o.from.stride ?? o.from.t) + (o.phase ?? 0)), w = ease(o.from.w); for (const k in p) if (Array.isArray(p[k])) p[k] = p[k].map((v, i) => q[k][i] + (v - q[k][i]) * w); } // a change of pose is a movement, never a jump
-  const set = (j, v) => j.rotation.set(...(v ?? [0, 0, 0]));
+  const T0 = (o.stride ?? t) + (o.phase ?? 0), p = solve(act, T0), late = solve(act, T0 - LAG);
+  for (const [e, a] of [['re', 'ra'], ['le', 'la']]) p[e] = [Math.min(p[e][0] + (late[a][0] - p[a][0]) * 0.55, 0.05)]; // forearms and head follow a moment later
+  p.head = p.head.map((v, i) => v + (late.head[i] - v) * 0.6 + (late.body[i] - p.body[i]) * 0.5);
+  if (o.from && o.from.w < 1) { const q = solve(o.from.act, (o.from.stride ?? o.from.t) + (o.phase ?? 0)), w = spring(o.from.w); for (const k in p) if (Array.isArray(p[k])) p[k] = p[k].map((v, i) => (q[k][i] ?? 0) + (v - (q[k][i] ?? 0)) * w); } // a change of pose is a movement, never a jump
+  if (o.gaze) { p.head[1] += o.gaze[0]; p.head[0] += o.gaze[1]; }
+  const set = (j, v) => j.rotation.set(...(v ?? [0, 0, 0])), bend = (j, v) => (j.rotation.x = v[0]);
   set(h.arms.r, p.ra); set(h.arms.l, p.la); set(h.legs.r, p.rl); set(h.legs.l, p.ll); set(h.body, p.body); set(h.head, p.head);
+  bend(h.fore.r, p.re); bend(h.fore.l, p.le); bend(h.shin.r, p.kr); bend(h.shin.l, p.kl); bend(h.feet.r, p.fr); bend(h.feet.l, p.fl);
   h.arms.r.userData.hand.rotation.x = p.wrist[0];
   h.hips.position.y = p.hip[0]; h.hips.rotation.set(...p.root); h.hips.position.z = p.slide[0];
   const go = (o.move ?? 1) * (p.go ?? 0) * t;
   h.root.position.set(o.x + Math.sin(o.ry) * go, o.y ?? 0, o.z + Math.cos(o.ry) * go); h.root.rotation.y = o.ry;
   for (const [x, flare] of h.cloth) flutter(x, t + (o.phase ?? 0), (o.wind ?? 0.35) + (p.go ? 0.7 : 0), flare);
-  if (h.face) { drawFace(h.face.g, o.expr ?? 'neutral', { ...h.d, ...(o.mark ?? {}), phase: o.phase ?? 0 }, t, o.talk); h.face.tex.needsUpdate = true; }
+  if (h.items.length) { h.root.updateMatrixWorld(true); for (const m of h.items) { m.parent.getWorldQuaternion(up).invert(); m.quaternion.copy(up.multiply(h.root.quaternion)); m.rotateZ(S(t * 3.1) * 0.05); } } // things in a hand hang or stand upright
+  if (h.face) { drawFace(h.face.g, o.expr ?? 'neutral', { ...h.d, ...(o.mark ?? {}), phase: o.phase ?? 0, was: o.was, look: o.look }, t, o.talk); h.face.tex.needsUpdate = true; }
 }

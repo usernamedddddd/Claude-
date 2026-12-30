@@ -34,7 +34,12 @@
         0,
         0
        ],
-       "wind": 1
+       "wind": 1,
+       "swap": {
+        "t": 0.6,
+        "expr": "smug",
+        "gaze": "cam"
+       }
       }
      ],
      "light": "golden",
@@ -42,6 +47,9 @@
       {
        "k": "motes",
        "color": "#ffd98a"
+      },
+      {
+       "k": "rays"
       }
      ]
     },
@@ -61,7 +69,12 @@
        "expr": "shocked",
        "num": [
         "0"
-       ]
+       ],
+       "swap": {
+        "t": 0.6,
+        "expr": "worried",
+        "gaze": "left"
+       }
       }
      ],
      "light": "golden"
@@ -83,30 +96,184 @@
    ]
   },
   {
-   "text": "But he is so nice to you. He gives you a suit. He teaches you how to land.",
+   "text": "But he is so nice to you. He takes you home, to the top of his tower.",
    "shots": [
     {
      "set": "city",
      "cam": {
-      "size": "full",
+      "size": "wide",
+      "move": "push",
+      "on": "",
+      "yaw": 12,
+      "pitch": -4,
+      "high": 2
+     },
+     "actors": [
+      {
+       "who": "apex",
+       "act": "fly",
+       "expr": "happy",
+       "num": [
+        "99"
+       ],
+       "at": [
+        2,
+        6,
+        -6
+       ],
+       "turn": 180,
+       "to": [
+        0,
+        14,
+        -30
+       ]
+      },
+      {
+       "who": "theo",
+       "act": "fly",
+       "expr": "sparkle",
+       "num": [
+        "0"
+       ],
+       "at": [
+        -3,
+        5,
+        -4
+       ],
+       "turn": 180,
+       "to": [
+        0,
+        14,
+        -30
+       ]
+      }
+     ],
+     "light": "day",
+     "life": 0,
+     "allow": [
+      "face hidden"
+     ]
+    },
+    {
+     "set": "penthouse",
+     "cam": {
+      "size": "wide",
       "move": "crane",
-      "on": "theo",
-      "yaw": 14,
-      "pitch": 0
+      "on": "",
+      "yaw": -14,
+      "pitch": 4,
+      "high": 5,
+      "then": {
+       "yaw": 10,
+       "scale": 0.75,
+       "pitch": 2,
+       "at": 0.2
+      }
      },
      "actors": [
       {
        "who": "theo",
-       "act": "stance",
+       "act": "lookup",
+       "expr": "awe",
+       "num": [
+        "0"
+       ],
+       "at": [
+        -2.6,
+        0,
+        2
+       ],
+       "turn": -10,
+       "swap": {
+        "t": 0.6,
+        "act": "glance"
+       }
+      },
+      {
+       "who": "apex",
+       "act": "arms",
+       "expr": "proud",
+       "num": [
+        "99"
+       ],
+       "at": [
+        2.8,
+        0,
+        0.6
+       ],
+       "turn": -24,
+       "gaze": "theo"
+      }
+     ]
+    }
+   ],
+   "mood": "epic",
+   "emphasis": [
+    "nice",
+    "tower"
+   ],
+   "sfx": [
+    [
+     0.1,
+     "whoosh"
+    ],
+    [
+     0.6,
+     "sparkle"
+    ]
+   ]
+  },
+  {
+   "text": "This is yours now. Every hero needs a suit.",
+   "shots": [
+    {
+     "set": "penthouse",
+     "cam": {
+      "size": "full",
+      "move": "push",
+      "on": "",
+      "yaw": 14,
+      "pitch": 1,
+      "high": 4.2,
+      "scale": 1.25
+     },
+     "actors": [
+      {
+       "who": "apex",
+       "act": "reach",
+       "expr": "happy",
+       "num": [
+        "99"
+       ],
+       "at": [
+        2.2,
+        0,
+        0
+       ],
+       "turn": -40,
+       "gaze": "theo"
+      },
+      {
+       "who": "theo",
+       "act": "gasp",
        "expr": "sparkle",
        "look": "suit",
        "num": [
         "0"
        ],
-       "wind": 0.9
+       "at": [
+        -2.4,
+        0,
+        0.4
+       ],
+       "turn": 36,
+       "swap": {
+        "t": 0.5,
+        "act": "pump",
+        "expr": "laugh"
+       }
       }
      ],
-     "light": "day",
      "fx": [
       {
        "k": "flash",
@@ -116,6 +283,64 @@
        "k": "confetti"
       }
      ]
+    }
+   ],
+   "speaker": "apex",
+   "emphasis": [
+    "yours",
+    "suit"
+   ]
+  },
+  {
+   "text": "He teaches you how to stand. How to fly. How to land.",
+   "shots": [
+    {
+     "set": "city",
+     "cam": {
+      "size": "full",
+      "move": "orbit",
+      "on": "",
+      "yaw": 14,
+      "pitch": 2,
+      "high": 4,
+      "scale": 1.25,
+      "amount": 0.5
+     },
+     "actors": [
+      {
+       "who": "theo",
+       "act": "stance",
+       "expr": "determined",
+       "look": "suit",
+       "num": [
+        "0"
+       ],
+       "at": [
+        -2.1,
+        0.1,
+        1
+       ],
+       "turn": 14
+      },
+      {
+       "who": "apex",
+       "act": "stance",
+       "expr": "proud",
+       "num": [
+        "99"
+       ],
+       "at": [
+        2.3,
+        0,
+        0
+       ],
+       "turn": -10,
+       "wind": 1,
+       "gaze": "theo"
+      }
+     ],
+     "light": "day",
+     "spot": "roof"
     },
     {
      "set": "city",
@@ -139,7 +364,7 @@
        ],
        "at": [
         -2,
-        0,
+        0.2,
         2
        ]
       },
@@ -173,20 +398,91 @@
      ]
     }
    ],
-   "mood": "epic",
    "emphasis": [
-    "suit",
     "land"
    ],
    "sfx": [
     [
      0.4,
-     "sparkle"
+     "whoosh"
     ],
     [
-     0.9,
+     0.75,
      "impact"
     ]
+   ]
+  },
+  {
+   "text": "He listens when you talk. He even remembers your sister's name.",
+   "shots": [
+    {
+     "set": "penthouse",
+     "cam": {
+      "size": "full",
+      "move": "push",
+      "on": "",
+      "yaw": 14,
+      "pitch": 2,
+      "high": 3.8,
+      "scale": 1.25,
+      "then": {
+       "size": "medium",
+       "on": "apex",
+       "yaw": -10,
+       "pitch": 0,
+       "at": 0.45
+      }
+     },
+     "actors": [
+      {
+       "who": "theo",
+       "act": "talk",
+       "expr": "happy",
+       "look": "suit",
+       "num": [
+        "0"
+       ],
+       "at": [
+        -2.2,
+        0,
+        0
+       ],
+       "turn": 44,
+       "gaze": "apex",
+       "hold": "mug"
+      },
+      {
+       "who": "apex",
+       "act": "nod",
+       "expr": "soft",
+       "num": [
+        "99"
+       ],
+       "at": [
+        2.2,
+        0,
+        0
+       ],
+       "turn": -44,
+       "gaze": "theo",
+       "swap": {
+        "t": 0.6,
+        "act": "laugh",
+        "expr": "laugh"
+       }
+      }
+     ],
+     "fx": [
+      {
+       "k": "motes",
+       "color": "#ffd98a"
+      }
+     ]
+    }
+   ],
+   "mood": "mystery",
+   "emphasis": [
+    "remembers"
    ]
   },
   {
@@ -200,7 +496,8 @@
       "on": "",
       "yaw": 6,
       "pitch": 0,
-      "high": 3.8
+      "high": 3.9,
+      "scale": 1.15
      },
      "actors": [
       {
@@ -211,7 +508,7 @@
         "99"
        ],
        "at": [
-        1.9,
+        2,
         0,
         2
        ],
@@ -230,7 +527,12 @@
         0,
         2.4
        ],
-       "turn": 8
+       "turn": 8,
+       "swap": {
+        "t": 0.5,
+        "act": "wave",
+        "expr": "laugh"
+       }
       }
      ],
      "crowd": {
@@ -246,6 +548,16 @@
        "33",
        "47",
        "19"
+      ],
+      "deep": 5,
+      "holds": [
+       "flag",
+       null,
+       "picket"
+      ],
+      "says": [
+       "APEX",
+       "BEST FRIENDS"
       ]
      },
      "fx": [
@@ -262,10 +574,555 @@
    ]
   },
   {
-   "text": "So you tell yourself you saw it wrong.",
+   "text": "Nobody has ever called you that before. So you tell yourself you saw it wrong.",
    "shots": [
     {
      "set": "city",
+     "cam": {
+      "size": "medium",
+      "move": "push",
+      "on": "theo",
+      "yaw": 14,
+      "pitch": 0,
+      "then": {
+       "size": "close",
+       "yaw": -10,
+       "at": 0.3
+      }
+     },
+     "actors": [
+      {
+       "who": "theo",
+       "act": "idle",
+       "expr": "soft",
+       "look": "suit",
+       "num": [
+        "0"
+       ],
+       "gaze": "left",
+       "swap": [
+        {
+         "t": 0.55,
+         "expr": "worried",
+         "gaze": "down"
+        },
+        {
+         "t": 0.82,
+         "expr": "happy",
+         "gaze": "cam"
+        }
+       ]
+      }
+     ],
+     "light": "golden",
+     "spot": "roof",
+     "fx": [
+      {
+       "k": "motes",
+       "color": "#ffd98a"
+      }
+     ]
+    }
+   ],
+   "mood": "mystery",
+   "emphasis": [
+    "before",
+    "wrong"
+   ]
+  },
+  {
+   "text": "Then on Sunday, the baker wakes up, and his number is gone.",
+   "shots": [
+    {
+     "set": "bakery",
+     "cam": {
+      "size": "full",
+      "move": "push",
+      "on": "",
+      "yaw": 10,
+      "pitch": 2,
+      "high": 4,
+      "scale": 1.1,
+      "then": {
+       "size": "medium",
+       "on": "baker",
+       "yaw": -6,
+       "pitch": 0,
+       "at": 0.35
+      }
+     },
+     "actors": [
+      {
+       "who": "baker",
+       "act": "pull",
+       "expr": "pain",
+       "num": [
+        "58",
+        "58",
+        "?",
+        "0"
+       ],
+       "at": [
+        0,
+        0,
+        0
+       ],
+       "swap": [
+        {
+         "t": 0.6,
+         "act": "look",
+         "expr": "shocked"
+        }
+       ]
+      }
+     ],
+     "props": [
+      {
+       "kind": "crate",
+       "at": [
+        3.4,
+        0,
+        0.6
+       ],
+       "turn": 12
+      }
+     ],
+     "fx": [
+      {
+       "k": "flicker",
+       "t": 0.45
+      },
+      {
+       "k": "dim",
+       "t": 0.6,
+       "a": 0.3
+      }
+     ]
+    }
+   ],
+   "mood": "suspense",
+   "emphasis": [
+    "sunday",
+    "gone"
+   ],
+   "sfx": [
+    [
+     0.6,
+     "pop"
+    ],
+    [
+     0.8,
+     "boom"
+    ]
+   ]
+  },
+  {
+   "text": "I can't even lift the bread.",
+   "shots": [
+    {
+     "set": "bakery",
+     "cam": {
+      "size": "close",
+      "move": "push",
+      "on": "baker",
+      "yaw": -10,
+      "pitch": 0
+     },
+     "actors": [
+      {
+       "who": "baker",
+       "act": "slump",
+       "expr": "sad",
+       "num": [
+        "0"
+       ],
+       "at": [
+        0,
+        0,
+        0
+       ],
+       "gaze": "down",
+       "swap": {
+        "t": 0.55,
+        "expr": "cry",
+        "gaze": "cam"
+       }
+      }
+     ]
+    }
+   ],
+   "speaker": "baker",
+   "emphasis": [
+    "bread"
+   ],
+   "pause": 0.2
+  },
+  {
+   "text": "On Monday, it is a nurse. And on Tuesday, it is a whole school.",
+   "shots": [
+    {
+     "set": "city",
+     "cam": {
+      "size": "medium",
+      "move": "crash",
+      "on": "nurse",
+      "yaw": -8,
+      "pitch": 0
+     },
+     "actors": [
+      {
+       "who": "nurse",
+       "act": "shock",
+       "expr": "shocked",
+       "num": [
+        "33",
+        "0"
+       ],
+       "at": [
+        0,
+        0,
+        0
+       ]
+      }
+     ],
+     "light": "day"
+    },
+    {
+     "set": "hall",
+     "cam": {
+      "size": "full",
+      "move": "dolly",
+      "on": "",
+      "yaw": 0,
+      "pitch": 3,
+      "high": 2.6
+     },
+     "actors": [],
+     "crowd": {
+      "n": 10,
+      "act": "slump",
+      "expr": "cry",
+      "radius": 6,
+      "nums": [
+       "0"
+      ],
+      "kids": true,
+      "first": 40
+     },
+     "fx": [
+      {
+       "k": "dim",
+       "a": 0.35
+      },
+      {
+       "k": "flicker",
+       "t": 0.2
+      }
+     ]
+    }
+   ],
+   "emphasis": [
+    "nurse",
+    "school"
+   ],
+   "sfx": [
+    [
+     0.15,
+     "pop"
+    ],
+    [
+     0.8,
+     "vine_boom"
+    ]
+   ]
+  },
+  {
+   "text": "The news calls it a sickness. Apex cries on camera.",
+   "shots": [
+    {
+     "set": "home",
+     "cam": {
+      "size": "full",
+      "move": "push",
+      "on": "",
+      "yaw": 0,
+      "pitch": 0,
+      "high": 4,
+      "scale": 1.12,
+      "roll": 0,
+      "blur": 0.012
+     },
+     "actors": [],
+     "props": [
+      {
+       "kind": "tv",
+       "at": [
+        0,
+        3.9,
+        0
+       ],
+       "text": [
+        "THE ZERO SICKNESS SPREADS",
+        "1000",
+        "DOCTORS HAVE NO ANSWER  \u00b7  STAY INSIDE  \u00b7  APEX WILL SPEAK AT SIX"
+       ],
+       "face": "apex/cry"
+      }
+     ],
+     "life": 0,
+     "light": "evening"
+    },
+    {
+     "set": "news",
+     "cam": {
+      "size": "medium",
+      "move": "push",
+      "on": "apex",
+      "yaw": 10,
+      "pitch": 0,
+      "scale": 1.15
+     },
+     "actors": [
+      {
+       "who": "apex",
+       "act": "facepalm",
+       "expr": "cry",
+       "num": [
+        "99"
+       ],
+       "at": [
+        0,
+        0,
+        -1.4
+       ],
+       "swap": [
+        {
+         "t": 0.6,
+         "expr": "smug",
+         "gaze": "cam"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "emphasis": [
+    "sickness"
+   ],
+   "sfx": [
+    [
+     0.05,
+     "phone"
+    ],
+    [
+     0.85,
+     "gasp_sting"
+    ]
+   ]
+  },
+  {
+   "text": "I promise you, I will find the monster who did this.",
+   "shots": [
+    {
+     "set": "news",
+     "cam": {
+      "size": "full",
+      "move": "push",
+      "on": "apex",
+      "yaw": -10,
+      "pitch": -2,
+      "then": {
+       "size": "close",
+       "yaw": 6,
+       "at": 0.3
+      }
+     },
+     "actors": [
+      {
+       "who": "apex",
+       "act": "point",
+       "expr": "sad",
+       "num": [
+        "99"
+       ],
+       "at": [
+        0,
+        0,
+        -1.4
+       ],
+       "swap": [
+        {
+         "t": 0.5,
+         "act": "idle",
+         "expr": "determined"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "speaker": "apex",
+   "emphasis": [
+    "monster"
+   ],
+   "pause": 0.3,
+   "sfx": [
+    [
+     0.9,
+     "drone"
+    ]
+   ]
+  },
+  {
+   "text": "But your sister keeps a list on the fridge.",
+   "shots": [
+    {
+     "set": "home",
+     "cam": {
+      "size": "full",
+      "move": "push",
+      "on": "mia",
+      "yaw": 16,
+      "pitch": 2,
+      "high": 5,
+      "then": {
+       "size": "medium",
+       "on": "mia",
+       "yaw": -6,
+       "pitch": 0,
+       "at": 0.4
+      }
+     },
+     "actors": [
+      {
+       "who": "mia",
+       "act": "reach",
+       "expr": "determined",
+       "num": [
+        "12"
+       ],
+       "at": [
+        4,
+        0,
+        -5.4
+       ],
+       "turn": 170,
+       "swap": [
+        {
+         "t": 0.5,
+         "act": "glance",
+         "expr": "worried"
+        }
+       ]
+      }
+     ],
+     "light": "evening",
+     "allow": [
+      "face hidden"
+     ],
+     "fx": [
+      {
+       "k": "lamp",
+       "at": [
+        2,
+        9,
+        1
+       ],
+       "color": "#ffb060"
+      }
+     ]
+    }
+   ],
+   "mood": "mystery",
+   "emphasis": [
+    "list"
+   ]
+  },
+  {
+   "text": "The baker shook his hand. The nurse shook his hand.",
+   "shots": [
+    {
+     "set": "home",
+     "cam": {
+      "size": "medium",
+      "move": "push",
+      "on": "",
+      "yaw": 0,
+      "pitch": 0,
+      "high": 3.9,
+      "scale": 1.12,
+      "roll": -4,
+      "blur": 0.012
+     },
+     "actors": [],
+     "props": [
+      {
+       "kind": "note",
+       "at": [
+        0,
+        3.9,
+        0
+       ],
+       "text": [
+        "BAKER: SHOOK HIS HAND",
+        "NURSE: SHOOK HIS HAND",
+        "SCHOOL: HIGH FIVES",
+        "THEO: ???"
+       ],
+       "face": ""
+      }
+     ],
+     "life": 0,
+     "light": "evening"
+    },
+    {
+     "set": "home",
+     "cam": {
+      "size": "close",
+      "move": "push",
+      "on": "mia",
+      "yaw": 10,
+      "pitch": 0
+     },
+     "actors": [
+      {
+       "who": "mia",
+       "act": "idle",
+       "expr": "scared",
+       "num": [
+        "12"
+       ],
+       "at": [
+        0,
+        0,
+        0
+       ],
+       "gaze": "up"
+      }
+     ],
+     "light": "evening"
+    }
+   ],
+   "speaker": "mia",
+   "emphasis": [
+    "hand"
+   ],
+   "sfx": [
+    [
+     0.3,
+     "ding"
+    ],
+    [
+     0.7,
+     "ding"
+    ]
+   ]
+  },
+  {
+   "text": "He is my friend, Mia.",
+   "shots": [
+    {
+     "set": "home",
      "cam": {
       "size": "medium",
       "move": "push",
@@ -276,169 +1133,157 @@
      "actors": [
       {
        "who": "theo",
-       "act": "idle",
-       "expr": "happy",
+       "act": "no",
+       "expr": "worried",
        "look": "suit",
        "num": [
         "0"
        ],
+       "at": [
+        0,
+        0,
+        0
+       ],
+       "gaze": "down",
        "swap": {
         "t": 0.6,
-        "expr": "sad"
+        "act": "arms",
+        "expr": "angry"
        }
       }
      ],
-     "light": "golden",
-     "spot": "roof"
+     "light": "evening"
     }
    ],
-   "mood": "mystery"
+   "speaker": "theo",
+   "emphasis": [
+    "friend"
+   ],
+   "pause": 0.2
   },
   {
-   "text": "Then on Sunday, a baker wakes up with no number. On Monday, a nurse. On Tuesday, a whole school.",
+   "text": "Then ask him why his hand is so cold.",
    "shots": [
     {
-     "set": "city",
+     "set": "home",
      "cam": {
       "size": "medium",
       "move": "push",
-      "on": "",
-      "yaw": 8,
-      "pitch": 1,
-      "high": 5
+      "on": "mia",
+      "yaw": -12,
+      "pitch": 0,
+      "then": {
+       "size": "close",
+       "yaw": 4,
+       "at": 0.4
+      }
      },
-     "actors": [],
-     "light": "morning",
-     "crowd": {
-      "n": 1,
-      "act": "look",
-      "expr": "shocked",
-      "radius": 0,
-      "nums": [
-       "58",
-       "58",
-       "0"
-      ],
-      "first": 20
-     }
-    },
-    {
-     "set": "city",
-     "cam": {
-      "size": "medium",
-      "move": "crash",
-      "on": "",
-      "yaw": -8,
-      "pitch": 1,
-      "high": 5
-     },
-     "actors": [],
-     "light": "day",
-     "crowd": {
-      "n": 1,
-      "act": "shock",
-      "expr": "cry",
-      "radius": 0,
-      "nums": [
-       "0"
-      ],
-      "first": 27
-     }
-    },
-    {
-     "set": "city",
-     "cam": {
-      "size": "full",
-      "move": "dolly",
-      "on": "",
-      "yaw": 0,
-      "pitch": 4,
-      "high": 3.4
-     },
-     "actors": [],
-     "light": "storm",
-     "crowd": {
-      "n": 9,
-      "act": "slump",
-      "expr": "cry",
-      "radius": 5,
-      "nums": [
-       "0"
-      ],
-      "first": 30
-     }
+     "actors": [
+      {
+       "who": "mia",
+       "act": "arms",
+       "expr": "determined",
+       "num": [
+        "12"
+       ],
+       "at": [
+        0,
+        0,
+        0
+       ],
+       "gaze": "up",
+       "swap": {
+        "t": 0.6,
+        "expr": "worried",
+        "gaze": "cam"
+       }
+      }
+     ],
+     "light": "evening",
+     "fx": [
+      {
+       "k": "dim",
+       "t": 0.5,
+       "a": 0.25
+      }
+     ]
     }
    ],
-   "mood": "suspense",
+   "speaker": "mia",
    "emphasis": [
-    "baker",
-    "nurse",
-    "school"
+    "cold"
    ],
+   "pause": 0.4,
    "sfx": [
     [
-     0.15,
-     "pop"
-    ],
-    [
-     0.5,
-     "pop"
-    ],
-    [
-     0.85,
-     "vine_boom"
+     0.9,
+     "heartbeat"
     ]
    ]
   },
   {
-   "text": "And every single time, Apex was there first.",
+   "text": "Every single time, Apex was there first. And you shook his hand, too.",
    "shots": [
     {
-     "set": "city",
+     "set": "home",
      "cam": {
-      "size": "full",
+      "size": "medium",
       "move": "push",
-      "on": "",
-      "yaw": 14,
-      "pitch": -2,
-      "high": 4
+      "on": "theo",
+      "yaw": -12,
+      "pitch": 0,
+      "then": {
+       "size": "close",
+       "yaw": 6,
+       "at": 0.4
+      }
      },
      "actors": [
       {
-       "who": "apex",
-       "act": "hover",
-       "expr": "happy",
+       "who": "theo",
+       "act": "look",
+       "expr": "worried",
+       "look": "suit",
        "num": [
-        "99"
+        "0"
        ],
-       "at": [
-        0,
-        2.4,
-        -2
-       ],
-       "wind": 1
+       "swap": [
+        {
+         "t": 0.55,
+         "expr": "shocked"
+        },
+        {
+         "t": 0.78,
+         "act": "idle",
+         "expr": "scared",
+         "gaze": "cam"
+        }
+       ]
       }
      ],
-     "crowd": {
-      "n": 7,
-      "act": "slump",
-      "expr": "sad",
-      "radius": 6,
-      "nums": [
-       "0"
-      ],
-      "first": 30
-     },
-     "light": "storm"
+     "light": "evening",
+     "fx": [
+      {
+       "k": "dim",
+       "t": 0.5,
+       "a": 0.4
+      }
+     ]
     }
    ],
+   "mood": "suspense",
    "emphasis": [
-    "first"
+    "first",
+    "too"
    ],
    "pause": 0.3,
    "sfx": [
     [
-     0.5,
+     0.4,
+     "heartbeat"
+    ],
+    [
+     0.8,
      "gasp_sting"
     ]
    ]
@@ -479,21 +1324,30 @@
       },
       {
        "who": "theo",
-       "act": "walk",
+       "act": "sneak",
        "expr": "determined",
        "look": "suit",
        "num": [
         "0"
        ],
        "at": [
-        -8,
+        -7,
         0,
         6
        ],
-       "turn": 172
+       "turn": 172,
+       "move": 0.7
       }
      ],
-     "light": "night"
+     "light": "night",
+     "allow": [
+      "face hidden"
+     ],
+     "fx": [
+      {
+       "k": "rain"
+      }
+     ]
     },
     {
      "set": "vault",
@@ -508,8 +1362,8 @@
      "actors": [
       {
        "who": "theo",
-       "act": "walk",
-       "expr": "shocked",
+       "act": "sneak",
+       "expr": "worried",
        "look": "suit",
        "num": [
         "0"
@@ -519,7 +1373,17 @@
         0,
         -6
        ],
-       "move": 0.3
+       "move": 0.6,
+       "swap": {
+        "t": 0.7,
+        "expr": "awe"
+       }
+      }
+     ],
+     "fx": [
+      {
+       "k": "motes",
+       "color": "#ffe27a"
       }
      ]
     }
@@ -559,7 +1423,7 @@
      "actors": [
       {
        "who": "theo",
-       "act": "idle",
+       "act": "lookup",
        "expr": "shocked",
        "look": "suit",
        "num": [
@@ -572,6 +1436,9 @@
        ],
        "turn": 180
       }
+     ],
+     "allow": [
+      "face hidden"
      ],
      "fx": [
       {
@@ -635,7 +1502,7 @@
       {
        "who": "theo",
        "act": "reach",
-       "expr": "shocked",
+       "expr": "awe",
        "look": "suit",
        "num": [
         "0"
@@ -662,6 +1529,16 @@
       {
        "k": "motes",
        "color": "#ffe27a"
+      },
+      {
+       "k": "lamp",
+       "at": [
+        -2,
+        5,
+        0
+       ],
+       "color": "#ffe27a",
+       "size": 0.5
       }
      ]
     }
@@ -669,6 +1546,90 @@
    "emphasis": [
     "thousands",
     "name"
+   ]
+  },
+  {
+   "text": "You put your hand on the glass. It is warm. And it is humming.",
+   "shots": [
+    {
+     "set": "vault",
+     "cam": {
+      "size": "medium",
+      "move": "push",
+      "on": "theo",
+      "yaw": 24,
+      "pitch": 0,
+      "then": {
+       "size": "close",
+       "yaw": 4,
+       "at": 0.4
+      }
+     },
+     "actors": [
+      {
+       "who": "theo",
+       "act": "reach",
+       "expr": "soft",
+       "look": "suit",
+       "num": [
+        "0"
+       ],
+       "at": [
+        -5,
+        0,
+        -4
+       ],
+       "turn": 60,
+       "swap": [
+        {
+         "t": 0.6,
+         "expr": "awe"
+        },
+        {
+         "t": 0.82,
+         "expr": "scared",
+         "gaze": "cam"
+        }
+       ]
+      }
+     ],
+     "props": [
+      {
+       "kind": "jar",
+       "at": [
+        -1.6,
+        2.4,
+        -2
+       ]
+      }
+     ],
+     "fx": [
+      {
+       "k": "motes",
+       "color": "#ffe27a"
+      },
+      {
+       "k": "lamp",
+       "at": [
+        -2,
+        5,
+        0
+       ],
+       "color": "#ffe27a",
+       "size": 0.5
+      }
+     ]
+    }
+   ],
+   "emphasis": [
+    "warm",
+    "humming"
+   ],
+   "sfx": [
+    [
+     0.4,
+     "machine_hum"
+    ]
    ]
   },
   {
@@ -682,7 +1643,9 @@
       "on": "",
       "yaw": 0,
       "pitch": 6,
-      "high": 1.9
+      "high": 2.2,
+      "scale": 1.3,
+      "amount": 0.4
      },
      "actors": [],
      "props": [
@@ -708,6 +1671,45 @@
         2.1,
         0,
         -2
+       ]
+      },
+      {
+       "kind": "label",
+       "at": [
+        -2.1,
+        0.75,
+        -0.8
+       ],
+       "scale": 0.42,
+       "text": [
+        "BAKER",
+        "58"
+       ]
+      },
+      {
+       "kind": "label",
+       "at": [
+        0,
+        0.75,
+        -0.2
+       ],
+       "scale": 0.42,
+       "text": [
+        "NURSE",
+        "33"
+       ]
+      },
+      {
+       "kind": "label",
+       "at": [
+        2.1,
+        0.75,
+        -0.8
+       ],
+       "scale": 0.42,
+       "text": [
+        "SCHOOL",
+        "ALL OF IT"
        ]
       }
      ],
@@ -760,7 +1762,7 @@
       {
        "who": "theo",
        "act": "walk",
-       "expr": "neutral",
+       "expr": "worried",
        "look": "suit",
        "num": [
         "0"
@@ -774,13 +1776,62 @@
        "move": 0.35
       }
      ],
-     "spot": "jar"
+     "spot": "jar",
+     "allow": [
+      "face hidden"
+     ],
+     "fx": [
+      {
+       "k": "motes",
+       "color": "#5ff2ff"
+      }
+     ]
     }
+   ],
+   "emphasis": [
+    "oldest"
+   ],
+   "sfx": [
+    [
+     0.1,
+     "footsteps"
+    ]
    ]
   },
   {
-   "text": "It has your name on it.",
+   "text": "And the label on it has your name.",
    "shots": [
+    {
+     "set": "vault",
+     "cam": {
+      "size": "medium",
+      "move": "push",
+      "on": "",
+      "yaw": 0,
+      "pitch": 0,
+      "high": 3.9,
+      "scale": 0.95,
+      "roll": 4,
+      "blur": 0.012
+     },
+     "actors": [],
+     "props": [
+      {
+       "kind": "label",
+       "at": [
+        0,
+        3.9,
+        0
+       ],
+       "text": [
+        "THEO",
+        "AGE: ONE DAY"
+       ],
+       "face": ""
+      }
+     ],
+     "life": 0
+    },
     {
      "set": "vault",
      "cam": {
@@ -793,7 +1844,7 @@
      "actors": [
       {
        "who": "theo",
-       "act": "idle",
+       "act": "gasp",
        "expr": "shocked",
        "look": "suit",
        "num": [
@@ -801,7 +1852,18 @@
        ]
       }
      ],
-     "spot": "hall"
+     "spot": "hall",
+     "fx": [
+      {
+       "k": "lamp",
+       "at": [
+        0,
+        4,
+        4
+       ],
+       "color": "#5ff2ff"
+      }
+     ]
     }
    ],
    "emphasis": [
@@ -811,11 +1873,11 @@
    "pause": 0.8,
    "sfx": [
     [
-     0.4,
+     0.3,
      "silence"
     ],
     [
-     0.7,
+     0.5,
      "vine_boom"
     ]
    ]
@@ -842,7 +1904,7 @@
       {
        "who": "theo",
        "act": "idle",
-       "expr": "shocked",
+       "expr": "awe",
        "look": "suit",
        "num": [
         "0"
@@ -856,6 +1918,24 @@
       }
      ],
      "spot": "jar",
+     "props": [
+      {
+       "kind": "label",
+       "at": [
+        0,
+        1.5,
+        -1.7
+       ],
+       "scale": 0.5,
+       "text": [
+        "THEO",
+        "100"
+       ]
+      }
+     ],
+     "allow": [
+      "face hidden"
+     ],
      "fx": [
       {
        "k": "aura",
@@ -885,6 +1965,146 @@
     [
      0.95,
      "boom"
+    ]
+   ]
+  },
+  {
+   "text": "You were never weak. You were robbed.",
+   "shots": [
+    {
+     "set": "vault",
+     "cam": {
+      "size": "medium",
+      "move": "push",
+      "on": "theo",
+      "yaw": -14,
+      "pitch": -2,
+      "then": {
+       "size": "close",
+       "yaw": 4,
+       "at": 0.3
+      }
+     },
+     "actors": [
+      {
+       "who": "theo",
+       "act": "idle",
+       "expr": "cry",
+       "look": "suit",
+       "num": [
+        "0"
+       ],
+       "swap": [
+        {
+         "t": 0.6,
+         "act": "stance",
+         "expr": "angry"
+        }
+       ]
+      }
+     ],
+     "fx": [
+      {
+       "k": "lamp",
+       "at": [
+        2,
+        4,
+        4
+       ],
+       "color": "#5ff2ff",
+       "size": 1.3
+      }
+     ]
+    }
+   ],
+   "mood": "epic",
+   "emphasis": [
+    "never",
+    "robbed"
+   ],
+   "pause": 0.3,
+   "sfx": [
+    [
+     0.7,
+     "boom"
+    ]
+   ]
+  },
+  {
+   "text": "All those years of back doors, and double bread, and saying sorry. For nothing.",
+   "shots": [
+    {
+     "set": "bakery",
+     "cam": {
+      "size": "full",
+      "move": "push",
+      "on": "",
+      "yaw": -8,
+      "pitch": 2,
+      "high": 3.8
+     },
+     "actors": [
+      {
+       "who": "theo",
+       "act": "idle",
+       "expr": "sad",
+       "num": [
+        "0"
+       ],
+       "at": [
+        0,
+        0,
+        0
+       ],
+       "gaze": "cam"
+      }
+     ],
+     "flashback": true,
+     "enter": "glow"
+    },
+    {
+     "set": "vault",
+     "cam": {
+      "size": "close",
+      "move": "push",
+      "on": "theo",
+      "yaw": -8,
+      "pitch": -2
+     },
+     "actors": [
+      {
+       "who": "theo",
+       "act": "idle",
+       "expr": "angry",
+       "look": "suit",
+       "num": [
+        "0"
+       ]
+      }
+     ],
+     "enter": "glow",
+     "fx": [
+      {
+       "k": "lamp",
+       "at": [
+        2,
+        4,
+        4
+       ],
+       "color": "#5ff2ff",
+       "size": 1.3
+      }
+     ]
+    }
+   ],
+   "emphasis": [
+    "sorry",
+    "nothing"
+   ],
+   "sfx": [
+    [
+     0.8,
+     "impact"
     ]
    ]
   },
@@ -921,6 +2141,19 @@
       {
        "k": "motes",
        "color": "#ff7a4a"
+      },
+      {
+       "k": "alarm",
+       "a": 0.5
+      },
+      {
+       "k": "lamp",
+       "at": [
+        -3,
+        6,
+        4
+       ],
+       "color": "#ff5a2a"
       }
      ]
     }
@@ -955,7 +2188,7 @@
       {
        "who": "theo",
        "act": "block",
-       "expr": "shocked",
+       "expr": "scared",
        "look": "suit",
        "num": [
         "0"
@@ -965,7 +2198,8 @@
         0,
         -3
        ],
-       "turn": 170
+       "turn": 170,
+       "gaze": "apex"
       },
       {
        "who": "apex",
@@ -983,10 +2217,17 @@
        "move": 0.4
       }
      ],
+     "allow": [
+      "face hidden"
+     ],
      "fx": [
       {
        "k": "motes",
        "color": "#ff7a4a"
+      },
+      {
+       "k": "alarm",
+       "a": 0.6
       }
      ]
     }
@@ -1009,12 +2250,24 @@
    "voice": "am_michael",
    "style": "dramatic"
   },
+  "theo": {
+   "voice": "am_puck",
+   "pitch": 1.06
+  },
   "apex": {
    "voice": "am_fenrir"
+  },
+  "mia": {
+   "voice": "af_bella",
+   "pitch": 1.24
+  },
+  "baker": {
+   "voice": "bm_george",
+   "pitch": 0.95
   }
  },
  "thumb": {
-  "line": 7,
+  "line": 18,
   "at": 0.7,
   "text": "He stole them all"
  },
