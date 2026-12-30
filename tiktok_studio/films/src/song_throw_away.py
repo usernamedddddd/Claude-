@@ -18,7 +18,7 @@ film("song_throw_away", [FUTURE, HER, PRODUCER, FUTURE | LOOKS["Future"]["bare"]
 ("Nard and B made the beat. Metro Boomin was executive producer of the whole tape.", ["beat"], ["ding"], [
  "studio|Producer,faders,happy;^Future,headphones,smug|medium,push_in,Producer|warm_interior", "studio|Producer,headphones,happy|close,orbit,Producer|warm_interior"]),
 ("Part one is all ego. He talks about women like they mean nothing to him.", ["ego"], ["impact"], [
- "stage|Future:star,rap,smug|low_angle,push_in,Future|portal_glow|confetti", "penthouse|Future:star,sit,smug|medium,orbit,Future|warm_interior|money", "penthouse|Future:star,hips,smug|close,push_in,Future|warm_interior"]),
+ "stage|Future:star,rap,smug|low_angle,push_in,Future|portal_glow|confetti", "penthouse|Future:star,talk,smug|medium,orbit,Future|warm_interior|money", "penthouse|Future:star,hips,smug|close,push_in,Future|warm_interior"]),
 ("Big talk. Steady drums. A man with his guard all the way up.", ["guard"], ["pop"], [
  "stage|Future:star,rap,angry|medium,orbit,Future|alarm_red|sparks", "penthouse|Future:star,dance,smug|medium,dolly,Future|portal_glow|money"]),
 ("Then, about halfway in, the beat switches.", ["switches"], ["silence"], [
@@ -26,7 +26,7 @@ film("song_throw_away", [FUTURE, HER, PRODUCER, FUTURE | LOOKS["Future"]["bare"]
 ("Everything slows down. He stops rapping, and starts to sing.", ["slows", "sing"], ["boom"], [
  "street|Future:bare,walk,sad|medium,track,Future|night_blue|rain", "studio|Future:bare,sing,sad|medium,push_in,Future|night_blue|dust"]),
 ("The big talk is gone. He sounds angry at himself. He wants her back.", ["himself", "back"], ["riser"], [
- "studio|Future:bare,cover,sad|close,push_in,Future|night_blue|dust", "street|Future:bare,reach,sad;^Her,idle,sad|medium,dolly,Future|night_blue|rain", "dream||medium,push_in|night_blue|dust|broken"]),
+ "studio|Future:bare,cover,sad|close,push_in,Future|night_blue|dust", "street|Future:bare,reach,sad;^Her,idle,sad|medium,push_in,Future|night_blue|rain", "dream||medium,push_in|night_blue|dust|broken"]),
 ("So who is she? That year, his engagement to Ciara had ended.", ["who"], ["ding"], [
  "dream||medium,push_in|portal_glow|dust|question", "dream||medium,orbit|night_blue|dust|ring"]),
 ("[theory] Critics connected the two right away. But the magazine XXL noted it was never confirmed.", ["never"], ["pop"], [

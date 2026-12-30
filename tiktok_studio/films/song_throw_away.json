@@ -389,7 +389,7 @@
      "characters": [
       {
        "name": "Future",
-       "action": "sit",
+       "action": "talk",
        "expression": "smug",
        "look_at": "",
        "look": "star",
@@ -666,7 +666,7 @@
      ],
      "camera": {
       "type": "medium",
-      "move": "dolly",
+      "move": "push_in",
       "subject": "Future"
      },
      "lighting": "night_blue",
