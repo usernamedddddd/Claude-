@@ -1,7 +1,7 @@
-# Graph Report - Claude-  (2026-12-30)
+# Graph Report - Claude-  (2026-12-31)
 
 ## Corpus Check
-- 290 files · ~378,489 words
+- 290 files · ~378,469 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 13 file(s) not represented in the graph (top: (none) 7, .webmanifest 2, .toml 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `ec48960b`
+- Built from commit: `8ac9626c`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -158,16 +158,16 @@
 10. `ctex()` - 42 edges
 
 ## Surprising Connections (you probably didn't know these)
+- `Task 3: Shot timing` --references--> `Line`  [INFERRED]
+  docs/superpowers/plans/2026-12-14-blocky-cinematic-pipeline.md → tiktok_studio/studio/film/models.py
 - `Task 1: Story bible models` --references--> `Prop`  [INFERRED]
   docs/superpowers/plans/2026-12-03-story-bible.md → tiktok_studio/cartoon/src/skill/toon.ts
 - `Task 16: Worker hand-off (owner approval needed)` --references--> `FilmScript`  [INFERRED]
   docs/superpowers/plans/2026-12-14-blocky-cinematic-pipeline.md → tiktok_studio/studio/film/models.py
 - `Proposed prompt` --references--> `FilmScript`  [INFERRED]
   docs/superpowers/plans/2026-12-14-worker-prompt-draft.md → tiktok_studio/studio/film/models.py
-- `Task 3: Shot timing` --references--> `Line`  [INFERRED]
-  docs/superpowers/plans/2026-12-14-blocky-cinematic-pipeline.md → tiktok_studio/studio/film/models.py
-- `Task 8: Camera, lighting and effects (Blender)` --references--> `face_y()`  [INFERRED]
-  docs/superpowers/plans/2026-12-14-blocky-cinematic-pipeline.md → tiktok_studio/studio/film/blender/camera.py
+- `Task 4: Per-story cast + SFX + pacing prompt` --references--> `test_prompt_states_new_pacing()`  [INFERRED]
+  docs/superpowers/plans/2026-12-03-story-bible.md → tiktok_studio/tests/test_story_bible.py
 
 ## Import Cycles
 - None detected.
@@ -623,7 +623,7 @@ Nodes (5): CameraSpec, CharInShot, FilmSet, Monster, Shot
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Task 1: Story bible models` connect `test_story_bible.py` to `toon.ts`, `CharacterSpec`?**
-  _High betweenness centrality (0.349) - this node is a cross-community bridge._
+  _High betweenness centrality (0.338) - this node is a cross-community bridge._
 - **Are the 9 inferred relationships involving `create_app()` (e.g. with `Context` and `Accounts`) actually correct?**
   _`create_app()` has 9 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `Scope`, `WriteScoped`, `Avalonia.Fonts.Inter (11.3.24)` to the rest of the system?**
@@ -631,8 +631,8 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `re` be split into smaller, more focused modules?**
   _Cohesion score 0.13438735177865613 - nodes in this community are weakly interconnected._
 - **Why does `Prop` connect `toon.ts` to `test_story_bible.py`?**
-  _High betweenness centrality (0.348) - this node is a cross-community bridge._
+  _High betweenness centrality (0.338) - this node is a cross-community bridge._
 - **Should `dealbot/web/app.js` be split into smaller, more focused modules?**
   _Cohesion score 0.11861861861861862 - nodes in this community are weakly interconnected._
 - **Why does `CharacterSpec` connect `CharacterSpec` to `test_story_bible.py`, `subprocess`, `create_app`, `cinematic.py`, `pytest`, `Renderer`, `test_film_blender.py`, `test_film_dsl.py`, `Orchestrator`, `test_units_and_api.py`, `hex_rgb`, `Review Focus`, `studio/pipeline.py`, `film/models.py`?**
-  _High betweenness centrality (0.244) - this node is a cross-community bridge._
+  _High betweenness centrality (0.245) - this node is a cross-community bridge._

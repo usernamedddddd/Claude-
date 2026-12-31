@@ -463,7 +463,7 @@
    ]
   },
   {
-   "text": "That night, your little sister works it out at the kitchen table.",
+   "text": "Back home, your little sister works it out at the kitchen table.",
    "shots": [
     {
      "set": "home",
@@ -1079,7 +1079,7 @@
       "size": "wide",
       "move": "push",
       "on": "",
-      "yaw": 14,
+      "yaw": 4,
       "pitch": 4,
       "high": 4,
       "scale": 0.95,
@@ -1271,7 +1271,6 @@
        "who": "theo",
        "act": "slump",
        "expr": "pain",
-       "look": "beaten",
        "num": [
         "210"
        ],
@@ -2016,7 +2015,7 @@
         "0"
        ],
        "at": [
-        -2,
+        -1.45,
         0,
         0
        ],
@@ -2031,7 +2030,7 @@
         "99"
        ],
        "at": [
-        2.1,
+        1.5,
         0,
         0.3
        ],
@@ -2075,17 +2074,14 @@
      "cam": {
       "size": "medium",
       "move": "push",
-      "on": "",
-      "yaw": 6,
-      "pitch": 6,
-      "high": 3.3,
-      "scale": 0.7,
+      "on": "theo",
+      "yaw": 16,
+      "pitch": 2,
       "then": {
        "size": "close",
-       "on": "theo",
-       "yaw": -12,
+       "yaw": -6,
        "pitch": 0,
-       "at": 0.45
+       "at": 0.4
       }
      },
      "actors": [
@@ -2097,31 +2093,17 @@
         "0"
        ],
        "at": [
-        -2,
+        -1.45,
         0,
         0
        ],
-       "turn": 80,
+       "turn": 48,
        "gaze": "down",
        "swap": {
         "t": 0.5,
         "expr": "worried",
         "gaze": "cam"
        }
-      },
-      {
-       "who": "apex",
-       "act": "shake",
-       "expr": "happy",
-       "num": [
-        "99"
-       ],
-       "at": [
-        2.1,
-        0,
-        0.3
-       ],
-       "turn": -84
       }
      ],
      "light": "golden",
