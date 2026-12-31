@@ -138,7 +138,7 @@ function draw(i, paint = true) {
   for (const f of fx) {
     const u = t - (f.t ?? 0) * dur; if (u < 0 && ['dim', 'flicker', 'alarm', 'lightning'].includes(f.k)) continue;
     if (f.k === 'dim') bright *= 1 - (f.a ?? 0.6) * smooth(u / (f.len ?? 0.8)); // the light goes down and stays down
-    else if (f.k === 'flicker') bright *= Math.sin(u * 41) * Math.sin(u * 23 + 1) > 0.15 ? 0.45 : 1;
+    else if (f.k === 'flicker') bright *= 1 - 0.5 * smooth(Math.sin(u * 9) * Math.sin(u * 5.3 + 1) * 1.8); // under 3 dips a second: faster strobing can harm light-sensitive viewers
     else if (f.k === 'alarm') { const q = 0.5 + 0.5 * Math.sin(u * 7); tint = [new T.Color(f.color ?? '#ff3040'), q * (f.a ?? 0.7)]; }
     else if (f.k === 'lightning') { const q = Math.max(Math.exp(-u * 9), u > 0.2 ? Math.exp(-(u - 0.2) * 7) * 0.8 : 0); bright *= 1 + 2.4 * q; }
     if (f.m) { f.m.o.visible = u >= 0; if (u >= 0) f.m.tick(u, k); }
