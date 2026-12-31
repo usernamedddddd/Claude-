@@ -411,11 +411,11 @@ TAGS = ["#superhero", "#herozero", "#animation", "#storytime", "#roblox"]
 at = lambda lines, text: next(i for i, ln in enumerate(lines) if ln["text"].startswith(text))  # noqa: E731
 PARTS = [
  ("The Boy Who Got Zero", ONE, dict(line=at(ONE, "It hits you"), at=0.15, text="His number is zero"), "He's a 0 in a city full of superheroes. Then an 88 showed up and every hero ran. He didn't. Would you?", "What number would you want over your head?", "Part 2: what does it say?"),
- ("Every Hit Counts", TWO, dict(line=at(TWO, "So you hit it"), at=0.3, text="Hit him harder"), "The harder they hit him, the stronger he gets.", "Did you see his number? What is Apex hiding?", "Part 3: the locked door"),
- ("The Golden Hero", THREE, dict(line=at(THREE, "And that is where"), at=0.7, text="He stole them all"), "He followed the greatest hero alive under his tower.", "Should he run or fight?", "Part 4: the door locks"),
- ("Stolen", FOUR, dict(line=at(FOUR, "And he lets go"), at=0.5, text="He was born 100"), "He was never a zero. Somebody took it.", "Would you believe Apex or the zero?", "Part 5: does he survive?"),
- ("The City Below", FIVE, dict(line=at(FIVE, "Fifty."), shot=1, at=0.7, text="1000 zeros"), "Everyone the hero stole from is living under the city.", "Would you give him your last punch?", "Part 6: the last fight"),
- ("Hero", SIX, dict(line=at(SIX, "He hits you so hard"), shot=1, at=0.6, text="Zero vs 1000"), "One zero against the strongest man alive.", "What happens when it hits zero?", "Season 2: the countdown"),
+ ("Every Hit Counts", TWO, dict(line=at(TWO, "So you hit it"), at=0.3, text="Hit him harder"), "The harder you hit him, the stronger he gets. Then the #1 hero shook his hand, and it was ice cold.", "Did you see his number? What is Apex hiding?", "Part 3: the locked door"),
+ ("The Golden Hero", THREE, dict(line=at(THREE, "And that is where"), at=0.7, text="He stole them all"), "Everyone who shook this hero's hand lost their number. So he opened the door under the tower. Would you?", "Should he run or fight?", "Part 4: the door locks"),
+ ("Stolen", FOUR, dict(line=at(FOUR, "And he lets go"), at=0.5, text="He was born 100"), "He was born a 100. His hero stole it, then told the whole city HE was the thief. They believed it.", "Would you believe Apex or the zero?", "Part 5: does he survive?"),
+ ("The City Below", FIVE, dict(line=at(FIVE, "Fifty."), shot=1, at=0.7, text="1000 zeros"), "He fell 60 floors with a 0 over his head. Under the city, somebody caught him. Now they're lining up.", "Would you give him your last punch?", "Part 6: the last fight"),
+ ("Hero", SIX, dict(line=at(SIX, "He hits you so hard"), shot=1, at=0.6, text="Zero vs 1000"), "He has 1 punch, big enough to end the villain. The whole city is screaming do it. Would you?", "What happens when it hits zero?", "Season 2: the countdown"),
 ]
 for i, (title, lines, thumb, cap, pin, card) in enumerate(PARTS, 1):
     ep = dict(slug=f"hero_zero_{i}", title=f"Hero Zero, Part {i}: {title}", series="hero_zero", label="Hero Zero", part=i, mood="dramatic", lines=lines,
