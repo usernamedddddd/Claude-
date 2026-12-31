@@ -25,6 +25,20 @@ def main(argv=None):
     f.add_argument("--clips-dir", help="Where finished shot clips are cached (default: <data>/film_clips)")
     f.add_argument("--max-seconds", type=float, help="Stop starting new shots after this many seconds")
     f.add_argument("--resume", type=int, help="Project id of an earlier partial run")
+    t = sub.add_parser("fantasy", help="Make an In This Town fantasy episode from an Episode JSON (resumable)")
+    t.add_argument("script", help="Episode JSON, or the finished episode's folder with --approve")
+    t.add_argument("--out", help="Output folder root (default: out_fantasy)")
+    t.add_argument("--workers", type=int, default=2, help="Shots drawn at the same time")
+    t.add_argument("--preview", action="store_true", help="Only one still per shot, on a contact sheet")
+    t.add_argument("--check", action="store_true", help="Test every frame in 3D for clipping, floating, jumps and blocked faces, without drawing")
+    t.add_argument("--draft", action="store_true", help="Half size, for a quick look at motion and timing")
+    t.add_argument("--approve", action="store_true", help="Mark a finished, checked episode as approved for posting")
+    b = sub.add_parser("batch", help="Render several stories, songs, films and mindset shorts at the same time")
+    b.add_argument("scripts", nargs="+", help="Any mix of script JSON files; the kind is read from the file")
+    b.add_argument("--at-once", type=int, default=3, help="How many videos render at the same time")
+    b.add_argument("--logs", default="out_batch", help="Folder for one log per video")
+    st = sub.add_parser("status", help="Print what every fantasy episode is drawing right now, as JSON")
+    st.add_argument("--out", default="out_fantasy")
     g = sub.add_parser("song", help="Render a 2D story-behind-the-song video from a SongStory JSON")
     g.add_argument("script", help="SongStory JSON written by Claude")
     g.add_argument("--out", help="Output folder root (default: out_songs)")
@@ -40,6 +54,17 @@ def main(argv=None):
     if a.cmd == "keygen":
         from cryptography.fernet import Fernet
         print(Fernet.generate_key().decode())
+        return
+    if a.cmd == "batch":
+        from pathlib import Path
+
+        from .batch import run_batch
+        raise SystemExit(run_batch([Path(s) for s in a.scripts], a.at_once, Path(a.logs)))
+    if a.cmd == "status":
+        from pathlib import Path
+
+        from .film.fantasy import status
+        print(json.dumps({d.name: s for d in sorted(Path(a.out).glob("*")) if (s := status(d))}, ensure_ascii=False))
         return
     if a.cmd == "serve":
         import uvicorn
@@ -68,6 +93,18 @@ def main(argv=None):
         from .film.pipeline import produce_film
         clips = Path(a.clips_dir) if a.clips_dir else ctx.settings.data_dir / "film_clips"
         print(json.dumps(produce_film(ctx, orch, acct, a.script, clips, a.max_seconds, a.resume)))
+        return
+    if a.cmd == "fantasy":
+        from pathlib import Path
+
+        from .film.fantasy import approve, produce_episode
+        if a.approve:
+            print(json.dumps(approve(Path(a.script))))
+            return
+        res = produce_episode(ctx, Path(a.script), Path(a.out or "out_fantasy"), a.workers, a.preview, a.draft, a.check)
+        print(json.dumps(res))
+        if not res["ok"]:
+            raise SystemExit(1)
         return
     if a.cmd == "mindset":
         from pathlib import Path

@@ -1,5 +1,3 @@
-import hashlib
-
 import numpy as np
 import pytest
 
@@ -16,10 +14,17 @@ def test_new_sfx_kinds_are_audible(kind):
     assert len(x) > SR * 0.3 and np.abs(x).max() > 0.05
 
 
-@pytest.mark.parametrize("kind,h", [("pop", "72664868ad8de4d1"), ("whoosh", "ce74c8a7eebccd27"),
-                                    ("door", "440964948024ee4b"), ("impact", "9ebd7275119f7919")])
-def test_existing_sfx_unchanged(kind, h):
-    assert hashlib.sha1(sfx(kind).tobytes()).hexdigest()[:16] == h
+@pytest.mark.parametrize("kind,n,size,power,moment", [
+    ("pop", 3969, 276.175309, 49.6979187, 251057.442),
+    ("whoosh", 18522, 1224.45378, 195.258102, 12279878.9),
+    ("door", 39690, 2117.92852, 329.654225, 39118513.5),
+    ("impact", 30869, 3732.67298, 1275.5826, 25371048.2),
+])
+def test_existing_sfx_unchanged(kind, n, size, power, moment):
+    x = sfx(kind).astype(np.float64)
+    assert len(x) == n
+    # not a hash of the bytes: numpy's last digit depends on the processor (with or without AVX-512)
+    assert [np.abs(x).sum(), (x * x).sum(), (np.abs(x) * np.arange(n)).sum()] == pytest.approx([size, power, moment], rel=1e-6)
 
 
 def _shot(set_id):

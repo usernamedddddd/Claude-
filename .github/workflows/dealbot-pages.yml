@@ -1,13 +1,17 @@
-# Publishes the phone app in dealbot/web to GitHub Pages, plus deals.json: deals collected
+# Publishes the phone apps to GitHub Pages: dealbot/web at the site root and PartsFlip GY
+# (partsflip/) at /partsflip/. One repo has one Pages site, so both deploy from here.
+# Also publishes deals.json: deals collected
 # every hour from Google News, Bing News, Slickdeals, deal blogs and Reddit (sites a phone
 # browser can't read directly). deals.json is the same for everyone and holds no location.
 # One-time setup: repo Settings → Pages → Source: "GitHub Actions".
-name: Deploy deal finder app
+name: Deploy phone apps
 
 on:
   push:
     branches: [memecoin-bot, claude/wizardly-mayer-1el2vl]
-    paths: ["dealbot/web/**", "dealbot/dealbot/**", "dealbot/pyproject.toml", ".github/workflows/dealbot-pages.yml"]
+    paths: ["dealbot/web/**", "dealbot/dealbot/**", "dealbot/pyproject.toml", "partsflip/**", ".github/workflows/dealbot-pages.yml"]
+  pull_request:
+    paths: ["dealbot/web/**", "partsflip/**", ".github/workflows/dealbot-pages.yml"]
   schedule:
     - cron: "41 * * * *"        # refresh deals.json every hour, at :41
   workflow_dispatch:
@@ -18,7 +22,8 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
+  # Pull request test runs get their own group so they never cancel a deploy.
+  group: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.ref) || 'pages' }}
   cancel-in-progress: true
 
 jobs:
@@ -31,8 +36,26 @@ jobs:
           node-version: 22
       - run: node --test dealbot/web/tests/*.test.mjs
 
+  partsflip-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Logic tests
+        run: node --test partsflip/tests/*.test.mjs
+      - name: Install Playwright and Chromium
+        if: github.event_name != 'schedule'   # hourly deals refresh: logic tests are enough
+        run: |
+          npm install --prefix "$RUNNER_TEMP/pw" playwright@1
+          "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Browser tests
+        if: github.event_name != 'schedule'   # hourly deals refresh: logic tests are enough
+        run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" node --test partsflip/tests/browser.e2e.mjs
+
   deploy:
-    needs: test
+    needs: [test, partsflip-test]
     # GitHub only lets the default branch publish Pages; other branches just run the tests.
     if: github.event_name == 'schedule' || github.ref == 'refs/heads/memecoin-bot'
     runs-on: ubuntu-latest
@@ -45,6 +68,8 @@ jobs:
         run: |
           mkdir -p _site
           cp dealbot/web/*.html dealbot/web/*.js dealbot/web/*.webmanifest dealbot/web/*.svg dealbot/web/*.png _site/
+          mkdir -p _site/partsflip
+          cp partsflip/*.html partsflip/*.js partsflip/*.webmanifest partsflip/*.svg partsflip/*.png _site/partsflip/
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"

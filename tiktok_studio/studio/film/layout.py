@@ -4,13 +4,14 @@ import random
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageDraw, ImageFilter
+
+from studio.render.canvas import font
 
 W, H = 1080, 1920
 PANEL_Y, PANEL_H = 520, 608  # the scene clip is scaled to 1080x608 and laid here
 ORANGE, CREAM, RIM = (218, 78, 28), (236, 224, 203), (22, 18, 16)
 BURST = (72, 62, 190), (104, 92, 236)  # dark and light rays of the drama sheet
-FONTS = Path("/usr/share/fonts/opentype/inter")
 
 
 def _paper(rgb, seed: int) -> Image.Image:
@@ -61,7 +62,7 @@ def paper_frame(title: str, part_label: str, out: Path, burst: bool = False) -> 
     d = ImageDraw.Draw(bg)
     d.rectangle((0, PANEL_Y - 6, W, PANEL_Y + PANEL_H + 6), fill=RIM)
 
-    tf = ImageFont.truetype(str(FONTS / "Inter-Black.otf"), 50)
+    tf = font("Inter-Black", 50)
     lines, lh = _wrap(title, tf, d, W - 200), 64
     width = W - 200
     while len(tight := _wrap(title, tf, d, width - 20)) == len(lines) and max(d.textlength(t, font=tf) for t in tight) <= width - 20:
@@ -74,13 +75,13 @@ def paper_frame(title: str, part_label: str, out: Path, burst: bool = False) -> 
         d.text((W / 2, y0 + 15 + i * lh + lh / 2), t, font=tf, fill=(255, 255, 255), anchor="mm")
 
     if part_label:
-        pf = ImageFont.truetype(str(FONTS / "Inter-ExtraBold.otf"), 40)
+        pf = font("Inter-ExtraBold", 40)
         pw, top = d.textlength(part_label, font=pf), PANEL_Y + PANEL_H + 30
         d.rounded_rectangle((W / 2 - pw / 2 - 30, top, W / 2 + pw / 2 + 30, top + 68), 34, fill=(8, 8, 10))
         d.text((W / 2, top + 34), part_label, font=pf, fill=(255, 255, 255), anchor="mm")
-    d.text((W / 2, 1330), "After The Door", font=ImageFont.truetype(str(FONTS / "Inter-Black.otf"), 72), fill=ink, anchor="mm")
-    d.text((W / 2, 1400), "Follow for the next story", font=ImageFont.truetype(str(FONTS / "Inter-ExtraBold.otf"), 36), fill=accent, anchor="mm")
-    lf = ImageFont.truetype(str(FONTS / "Inter-ExtraBold.otf"), 34)
+    d.text((W / 2, 1330), "After The Door", font=font("Inter-Black", 72), fill=ink, anchor="mm")
+    d.text((W / 2, 1400), "Follow for the next story", font=font("Inter-ExtraBold", 36), fill=accent, anchor="mm")
+    lf = font("Inter-ExtraBold", 34)
     d.text((W / 2, 1740), "FICTIONAL STORY", font=lf, fill=ink, anchor="mm")  # the story is labelled fiction on screen too
     bg.save(out)
     return Path(out)
@@ -90,8 +91,8 @@ def end_card(accounts: dict[str, str], heading: str, out: Path) -> Path:
     """Transparent full-frame PNG with a small panel naming the channel on each app; shown over the held last frame."""
     im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
-    big, app, user = (ImageFont.truetype(str(FONTS / f), n) for f, n in
-                      (("Inter-Black.otf", 54), ("Inter-ExtraBold.otf", 38), ("Inter-Black.otf", 42)))
+    big, app, user = (font(f, n) for f, n in
+                      (("Inter-Black", 54), ("Inter-ExtraBold", 38), ("Inter-Black", 42)))
     x0, x1, row = 130, W - 130, 78
     y0 = 1010
     y1 = y0 + 130 + row * len(accounts) + 24
