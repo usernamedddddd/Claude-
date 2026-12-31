@@ -137,7 +137,8 @@
    {
     "channel": "youtube",
     "id": "6b3386b6540cfa94439b7c41",
-    "dueAt": "2026-12-30T15:48:00Z"
+    "dueAt": "2026-12-30T15:48:00Z",
+    "error": "not published: channel daily posting limit"
    },
    {
     "channel": "facebook",
@@ -180,6 +181,44 @@
     "channel": "facebook",
     "id": "6b34e37c066df54c82708a6f",
     "dueAt": "2026-12-31T23:00:00Z"
+   }
+  ]
+ },
+ {
+  "slug": "the_2027_reset",
+  "series": "mindset",
+  "title": "The 2027 Reset",
+  "date": "2026-12-31",
+  "note": "YouTube refused by Buffer: automatic YouTube posting is not available on the Free plan",
+  "posts": [
+   {
+    "channel": "facebook",
+    "id": "6b3622d55871fb99d5c7bcc8",
+    "dueAt": "2026-12-31T16:37:00Z"
+   },
+   {
+    "channel": "tiktok",
+    "id": "6b3622d52d966fc1e31a999b",
+    "dueAt": "2026-12-31T16:43:00Z"
+   }
+  ]
+ },
+ {
+  "slug": "song_old_town_road",
+  "series": "song",
+  "title": "Old Town Road cost $50 to make",
+  "date": "2026-12-31",
+  "note": "YouTube waits: YouTube refused by Buffer: automatic YouTube posting is not available on the Free plan",
+  "posts": [
+   {
+    "channel": "tiktok",
+    "id": "6b3648140ddb17bb3e67d8fd",
+    "dueAt": "2026-12-31T23:58:00Z"
+   },
+   {
+    "channel": "facebook",
+    "id": "6b3648140ddb17bb3e67d8fe",
+    "dueAt": "2027-01-01T23:00:00Z"
    }
   ]
  }

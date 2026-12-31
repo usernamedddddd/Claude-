@@ -228,6 +228,13 @@ export class Person {
       if (s.accessory === "cap") add(H, tube([V(0, 0.115, 0.2), V(0, 0.105, 0.3), V(0, 0.08, 0.37)], { w: (t) => 0.17 * Math.sqrt(1 - 0.6 * t * t), h: () => 0.012, out: () => V(0, 1, 0) }), mat(s.accent));
       else add(H, new THREE.TorusGeometry(0.262, 0.032, 12, 44).rotateX(Math.PI / 2 - 0.3).translate(0, 0.09, 0), mat(s.accent));
     }
+    if (s.accessory === "cowboy_hat" as never) {  // brim curls up at the sides, crown is pinched along the top
+      const h = new THREE.Group(), warp = (g: THREE.BufferGeometry, f: (v: THREE.Vector3) => void) => { const a = g.attributes.position, v = V(0, 0, 0); for (let i = 0; i < a.count; i++) { v.fromBufferAttribute(a, i); f(v); a.setXYZ(i, v.x, v.y, v.z); } g.computeVertexNormals(); return g; };
+      h.position.set(0, 0.1, -0.015); h.rotation.x = -0.14; H.add(h); const felt = mat(s.accent, 0.1);
+      add(h, warp(new THREE.CylinderGeometry(0.46, 0.46, 0.018, 56, 6), (v) => { v.y += 0.75 * v.x * v.x - 0.18 * v.z * v.z; v.x *= 0.95; }), felt);
+      add(h, warp(new THREE.CylinderGeometry(0.215, 0.285, 0.27, 48, 8).translate(0, 0.135, 0), (v) => { if (v.y > 0.2) v.y -= 0.07 * Math.exp(-((v.x / 0.07) ** 2)) * (v.y - 0.2) / 0.07; }), felt);
+      add(h, new THREE.CylinderGeometry(0.278, 0.291, 0.045, 48), mat("#2a1a14", 0.3), 0, 0.035, 0);
+    }
     if (s.accessory === "headphones" || W.has("headphones")) { add(H, new THREE.TorusGeometry(0.292, 0.021, 10, 40, Math.PI), mat("#20222c", 0.5)); for (const e of [-1, 1]) add(H, new THREE.CylinderGeometry(0.075, 0.082, 0.065, 28).rotateZ(Math.PI / 2).translate(e * 0.285, -0.01, 0), mat(s.accent, 0.5)); }
     if (W.has("glasses")) this.shades(H, add, 0);
     // limbs

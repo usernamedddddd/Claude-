@@ -29,7 +29,7 @@ No Blender, no game engine, no AI video service: the pictures are drawn by code 
 - Moves: `talk rap sing faders headphones hips point reach unmask cover sad sit phone walk dance celebrate look_around recoil`. `^Name` with `sad` stands behind, turned away.
 - Props (last field): `record split tape heart broken bin ring mask paper question big`, with text as `tape: MONSTER / 2014`.
 - Weather and air: `rain confetti money dust sparks fog shake`.
-- Hair: `locs long curly swoop short bun bald`. Clothes: `outfit_type` hoodie, jacket, dress. Extras: `glasses` (shades), `chain`, `beard`, cap, beanie, headphones.
+- Hair: `locs long curly swoop short bun bald`. Clothes: `outfit_type` hoodie, jacket, dress. Extras: `glasses` (shades), `chain`, `beard`, cap, beanie, headphones, `cowboy_hat` (accent color). `long` hair covers the face from the front: use `swoop`.
 - Give each person two looks, and change them where the story turns.
 
 ## Rules

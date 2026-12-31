@@ -136,7 +136,7 @@ class CharacterSpec(BaseModel):
     accent: str = "#FFD166"
     eye: str = "#1D1D2B"
     body: Literal["round", "tall", "small"] = "round"
-    accessory: Literal["none", "glasses", "cap", "headphones", "crown", "bow", "shako", "lab_coat", "hard_hat", "backpack", "beanie", "chain"] = "none"
+    accessory: Literal["none", "glasses", "cap", "headphones", "crown", "bow", "shako", "lab_coat", "hard_hat", "backpack", "beanie", "chain", "cowboy_hat"] = "none"
     species: Literal["human", "robot", "blob", "cat"] = "human"
     face: Literal["classic", "dots", "beard"] = "classic"  # "dots": storybook look, black dot eyes
     outfit_type: OutfitType = "tee"

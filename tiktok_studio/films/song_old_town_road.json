@@ -1,0 +1,1072 @@
+{
+ "title": "Old Town Road cost $50 to make",
+ "series_id": "",
+ "part": 1,
+ "parts": 1,
+ "hook": "This number one hit cost fifty dollars to make.",
+ "cast": [
+  {
+   "name": "Nas",
+   "skin": "#8A5A3C",
+   "hair": "#1B1512",
+   "hair_style": "short",
+   "outfit": "#4B7BC4",
+   "accent": "#F2C14E",
+   "eye": "#1D1D2B",
+   "body": "round",
+   "accessory": "none",
+   "species": "human",
+   "face": "classic",
+   "outfit_type": "hoodie",
+   "role": "",
+   "personality": "",
+   "shirt": "#4B7BC4",
+   "pants": "#2B2F42",
+   "shoes": "#F4F0E6",
+   "head": "block",
+   "wear": [],
+   "long_sleeves": true
+  },
+  {
+   "name": "Kio",
+   "skin": "#E9C2A0",
+   "hair": "#3A2A20",
+   "hair_style": "swoop",
+   "outfit": "#F2A93B",
+   "accent": "#E8503A",
+   "eye": "#1D1D2B",
+   "body": "round",
+   "accessory": "headphones",
+   "species": "human",
+   "face": "classic",
+   "outfit_type": "hoodie",
+   "role": "",
+   "personality": "",
+   "shirt": "#F2A93B",
+   "pants": "#2C4A6E",
+   "shoes": "#EDE8DE",
+   "head": "block",
+   "wear": [],
+   "long_sleeves": true
+  },
+  {
+   "name": "Billy",
+   "skin": "#EBC3A3",
+   "hair": "#5A4030",
+   "hair_style": "swoop",
+   "outfit": "#6B4A32",
+   "accent": "#3B2618",
+   "eye": "#1D1D2B",
+   "body": "round",
+   "accessory": "cowboy_hat",
+   "species": "human",
+   "face": "beard",
+   "outfit_type": "jacket",
+   "role": "",
+   "personality": "",
+   "shirt": "#6B4A32",
+   "pants": "#2F3A5A",
+   "shoes": "#5A3A24",
+   "head": "block",
+   "wear": [],
+   "long_sleeves": true
+  }
+ ],
+ "looks": {
+  "Nas": {
+   "star": {
+    "outfit": "#E8457A",
+    "shirt": "#E8457A",
+    "accent": "#F4E3C1",
+    "outfit_type": "jacket",
+    "accessory": "cowboy_hat"
+   }
+  },
+  "Kio": {
+   "home": {
+    "outfit": "#5E86C1",
+    "shirt": "#5E86C1",
+    "accessory": "none"
+   }
+  }
+ },
+ "sets": [
+  {
+   "id": "vinyl",
+   "kind": "vinyl",
+   "palette": [],
+   "props": []
+  },
+  {
+   "id": "dream",
+   "kind": "dream",
+   "palette": [],
+   "props": []
+  },
+  {
+   "id": "studio",
+   "kind": "studio",
+   "palette": [],
+   "props": []
+  },
+  {
+   "id": "penthouse",
+   "kind": "penthouse",
+   "palette": [],
+   "props": []
+  },
+  {
+   "id": "street",
+   "kind": "street",
+   "palette": [],
+   "props": []
+  },
+  {
+   "id": "bedroom",
+   "kind": "bedroom",
+   "palette": [],
+   "props": []
+  },
+  {
+   "id": "country",
+   "kind": "stage",
+   "palette": [
+    "#ffb03c",
+    "#ff6a3c"
+   ],
+   "props": []
+  }
+ ],
+ "monsters": [],
+ "lines": [
+  {
+   "narration": "This number one hit cost fifty dollars to make.",
+   "claim": "fact",
+   "speaker": "",
+   "shots": [
+    {
+     "set": "country",
+     "characters": [
+      {
+       "name": "Nas",
+       "action": "rap",
+       "expression": "happy",
+       "look_at": "",
+       "look": "star",
+       "behind": false
+      }
+     ],
+     "camera": {
+      "type": "low_angle",
+      "move": "crash_zoom",
+      "subject": "Nas"
+     },
+     "lighting": "golden_hour",
+     "effects": [
+      "money"
+     ],
+     "beat": "",
+     "monster": "",
+     "hero": "",
+     "card": ""
+    },
+    {
+     "set": "dream",
+     "characters": [],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": ""
+     },
+     "lighting": "portal_glow",
+     "effects": [
+      "money"
+     ],
+     "beat": "",
+     "monster": "",
+     "hero": "big: ONLY/$50",
+     "card": ""
+    }
+   ],
+   "emphasis": [
+    "fifty",
+    "dollars"
+   ],
+   "sfx": [
+    "boom"
+   ]
+  },
+  {
+   "narration": "It's Old Town Road, by Lil Nas X.",
+   "claim": "fact",
+   "speaker": "",
+   "shots": [
+    {
+     "set": "vinyl",
+     "characters": [
+      {
+       "name": "Nas",
+       "action": "hips",
+       "expression": "smug",
+       "look_at": "",
+       "look": "star",
+       "behind": false
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "orbit",
+      "subject": "Nas"
+     },
+     "lighting": "golden_hour",
+     "effects": [
+      "dust"
+     ],
+     "beat": "",
+     "monster": "",
+     "hero": "record: OTR",
+     "card": ""
+    }
+   ],
+   "emphasis": [
+    "Old",
+    "Town",
+    "Road"
+   ],
+   "sfx": [
+    "pop"
+   ]
+  },
+  {
+   "narration": "Start with the beat. A young Dutch producer called YoungKio built it from something YouTube recommended.",
+   "claim": "fact",
+   "speaker": "",
+   "shots": [
+    {
+     "set": "studio",
+     "characters": [
+      {
+       "name": "Kio",
+       "action": "faders",
+       "expression": "happy",
+       "look_at": "",
+       "look": "",
+       "behind": false
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": "Kio"
+     },
+     "lighting": "warm_interior",
+     "effects": [],
+     "beat": "",
+     "monster": "",
+     "hero": "",
+     "card": ""
+    },
+    {
+     "set": "bedroom",
+     "characters": [
+      {
+       "name": "Kio",
+       "action": "look_around",
+       "expression": "happy",
+       "look_at": "",
+       "look": "home",
+       "behind": false
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "dolly",
+      "subject": "Kio"
+     },
+     "lighting": "warm_interior",
+     "effects": [],
+     "beat": "",
+     "monster": "",
+     "hero": "",
+     "card": ""
+    },
+    {
+     "set": "studio",
+     "characters": [
+      {
+       "name": "Kio",
+       "action": "headphones",
+       "expression": "smug",
+       "look_at": "",
+       "look": "",
+       "behind": false
+      }
+     ],
+     "camera": {
+      "type": "close",
+      "move": "orbit",
+      "subject": "Kio"
+     },
+     "lighting": "warm_interior",
+     "effects": [],
+     "beat": "",
+     "monster": "",
+     "hero": "",
+     "card": ""
+    }
+   ],
+   "emphasis": [
+    "beat",
+    "YouTube"
+   ],
+   "sfx": [
+    "ding"
+   ]
+  },
+  {
+   "narration": "It was a Nine Inch Nails track. He had never heard of the band.",
+   "claim": "fact",
+   "speaker": "",
+   "shots": [
+    {
+     "set": "dream",
+     "characters": [],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": ""
+     },
+     "lighting": "night_blue",
+     "effects": [
+      "dust"
+     ],
+     "beat": "",
+     "monster": "",
+     "hero": "record: NIN",
+     "card": ""
+    },
+    {
+     "set": "studio",
+     "characters": [
+      {
+       "name": "Kio",
+       "action": "talk",
+       "expression": "shocked",
+       "look_at": "",
+       "look": "",
+       "behind": false
+      }
+     ],
+     "camera": {
+      "type": "close",
+      "move": "push_in",
+      "subject": "Kio"
+     },
+     "lighting": "warm_interior",
+     "effects": [],
+     "beat": "",
+     "monster": "",
+     "hero": "",
+     "card": ""
+    }
+   ],
+   "emphasis": [
+    "never"
+   ],
+   "sfx": [
+    "pop"
+   ]
+  },
+  {
+   "narration": "He put the beat online. Lil Nas X leased it for thirty dollars, the cheapest deal there was.",
+   "claim": "fact",
+   "speaker": "",
+   "shots": [
+    {
+     "set": "dream",
+     "characters": [],
+     "camera": {
+      "type": "medium",
+      "move": "orbit",
+      "subject": ""
+     },
+     "lighting": "portal_glow",
+     "effects": [
+      "dust"
+     ],
+     "beat": "",
+     "monster": "",
+     "hero": "tape: BEAT/FOR SALE",
+     "card": ""
+    },
+    {
+     "set": "bedroom",
+     "characters": [
+      {
+       "name": "Nas",
+       "action": "phone",
+       "expression": "happy",
+       "look_at": "",
+       "look": "",
+       "behind": false
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": "Nas"
+     },
+     "lighting": "warm_interior",
+     "effects": [],
+     "beat": "",
+     "monster": "",
+     "hero": "",
+     "card": ""
+    },
+    {
+     "set": "dream",
+     "characters": [],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": ""
+     },
+     "lighting": "warm_interior",
+     "effects": [
+      "dust"
+     ],
+     "beat": "",
+     "monster": "",
+     "hero": "paper: LEASE/$30",
+     "card": ""
+    }
+   ],
+   "emphasis": [
+    "thirty",
+    "cheapest"
+   ],
+   "sfx": [
+    "ding"
+   ]
+  },
+  {
+   "narration": "Then he paid twenty more for studio time, and recorded it in under an hour.",
+   "claim": "fact",
+   "speaker": "",
+   "shots": [
+    {
+     "set": "studio",
+     "characters": [
+      {
+       "name": "Nas",
+       "action": "sing",
+       "expression": "happy",
+       "look_at": "",
+       "look": "",
+       "behind": false
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "dolly",
+      "subject": "Nas"
+     },
+     "lighting": "warm_interior",
+     "effects": [
+      "dust"
+     ],
+     "beat": "",
+     "monster": "",
+     "hero": "",
+     "card": ""
+    },
+    {
+     "set": "studio",
+     "characters": [
+      {
+       "name": "Nas",
+       "action": "rap",
+       "expression": "happy",
+       "look_at": "",
+       "look": "",
+       "behind": false
+      }
+     ],
+     "camera": {
+      "type": "close",
+      "move": "push_in",
+      "subject": "Nas"
+     },
+     "lighting": "portal_glow",
+     "effects": [],
+     "beat": "",
+     "monster": "",
+     "hero": "",
+     "card": ""
+    }
+   ],
+   "emphasis": [
+    "twenty",
+    "hour"
+   ],
+   "sfx": [
+    "whoosh"
+   ]
+  },
+  {
+   "narration": "YoungKio had no idea. He found out when somebody tagged him in a meme.",
+   "claim": "fact",
+   "speaker": "",
+   "shots": [
+    {
+     "set": "bedroom",
+     "characters": [
+      {
+       "name": "Kio",
+       "action": "phone",
+       "expression": "neutral",
+       "look_at": "",
+       "look": "home",
+       "behind": false
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": "Kio"
+     },
+     "lighting": "warm_interior",
+     "effects": [],
+     "beat": "",
+     "monster": "",
+     "hero": "",
+     "card": ""
+    },
+    {
+     "set": "bedroom",
+     "characters": [
+      {
+       "name": "Kio",
+       "action": "recoil",
+       "expression": "shocked",
+       "look_at": "",
+       "look": "home",
+       "behind": false
+      }
+     ],
+     "camera": {
+      "type": "close",
+      "move": "crash_zoom",
+      "subject": "Kio"
+     },
+     "lighting": "warm_interior",
+     "effects": [],
+     "beat": "",
+     "monster": "",
+     "hero": "",
+     "card": ""
+    }
+   ],
+   "emphasis": [
+    "idea",
+    "meme"
+   ],
+   "sfx": [
+    "pop"
+   ]
+  },
+  {
+   "narration": "Then the song landed on Billboard's country chart. And Billboard took it off.",
+   "claim": "fact",
+   "speaker": "",
+   "shots": [
+    {
+     "set": "country",
+     "characters": [
+      {
+       "name": "Nas",
+       "action": "celebrate",
+       "expression": "happy",
+       "look_at": "",
+       "look": "star",
+       "behind": false
+      }
+     ],
+     "camera": {
+      "type": "low_angle",
+      "move": "push_in",
+      "subject": "Nas"
+     },
+     "lighting": "golden_hour",
+     "effects": [
+      "confetti"
+     ],
+     "beat": "",
+     "monster": "",
+     "hero": "",
+     "card": ""
+    },
+    {
+     "set": "dream",
+     "characters": [],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": ""
+     },
+     "lighting": "alarm_red",
+     "effects": [
+      "shake",
+      "dust"
+     ],
+     "beat": "",
+     "monster": "",
+     "hero": "paper: COUNTRY/REMOVED",
+     "card": ""
+    }
+   ],
+   "emphasis": [
+    "country",
+    "off"
+   ],
+   "sfx": [
+    "silence"
+   ]
+  },
+  {
+   "narration": "They said it didn't have enough of today's country music in it.",
+   "claim": "fact",
+   "speaker": "",
+   "shots": [
+    {
+     "set": "street",
+     "characters": [
+      {
+       "name": "Nas",
+       "action": "hips",
+       "expression": "sad",
+       "look_at": "",
+       "look": "star",
+       "behind": false
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": "Nas"
+     },
+     "lighting": "night_blue",
+     "effects": [],
+     "beat": "",
+     "monster": "",
+     "hero": "",
+     "card": ""
+    },
+    {
+     "set": "dream",
+     "characters": [],
+     "camera": {
+      "type": "medium",
+      "move": "orbit",
+      "subject": ""
+     },
+     "lighting": "night_blue",
+     "effects": [
+      "dust"
+     ],
+     "beat": "",
+     "monster": "",
+     "hero": "question",
+     "card": ""
+    }
+   ],
+   "emphasis": [
+    "enough"
+   ],
+   "sfx": [
+    "impact"
+   ]
+  },
+  {
+   "narration": "Critics asked if race played a part. Billboard said no, it was about the sound.",
+   "claim": "fact",
+   "speaker": "",
+   "shots": [
+    {
+     "set": "street",
+     "characters": [
+      {
+       "name": "Nas",
+       "action": "look_around",
+       "expression": "neutral",
+       "look_at": "",
+       "look": "star",
+       "behind": false
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": "Nas"
+     },
+     "lighting": "golden_hour",
+     "effects": [],
+     "beat": "",
+     "monster": "",
+     "hero": "",
+     "card": ""
+    },
+    {
+     "set": "dream",
+     "characters": [],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": ""
+     },
+     "lighting": "warm_interior",
+     "effects": [
+      "dust"
+     ],
+     "beat": "",
+     "monster": "",
+     "hero": "paper: BILLBOARD/About the/sound",
+     "card": ""
+    }
+   ],
+   "emphasis": [
+    "race",
+    "sound"
+   ],
+   "sfx": [
+    "pop"
+   ]
+  },
+  {
+   "narration": "In April, country star Billy Ray Cyrus jumped on a remix.",
+   "claim": "fact",
+   "speaker": "",
+   "shots": [
+    {
+     "set": "country",
+     "characters": [
+      {
+       "name": "Nas",
+       "action": "dance",
+       "expression": "happy",
+       "look_at": "",
+       "look": "star",
+       "behind": false
+      },
+      {
+       "name": "Billy",
+       "action": "sing",
+       "expression": "happy",
+       "look_at": "",
+       "look": "",
+       "behind": false
+      }
+     ],
+     "camera": {
+      "type": "wide",
+      "move": "push_in",
+      "subject": ""
+     },
+     "lighting": "golden_hour",
+     "effects": [
+      "sparks"
+     ],
+     "beat": "",
+     "monster": "",
+     "hero": "",
+     "card": ""
+    },
+    {
+     "set": "studio",
+     "characters": [
+      {
+       "name": "Billy",
+       "action": "sing",
+       "expression": "happy",
+       "look_at": "",
+       "look": "",
+       "behind": false
+      },
+      {
+       "name": "Nas",
+       "action": "headphones",
+       "expression": "happy",
+       "look_at": "",
+       "look": "star",
+       "behind": true
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "orbit",
+      "subject": "Billy"
+     },
+     "lighting": "warm_interior",
+     "effects": [],
+     "beat": "",
+     "monster": "",
+     "hero": "",
+     "card": ""
+    }
+   ],
+   "emphasis": [
+    "remix"
+   ],
+   "sfx": [
+    "riser"
+   ]
+  },
+  {
+   "narration": "It went to number one, and stayed there for nineteen weeks. At the time, that was a record.",
+   "claim": "fact",
+   "speaker": "",
+   "shots": [
+    {
+     "set": "country",
+     "characters": [
+      {
+       "name": "Nas",
+       "action": "celebrate",
+       "expression": "happy",
+       "look_at": "",
+       "look": "star",
+       "behind": false
+      },
+      {
+       "name": "Billy",
+       "action": "celebrate",
+       "expression": "happy",
+       "look_at": "",
+       "look": "",
+       "behind": false
+      }
+     ],
+     "camera": {
+      "type": "wide",
+      "move": "push_in",
+      "subject": ""
+     },
+     "lighting": "golden_hour",
+     "effects": [
+      "confetti"
+     ],
+     "beat": "",
+     "monster": "",
+     "hero": "",
+     "card": ""
+    },
+    {
+     "set": "dream",
+     "characters": [],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": ""
+     },
+     "lighting": "portal_glow",
+     "effects": [
+      "confetti"
+     ],
+     "beat": "",
+     "monster": "",
+     "hero": "big: 19/WEEKS",
+     "card": ""
+    },
+    {
+     "set": "vinyl",
+     "characters": [
+      {
+       "name": "Nas",
+       "action": "dance",
+       "expression": "smug",
+       "look_at": "",
+       "look": "star",
+       "behind": false
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "orbit",
+      "subject": "Nas"
+     },
+     "lighting": "golden_hour",
+     "effects": [
+      "dust"
+     ],
+     "beat": "",
+     "monster": "",
+     "hero": "",
+     "card": ""
+    }
+   ],
+   "emphasis": [
+    "nineteen",
+    "record"
+   ],
+   "sfx": [
+    "boom"
+   ]
+  },
+  {
+   "narration": "Getting kicked off one chart may have helped it win the biggest one.",
+   "claim": "take",
+   "speaker": "",
+   "shots": [
+    {
+     "set": "penthouse",
+     "characters": [
+      {
+       "name": "Nas",
+       "action": "hips",
+       "expression": "smug",
+       "look_at": "",
+       "look": "star",
+       "behind": false
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "dolly",
+      "subject": "Nas"
+     },
+     "lighting": "golden_hour",
+     "effects": [
+      "money"
+     ],
+     "beat": "",
+     "monster": "",
+     "hero": "",
+     "card": ""
+    },
+    {
+     "set": "penthouse",
+     "characters": [
+      {
+       "name": "Nas",
+       "action": "talk",
+       "expression": "smug",
+       "look_at": "",
+       "look": "star",
+       "behind": false
+      }
+     ],
+     "camera": {
+      "type": "close",
+      "move": "push_in",
+      "subject": "Nas"
+     },
+     "lighting": "golden_hour",
+     "effects": [],
+     "beat": "",
+     "monster": "",
+     "hero": "",
+     "card": ""
+    }
+   ],
+   "emphasis": [
+    "biggest"
+   ],
+   "sfx": [
+    "whoosh"
+   ]
+  },
+  {
+   "narration": "So you tell me. Is it country, rap, or both?",
+   "claim": "fact",
+   "speaker": "",
+   "shots": [
+    {
+     "set": "country",
+     "characters": [
+      {
+       "name": "Nas",
+       "action": "point",
+       "expression": "smug",
+       "look_at": "",
+       "look": "star",
+       "behind": false
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": "Nas"
+     },
+     "lighting": "golden_hour",
+     "effects": [
+      "sparks"
+     ],
+     "beat": "",
+     "monster": "",
+     "hero": "",
+     "card": ""
+    },
+    {
+     "set": "vinyl",
+     "characters": [
+      {
+       "name": "Nas",
+       "action": "hips",
+       "expression": "smug",
+       "look_at": "",
+       "look": "star",
+       "behind": false
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": "Nas"
+     },
+     "lighting": "golden_hour",
+     "effects": [
+      "dust"
+     ],
+     "beat": "",
+     "monster": "",
+     "hero": "question",
+     "card": ""
+    }
+   ],
+   "emphasis": [
+    "country",
+    "rap",
+    "both"
+   ],
+   "sfx": [
+    "riser"
+   ]
+  }
+ ],
+ "caption": "Old Town Road cost $50 to make, then spent 19 weeks at number one. Country, rap, or both?",
+ "hashtags": [
+  "oldtownroad",
+  "lilnasx",
+  "billyraycyrus",
+  "youngkio",
+  "behindthesong",
+  "songstory",
+  "songbreakdown",
+  "musicfacts"
+ ],
+ "music_mood": "chill",
+ "song": "Old Town Road",
+ "artist": "Lil Nas X",
+ "sources": [
+  "https://en.wikipedia.org/wiki/Old_Town_Road",
+  "https://ca.news.yahoo.com/lil-nas-x-grammy-nominated-160003799.html",
+  "https://musicradar.com/news/lil-nas-x-says-he-paid-just-dollar50-to-record-old-town-road",
+  "https://billboard.com/articles/columns/hip-hop/8504409/old-town-road-producer-youngkio-interview-lil-nas-x",
+  "https://www.yahoo.com/lifestyle/youngkio-dutch-producer-lil-nas-161222997.html",
+  "https://www.goodmorningamerica.com/culture/story/lil-nas-bought-town-road-beat-30-story-64511949",
+  "https://www.rollingstone.com/music/music-features/lil-nas-x-old-town-road-country-trap-interview-815846/",
+  "https://stereogum.com/2288737/shaboozey-ties-lil-nas-x-for-longest-running-1-hit-of-all-time/news"
+ ],
+ "voices": {},
+ "style": "music"
+}

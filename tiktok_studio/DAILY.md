@@ -98,6 +98,8 @@ frame, title card up for the first 3.5 s, subtitles clear of faces); the story e
   write one more by the rules in `songs_mindset/README.md`.
 - Instagram (only if connected in Buffer and on in `routes`): 6:30 PM, `{"instagram": {"type": "reel",
   "shouldShareToFeed": true, "isAiGenerated": true}}`.
+- YouTube (Dec 31 2026): Buffer refused automatic YouTube posts on the Free plan. Try once a day; if it refuses again, post the rest,
+  leave the live page's `todo/yt-buffer-plan` open and never switch to reminders until the owner picks that.
 - Buffer holds 10 scheduled posts per app. Song stories came back on Dec 30 2026 (step 1).
 - Facebook reruns (paused with the stories): while room is left and the page has nothing at 7 PM that day, use an older What If from Buffer's history.
 
