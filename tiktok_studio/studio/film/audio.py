@@ -37,7 +37,8 @@ def film_mix(voice: list[tuple[float, Path]], cues: list[tuple[float, str]], moo
                         "-f", "null", "-"], capture_output=True, text=True, check=True)
     m = json.loads(re.findall(r"\{[^{}]*\}", r.stderr)[-1])
     second = (f"{LOUDNORM}:measured_I={m['input_i']}:measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}"
-              f":measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true")
+              f":measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true"
+              ",aresample=48000,alimiter=limit=0.7:attack=2:release=60:level=disabled")  # loud hits otherwise overshoot by 2.5 dB in AAC
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(raw), "-af", second, "-ar", "48000", str(out)],
                    check=True, capture_output=True)
     raw.unlink()

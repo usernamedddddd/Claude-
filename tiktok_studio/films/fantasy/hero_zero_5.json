@@ -245,15 +245,15 @@
      "set": "under",
      "cam": {
       "size": "wide",
-      "move": "crane",
+      "move": "push",
       "on": "",
       "yaw": -14,
-      "pitch": 5,
-      "high": 6,
+      "pitch": 4,
+      "high": 4.2,
       "then": {
        "yaw": 12,
        "pitch": 3,
-       "high": 4,
+       "high": 3.8,
        "scale": 0.8,
        "at": 0.15
       }
@@ -1553,7 +1553,7 @@
    ]
   },
   {
-   "text": "Fifty. Two hundred. Five hundred. Your number does not stop.",
+   "text": "Six hundred. Seven hundred. Nine hundred. Your number does not stop.",
    "shots": [
     {
      "set": "under",
@@ -1571,8 +1571,8 @@
        "expr": "pain",
        "look": "torn",
        "count": [
-        50,
-        512
+        512,
+        900
        ],
        "swap": {
         "t": 0.7,
