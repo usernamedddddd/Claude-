@@ -1493,12 +1493,13 @@
     {
      "set": "city",
      "cam": {
-      "size": "medium",
+      "size": "full",
       "move": "push",
-      "on": "baker",
+      "on": "",
       "yaw": -10,
       "pitch": 0,
-      "scale": 1.2
+      "high": 4.6,
+      "scale": 1.1
      },
      "actors": [
       {
@@ -2004,11 +2005,11 @@
         "99"
        ],
        "at": [
-        2,
+        3,
         0,
         -0.6
        ],
-       "turn": 172,
+       "turn": 150,
        "wind": 1
       },
       {
@@ -2020,14 +2021,14 @@
         "0"
        ],
        "at": [
-        -1.4,
-        3,
+        -3,
+        4.5,
         -5
        ],
        "to": [
-        0,
-        -16,
-        -5
+        -0.6,
+        -11,
+        -1
        ]
       }
      ],
@@ -2289,7 +2290,7 @@
  },
  "thumb": {
   "line": 28,
-  "at": 0.5,
+  "at": 0.2,
   "text": "He was born 100"
  },
  "end_card": "Part 5: does he survive?",
