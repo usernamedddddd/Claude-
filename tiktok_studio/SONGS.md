@@ -21,6 +21,7 @@ No Blender, no game engine, no AI video service: the pictures are drawn by code 
    Start a line with `[theory]` when critics or fans say it, and `[take]` when it is our reading: both get a label on screen.
 4. Every line gets a picture of what it says. A line over 3.5 s needs two shots, over 7 s three. Change place or prop every shot.
 5. `PYTHONPATH=. python3 films/src/song_<slug>.py`, then `python3 -m studio.film.preview films/song_<slug>.json`: look at every sheet.
+   Names the voice reads wrong (it spelled out "Ms.") go in `SAY` in `studio/integrations/tts.py`: transcribe the lines before the long render.
 6. `studio film films/song_<slug>.json` in the background: about 3 minutes a shot on 2 CPUs, 80-90 minutes a video.
 7. Look at 30 frames, transcribe the sound and compare it with the script, then read the facts against the sources once more.
 

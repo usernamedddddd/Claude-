@@ -39,3 +39,10 @@ def test_captions_group_words_and_label_theories(tmp_path):
     assert [[x["word"] for x in g] for g in _groups(w)] == [["The", "beat", "switches."], ["Then", "he", "sings"]]
     ass = subtitles_ass(w, {"beat"}, tmp_path / "s.ass", style="music", title="T", song=("S", "A"), labels=[(0, 1, "theory")]).read_text()
     assert "THEORY, NOT CONFIRMED" in ass and "S  |  A" in ass and ass.count(",Word,") == len(w)
+
+
+def test_caption_groups_never_overlap():
+    from studio.film.assemble import _music_ass
+    words = [{"word": w, "start": a, "end": b} for w, a, b in (("at", 0.0, 0.3), ("home.", 0.3, 0.6), ("He", 0.6, 0.9))]
+    rows = [r.split(",")[1:3] for r in _music_ass(words, set(), 1080, 1363, ("", ""), [])]
+    assert all(end <= start for (_, end), (start, _) in zip(rows, rows[1:]))

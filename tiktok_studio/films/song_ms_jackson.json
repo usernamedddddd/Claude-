@@ -1,0 +1,1131 @@
+{
+ "title": "The rap hit that says sorry to somebody's mom",
+ "series_id": "",
+ "part": 1,
+ "parts": 1,
+ "hook": "This number one rap hit is an apology to somebody's mother.",
+ "cast": [
+  {
+   "name": "Andre",
+   "skin": "#8A5A3C",
+   "hair": "#1B1512",
+   "hair_style": "curly",
+   "outfit": "#2F9E6E",
+   "accent": "#F4E3C1",
+   "eye": "#1D1D2B",
+   "body": "round",
+   "accessory": "none",
+   "species": "human",
+   "face": "classic",
+   "outfit_type": "hoodie",
+   "role": "",
+   "personality": "",
+   "shirt": "#2F9E6E",
+   "pants": "#2B3A55",
+   "shoes": "#F4F0E6",
+   "head": "block",
+   "wear": [],
+   "long_sleeves": true
+  },
+  {
+   "name": "Big",
+   "skin": "#9A623F",
+   "hair": "#1A1210",
+   "hair_style": "short",
+   "outfit": "#3A6FD8",
+   "accent": "#E8503A",
+   "eye": "#1D1D2B",
+   "body": "round",
+   "accessory": "cap",
+   "species": "human",
+   "face": "beard",
+   "outfit_type": "jacket",
+   "role": "",
+   "personality": "",
+   "shirt": "#3A6FD8",
+   "pants": "#23263A",
+   "shoes": "#EDE8DE",
+   "head": "block",
+   "wear": [
+    "chain"
+   ],
+   "long_sleeves": true
+  },
+  {
+   "name": "Singer",
+   "skin": "#A66F4C",
+   "hair": "#2A1712",
+   "hair_style": "bun",
+   "outfit": "#7B4FC0",
+   "accent": "#F2C14E",
+   "eye": "#1D1D2B",
+   "body": "round",
+   "accessory": "none",
+   "species": "human",
+   "face": "classic",
+   "outfit_type": "dress",
+   "role": "",
+   "personality": "",
+   "shirt": "#7B4FC0",
+   "pants": "",
+   "shoes": "",
+   "head": "block",
+   "wear": [],
+   "long_sleeves": false
+  },
+  {
+   "name": "Mom",
+   "skin": "#9A6645",
+   "hair": "#D8D8D8",
+   "hair_style": "bun",
+   "outfit": "#D94F70",
+   "accent": "#F2C14E",
+   "eye": "#1D1D2B",
+   "body": "round",
+   "accessory": "none",
+   "species": "human",
+   "face": "classic",
+   "outfit_type": "dress",
+   "role": "",
+   "personality": "",
+   "shirt": "#D94F70",
+   "pants": "",
+   "shoes": "",
+   "head": "block",
+   "wear": [
+    "glasses"
+   ],
+   "long_sleeves": false
+  }
+ ],
+ "looks": {
+  "Andre": {
+   "star": {
+    "outfit": "#F2A93B",
+    "shirt": "#F2A93B",
+    "accent": "#7A2BD0",
+    "outfit_type": "jacket"
+   }
+  },
+  "Big": {
+   "worn": {
+    "outfit": "#4B4F6B",
+    "shirt": "#4B4F6B",
+    "outfit_type": "hoodie",
+    "accessory": "none",
+    "wear": []
+   }
+  },
+  "Singer": {
+   "later": {
+    "outfit": "#2F8F83",
+    "shirt": "#2F8F83"
+   }
+  },
+  "Mom": {
+   "fan": {
+    "outfit": "#F2A93B",
+    "shirt": "#F2A93B",
+    "accent": "#D7263D",
+    "wear": [
+     "glasses",
+     "headphones"
+    ]
+   }
+  }
+ },
+ "sets": [
+  {
+   "id": "vinyl",
+   "kind": "vinyl",
+   "palette": [],
+   "props": []
+  },
+  {
+   "id": "dream",
+   "kind": "dream",
+   "palette": [],
+   "props": []
+  },
+  {
+   "id": "studio",
+   "kind": "studio",
+   "palette": [],
+   "props": []
+  },
+  {
+   "id": "stage",
+   "kind": "stage",
+   "palette": [],
+   "props": []
+  },
+  {
+   "id": "penthouse",
+   "kind": "penthouse",
+   "palette": [],
+   "props": []
+  },
+  {
+   "id": "street",
+   "kind": "street",
+   "palette": [],
+   "props": []
+  },
+  {
+   "id": "bedroom",
+   "kind": "bedroom",
+   "palette": [],
+   "props": []
+  },
+  {
+   "id": "apartment",
+   "kind": "apartment",
+   "palette": [],
+   "props": []
+  }
+ ],
+ "monsters": [],
+ "lines": [
+  {
+   "narration": "This number one rap hit is an apology to somebody's mother.",
+   "claim": "fact",
+   "speaker": "",
+   "shots": [
+    {
+     "set": "stage",
+     "characters": [
+      {
+       "name": "Andre",
+       "action": "rap",
+       "expression": "sad",
+       "look_at": "",
+       "look": "star",
+       "behind": false
+      }
+     ],
+     "camera": {
+      "type": "low_angle",
+      "move": "crash_zoom",
+      "subject": "Andre"
+     },
+     "lighting": "portal_glow",
+     "effects": [
+      "sparks"
+     ],
+     "beat": "",
+     "monster": "",
+     "hero": "",
+     "card": ""
+    },
+    {
+     "set": "vinyl",
+     "characters": [
+      {
+       "name": "Mom",
+       "action": "hips",
+       "expression": "angry",
+       "look_at": "",
+       "look": "",
+       "behind": false
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": "Mom"
+     },
+     "lighting": "golden_hour",
+     "effects": [
+      "dust"
+     ],
+     "beat": "",
+     "monster": "",
+     "hero": "",
+     "card": ""
+    }
+   ],
+   "emphasis": [
+    "apology",
+    "mother"
+   ],
+   "sfx": [
+    "boom"
+   ]
+  },
+  {
+   "narration": "It's Ms. Jackson, by OutKast, from the year 2000.",
+   "claim": "fact",
+   "speaker": "",
+   "shots": [
+    {
+     "set": "vinyl",
+     "characters": [
+      {
+       "name": "Andre",
+       "action": "hips",
+       "expression": "smug",
+       "look_at": "",
+       "look": "star",
+       "behind": false
+      },
+      {
+       "name": "Big",
+       "action": "point",
+       "expression": "smug",
+       "look_at": "",
+       "look": "",
+       "behind": false
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "orbit",
+      "subject": ""
+     },
+     "lighting": "portal_glow",
+     "effects": [
+      "dust"
+     ],
+     "beat": "",
+     "monster": "",
+     "hero": "",
+     "card": ""
+    },
+    {
+     "set": "dream",
+     "characters": [],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": ""
+     },
+     "lighting": "portal_glow",
+     "effects": [
+      "dust"
+     ],
+     "beat": "",
+     "monster": "",
+     "hero": "tape: OUTKAST/2000",
+     "card": ""
+    }
+   ],
+   "emphasis": [
+    "Jackson"
+   ],
+   "sfx": [
+    "pop"
+   ]
+  },
+  {
+   "narration": "It started at home. André 3000 wrote it on an acoustic guitar.",
+   "claim": "fact",
+   "speaker": "",
+   "shots": [
+    {
+     "set": "bedroom",
+     "characters": [
+      {
+       "name": "Andre",
+       "action": "look_around",
+       "expression": "neutral",
+       "look_at": "",
+       "look": "",
+       "behind": false
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": "Andre"
+     },
+     "lighting": "warm_interior",
+     "effects": [],
+     "beat": "",
+     "monster": "",
+     "hero": "",
+     "card": ""
+    },
+    {
+     "set": "dream",
+     "characters": [],
+     "camera": {
+      "type": "medium",
+      "move": "orbit",
+      "subject": ""
+     },
+     "lighting": "warm_interior",
+     "effects": [
+      "dust"
+     ],
+     "beat": "",
+     "monster": "",
+     "hero": "paper: NEW SONG/guitar/+ voice",
+     "card": ""
+    }
+   ],
+   "emphasis": [
+    "home",
+    "guitar"
+   ],
+   "sfx": [
+    "ding"
+   ]
+  },
+  {
+   "narration": "He and the singer Erykah Badu had a child together. Then they broke up.",
+   "claim": "fact",
+   "speaker": "",
+   "shots": [
+    {
+     "set": "street",
+     "characters": [
+      {
+       "name": "Andre",
+       "action": "idle",
+       "expression": "happy",
+       "look_at": "",
+       "look": "",
+       "behind": false
+      },
+      {
+       "name": "Singer",
+       "action": "idle",
+       "expression": "happy",
+       "look_at": "",
+       "look": "",
+       "behind": false
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": ""
+     },
+     "lighting": "golden_hour",
+     "effects": [],
+     "beat": "",
+     "monster": "",
+     "hero": "",
+     "card": ""
+    },
+    {
+     "set": "dream",
+     "characters": [],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": ""
+     },
+     "lighting": "night_blue",
+     "effects": [
+      "dust"
+     ],
+     "beat": "",
+     "monster": "",
+     "hero": "broken",
+     "card": ""
+    }
+   ],
+   "emphasis": [
+    "broke"
+   ],
+   "sfx": [
+    "silence"
+   ]
+  },
+  {
+   "narration": "André told a newspaper he'd probably never say sorry to Erykah's mom in person. But music gave him the chance.",
+   "claim": "fact",
+   "speaker": "",
+   "shots": [
+    {
+     "set": "apartment",
+     "characters": [
+      {
+       "name": "Andre",
+       "action": "phone",
+       "expression": "sad",
+       "look_at": "",
+       "look": "",
+       "behind": false
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": "Andre"
+     },
+     "lighting": "warm_interior",
+     "effects": [],
+     "beat": "",
+     "monster": "",
+     "hero": "",
+     "card": ""
+    },
+    {
+     "set": "street",
+     "characters": [
+      {
+       "name": "Andre",
+       "action": "reach",
+       "expression": "sad",
+       "look_at": "",
+       "look": "",
+       "behind": false
+      },
+      {
+       "name": "Mom",
+       "action": "idle",
+       "expression": "angry",
+       "look_at": "",
+       "look": "",
+       "behind": true
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "dolly",
+      "subject": "Andre"
+     },
+     "lighting": "night_blue",
+     "effects": [],
+     "beat": "",
+     "monster": "",
+     "hero": "",
+     "card": ""
+    },
+    {
+     "set": "studio",
+     "characters": [
+      {
+       "name": "Andre",
+       "action": "sing",
+       "expression": "sad",
+       "look_at": "",
+       "look": "",
+       "behind": false
+      }
+     ],
+     "camera": {
+      "type": "close",
+      "move": "push_in",
+      "subject": "Andre"
+     },
+     "lighting": "warm_interior",
+     "effects": [
+      "dust"
+     ],
+     "beat": "",
+     "monster": "",
+     "hero": "",
+     "card": ""
+    }
+   ],
+   "emphasis": [
+    "never",
+    "music"
+   ],
+   "sfx": [
+    "pop"
+   ]
+  },
+  {
+   "narration": "There was no real Ms. Jackson. OutKast made the name up.",
+   "claim": "fact",
+   "speaker": "",
+   "shots": [
+    {
+     "set": "dream",
+     "characters": [],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": ""
+     },
+     "lighting": "portal_glow",
+     "effects": [
+      "dust"
+     ],
+     "beat": "",
+     "monster": "",
+     "hero": "question",
+     "card": ""
+    },
+    {
+     "set": "studio",
+     "characters": [
+      {
+       "name": "Big",
+       "action": "talk",
+       "expression": "smug",
+       "look_at": "",
+       "look": "",
+       "behind": false
+      },
+      {
+       "name": "Andre",
+       "action": "headphones",
+       "expression": "happy",
+       "look_at": "",
+       "look": "",
+       "behind": true
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "orbit",
+      "subject": "Big"
+     },
+     "lighting": "warm_interior",
+     "effects": [],
+     "beat": "",
+     "monster": "",
+     "hero": "",
+     "card": ""
+    }
+   ],
+   "emphasis": [
+    "name"
+   ],
+   "sfx": [
+    "whoosh"
+   ]
+  },
+  {
+   "narration": "That way, it speaks to every grandmother stuck in the middle of a breakup.",
+   "claim": "fact",
+   "speaker": "",
+   "shots": [
+    {
+     "set": "vinyl",
+     "characters": [
+      {
+       "name": "Mom",
+       "action": "look_around",
+       "expression": "sad",
+       "look_at": "",
+       "look": "",
+       "behind": false
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": "Mom"
+     },
+     "lighting": "golden_hour",
+     "effects": [
+      "dust"
+     ],
+     "beat": "",
+     "monster": "",
+     "hero": "",
+     "card": ""
+    },
+    {
+     "set": "dream",
+     "characters": [],
+     "camera": {
+      "type": "medium",
+      "move": "orbit",
+      "subject": ""
+     },
+     "lighting": "portal_glow",
+     "effects": [
+      "dust"
+     ],
+     "beat": "",
+     "monster": "",
+     "hero": "heart",
+     "card": ""
+    }
+   ],
+   "emphasis": [
+    "every",
+    "middle"
+   ],
+   "sfx": [
+    "riser"
+   ]
+  },
+  {
+   "narration": "Now listen to the drums. They feel strange, because some of them are playing backwards.",
+   "claim": "fact",
+   "speaker": "",
+   "shots": [
+    {
+     "set": "studio",
+     "characters": [
+      {
+       "name": "Andre",
+       "action": "faders",
+       "expression": "neutral",
+       "look_at": "",
+       "look": "",
+       "behind": false
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "dolly",
+      "subject": "Andre"
+     },
+     "lighting": "portal_glow",
+     "effects": [
+      "dust"
+     ],
+     "beat": "",
+     "monster": "",
+     "hero": "",
+     "card": ""
+    },
+    {
+     "set": "dream",
+     "characters": [],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": ""
+     },
+     "lighting": "portal_glow",
+     "effects": [
+      "shake",
+      "dust"
+     ],
+     "beat": "",
+     "monster": "",
+     "hero": "big: DRAW/KCAB",
+     "card": ""
+    },
+    {
+     "set": "studio",
+     "characters": [
+      {
+       "name": "Big",
+       "action": "headphones",
+       "expression": "shocked",
+       "look_at": "",
+       "look": "",
+       "behind": false
+      }
+     ],
+     "camera": {
+      "type": "close",
+      "move": "push_in",
+      "subject": "Big"
+     },
+     "lighting": "portal_glow",
+     "effects": [],
+     "beat": "",
+     "monster": "",
+     "hero": "",
+     "card": ""
+    }
+   ],
+   "emphasis": [
+    "drums",
+    "backwards"
+   ],
+   "sfx": [
+    "ding"
+   ]
+  },
+  {
+   "narration": "And you hear two sides. André sounds sorry. Big Boi sounds hurt, and fed up.",
+   "claim": "fact",
+   "speaker": "",
+   "shots": [
+    {
+     "set": "stage",
+     "characters": [
+      {
+       "name": "Andre",
+       "action": "sing",
+       "expression": "sad",
+       "look_at": "",
+       "look": "star",
+       "behind": false
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": "Andre"
+     },
+     "lighting": "night_blue",
+     "effects": [
+      "dust"
+     ],
+     "beat": "",
+     "monster": "",
+     "hero": "",
+     "card": ""
+    },
+    {
+     "set": "stage",
+     "characters": [
+      {
+       "name": "Big",
+       "action": "rap",
+       "expression": "angry",
+       "look_at": "",
+       "look": "worn",
+       "behind": false
+      }
+     ],
+     "camera": {
+      "type": "low_angle",
+      "move": "push_in",
+      "subject": "Big"
+     },
+     "lighting": "alarm_red",
+     "effects": [
+      "sparks"
+     ],
+     "beat": "",
+     "monster": "",
+     "hero": "",
+     "card": ""
+    }
+   ],
+   "emphasis": [
+    "sorry",
+    "hurt"
+   ],
+   "sfx": [
+    "impact"
+   ]
+  },
+  {
+   "narration": "In February 2001, it became OutKast's first number one.",
+   "claim": "fact",
+   "speaker": "",
+   "shots": [
+    {
+     "set": "stage",
+     "characters": [
+      {
+       "name": "Andre",
+       "action": "celebrate",
+       "expression": "happy",
+       "look_at": "",
+       "look": "star",
+       "behind": false
+      },
+      {
+       "name": "Big",
+       "action": "celebrate",
+       "expression": "happy",
+       "look_at": "",
+       "look": "",
+       "behind": false
+      }
+     ],
+     "camera": {
+      "type": "wide",
+      "move": "push_in",
+      "subject": ""
+     },
+     "lighting": "golden_hour",
+     "effects": [
+      "confetti"
+     ],
+     "beat": "",
+     "monster": "",
+     "hero": "",
+     "card": ""
+    },
+    {
+     "set": "dream",
+     "characters": [],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": ""
+     },
+     "lighting": "portal_glow",
+     "effects": [
+      "confetti"
+     ],
+     "beat": "",
+     "monster": "",
+     "hero": "big: NO./1",
+     "card": ""
+    }
+   ],
+   "emphasis": [
+    "first"
+   ],
+   "sfx": [
+    "boom"
+   ]
+  },
+  {
+   "narration": "And Erykah's mom? Badu said she bought a Ms. Jackson license plate. And the mug. And the headband.",
+   "claim": "fact",
+   "speaker": "",
+   "shots": [
+    {
+     "set": "apartment",
+     "characters": [
+      {
+       "name": "Mom",
+       "action": "hips",
+       "expression": "smug",
+       "look_at": "",
+       "look": "fan",
+       "behind": false
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": "Mom"
+     },
+     "lighting": "golden_hour",
+     "effects": [],
+     "beat": "",
+     "monster": "",
+     "hero": "",
+     "card": ""
+    },
+    {
+     "set": "dream",
+     "characters": [],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": ""
+     },
+     "lighting": "golden_hour",
+     "effects": [
+      "confetti"
+     ],
+     "beat": "",
+     "monster": "",
+     "hero": "paper: LICENSE/MS/JACKSON",
+     "card": ""
+    },
+    {
+     "set": "penthouse",
+     "characters": [
+      {
+       "name": "Mom",
+       "action": "dance",
+       "expression": "happy",
+       "look_at": "",
+       "look": "fan",
+       "behind": false
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "orbit",
+      "subject": "Mom"
+     },
+     "lighting": "golden_hour",
+     "effects": [
+      "confetti"
+     ],
+     "beat": "",
+     "monster": "",
+     "hero": "",
+     "card": ""
+    }
+   ],
+   "emphasis": [
+    "license",
+    "mug",
+    "headband"
+   ],
+   "sfx": [
+    "ding"
+   ]
+  },
+  {
+   "narration": "But in 2025, Badu said she doesn't think the song was really about her.",
+   "claim": "fact",
+   "speaker": "",
+   "shots": [
+    {
+     "set": "penthouse",
+     "characters": [
+      {
+       "name": "Singer",
+       "action": "talk",
+       "expression": "happy",
+       "look_at": "",
+       "look": "later",
+       "behind": false
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": "Singer"
+     },
+     "lighting": "warm_interior",
+     "effects": [],
+     "beat": "",
+     "monster": "",
+     "hero": "",
+     "card": ""
+    },
+    {
+     "set": "dream",
+     "characters": [],
+     "camera": {
+      "type": "medium",
+      "move": "orbit",
+      "subject": ""
+     },
+     "lighting": "night_blue",
+     "effects": [
+      "dust"
+     ],
+     "beat": "",
+     "monster": "",
+     "hero": "question",
+     "card": ""
+    }
+   ],
+   "emphasis": [
+    "2025",
+    "really"
+   ],
+   "sfx": [
+    "silence"
+   ]
+  },
+  {
+   "narration": "Maybe that's why it lasts. Everybody knows a Ms. Jackson.",
+   "claim": "take",
+   "speaker": "",
+   "shots": [
+    {
+     "set": "dream",
+     "characters": [],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": ""
+     },
+     "lighting": "portal_glow",
+     "effects": [
+      "dust"
+     ],
+     "beat": "",
+     "monster": "",
+     "hero": "record: MS. J",
+     "card": ""
+    },
+    {
+     "set": "vinyl",
+     "characters": [
+      {
+       "name": "Andre",
+       "action": "dance",
+       "expression": "happy",
+       "look_at": "",
+       "look": "star",
+       "behind": false
+      },
+      {
+       "name": "Mom",
+       "action": "dance",
+       "expression": "happy",
+       "look_at": "",
+       "look": "fan",
+       "behind": true
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "orbit",
+      "subject": "Andre"
+     },
+     "lighting": "portal_glow",
+     "effects": [
+      "dust"
+     ],
+     "beat": "",
+     "monster": "",
+     "hero": "",
+     "card": ""
+    }
+   ],
+   "emphasis": [
+    "Everybody"
+   ],
+   "sfx": [
+    "whoosh"
+   ]
+  },
+  {
+   "narration": "So, who do you owe an apology to?",
+   "claim": "fact",
+   "speaker": "",
+   "shots": [
+    {
+     "set": "stage",
+     "characters": [
+      {
+       "name": "Andre",
+       "action": "point",
+       "expression": "smug",
+       "look_at": "",
+       "look": "star",
+       "behind": false
+      }
+     ],
+     "camera": {
+      "type": "medium",
+      "move": "push_in",
+      "subject": "Andre"
+     },
+     "lighting": "golden_hour",
+     "effects": [
+      "sparks"
+     ],
+     "beat": "",
+     "monster": "",
+     "hero": "",
+     "card": ""
+    }
+   ],
+   "emphasis": [
+    "you"
+   ],
+   "sfx": [
+    "riser"
+   ]
+  }
+ ],
+ "caption": "Ms. Jackson is OutKast saying sorry to somebody's mom. Who do you owe an apology to?",
+ "hashtags": [
+  "outkast",
+  "msjackson",
+  "andre3000",
+  "bigboi",
+  "erykahbadu",
+  "behindthesong",
+  "songstory",
+  "songbreakdown",
+  "musicfacts"
+ ],
+ "music_mood": "emotional",
+ "song": "Ms. Jackson",
+ "artist": "OutKast",
+ "sources": [
+  "https://au.rollingstone.com/music/music-features/outkast-ms-jackson-podcast-erykah-badu-65744",
+  "https://stereogum.com/2198668/the-number-ones-outkasts-ms-jackson/columns/the-number-ones",
+  "https://www.songfacts.com/facts/outkast/ms-jackson",
+  "https://www.wikiwand.com/en/articles/Ms_Jackson",
+  "https://www.okayplayer.com/news/stankonia-15th-anniversary-meet-the-real-ms-jackson-erykah-badu-mother-interview.html",
+  "https://dallasnews.com/arts-entertainment/music/2016/11/29/outkast-s-ms-jackson-was-a-hit-but-did-it-impress-erykah-badu-s-mom",
+  "https://www.complex.com/music/a/jaelaniturnerwilliams/erykah-badu-says-her-mother-thinks-outkast-song-ms-jackson-is-about-her",
+  "https://thegrio.com/2025/10/24/erykah-badu-says-outkasts-ms-jackson-might-not-be-about-her-mom-people-say-it-but-i-dont-think-so"
+ ],
+ "voices": {},
+ "style": "music"
+}

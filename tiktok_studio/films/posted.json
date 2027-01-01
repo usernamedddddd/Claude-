@@ -221,5 +221,43 @@
     "dueAt": "2027-01-01T23:00:00Z"
    }
   ]
+ },
+ {
+  "slug": "new_year_same_habits",
+  "series": "mindset",
+  "title": "Why New Year Resolutions Fail",
+  "date": "2027-01-01",
+  "note": "YouTube refused by Buffer: automatic YouTube posting is not available on the Free plan",
+  "posts": [
+   {
+    "channel": "facebook",
+    "id": "6b3772ae4ded4d9c91dcbb60",
+    "dueAt": "2027-01-01T16:37:00Z"
+   },
+   {
+    "channel": "tiktok",
+    "id": "6b3772ae85d68a419c1e4a3c",
+    "dueAt": "2027-01-01T16:43:00Z"
+   }
+  ]
+ },
+ {
+  "slug": "song_ms_jackson",
+  "series": "song",
+  "title": "The rap hit that says sorry to somebody's mom",
+  "date": "2027-01-01",
+  "note": "YouTube waits: the New Year short had the Jan 1 slot and Buffer refuses YouTube on the Free plan",
+  "posts": [
+   {
+    "channel": "tiktok",
+    "id": "6b378dbe5871fb99d55f94cf",
+    "dueAt": "2027-01-01T23:58:00Z"
+   },
+   {
+    "channel": "facebook",
+    "id": "6b378dbe7dc5efb2732e9212",
+    "dueAt": "2027-01-02T23:00:00Z"
+   }
+  ]
  }
 ]

@@ -49,6 +49,7 @@ KOKORO_DIR = Path(os.environ.get("STUDIO_KOKORO_DIR", Path.home() / ".cache" / "
 KOKORO_FILES = {"kokoro-v1.0.int8.onnx": "model", "voices-v1.0.bin": "voices"}
 KOKORO_URL = "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/"
 _kokoro = None
+SAY = {"Ms.": "Miz", "Erykah": "Erica", "Badu": "Buh-doo"}  # names the local voice reads wrong; captions keep the real spelling
 
 
 def kokoro_engine(transport=None):
@@ -152,6 +153,8 @@ class TTS:
 
     def _kokoro(self, text, out, style, vi, language, voice_name=None):
         import soundfile as sf
+        for written, spoken in SAY.items():
+            text = re.sub(rf"(?<!\w){re.escape(written)}(?!\w)", spoken, text)
         samples, sr = kokoro_engine().create(text, voice=voice_name or KOKORO_VOICES[vi % len(KOKORO_VOICES)],
                                              speed=KOKORO_SPEED.get(style, 1.0), lang="en-us" if language == "en" else language)
         raw = out.with_suffix(".raw.wav")

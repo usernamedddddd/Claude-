@@ -55,9 +55,10 @@ def _music_ass(words: list[dict], emph: set[str], w: int, y: int, song: tuple, l
     esc = lambda s: s.replace("{", "(").replace("}", ")")  # noqa: E731
     rows = [f"Dialogue: 0,{_ts(TITLE_S)},{_ts(end + 1)},Song,{{\\pos({w // 2},150)}}{esc(song[0])}  |  {esc(song[1])}\n"] if song[0] else []
     rows += [f"Dialogue: 2,{_ts(a)},{_ts(b + 0.2)},Label,{{\\pos({w // 2},235)\\fscx70\\fscy70\\t(0,140,\\fscx100\\fscy100)}}{LABEL[k]}\n" for a, b, k in labels]
-    for g in _groups(words):
+    groups = _groups(words)
+    for g, after in zip(groups, [*groups[1:], [{"start": float("inf")}]]):
         for i, x in enumerate(g):
-            to = g[i + 1]["start"] if i + 1 < len(g) else x["end"] + 0.08
+            to = g[i + 1]["start"] if i + 1 < len(g) else min(x["end"] + 0.08, after[0]["start"])  # never over the next group
             hot = "\\c&H0014D6FF&" if _norm(x["word"]) not in emph else "\\c&H004F5BFF&"
             text = " ".join(f"{{{hot}\\fscx112\\fscy112}}{esc(q['word']).upper()}{{\\r}}" if k == i else esc(q["word"]).upper() for k, q in enumerate(g))
             rows.append(f"Dialogue: 1,{_ts(x['start'])},{_ts(max(to, x['start'] + 0.05))},Word,{{\\pos({w // 2},{y})}}{text}\n")
