@@ -49,7 +49,7 @@ KOKORO_DIR = Path(os.environ.get("STUDIO_KOKORO_DIR", Path.home() / ".cache" / "
 KOKORO_FILES = {"kokoro-v1.0.int8.onnx": "model", "voices-v1.0.bin": "voices"}
 KOKORO_URL = "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/"
 _kokoro = None
-SAY = {"Ms.": "Miz", "Erykah": "Erica", "Badu": "Buh-doo"}  # names the local voice reads wrong; captions keep the real spelling
+SAY = {"Ms.": "Miz", "Erykah": "Erica", "Badu": "Buh-doo", "Beyoncé": "Bee-yawn-say"}  # names the local voice reads wrong; captions keep the real spelling
 
 
 def kokoro_engine(transport=None):
