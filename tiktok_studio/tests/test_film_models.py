@@ -100,3 +100,22 @@ def test_style_defaults_to_blocky_and_accepts_toon():
     assert FilmScript.model_validate(SAMPLE | {"style": "toon"}).style == "toon"
     with pytest.raises(ValidationError):
         FilmScript.model_validate(SAMPLE | {"style": "anime"})
+
+
+def test_new_say_entry_does_not_reuse_the_old_reading(tmp_path, monkeypatch):
+    from unittest.mock import MagicMock
+
+    from studio.integrations import tts as T
+    said = []
+
+    def fake(text, out, *a):
+        said.append(T._spoken(text))
+        out.write_bytes(b"x")
+        return T.TTSResult(out, 1.0, [], "kokoro", "")
+    t = T.TTS(MagicMock(media_dir=tmp_path, elevenlabs_voice_id=""), MagicMock())
+    monkeypatch.setattr(t, "provider", lambda p: "kokoro")
+    monkeypatch.setattr(t, "_kokoro", fake)
+    for reading in ("Zed", "Zed", "Zee"):
+        monkeypatch.setitem(T.SAY, "Zdd", reading)
+        t.synth("Hi Zdd.", tmp_path / "o.wav")
+    assert said == ["Hi Zed.", "Hi Zee."]

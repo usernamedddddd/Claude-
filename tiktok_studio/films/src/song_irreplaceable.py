@@ -21,7 +21,7 @@ film("song_irreplaceable", [STAR, WRITER, AUNT, PRODUCER], [
 ("It's Irreplaceable, by Beyoncé, from 2006.", ["Irreplaceable"], ["pop"], [
  "vinyl|Star,hips,smug|medium,orbit,Star|portal_glow|dust", "dream||medium,push_in|portal_glow|dust|tape: BEYONCE / 2006"]),
 ("It began as a guitar tune. The singer Ne-Yo heard it, and thought of country music.", ["guitar", "country"], ["ding"], [
- "studio|Writer,headphones,neutral|medium,push_in,Writer|warm_interior|dust", "dream||medium,orbit|golden_hour|dust|record: COUNTRY", "vinyl|Writer:country,look_around,happy|medium,dolly,Writer|golden_hour|dust"]),
+ "studio|Writer,headphones,neutral|medium,push_in,Writer|warm_interior|dust", "dream||medium,orbit|golden_hour|dust|record: COUNTRY", "vinyl|Writer:country,look_around,happy|medium,push_in,Writer|golden_hour|dust"]),
 ("He pictured Shania Twain or Faith Hill singing it.", ["Shania", "Faith"], ["pop"], [
  "stage|Writer:country,point,happy|medium,push_in,Writer|golden_hour|dust", "dream||medium,push_in|portal_glow|dust|paper: WHO SINGS? / Shania? / Faith?"]),
 ("One idea came from his aunt. He says she told a cheating boyfriend where to find his things. In a box.", ["aunt", "box"], ["silence"], [
@@ -35,7 +35,7 @@ film("song_irreplaceable", [STAR, WRITER, AUNT, PRODUCER], [
 ("Even Beyoncé wasn't sure. Her album was made for the club, and this was not.", ["sure", "club"], ["riser"], [
  "penthouse|Star:home,look_around,neutral|medium,push_in,Star|warm_interior", "stage|Star:club,dance,happy|medium,orbit,Star|portal_glow|confetti", "studio|Star:home,headphones,neutral|close,push_in,Star|night_blue|dust"]),
 ("The producer Swizz Beatz told her to keep it. And she had the drums changed.", ["keep", "drums"], ["ding"], [
- "studio|Producer,talk,happy;^Star:home,idle,neutral|medium,push_in,Producer|warm_interior", "studio|Producer,faders,happy|medium,dolly,Producer|portal_glow|dust", "studio|Star:home,headphones,happy|close,push_in,Star|warm_interior"]),
+ "studio|Producer,talk,happy;^Star:home,idle,neutral|medium,push_in,Producer|warm_interior", "studio|Producer,faders,happy|medium,orbit,Producer|portal_glow|dust", "studio|Star:home,headphones,happy|close,push_in,Star|warm_interior"]),
 ("That December, it hit number one. And it stayed there for ten weeks.", ["one", "ten"], ["boom"], [
  "stage|Star,celebrate,happy|wide,push_in,Star|golden_hour|confetti", "dream||medium,push_in|portal_glow|confetti|big: 10 / WEEKS"]),
 ("Billboard named it the top song of 2007.", ["top"], ["ding"], [

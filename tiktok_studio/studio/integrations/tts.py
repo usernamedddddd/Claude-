@@ -52,6 +52,12 @@ _kokoro = None
 SAY = {"Ms.": "Miz", "Erykah": "Erica", "Badu": "Buh-doo", "Beyoncé": "Bee-yawn-say"}  # names the local voice reads wrong; captions keep the real spelling
 
 
+def _spoken(text: str) -> str:
+    for written, said in SAY.items():
+        text = re.sub(rf"(?<!\w){re.escape(written)}(?!\w)", said, text)
+    return text
+
+
 def kokoro_engine(transport=None):
     """Load Kokoro once, downloading the ~120 MB model files on first use."""
     global _kokoro
@@ -137,7 +143,8 @@ class TTS:
         if voice_name not in KOKORO_VOICES or prov != "kokoro":
             voice_name = None  # a named voice only applies to Kokoro's stock voices
         voice = self.s.elevenlabs_voice_id if prov == "elevenlabs" else (voice_name or "")
-        key = hashlib.sha1(json.dumps([prov, voice, text, style, voice_index, language]).encode()).hexdigest()
+        spoken = _spoken(text) if prov == "kokoro" else text  # a new SAY entry must not reuse the old misreading
+        key = hashlib.sha1(json.dumps([prov, voice, spoken, style, voice_index, language]).encode()).hexdigest()
         wav, meta = self.cache_dir / f"{key}.wav", self.cache_dir / f"{key}.json"
         if wav.exists() and meta.exists():  # identical line already voiced: reuse, no API cost
             shutil.copyfile(wav, out)
@@ -153,9 +160,7 @@ class TTS:
 
     def _kokoro(self, text, out, style, vi, language, voice_name=None):
         import soundfile as sf
-        for written, spoken in SAY.items():
-            text = re.sub(rf"(?<!\w){re.escape(written)}(?!\w)", spoken, text)
-        samples, sr = kokoro_engine().create(text, voice=voice_name or KOKORO_VOICES[vi % len(KOKORO_VOICES)],
+        samples, sr = kokoro_engine().create(_spoken(text), voice=voice_name or KOKORO_VOICES[vi % len(KOKORO_VOICES)],
                                              speed=KOKORO_SPEED.get(style, 1.0), lang="en-us" if language == "en" else language)
         raw = out.with_suffix(".raw.wav")
         sf.write(raw, samples, sr)

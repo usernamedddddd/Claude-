@@ -259,5 +259,42 @@
     "dueAt": "2027-01-02T23:00:00Z"
    }
   ]
+ },
+ {
+  "slug": "start_before_ready",
+  "series": "mindset",
+  "title": "You Will Never Feel Ready",
+  "date": "2027-01-02",
+  "posts": [
+   {
+    "channel": "facebook",
+    "id": "6b38c59f392b2fb2d3312ebe",
+    "dueAt": "2027-01-02T16:37:00Z"
+   },
+   {
+    "channel": "tiktok",
+    "id": "6b38c5a07dc5efb273b8d342",
+    "dueAt": "2027-01-02T16:43:00Z"
+   }
+  ]
+ },
+ {
+  "slug": "song_irreplaceable",
+  "series": "song",
+  "title": "Ne-Yo says he wrote this Beyoncé hit for himself",
+  "date": "2027-01-02",
+  "note": "YouTube refused by Buffer: automatic YouTube posting is not available on the Free plan",
+  "posts": [
+   {
+    "channel": "tiktok",
+    "id": "6b38eb265491fab350b41131",
+    "dueAt": "2027-01-02T23:58:00Z"
+   },
+   {
+    "channel": "facebook",
+    "id": "6b38eb266f411e80c70a3d9b",
+    "dueAt": "2027-01-03T23:00:00Z"
+   }
+  ]
  }
 ]

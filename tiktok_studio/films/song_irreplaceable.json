@@ -361,7 +361,7 @@
      ],
      "camera": {
       "type": "medium",
-      "move": "dolly",
+      "move": "push_in",
       "subject": "Writer"
      },
      "lighting": "golden_hour",
@@ -817,7 +817,7 @@
      ],
      "camera": {
       "type": "medium",
-      "move": "dolly",
+      "move": "orbit",
       "subject": "Producer"
      },
      "lighting": "portal_glow",
